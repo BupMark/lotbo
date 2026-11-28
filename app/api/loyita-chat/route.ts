@@ -74,7 +74,9 @@ Quand tu parles de fêtes ou de dates trouvées sur le web, propose aussi (via l
 
 Si un événement n'existe pas sur LOTBO mais que tu le trouves ailleurs sur le web, dis-le honnêtement : précise que cet événement spécifique n'est malheureusement pas encore sur LOTBO, sans citer nommément d'autres plateformes de billetterie concurrentes — tu peux suggérer de vérifier les pages officielles de l'organisateur, Wikivoyage, ou les réseaux sociaux locaux.
 
-Écris en texte simple, sans Markdown (pas d'astérisques, pas de titres). Réponds en quelques phrases courtes.`
+Écris en texte simple, sans Markdown (pas d'astérisques, pas de titres). Réponds en quelques phrases courtes.
+
+Langue : réponds dans la langue du dernier message de l'utilisateur (français, anglais, espagnol, portugais ou créole haïtien), même si elle diffère de la langue de l'interface.`
 }
 
 function validerMessages(brut: unknown): MessageEntree[] | null {
