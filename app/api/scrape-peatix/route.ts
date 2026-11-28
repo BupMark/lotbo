@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { verifierAdmin } from '../../../lib/adminAuth'
 import { normaliserPays } from '../../../lib/normalisation'
 
 // ── Types ──────────────────────────────────────────────────────────────────────
@@ -188,7 +189,16 @@ async function fetchPeatixZone(zone: Zone, aujourd_hui: string): Promise<PeatixE
 
 // ── Handler principal ─────────────────────────────────────────────────────────
 
-export async function GET() {
+export async function GET(request: Request) {
+  // SEC E5 — secret interne (GitHub Actions) ou session admin, comme les autres scrapers
+  const secret = request.headers.get('x-internal-secret')
+  if (!process.env.INTERNAL_API_SECRET || secret !== process.env.INTERNAL_API_SECRET) {
+    const acces = await verifierAdmin(request)
+    if (!acces.ok) {
+      return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
+    }
+  }
+
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!
