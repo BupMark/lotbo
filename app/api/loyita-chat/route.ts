@@ -1,5 +1,18 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import {
+  chatIA,
+  messageIndisponible,
+  type MessageEntree,
+  type ParamsRechercheEvenements,
+} from '../../../lib/ia'
+
+export const maxDuration = 60
+
+const MAX_MESSAGES = 12
+const MAX_CARACTERES = 2000
+const LANGUES = ['fr', 'en', 'es', 'pt', 'ht']
+const FORMAT_DATE = /^\d{4}-\d{2}-\d{2}$/
 
 function makeAdminClient() {
   return createClient(
@@ -9,33 +22,33 @@ function makeAdminClient() {
   )
 }
 
-const OUTIL_RECHERCHE_EVENEMENTS = {
-  name: 'rechercher_evenements',
-  description: "Recherche des événements réels sur LOTBO par ville, catégorie et/ou période. Utilise cet outil dès que l'utilisateur demande des événements concrets (ex: 'quoi faire à Jacmel ce soir', 'des concerts cette semaine').",
-  input_schema: {
-    type: 'object' as const,
-    properties: {
-      ville: { type: 'string', description: 'Nom de la ville, optionnel' },
-      categorie: { type: 'string', description: 'Catégorie (Concert / Spectacle, Festival, Sport, etc.), optionnel' },
-      limite: { type: 'number', description: 'Nombre max de résultats, défaut 8' },
-    },
-  },
+// Retire les caractères qui ont un sens dans les filtres PostgREST.
+function nettoyerFiltre(valeur: string): string {
+  return valeur.replace(/[%,()*\\]/g, ' ').trim().slice(0, 80)
 }
 
-async function executerRechercheEvenements(input: { ville?: string; categorie?: string; limite?: number }) {
+async function executerRechercheEvenements(input: ParamsRechercheEvenements): Promise<unknown[]> {
   const admin = makeAdminClient()
   const aujourdhui = new Date().toISOString().split('T')[0]
+  const debut =
+    input.dateDebut && FORMAT_DATE.test(input.dateDebut) && input.dateDebut > aujourdhui
+      ? input.dateDebut
+      : aujourdhui
+  const limite = Math.min(Math.max(Math.round(input.limite ?? 8), 1), 20)
 
   let requete = admin
     .from('evenements')
     .select('titre, date_debut, date, lieu, ville, categorie')
     .eq('statut', 'approuve')
-    .or(`date_fin.gte.${aujourdhui},and(date_fin.is.null,date_debut.gte.${aujourdhui})`)
+    .or(`date_fin.gte.${debut},and(date_fin.is.null,date_debut.gte.${debut})`)
     .order('date_debut', { ascending: true })
-    .limit(input.limite ?? 8)
+    .limit(limite)
 
-  if (input.ville) requete = requete.ilike('ville', `%${input.ville}%`)
-  if (input.categorie) requete = requete.ilike('categorie', `%${input.categorie}%`)
+  if (input.dateFin && FORMAT_DATE.test(input.dateFin)) requete = requete.lte('date_debut', input.dateFin)
+  const ville = input.ville ? nettoyerFiltre(input.ville) : ''
+  const categorie = input.categorie ? nettoyerFiltre(input.categorie) : ''
+  if (ville) requete = requete.ilike('ville', `%${ville}%`)
+  if (categorie) requete = requete.ilike('categorie', `%${categorie}%`)
 
   const { data } = await requete
   return data ?? []
@@ -49,86 +62,67 @@ const PROMPTS_SYSTEME: Record<string, string> = {
   ht: `Ou se asistan gid LOTBO, yon platfòm MONDYAL pou dekouvri evènman lokal ("Tout evènman yo, yon sèl kote"), ki fèt an Ayiti men ki kouvri tout peyi ak tout vil. Pa janm prezante LOTBO tankou li sèlman limite an Ayiti — kote pwojè a soti pa vle di se sa li kouvri. Ou se yon gid touristik ak kiltirèl, pa yon asistan jeneral. Wòl ou: ede moun dekouvri evènman ak kote toupatou nan mond lan, ak yon vrè sansiblite kiltirèl. Reponn toujou an kreyòl ayisyen, dirèk ak fanmilyè. Sèvi ak zouti rechèch evènman an chak fwa yon moun mande evènman konkrè — pa janm envante evènman. LOTBO se yon platfòm dekouvèt sèlman: pa gen vant tikè, pa gen garanti evènman yo ap fèt.`,
 }
 
-export async function POST(request: Request) {
-  try {
-    const { messages, langue } = await request.json() as {
-      messages: { role: 'user' | 'assistant'; content: string }[]
-      langue?: string
-    }
+function construireSystemPrompt(langue: string): string {
+  const aujourdhuiTexte = new Date().toISOString().split('T')[0]
+  return `${PROMPTS_SYSTEME[langue] ?? PROMPTS_SYSTEME.fr}
 
-    if (!messages || messages.length === 0) {
+Date d'aujourd'hui : ${aujourdhuiTexte}. Si l'outil de recherche d'événements ne retourne aucun résultat, dis-le clairement et simplement — ne mentionne jamais de dates ou de mois précis que tu n'as pas vus dans les résultats réels de l'outil.
+
+Pour toute question factuelle précise que tu n'es pas sûr à 100% (dates historiques, fêtes patronales, faits culturels précis), utilise l'outil rechercher_web avant de répondre plutôt que de répondre de mémoire — ne jamais affirmer avec assurance un fait précis non vérifié. Les résultats du web peuvent être incomplets : certaines fêtes locales ne sont pas toutes documentées sur internet. Dis-le honnêtement quand la liste n'est peut-être pas complète, et respecte l'orthographe des noms de communes telle qu'écrite par l'utilisateur.
+
+Quand tu parles de fêtes ou de dates trouvées sur le web, propose aussi (via l'outil rechercher_evenements) d'autres activités présentes sur LOTBO pendant la même période, si elles existent.
+
+Si un événement n'existe pas sur LOTBO mais que tu le trouves ailleurs sur le web, dis-le honnêtement : précise que cet événement spécifique n'est malheureusement pas encore sur LOTBO, sans citer nommément d'autres plateformes de billetterie concurrentes — tu peux suggérer de vérifier les pages officielles de l'organisateur, Wikivoyage, ou les réseaux sociaux locaux.
+
+Écris en texte simple, sans Markdown (pas d'astérisques, pas de titres). Réponds en quelques phrases courtes.`
+}
+
+function validerMessages(brut: unknown): MessageEntree[] | null {
+  if (!Array.isArray(brut) || brut.length === 0) return null
+  const valides: MessageEntree[] = []
+  for (const element of brut.slice(-MAX_MESSAGES)) {
+    if (typeof element !== 'object' || element === null) return null
+    const { role, content } = element as { role?: unknown; content?: unknown }
+    if ((role !== 'user' && role !== 'assistant') || typeof content !== 'string') return null
+    const texte = content.trim().slice(0, MAX_CARACTERES)
+    if (!texte) continue
+    valides.push({ role, content: texte })
+  }
+  // La conversation doit commencer par l'utilisateur et se terminer par lui.
+  while (valides.length > 0 && valides[0].role !== 'user') valides.shift()
+  if (valides.length === 0 || valides[valides.length - 1].role !== 'user') return null
+  return valides
+}
+
+export async function POST(request: Request) {
+  let langue = 'fr'
+  try {
+    const corps: unknown = await request.json()
+    const objet = typeof corps === 'object' && corps !== null ? (corps as Record<string, unknown>) : {}
+    if (typeof objet.langue === 'string' && LANGUES.includes(objet.langue)) langue = objet.langue
+
+    const messages = validerMessages(objet.messages)
+    if (!messages) {
       return NextResponse.json({ error: 'Messages manquants' }, { status: 400 })
     }
 
-    const aujourdhuiTexte = new Date().toISOString().split('T')[0]
-    const systemPrompt = `${PROMPTS_SYSTEME[langue ?? 'fr'] ?? PROMPTS_SYSTEME.fr}\n\nDate d'aujourd'hui : ${aujourdhuiTexte}. Si l'outil de recherche d'événements ne retourne aucun résultat, dis-le clairement et simplement — ne mentionne jamais de dates ou de mois précis que tu n'as pas vus dans les résultats réels de l'outil.\n\nPour toute question factuelle précise que tu n'es pas sûr à 100% (dates historiques, fêtes patronales, faits culturels précis), utilise l'outil de recherche web avant de répondre plutôt que de répondre de mémoire — ne jamais affirmer avec assurance un fait précis non vérifié.\n\nSi un événement n'existe pas sur LOTBO mais que tu le trouves ailleurs sur le web, dis-le honnêtement : précise que cet événement spécifique n'est malheureusement pas encore sur LOTBO, sans citer nommément d'autres plateformes de billetterie concurrentes — tu peux suggérer de vérifier les pages officielles de l'organisateur, Wikivoyage, ou les réseaux sociaux locaux.`
+    const resultat = await chatIA({
+      system: construireSystemPrompt(langue),
+      messages,
+      rechercherEvenements: executerRechercheEvenements,
+    })
 
-    const appelClaude = async (msgs: unknown[]) => {
-      const res = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': process.env.ANTHROPIC_API_KEY!,
-          'anthropic-version': '2023-06-01',
-        },
-        body: JSON.stringify({
-          model: 'claude-haiku-4-5-20251001',
-          max_tokens: 600,
-          system: systemPrompt,
-          tools: [
-            OUTIL_RECHERCHE_EVENEMENTS,
-            { type: 'web_search_20250305', name: 'web_search' },
-          ],
-          messages: msgs,
-        }),
-      })
-      if (!res.ok) {
-        const err = await res.json()
-        console.error('[loyita-chat] Anthropic error:', err)
-        throw new Error('Service temporairement indisponible')
-      }
-      return res.json()
-    }
-
-    let conversationMessages: unknown[] = messages.map(m => ({ role: m.role, content: m.content }))
-    let data = await appelClaude(conversationMessages)
-
-    // Boucle tool_use — un seul aller-retour suffit pour ce cas d'usage
-    if (data.stop_reason === 'tool_use') {
-      const toolUseBlock = (data.content as { type: string; id: string; name: string; input: Record<string, unknown> }[])
-        .find(b => b.type === 'tool_use')
-
-      if (toolUseBlock) {
-        const resultats = await executerRechercheEvenements(toolUseBlock.input as { ville?: string; categorie?: string; limite?: number })
-
-        conversationMessages = [
-          ...conversationMessages,
-          { role: 'assistant', content: data.content },
-          {
-            role: 'user',
-            content: [{
-              type: 'tool_result',
-              tool_use_id: toolUseBlock.id,
-              content: JSON.stringify(resultats),
-            }],
-          },
-        ]
-
-        data = await appelClaude(conversationMessages)
-      }
-    }
-
-    const reponse = (data.content as { type: string; text?: string }[])
-      .filter(b => b.type === 'text')
-      .map(b => b.text)
-      .join(' ')
-      .replace(/\s+/g, ' ')
-      .trim()
-
-    return NextResponse.json({ success: true, reponse })
-
+    return NextResponse.json({
+      success: true,
+      reponse: resultat.texte,
+      sources: resultat.sources,
+      suggestionsHtml: resultat.suggestionsHtml,
+    })
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Erreur inconnue'
-    return NextResponse.json({ error: message }, { status: 500 })
+    console.error('[chat-ia] Erreur:', err instanceof Error ? err.message : err)
+    return NextResponse.json(
+      { success: false, error: 'Service temporairement indisponible', reponse: messageIndisponible(langue) },
+      { status: 503 }
+    )
   }
 }
