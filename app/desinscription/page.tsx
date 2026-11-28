@@ -13,17 +13,16 @@ export default function Desinscription() {
     if (!email) return
     setLoading(true)
 
+    // SEC lot 3 — désinscription par fonction serveur (supprime seulement cet
+    // e-mail ; la suppression directe de la table n'est plus ouverte à tous)
     const { data, error } = await supabase
-      .from('abonnements')
-      .delete()
-      .eq('email', email.trim().toLowerCase())
-      .select()
+      .rpc('desinscrire_newsletter', { p_email: email.trim().toLowerCase() })
 
     setLoading(false)
 
     if (error) {
       setStatut('erreur')
-    } else if (!data || data.length === 0) {
+    } else if (typeof data !== 'number' || data === 0) {
       setStatut('introuvable')
     } else {
       setStatut('succes')
