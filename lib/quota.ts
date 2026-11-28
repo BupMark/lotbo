@@ -12,7 +12,7 @@
 import { createHash } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 
-export type ServiceQuota = 'scan' | 'chat' | 'places' | 'unsplash'
+export type ServiceQuota = 'scan' | 'chat' | 'places' | 'unsplash' | 'points' | 'email'
 
 // Limites par jour. Modifiables ici (une seule source).
 export const LIMITES_QUOTA: Record<ServiceQuota, { anonyme: number; connecte: number }> = {
@@ -20,6 +20,8 @@ export const LIMITES_QUOTA: Record<ServiceQuota, { anonyme: number; connecte: nu
   chat:     { anonyme: 30,  connecte: 100 },  // Assistant IA LOTBO
   places:   { anonyme: 400, connecte: 400 },  // Google Places (au-delà : repli OSM)
   unsplash: { anonyme: 200, connecte: 200 },  // images de secours
+  points:   { anonyme: 0,   connecte: 60 },   // actions qui rapportent des points
+  email:    { anonyme: 0,   connecte: 5 },    // e-mails de badge vers soi-même
 }
 
 export interface ResultatQuota {

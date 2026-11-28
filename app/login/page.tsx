@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase'
 import { useRouter } from 'next/navigation'
 import { track } from '../../lib/amplitude'
 import { celebrerPremiereFois } from '../../lib/celebrerAction'
+import { cheminInterne } from '../../lib/redirection'
 
 const CGU_VERSION = 'v2-23juin2026'
 
@@ -38,7 +39,7 @@ export default function Login() {
 
   const getRedirect = () => {
     const params = new URLSearchParams(window.location.search)
-    return params.get('redirect') || '/'
+    return cheminInterne(params.get('redirect'))
   }
 
   // Formulaire valide si les deux cases obligatoires sont cochées
@@ -76,7 +77,7 @@ export default function Login() {
             .select('role')
             .eq('id', data.session.user.id)
             .single()
-          const role = prof?.role ?? data.session.user?.user_metadata?.role
+          const role = prof?.role ?? null
           const destination = getRedirect()
           if (destination !== '/') window.location.href = destination
           else if (role === 'admin' || role === 'admin_enqueteur') window.location.href = '/admin'
@@ -283,15 +284,18 @@ export default function Login() {
             await supabase.from('profiles')
               .update({ parrain_id: parrain.id })
               .eq('id', data.user.id)
-            await fetch('/api/points', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                user_id: parrain.id,
-                action: 'referral',
-                meta: { filleul_id: data.user.id },
-              }),
-            })
+            // SEC E1 — le serveur lit le parrain en base ; on envoie la session du filleul
+            const { data: { session: sessionFilleul } } = await supabase.auth.getSession()
+            if (sessionFilleul) {
+              await fetch('/api/points', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${sessionFilleul.access_token}`,
+                },
+                body: JSON.stringify({ action: 'referral' }),
+              })
+            }
             localStorage.removeItem('lotbo_ref_code')
           }
         }

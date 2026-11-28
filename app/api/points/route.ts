@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { calculerNiveau } from '../../../lib/points'
+import { consommerQuota } from '../../../lib/quota'
 
 // ── Table des points par action ───────────────────────────────────────────────
 const POINTS: Record<string, number> = {
@@ -22,6 +23,18 @@ const POINTS: Record<string, number> = {
   'evenement_signale':  -5,
   'evenement_rejete':  -10,
 }
+
+// SEC E1 — actions qu'un membre peut déclencher pour LUI-MÊME depuis le
+// navigateur. Toutes les autres (points « reçus », pénalités) sont réservées
+// aux appels serveur (secret interne).
+const ACTIONS_CLIENT = new Set([
+  'commenter', 'repondre', 'partager', 'liker', 'favoris', 'serai_la',
+  'evenement_approuve', 'referral',
+])
+// Actions comptées une seule fois par (membre, action, événement)
+const ACTIONS_UNIQUES_PAR_EVENEMENT = new Set([
+  'commenter', 'repondre', 'partager', 'liker', 'favoris', 'serai_la', 'evenement_approuve',
+])
 
 const NIVEAU_LABELS: Record<string, { emoji: string; label: string }> = {
   'decouvreur':       { emoji: '🌱', label: 'Découvreur' },
@@ -62,13 +75,12 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { user_id, action, evenement_id, type_role } = await request.json()
-
-    // Si appel frontend, utiliser l'userId du token
-    const userId = user_id || acces.userId
-    if (!userId || !action) {
-      return NextResponse.json({ error: 'Données manquantes' }, { status: 400 })
-    }
+    const corps: unknown = await request.json()
+    const objet = (typeof corps === 'object' && corps !== null ? corps : {}) as Record<string, unknown>
+    const action       = typeof objet.action === 'string' ? objet.action : ''
+    const evenement_id = typeof objet.evenement_id === 'string' ? objet.evenement_id : null
+    const type_role    = objet.type_role === 'organisateur' ? 'organisateur' : 'utilisateur'
+    const appelClient  = acces.userId !== undefined
 
     const pts = POINTS[action]
     if (pts === undefined) {
@@ -80,12 +92,73 @@ export async function POST(request: Request) {
       process.env.SUPABASE_SERVICE_ROLE_KEY!
     )
 
+    // SEC E1 — un membre ne crédite que lui-même (user_id du corps ignoré),
+    // seulement pour ses propres actions, une fois par événement.
+    let userId: string | null = null
+    let description = `Action : ${action}`
+    if (appelClient) {
+      if (!ACTIONS_CLIENT.has(action)) {
+        return NextResponse.json({ error: 'Action réservée au serveur' }, { status: 403 })
+      }
+      const quota = await consommerQuota(request, 'points', acces.userId ?? null)
+      if (!quota.autorise) {
+        return NextResponse.json({ error: 'Limite quotidienne atteinte' }, { status: 429 })
+      }
+
+      if (action === 'referral') {
+        // Le parrain est lu en base (parrain_id du filleul connecté), une seule fois
+        const { data: filleul } = await supabase
+          .from('profiles').select('parrain_id').eq('id', acces.userId!).single()
+        const parrainId = (filleul as { parrain_id: string | null } | null)?.parrain_id ?? null
+        if (!parrainId || parrainId === acces.userId) {
+          return NextResponse.json({ error: 'Aucun parrain' }, { status: 400 })
+        }
+        description = `referral:${acces.userId}`
+        const { count } = await supabase.from('transactions_points')
+          .select('*', { count: 'exact', head: true })
+          .eq('user_id', parrainId).eq('type', 'referral').eq('description', description)
+        if ((count ?? 0) > 0) {
+          return NextResponse.json({ success: true, deja_attribue: true })
+        }
+        userId = parrainId
+      } else {
+        userId = acces.userId ?? null
+        if (!evenement_id) {
+          return NextResponse.json({ error: 'evenement_id requis' }, { status: 400 })
+        }
+        const { data: ev } = await supabase
+          .from('evenements').select('id, statut, user_id').eq('id', evenement_id).single()
+        const evenement = ev as { id: string; statut: string; user_id: string | null } | null
+        if (!evenement || evenement.statut !== 'approuve') {
+          return NextResponse.json({ error: 'Événement introuvable' }, { status: 404 })
+        }
+        if (action === 'evenement_approuve' && evenement.user_id !== userId) {
+          return NextResponse.json({ error: 'Non autorisé' }, { status: 403 })
+        }
+        if (ACTIONS_UNIQUES_PAR_EVENEMENT.has(action)) {
+          const { count } = await supabase.from('transactions_points')
+            .select('id', { count: 'exact', head: true })
+            .eq('user_id', userId!).eq('type', action).eq('evenement_id', evenement_id)
+          if ((count ?? 0) > 0) {
+            return NextResponse.json({ success: true, deja_attribue: true })
+          }
+        }
+      }
+    } else {
+      // Appel serveur (secret interne) : user_id explicite obligatoire
+      userId = typeof objet.user_id === 'string' ? objet.user_id : null
+    }
+
+    if (!userId || !action) {
+      return NextResponse.json({ error: 'Données manquantes' }, { status: 400 })
+    }
+
     // 1. Enregistrer la transaction
     await supabase.from('transactions_points').insert([{
       user_id: userId,
       points: pts,
       type: action,
-      description: `Action : ${action}`,
+      description,
       evenement_id: evenement_id || null,
     }])
 
@@ -120,7 +193,7 @@ export async function POST(request: Request) {
     update.niveau = nouveauNiveau
 
     // 5b. Promotion automatique membre → contributeur à la première action
-    const roleActuel = (profile as any)?.role ?? 'membre'
+    const roleActuel = (profile as { role?: string | null } | null)?.role ?? 'membre'
     if (roleActuel === 'membre' || roleActuel === 'visiteur') {
       update.role = 'contributeur'
     }
@@ -159,7 +232,8 @@ export async function GET(request: Request) {
   }
 
   const { searchParams } = new URL(request.url)
-  const user_id = searchParams.get('user_id')
+  // Un membre ne lit que ses propres transactions
+  const user_id = acces.userId ?? searchParams.get('user_id')
 
   if (!user_id) {
     return NextResponse.json({ error: 'user_id manquant' }, { status: 400 })
