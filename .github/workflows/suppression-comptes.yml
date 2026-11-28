@@ -11,7 +11,8 @@ jobs:
     steps:
       - name: Déclencher la suppression effective des comptes en attente
         run: |
-          curl -s -X POST \
+          set -o pipefail
+          curl -f -s -X POST \
             "${{ secrets.NEXT_PUBLIC_APP_URL }}/api/cron/supprimer-comptes" \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
             -H "Content-Type: application/json"

@@ -11,7 +11,8 @@ jobs:
     steps:
       - name: Import Eventbrite — Mexico City
         run: |
-          curl -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=mexico-city" \
+          set -o pipefail
+          curl -f -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=mexico-city" \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
             | head -c 500
 
@@ -20,7 +21,8 @@ jobs:
 
       - name: Import Eventbrite — Guadalajara
         run: |
-          curl -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=guadalajara" \
+          set -o pipefail
+          curl -f -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=guadalajara" \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
             | head -c 500
 
@@ -29,7 +31,8 @@ jobs:
 
       - name: Import Eventbrite — Buenos Aires
         run: |
-          curl -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=buenos-aires" \
+          set -o pipefail
+          curl -f -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=buenos-aires" \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
             | head -c 500
 
@@ -38,7 +41,8 @@ jobs:
 
       - name: Import Eventbrite — Bogotá
         run: |
-          curl -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=bogota" \
+          set -o pipefail
+          curl -f -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=bogota" \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
             | head -c 500
 
@@ -46,90 +50,103 @@ jobs:
         run: sleep 10
       - name: Import Eventbrite — Toronto
         run: |
-          curl -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=toronto" \
+          set -o pipefail
+          curl -f -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=toronto" \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
             | head -c 500
       - name: Pause entre zones
         run: sleep 10
       - name: Import Eventbrite — Vancouver
         run: |
-          curl -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=vancouver" \
+          set -o pipefail
+          curl -f -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=vancouver" \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
             | head -c 500
       - name: Pause entre zones
         run: sleep 10
       - name: Import Eventbrite — Lima
         run: |
-          curl -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=lima" \
+          set -o pipefail
+          curl -f -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=lima" \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
             | head -c 500
       - name: Pause entre zones
         run: sleep 10
       - name: Import Eventbrite — Santiago
         run: |
-          curl -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=santiago" \
+          set -o pipefail
+          curl -f -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=santiago" \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
             | head -c 500
       - name: Pause entre zones
         run: sleep 10
       - name: Import Eventbrite — São Paulo
         run: |
-          curl -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=sao-paulo" \
+          set -o pipefail
+          curl -f -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=sao-paulo" \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
             | head -c 500
       - name: Pause entre zones
         run: sleep 10
       - name: Import Eventbrite — Rio de Janeiro
         run: |
-          curl -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=rio-de-janeiro" \
+          set -o pipefail
+          curl -f -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=rio-de-janeiro" \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
             | head -c 500
       - name: Pause entre zones
         run: sleep 10
       - name: Import Eventbrite — Medellín
         run: |
-          curl -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=medellin" \
+          set -o pipefail
+          curl -f -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=medellin" \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
             | head -c 500
       - name: Pause entre zones
         run: sleep 10
       - name: Import Eventbrite — Montevideo
         run: |
-          curl -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=montevideo" \
+          set -o pipefail
+          curl -f -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=montevideo" \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
             | head -c 500
       - name: Pause entre zones
         run: sleep 10
       - name: Import Eventbrite — Montréal
         run: |
-          curl -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=montreal" \
+          set -o pipefail
+          curl -f -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=montreal" \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
             | head -c 500
       - name: Pause entre zones
         run: sleep 10
       - name: Import Eventbrite — Québec
         run: |
-          curl -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=quebec-city" \
+          set -o pipefail
+          curl -f -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=quebec-city" \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
             | head -c 500
       - name: Pause entre zones
         run: sleep 10
       - name: Import Eventbrite — Miami
         run: |
-          curl -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=miami" \
+          set -o pipefail
+          curl -f -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=miami" \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
             | head -c 500
       - name: Pause entre zones
         run: sleep 10
       - name: Import Eventbrite — New York
         run: |
-          curl -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=new-york" \
+          set -o pipefail
+          curl -f -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=new-york" \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
             | head -c 500
       - name: Pause entre zones
         run: sleep 10
       - name: Import Eventbrite — Boston
         run: |
-          curl -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=boston" \
+          set -o pipefail
+          curl -f -s "https://app.lotbo.app/api/import-eventbrite-latam?zone=boston" \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
             | head -c 500

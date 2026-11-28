@@ -11,6 +11,7 @@ jobs:
     steps:
       - name: Import Nuits d'Afrique — Montréal
         run: |
-          curl -s "https://app.lotbo.app/api/import-nuits-afrique" \
+          set -o pipefail
+          curl -f -s "https://app.lotbo.app/api/import-nuits-afrique" \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
             | head -c 500

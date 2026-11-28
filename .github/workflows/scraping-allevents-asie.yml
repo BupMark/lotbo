@@ -9,41 +9,47 @@ jobs:
     steps:
       - name: Import AllEvents — Mumbai
         run: |
-          curl -s "https://app.lotbo.app/api/import-allevents-asie?zone=mumbai" \
+          set -o pipefail
+          curl -f -s "https://app.lotbo.app/api/import-allevents-asie?zone=mumbai" \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
             | head -c 500
       - name: Pause entre zones
         run: sleep 10
       - name: Import AllEvents — New Delhi
         run: |
-          curl -s "https://app.lotbo.app/api/import-allevents-asie?zone=new-delhi" \
+          set -o pipefail
+          curl -f -s "https://app.lotbo.app/api/import-allevents-asie?zone=new-delhi" \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
             | head -c 500
       - name: Pause entre zones
         run: sleep 10
       - name: Import AllEvents — Bangalore
         run: |
-          curl -s "https://app.lotbo.app/api/import-allevents-asie?zone=bangalore" \
+          set -o pipefail
+          curl -f -s "https://app.lotbo.app/api/import-allevents-asie?zone=bangalore" \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
             | head -c 500
       - name: Pause entre zones
         run: sleep 10
       - name: Import AllEvents — Goa
         run: |
-          curl -s "https://app.lotbo.app/api/import-allevents-asie?zone=goa" \
+          set -o pipefail
+          curl -f -s "https://app.lotbo.app/api/import-allevents-asie?zone=goa" \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
             | head -c 500
       - name: Pause entre zones
         run: sleep 10
       - name: Import AllEvents — Colombo
         run: |
-          curl -s "https://app.lotbo.app/api/import-allevents-asie?zone=colombo" \
+          set -o pipefail
+          curl -f -s "https://app.lotbo.app/api/import-allevents-asie?zone=colombo" \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
             | head -c 500
       - name: Pause entre zones
         run: sleep 10
       - name: Import AllEvents — Kathmandu
         run: |
-          curl -s "https://app.lotbo.app/api/import-allevents-asie?zone=kathmandu" \
+          set -o pipefail
+          curl -f -s "https://app.lotbo.app/api/import-allevents-asie?zone=kathmandu" \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
             | head -c 500

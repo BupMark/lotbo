@@ -9,6 +9,7 @@ jobs:
     steps:
       - name: Envoyer emails anniversaire
         run: |
-          curl -X POST https://app.lotbo.app/api/cron/anniversaires \
+          set -o pipefail
+          curl -f -X POST https://app.lotbo.app/api/cron/anniversaires \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
             -H "Content-Type: application/json"

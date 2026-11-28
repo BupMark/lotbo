@@ -1,7 +1,7 @@
 name: Scrape Leagues Cup 2026
 on:
-  schedule:
-    - cron: '15 2 * * *'
+  # CRON arrêté le 28 nov. 2026 : Leagues Cup 2026 terminée (arrêt prévu après le 6 sept.).
+  # Relance manuelle possible (Actions → Run workflow).
   workflow_dispatch:
 jobs:
   scrape:

@@ -1,8 +1,8 @@
 name: Import JDS Paris (Wikimania)
 
 on:
-  schedule:
-    - cron: '0 4 * * *'
+  # CRON arrêté le 28 nov. 2026 : fenêtre Wikimania Paris expirée.
+  # Relance manuelle possible (Actions → Run workflow).
   workflow_dispatch:
 
 jobs:

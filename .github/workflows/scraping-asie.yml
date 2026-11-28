@@ -11,6 +11,7 @@ jobs:
     steps:
       - name: Import Peatix (Asie — 18 villes)
         run: |
-          curl -s "https://app.lotbo.app/api/scrape-peatix" \
+          set -o pipefail
+          curl -f -s "https://app.lotbo.app/api/scrape-peatix" \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
             | head -c 500

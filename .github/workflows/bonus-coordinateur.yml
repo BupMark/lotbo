@@ -11,6 +11,7 @@ jobs:
     steps:
       - name: Calculer et attribuer bonus coordinateur
         run: |
-          curl -X POST https://app.lotbo.app/api/cron/bonus-coordinateur \
+          set -o pipefail
+          curl -f -X POST https://app.lotbo.app/api/cron/bonus-coordinateur \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
             -H "Content-Type: application/json"
