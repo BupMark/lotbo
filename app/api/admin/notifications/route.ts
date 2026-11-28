@@ -31,6 +31,16 @@ export async function POST(request: Request) {
     }
 
     const admin = makeAdminClient()
+
+    // SEC lot 4 — préférence lue ici (le navigateur ne lit plus les
+    // préférences de notification des autres membres)
+    if (type === 'scan_publie') {
+      const { data: pref } = await admin.from('profiles').select('notif_scan_publie').eq('id', user_id).single()
+      if (((pref as { notif_scan_publie: boolean | null } | null)?.notif_scan_publie ?? true) === false) {
+        return NextResponse.json({ success: true, ignore: 'preference' })
+      }
+    }
+
     const { error } = await admin.from('notifications').insert([{
       user_id, type, titre, message,
       lien: lien ?? null,

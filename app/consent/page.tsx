@@ -50,10 +50,10 @@ export default function ConsentPage() {
       }
 
       // Récupérer le profil pour vérifier si déjà consenti
+      // SEC lot 4 — données privées lues via mon_profil() (sa propre ligne uniquement)
       const { data: profile } = await supabase
-        .from('profiles')
+        .rpc('mon_profil')
         .select('onboarding_complete, consent_cgu, auth_provider, nom')
-        .eq('id', session.user.id)
         .single()
 
       if (profile?.onboarding_complete && profile?.consent_cgu) {

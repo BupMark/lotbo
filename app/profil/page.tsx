@@ -125,10 +125,10 @@ function ProfilInner() {
       if (!data.session) { router.push('/login'); return }
       setUser(data.session.user)
 
+      // SEC lot 4 — données privées lues via mon_profil() (sa propre ligne uniquement)
       const { data: prof } = await supabase
-        .from('profiles')
+        .rpc('mon_profil')
         .select('role, charte_acceptee, points_total, points_utilisateur, points_organisateur, niveau, nom, photo_url, date_naissance, anniversaire_public, genre, anniversaire_visibilite, langue_preference, referral_code, parrain_id, consent_analytics, consent_newsletter, consent_alertes, consent_push, suppression_demandee_at, notif_nouveaux_evenements, notif_commentaires, notif_corrections, notif_organisation, notif_scan_publie, notif_evenement_modifie')
-        .eq('id', data.session.user.id)
         .single()
       // roles_actifs optionnel — requiert migration DB
       const { data: raRow, error: raErr } = await supabase

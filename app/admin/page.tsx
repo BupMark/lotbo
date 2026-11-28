@@ -956,20 +956,17 @@ export default function Admin() {
 
         // notif_scan_publie — notification dédiée si l'événement vient d'un scan IA
         if (ev.source === 'scan_publie') {
-          supabase.from('profiles').select('notif_scan_publie').eq('id', ev.user_id).single().then(({ data: p }) => {
-            if (p?.notif_scan_publie ?? true) {
-              fetch('/api/admin/notifications', {
-                method: 'POST', headers: hiAuth(),
-                body: JSON.stringify({
-                  user_id: ev.user_id,
-                  type: 'scan_publie',
-                  titre: '📸 Ton scan a été publié !',
-                  message: `"${ev.titre}" est maintenant en ligne, généré depuis ton scan.`,
-                  lien: `/evenement/${ev.id}`,
-                }),
-              }).catch(() => {})
-            }
-          })
+          // La préférence notif_scan_publie est vérifiée côté serveur
+          fetch('/api/admin/notifications', {
+            method: 'POST', headers: hiAuth(),
+            body: JSON.stringify({
+              user_id: ev.user_id,
+              type: 'scan_publie',
+              titre: '📸 Ton scan a été publié !',
+              message: `"${ev.titre}" est maintenant en ligne, généré depuis ton scan.`,
+              lien: `/evenement/${ev.id}`,
+            }),
+          }).catch(() => {})
         }
 
         // Détection badge débloqué — recalcul sur les mêmes bases que /profil (comptage d'événements, pas points)
