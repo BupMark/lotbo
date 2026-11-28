@@ -273,49 +273,14 @@ function CommentaireForm({
             else toastAmbiantLoyita('commentaire_repete')
           })
       }
+      // SEC E3 — le serveur vérifie le commentaire et décide qui notifier
       const { data: { session } } = await supabase.auth.getSession()
-      const notifierUtilisateur = (payload: { user_id: string; type: string; titre: string; message: string; lien?: string | null }) => {
+      if (session) {
         fetch('/api/notifier-utilisateur', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token}` },
-          body: JSON.stringify(payload),
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+          body: JSON.stringify({ fait: 'commentaire', commentaire_id: (data as Commentaire).id }),
         }).catch(() => {})
-      }
-
-      if (parentId && parentAuthorUserId && parentAuthorUserId !== userProfile.id) {
-        const extrait = contenu.trim().slice(0, 80) + (contenu.trim().length > 80 ? '…' : '')
-        notifierUtilisateur({
-          user_id: parentAuthorUserId,
-          type: 'nouveau_commentaire',
-          titre: `${userProfile.nom} a répondu à votre commentaire`,
-          message: extrait,
-          lien: `/evenement/${evenementId}`,
-        })
-      }
-      if (!parentId && userProfile.id !== ADMIN_UUID) {
-        const extrait = contenu.trim().slice(0, 80) + (contenu.trim().length > 80 ? '…' : '')
-        const titreEv = evenementTitre ? ` sur "${evenementTitre}"` : ''
-        notifierUtilisateur({
-          user_id: ADMIN_UUID,
-          type: 'nouveau_commentaire',
-          titre: `Nouveau commentaire${titreEv}`,
-          message: `${userProfile.nom} : ${extrait}`,
-          lien: `/evenement/${evenementId}`,
-        })
-      }
-      if (!parentId && evenementUserId && evenementUserId !== userProfile.id) {
-        supabase.from('profiles').select('notif_commentaires').eq('id', evenementUserId).single().then(({ data: authorProfile }) => {
-          if (authorProfile?.notif_commentaires ?? true) {
-            const extrait = contenu.trim().slice(0, 80) + (contenu.trim().length > 80 ? '…' : '')
-            notifierUtilisateur({
-              user_id: evenementUserId,
-              type: 'nouveau_commentaire',
-              titre: 'Nouveau commentaire sur votre événement',
-              message: `${userProfile.nom} : ${extrait}`,
-              lien: `/evenement/${evenementId}`,
-            })
-          }
-        })
       }
       setContenu('')
       setEnvoye(true)

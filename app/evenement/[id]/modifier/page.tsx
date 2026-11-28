@@ -282,19 +282,13 @@ export default function ModifierEvenement() {
       if (error) throw error
 
       if (userId !== ev.user_id) {
-        const { data: ownerProfile } = await supabase.from('profiles').select('notif_evenement_modifie').eq('id', ev.user_id).single()
-        if (ownerProfile?.notif_evenement_modifie ?? true) {
-          const { data: { session } } = await supabase.auth.getSession()
+        // SEC E3 — le serveur vérifie le droit d'édition et la préférence du propriétaire
+        const { data: { session } } = await supabase.auth.getSession()
+        if (session) {
           await fetch('/api/notifier-utilisateur', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token}` },
-            body: JSON.stringify({
-              user_id: ev.user_id,
-              type: 'evenement_modifie',
-              titre: 'Votre événement a été modifié',
-              message: `"${ev.titre}" a été mis à jour par un membre de votre organisation.`,
-              lien: `/evenement/${ev.id}`,
-            }),
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+            body: JSON.stringify({ fait: 'evenement_modifie', evenement_id: ev.id }),
           }).catch(() => {})
         }
       }
