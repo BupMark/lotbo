@@ -1,5 +1,14 @@
 import { NextResponse } from 'next/server'
 import { verifierUtilisateurConnecte } from '../../../lib/adminAuth'
+import { consommerQuota } from '../../../lib/quota'
+
+// SEC E2 — tout texte venant du navigateur est échappé et raccourci
+function echapper(valeur: unknown, max = 80): string {
+  const texte = typeof valeur === 'string' ? valeur : typeof valeur === 'number' ? String(valeur) : ''
+  return texte.slice(0, max)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+}
 
 export async function POST(request: Request) {
   const acces = await verifierUtilisateurConnecte(request)
@@ -8,14 +17,27 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { email, nom, badge_emoji, badge_label, badge_desc, nb_contributions, role } = await request.json()
+    const corps = await request.json() as Record<string, unknown>
 
-    if (!email || !badge_label) {
+    // SEC E2 — destinataire = e-mail du compte connecté (jamais celui du corps)
+    const email = acces.email
+    if (!email || !corps.badge_label) {
       return NextResponse.json({ error: 'Données manquantes' }, { status: 400 })
     }
+    const quota = await consommerQuota(request, 'email', acces.userId ?? null)
+    if (!quota.autorise) {
+      return NextResponse.json({ error: 'Limite quotidienne atteinte' }, { status: 429 })
+    }
+
+    const badge_emoji  = echapper(corps.badge_emoji, 8)
+    const badge_label  = echapper(corps.badge_label, 60)
+    const badge_desc   = echapper(corps.badge_desc, 120)
+    const nbBrut       = Number(corps.nb_contributions)
+    const nb_contributions = Number.isFinite(nbBrut) ? Math.max(0, Math.min(100000, Math.floor(nbBrut))) : 0
+    const role         = corps.role === 'contributeur' ? 'contributeur' : 'organisateur'
 
     const isContrib   = role === 'contributeur'
-    const nomAffiche  = nom || email.split('@')[0]
+    const nomAffiche  = echapper(corps.nom, 60) || echapper(email.split('@')[0], 60)
     const ordinal     = nb_contributions === 1 ? '1ère' : `${nb_contributions}e`
     const actionLabel = isContrib ? `${ordinal} contribution` : `${ordinal} événement soumis`
 

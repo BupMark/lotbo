@@ -16,7 +16,9 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { user_id, badge_emoji, badge_label, badge_desc } = await request.json()
+    const { badge_emoji, badge_label, badge_desc } = await request.json()
+    // SEC E2 — on ne pousse une notification qu'à soi-même
+    const user_id = acces.userId
 
     if (!user_id || !badge_label) {
       return NextResponse.json({ error: 'Données manquantes' }, { status: 400 })

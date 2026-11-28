@@ -1313,7 +1313,6 @@ function AjouterEvenement() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token}` },
         body: JSON.stringify({
-          email: session?.user?.email,
           nom: session?.user?.user_metadata?.nom || null,
           badge_emoji: nouveauBadge.emoji,
           badge_label: nouveauBadge.label,

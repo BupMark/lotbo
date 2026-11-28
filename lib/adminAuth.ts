@@ -58,6 +58,7 @@ export async function verifierAdminOuEnqueteur(request: Request): Promise<Verifi
 export interface AccesUtilisateur {
   ok: boolean
   userId?: string
+  email?: string
 }
 
 export async function verifierUtilisateurConnecte(request: Request): Promise<AccesUtilisateur> {
@@ -69,5 +70,5 @@ export async function verifierUtilisateurConnecte(request: Request): Promise<Acc
   const { data: { user }, error } = await admin.auth.getUser(token)
   if (error || !user) return { ok: false }
 
-  return { ok: true, userId: user.id }
+  return { ok: true, userId: user.id, email: user.email ?? undefined }
 }
