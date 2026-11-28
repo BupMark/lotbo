@@ -2178,9 +2178,7 @@ export default function Admin() {
               <h3 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 16 }}>⚡ Relancer un scraper</h3>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                 {[
-                  { label: 'PredictHQ',      route: '/api/scrape-predicthq'      },
                   { label: 'Ticketmaster',    route: '/api/scrape-ticketmaster'   },
-                  { label: 'World Cup',       route: '/api/scrape-worldcup'       },
                   { label: 'Ligue Haïtienne', route: '/api/scrape-liguehaitienne' },
                   { label: 'Eventbrite',          route: '/api/scrape-eventbrite'           },
                 ].map(s => (
@@ -2192,7 +2190,13 @@ export default function Admin() {
                       try {
                         const res  = await fetch(s.route, { headers: hiAuth() })
                         const data = await res.json()
-                        alert(`✅ ${s.label} : ${data.imported || 0} importés · ${data.skipped || 0} ignorés`)
+                        // M6 — afficher les erreurs au lieu d'un faux succès
+                        const nbErreurs = Array.isArray(data.errors) ? data.errors.length : (Number(data.errors) || 0)
+                        if (!res.ok) {
+                          alert(`❌ ${s.label} : ${data.error || `erreur ${res.status}`}`)
+                        } else {
+                          alert(`${nbErreurs > 0 ? '⚠️' : '✅'} ${s.label} : ${data.imported || 0} importés · ${data.skipped || 0} ignorés${nbErreurs > 0 ? ` · ${nbErreurs} erreurs` : ''}`)
+                        }
                         chargerDonnees()
                       } catch {
                         alert(`❌ Erreur lors du scraping ${s.label}`)
