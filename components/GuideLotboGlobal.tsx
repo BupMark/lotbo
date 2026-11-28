@@ -17,9 +17,23 @@ interface DonneesWikivoyage {
   lien: string | null
 }
 
+interface SourceWeb {
+  titre: string
+  uri: string
+}
+
 interface MessageChat {
   role: 'user' | 'assistant'
   content: string
+  sources?: SourceWeb[]
+  suggestionsHtml?: string | null
+}
+
+interface ReponseApiChat {
+  success?: boolean
+  reponse?: string
+  sources?: SourceWeb[]
+  suggestionsHtml?: string | null
 }
 
 const MAPPING_ACTION_CLE: Record<ActionCelebrable, string> = {
@@ -193,13 +207,22 @@ export default function GuideLotboGlobal() {
       const res = await fetch('/api/loyita-chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: nouveauxMessages, langue }),
+        body: JSON.stringify({
+          messages: nouveauxMessages.map(m => ({ role: m.role, content: m.content })),
+          langue,
+        }),
       })
-      const data = await res.json()
-      if (data.success) {
-        setMessages(prev => [...prev, { role: 'assistant', content: data.reponse }])
+      const data = (await res.json()) as ReponseApiChat
+      if (data.success && data.reponse) {
+        const reponse = data.reponse
+        setMessages(prev => [...prev, {
+          role: 'assistant',
+          content: reponse,
+          sources: Array.isArray(data.sources) ? data.sources : undefined,
+          suggestionsHtml: data.suggestionsHtml ?? null,
+        }])
       } else {
-        setMessages(prev => [...prev, { role: 'assistant', content: '...' }])
+        setMessages(prev => [...prev, { role: 'assistant', content: data.reponse || '...' }])
       }
     } catch {
       setMessages(prev => [...prev, { role: 'assistant', content: '...' }])
@@ -356,7 +379,25 @@ export default function GuideLotboGlobal() {
                   background: m.role === 'user' ? '#C8431A' : '#F7F2E8',
                   color: m.role === 'user' ? 'white' : '#1A1410',
                 }}>
-                  {m.content}
+                  <div style={{ whiteSpace: 'pre-wrap' }}>{m.content}</div>
+                  {m.role === 'assistant' && m.sources && m.sources.length > 0 && (
+                    <div style={{ marginTop: 8, fontSize: 11, color: '#8C5A40' }}>
+                      {m.sources.map(s => (
+                        <a key={s.uri} href={s.uri} target="_blank" rel="noopener noreferrer"
+                          style={{ display: 'block', color: '#8C5A40', textDecoration: 'underline', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {s.titre}
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                  {m.role === 'assistant' && m.suggestionsHtml && (
+                    <iframe
+                      title="Google Search Suggestions"
+                      sandbox=""
+                      srcDoc={m.suggestionsHtml}
+                      style={{ width: '100%', height: 56, border: 'none', marginTop: 8, background: 'transparent' }}
+                    />
+                  )}
                 </div>
               </div>
             ))}

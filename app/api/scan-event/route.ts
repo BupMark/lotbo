@@ -1,38 +1,16 @@
 import { NextResponse } from 'next/server'
+import { IaIndisponibleError, scannerAffiche } from '../../../lib/ia'
 
-export async function POST(request: Request) {
-  try {
-    const { imageBase64, mimeType } = await request.json()
+export const maxDuration = 60
 
-    if (!imageBase64 || !mimeType) {
-      return NextResponse.json({ error: 'Image manquante' }, { status: 400 })
-    }
+const TYPES_MIME_ACCEPTES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif']
+// ~12 Mo d'image en base64
+const TAILLE_MAX_BASE64 = 16_000_000
 
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': process.env.ANTHROPIC_API_KEY!,
-        'anthropic-version': '2023-06-01',
-      },
-      body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
-        max_tokens: 2000,
-        messages: [
-          {
-            role: 'user',
-            content: [
-              {
-                type: 'image',
-                source: {
-                  type: 'base64',
-                  media_type: mimeType,
-                  data: imageBase64,
-                },
-              },
-              {
-                type: 'text',
-                text: `Tu es un assistant qui extrait les informations d'événements depuis des affiches, flyers ou calendriers.
+type Evenement = Record<string, unknown>
+
+function construirePrompt(aujourdhui: string): string {
+  return `Tu es un assistant qui extrait les informations d'événements depuis des affiches, flyers ou calendriers.
 
 RÈGLE RGPD OBLIGATOIRE — Protection des données personnelles :
 Après extraction du texte de l'image, analyse le contenu extrait et :
@@ -98,7 +76,7 @@ Retourne UNIQUEMENT ce JSON :
 }
 
 Instructions :
-- Nous sommes aujourd'hui le ${new Date().toISOString().slice(0, 10)}.
+- Nous sommes aujourd'hui le ${aujourdhui}.
 - Pour les dates, utilise le format YYYY-MM-DD.
 - Si l'année n'est pas explicitement visible sur l'affiche, déduis l'année la PLUS PROCHE dans le futur par rapport à aujourd'hui (jamais une date déjà passée), sauf si le contexte de l'affiche indique clairement une date passée (ex: compte-rendu d'un événement déjà tenu).
 - Si le jour de la semaine et la date du mois semblent incohérents entre eux, privilégie la date explicite du mois plutôt que le jour de la semaine.
@@ -108,68 +86,80 @@ Instructions :
 - Si plusieurs événements partagent le même lieu/organisateur, répète l'info dans chaque événement
 - Maximum 20 événements par document
 - alerte_rgpd: true si au moins une donnée a été masquée, false sinon
-- Réponds UNIQUEMENT avec le JSON — aucun texte autour`,
-              },
-            ],
-          },
-        ],
-      }),
-    })
+- Réponds UNIQUEMENT avec le JSON — aucun texte autour`
+}
 
-    if (!response.ok) {
-      const err = await response.json()
-      console.error('[scan-event] Anthropic error:', err)
-      return NextResponse.json({ error: 'Service temporairement indisponible' }, { status: 503 })
+// Corrige une année manquante sur l'affiche : une date passée est décalée à l'année suivante.
+function corrigerDatePassee(valeur: unknown, aujourdhui: string): unknown {
+  if (typeof valeur !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valeur)) return valeur
+  let d = valeur
+  let garde = 0
+  while (d < aujourdhui && garde < 5) {
+    const [annee, mois, jour] = d.split('-')
+    d = `${parseInt(annee, 10) + 1}-${mois}-${jour}`
+    garde++
+  }
+  return d
+}
+
+function estObjet(valeur: unknown): valeur is Record<string, unknown> {
+  return typeof valeur === 'object' && valeur !== null && !Array.isArray(valeur)
+}
+
+export async function POST(request: Request) {
+  try {
+    const corps: unknown = await request.json()
+    const objet = estObjet(corps) ? corps : {}
+    const imageBase64 = typeof objet.imageBase64 === 'string' ? objet.imageBase64 : ''
+    const mimeType = typeof objet.mimeType === 'string' ? objet.mimeType : ''
+
+    if (!imageBase64 || !mimeType) {
+      return NextResponse.json({ error: 'Image manquante' }, { status: 400 })
+    }
+    if (!TYPES_MIME_ACCEPTES.includes(mimeType) || imageBase64.length > TAILLE_MAX_BASE64) {
+      return NextResponse.json({ error: 'Image non supportée' }, { status: 400 })
     }
 
-    const data = await response.json()
-    const text = data.content?.[0]?.text || ''
+    const aujourdhui = new Date().toISOString().slice(0, 10)
+
+    let texte: string
+    try {
+      texte = await scannerAffiche({ imageBase64, mimeType, prompt: construirePrompt(aujourdhui) })
+    } catch (err: unknown) {
+      if (err instanceof IaIndisponibleError) {
+        console.error('[scan-event] IA indisponible:', err.message)
+        return NextResponse.json({ error: 'Service temporairement indisponible' }, { status: 503 })
+      }
+      throw err
+    }
 
     try {
-      const clean = text.replace(/```json|```/g, '').trim()
-      const parsed = JSON.parse(clean)
-      const events: Record<string, unknown>[] = Array.isArray(parsed.events) ? parsed.events : []
+      const propre = texte.replace(/```json|```/g, '').trim()
+      const parse: unknown = JSON.parse(propre)
+      const parsed = estObjet(parse) ? parse : {}
+      const events: Evenement[] = Array.isArray(parsed.events) ? parsed.events.filter(estObjet) : []
 
-      // Correction date passée — probable erreur d'extraction (année manquante sur l'affiche)
-      const aujourdhui = new Date().toISOString().slice(0, 10)
       for (const ev of events) {
-        const dateDebut = ev.date_debut
-        if (typeof dateDebut === 'string') {
-          let d = dateDebut
-          while (d < aujourdhui) {
-            const [annee, mois, jour] = d.split('-')
-            d = `${parseInt(annee, 10) + 1}-${mois}-${jour}`
-          }
-          ev.date_debut = d
-        }
-        const dateFin = ev.date_fin
-        if (typeof dateFin === 'string') {
-          let f = dateFin
-          while (f < aujourdhui) {
-            const [anneeFin, moisFin, jourFin] = f.split('-')
-            f = `${parseInt(anneeFin, 10) + 1}-${moisFin}-${jourFin}`
-          }
-          ev.date_fin = f
-        }
+        ev.date_debut = corrigerDatePassee(ev.date_debut, aujourdhui)
+        ev.date_fin = corrigerDatePassee(ev.date_fin, aujourdhui)
       }
 
-      const firstEvent = events[0] as Record<string, unknown> | undefined
+      const premier: Evenement | undefined = events[0]
       return NextResponse.json({
-        success:         true,
-        mode:            parsed.mode || 'single',
-        alerte_rgpd:     parsed.alerte_rgpd ?? false,
+        success: true,
+        mode: parsed.mode || 'single',
+        alerte_rgpd: parsed.alerte_rgpd ?? false,
         donnees_masquees: parsed.donnees_masquees ?? [],
-        data:            firstEvent || parsed,
+        data: premier || parsed,
         events,
-        occurrences_max: firstEvent && firstEvent.est_recurrent && !firstEvent.date_fin ? 5 : null,
+        occurrences_max: premier && premier.est_recurrent && !premier.date_fin ? 5 : null,
       })
     } catch {
-      console.error('[scan-event] JSON parse error:', text)
+      console.error('[scan-event] JSON parse error:', texte.slice(0, 500))
       return NextResponse.json({ success: true, mode: 'single', alerte_rgpd: false, donnees_masquees: [], data: {}, events: [], occurrences_max: null })
     }
-
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Erreur inconnue'
-    return NextResponse.json({ error: message }, { status: 500 })
+    console.error('[scan-event] Erreur:', err instanceof Error ? err.message : err)
+    return NextResponse.json({ error: 'Erreur lors de l\'analyse' }, { status: 500 })
   }
 }
