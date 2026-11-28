@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { IaIndisponibleError, scannerAffiche } from '../../../lib/ia'
+import { consommerQuota, lireUtilisateurOptionnel } from '../../../lib/quota'
 
 export const maxDuration = 60
 
@@ -107,6 +108,16 @@ function estObjet(valeur: unknown): valeur is Record<string, unknown> {
 }
 
 export async function POST(request: Request) {
+  // SEC C2 — Scan & Publie réservé aux membres connectés, avec quota journalier
+  const userId = await lireUtilisateurOptionnel(request)
+  if (!userId) {
+    return NextResponse.json({ error: 'Connexion requise', code: 'connexion' }, { status: 401 })
+  }
+  const quota = await consommerQuota(request, 'scan', userId)
+  if (!quota.autorise) {
+    return NextResponse.json({ error: 'Limite quotidienne atteinte', code: 'quota' }, { status: 429 })
+  }
+
   try {
     const corps: unknown = await request.json()
     const objet = estObjet(corps) ? corps : {}

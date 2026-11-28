@@ -309,6 +309,7 @@
       "scanAnalyse": "Ap analize...",
       "scanVerifier": "Verifye epi konplete enfòmasyon yo anvan ou pibliye",
       "scanErreurLecture": "Nou pa t kapab li afich la. Ou ka ranpli fòmilè a manyèlman.",
+      "scanLimite": "Ou rive nan limit eskanè pou jodi a (20). Ou ka ranpli fòmilè a manyèlman.",
       "scanErreurService": "Sèvis la pa disponib kounye a. Eseye ankò nan kèk segond."
     },
     "succes": {

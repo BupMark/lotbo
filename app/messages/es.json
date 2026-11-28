@@ -309,6 +309,7 @@
       "scanAnalyse": "Analizando...",
       "scanVerifier": "Verifica y completa la información antes de publicar",
       "scanErreurLecture": "No pudimos leer el cartel. Puedes rellenar el formulario manualmente.",
+      "scanLimite": "Has alcanzado el límite de escaneos de hoy (20). Puedes rellenar el formulario manualmente.",
       "scanErreurService": "Servicio temporalmente no disponible. Inténtalo de nuevo en un momento."
     },
     "succes": {

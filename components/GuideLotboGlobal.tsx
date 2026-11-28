@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 import { useLangue } from '../lib/useLangue'
 import { getTraductions } from '../lib/i18n'
+import { supabase } from '../lib/supabase'
 import type { ActionCelebrable, ActionAmbiante } from '../lib/celebrerAction'
 import { selectionnerContexte } from '../lib/contexteAnsanm'
 import { jouerBipLoyita } from '../lib/sonLoyita'
@@ -204,9 +205,14 @@ export default function GuideLotboGlobal() {
     setChatEnCours(true)
 
     try {
+      // SEC M1 — la session (si connecté) donne droit au quota membre
+      const { data: { session } } = await supabase.auth.getSession()
       const res = await fetch('/api/loyita-chat', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
         body: JSON.stringify({
           messages: nouveauxMessages.map(m => ({ role: m.role, content: m.content })),
           langue,

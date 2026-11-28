@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { consommerQuota } from '../../../lib/quota'
 
 const CATEGORIE_QUERIES: Record<string, string> = {
   'Concert / Spectacle':          'concert music live',
@@ -117,6 +118,12 @@ export async function GET(request: NextRequest) {
 
   // Priorité : thème (le plus précis) > catégorie > mot-clé libre (titre)
   const searchQuery = THEME_QUERIES[theme] || CATEGORIE_QUERIES[categorie] || q
+
+  // SEC M3 — quota journalier par IP (hachée) ; au-delà, l'app garde ses images de secours
+  const quota = await consommerQuota(request, 'unsplash', null)
+  if (!quota.autorise) {
+    return NextResponse.json({ error: 'Limite quotidienne atteinte', photos: [] }, { status: 429 })
+  }
 
   try {
     const res = await fetch(

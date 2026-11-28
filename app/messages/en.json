@@ -309,6 +309,7 @@
       "scanAnalyse": "Analyzing...",
       "scanVerifier": "Check and complete the information before publishing",
       "scanErreurLecture": "We couldn't read the poster. You can fill in the form manually.",
+      "scanLimite": "You've reached today's scan limit (20). You can fill in the form manually.",
       "scanErreurService": "Service temporarily unavailable. Please try again in a moment."
     },
     "succes": {

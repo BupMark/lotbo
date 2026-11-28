@@ -817,11 +817,21 @@ function AjouterEvenement() {
         const base64 = (reader.result as string).split(',')[1]
         const mimeType = file.type || 'image/jpeg'
         try {
+          // SEC C2 — la route exige la session du membre
+          const { data: { session: sessionScan } } = await supabase.auth.getSession()
           const res = await fetch('/api/scan-event', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+              'Content-Type': 'application/json',
+              ...(sessionScan ? { Authorization: `Bearer ${sessionScan.access_token}` } : {}),
+            },
             body: JSON.stringify({ imageBase64: base64, mimeType }),
           })
+          if (res.status === 429) {
+            setScanMessage({ type: 'erreur', texte: t.ajouter.image.scanLimite })
+            setScanLoading(false)
+            return
+          }
           if (!res.ok) throw new Error('service')
           const json = await res.json()
           if (json.alerte_rgpd) setAlerteRgpd(true)

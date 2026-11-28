@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { consommerQuota } from '../../../lib/quota'
 
 export async function GET(request: NextRequest) {
   const q   = request.nextUrl.searchParams.get('q')
@@ -8,7 +9,9 @@ export async function GET(request: NextRequest) {
   if (!q) return NextResponse.json({ predictions: [] })
 
   // ── Tentative 1 : Google Places Autocomplete ──────────────────────────────
-  const key = process.env.GOOGLE_PLACES_KEY
+  // SEC M3 — au-delà du quota journalier, on passe directement au repli OSM
+  const quota = await consommerQuota(request, 'places', null)
+  const key = quota.autorise ? process.env.GOOGLE_PLACES_KEY : undefined
   if (key) {
     try {
       let url = `https://maps.googleapis.com/maps/api/place/autocomplete/json?input=${encodeURIComponent(q)}&key=${key}&language=fr&types=geocode|establishment`

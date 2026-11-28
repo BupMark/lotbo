@@ -6,6 +6,7 @@ import {
   type MessageEntree,
   type ParamsRechercheEvenements,
 } from '../../../lib/ia'
+import { consommerQuota, lireUtilisateurOptionnel, messageQuotaChat } from '../../../lib/quota'
 
 export const maxDuration = 60
 
@@ -106,6 +107,16 @@ export async function POST(request: Request) {
     const messages = validerMessages(objet.messages)
     if (!messages) {
       return NextResponse.json({ error: 'Messages manquants' }, { status: 400 })
+    }
+
+    // SEC M1 — quota journalier (par compte si connecté, sinon par IP hachée)
+    const userId = await lireUtilisateurOptionnel(request)
+    const quota = await consommerQuota(request, 'chat', userId)
+    if (!quota.autorise) {
+      return NextResponse.json(
+        { success: false, error: 'Limite quotidienne atteinte', reponse: messageQuotaChat(langue, userId !== null) },
+        { status: 429 }
+      )
     }
 
     const resultat = await chatIA({

@@ -309,6 +309,7 @@
       "scanAnalyse": "Analyse en cours...",
       "scanVerifier": "Vérifie et complète les informations avant de publier",
       "scanErreurLecture": "On n'a pas pu lire l'affiche. Tu peux remplir le formulaire manuellement.",
+      "scanLimite": "Tu as atteint la limite de scans pour aujourd'hui (20). Tu peux remplir le formulaire manuellement.",
       "scanErreurService": "Service temporairement indisponible. Réessaie dans quelques instants."
     },
     "succes": {
