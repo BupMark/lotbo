@@ -1,13 +1,21 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { lireUtilisateurOptionnel } from '../../../lib/quota'
 
 export async function POST(request: Request) {
   try {
-    const { endpoint, p256dh, auth, user_id } = await request.json()
+    const { endpoint, p256dh, auth } = await request.json()
 
     if (!endpoint || !p256dh || !auth) {
       return NextResponse.json({ error: 'Données manquantes' }, { status: 400 })
     }
+    if (typeof endpoint !== 'string' || !endpoint.startsWith('https://') || endpoint.length > 1000) {
+      return NextResponse.json({ error: 'Endpoint invalide' }, { status: 400 })
+    }
+
+    // SEC E4 — l'abonnement est lié au compte de la session, jamais à un
+    // user_id fourni par le navigateur (anonyme si pas de session)
+    const user_id = await lireUtilisateurOptionnel(request)
 
     const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,

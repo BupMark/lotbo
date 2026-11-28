@@ -59,14 +59,18 @@ export function usePushPermission(userId: string | null) {
       })
 
       const json = subscription.toJSON()
+      // SEC E4 — la session identifie le compte côté serveur
+      const { data: { session: sessionPush } } = await supabase.auth.getSession()
       await fetch('/api/push-subscribe', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(sessionPush ? { Authorization: `Bearer ${sessionPush.access_token}` } : {}),
+        },
         body: JSON.stringify({
           endpoint: json.endpoint,
           p256dh: json.keys?.p256dh,
           auth: json.keys?.auth,
-          user_id: userId,
         }),
       })
 
