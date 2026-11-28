@@ -68,7 +68,11 @@ BEGIN
       NEW.role := 'membre';
     END IF;
     -- Remet les compteurs à zéro (les clés absentes de la table sont ignorées)
-    NEW := jsonb_populate_record(NEW, '{"points_total":0,"points_utilisateur":0,"points_organisateur":0}'::jsonb);
+    NEW := jsonb_populate_record(NEW, '{"points":0,"points_total":0,"points_utilisateur":0,"points_organisateur":0,"niveau":null,"badge":null}'::jsonb);
+    IF EXISTS (SELECT 1 FROM unnest(coalesce(NEW.roles_actifs, ARRAY[]::text[])) AS r
+               WHERE r NOT IN ('membre', 'contributeur', 'organisateur')) THEN
+      NEW.roles_actifs := NULL;
+    END IF;
     RETURN NEW;
   END IF;
 
@@ -82,9 +86,19 @@ BEGIN
   -- Colonnes jamais modifiables depuis le navigateur : on remet l'ancienne valeur
   v_old := to_jsonb(OLD);
   SELECT coalesce(jsonb_object_agg(k, v_old -> k), '{}'::jsonb) INTO v_reset
-  FROM unnest(ARRAY['id', 'points_total', 'points_utilisateur', 'points_organisateur', 'niveau']) AS k
+  FROM unnest(ARRAY['id', 'points', 'points_total', 'points_utilisateur', 'points_organisateur', 'niveau', 'badge']) AS k
   WHERE v_old ? k;
   NEW := jsonb_populate_record(NEW, v_reset);
+
+  -- roles_actifs : le client peut seulement ajouter membre / contributeur /
+  -- organisateur (jamais contributeur_terrain ni un rôle admin)
+  IF NEW.roles_actifs IS DISTINCT FROM OLD.roles_actifs AND EXISTS (
+       SELECT 1 FROM unnest(coalesce(NEW.roles_actifs, ARRAY[]::text[])) AS r
+       WHERE r NOT IN ('membre', 'contributeur', 'organisateur')
+         AND NOT (r = ANY (coalesce(OLD.roles_actifs, ARRAY[]::text[])))
+     ) THEN
+    NEW.roles_actifs := OLD.roles_actifs;
+  END IF;
 
   -- Parrainage : définissable une seule fois
   IF v_old ? 'parrain_id' AND (v_old ->> 'parrain_id') IS NOT NULL THEN
@@ -116,6 +130,12 @@ BEGIN
   END IF;
 
   SELECT role INTO v_role FROM public.profiles WHERE id = auth.uid();
+  -- roles_actifs est désormais protégé par trg_proteger_colonnes_profil :
+  -- on peut s'y fier pour contributeur_terrain (même règle que app/ajouter)
+  IF EXISTS (SELECT 1 FROM public.profiles
+             WHERE id = auth.uid() AND 'contributeur_terrain' = ANY (coalesce(roles_actifs, ARRAY[]::text[]))) THEN
+    v_role := 'contributeur_terrain';
+  END IF;
 
   IF TG_OP = 'INSERT' THEN
     -- On ne crée pas un événement au nom de quelqu'un d'autre
