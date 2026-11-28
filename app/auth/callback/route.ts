@@ -3,6 +3,7 @@ import { createServerClient } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { lierEnqueteurSiEmailCorrespond } from '../../../lib/enqueteurLink'
+import { cheminInterne } from '../../../lib/redirection'
 
 // ── Helper : attribuer badge supporter si email trouvé ────────────────────────
 async function attribuerBadgeSupporter(
@@ -189,7 +190,7 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
 
   const code       = searchParams.get('code')
-  const redirect   = searchParams.get('redirect') || '/'
+  const redirect   = cheminInterne(searchParams.get('redirect'))
   const invitation = searchParams.get('invitation')
 
   if (!code) {
@@ -228,7 +229,7 @@ export async function GET(request: NextRequest) {
 // ── POST — Apple Sign In (iPad + flux form_post) ──────────────────────────────
 export async function POST(request: NextRequest) {
   const { searchParams } = new URL(request.url)
-  const redirect   = searchParams.get('redirect') || '/'
+  const redirect   = cheminInterne(searchParams.get('redirect'))
   const invitation = searchParams.get('invitation')
 
   let code: string | null = null

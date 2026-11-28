@@ -15,6 +15,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabase'
 import { track } from '../../lib/amplitude'
+import { cheminInterne } from '../../lib/redirection'
 
 const CGU_VERSION = 'v2-23juin2026'
 
@@ -35,7 +36,7 @@ export default function ConsentPage() {
   const getRedirect = () => {
     if (typeof window === 'undefined') return '/'
     const params = new URLSearchParams(window.location.search)
-    return params.get('redirect') || '/'
+    return cheminInterne(params.get('redirect'))
   }
 
   // ── Charger la session et les infos utilisateur ────────────────────────────

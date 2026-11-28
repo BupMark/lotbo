@@ -3,11 +3,13 @@
 import { useState, useEffect, Suspense } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { useRouter, useSearchParams } from 'next/navigation'
+import { cheminInterne } from '../../../lib/redirection'
 
 function CharteContributeurInner() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const redirectTo = searchParams.get('redirect')
+  const redirectBrut = searchParams.get('redirect')
+  const redirectTo = redirectBrut ? cheminInterne(redirectBrut, '/ajouter') : null
   const [loading, setLoading] = useState(false)
   const [accepted, setAccepted] = useState(false)
   const [user, setUser] = useState<any>(null)
