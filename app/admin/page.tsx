@@ -447,11 +447,6 @@ export default function Admin() {
   const [raisonAutre,   setRaisonAutre]   = useState('')
   const [loadingRejet,  setLoadingRejet]  = useState(false)
 
-  const hi: Record<string, string> = {
-    'Content-Type': 'application/json',
-    'x-internal-secret': process.env.NEXT_PUBLIC_INTERNAL_API_SECRET ?? '',
-  }
-
   // T-7 — Auth par session vérifiée serveur (pas de secret exposé au navigateur)
   // Décision Conseiller Stratégique 11 juillet 2026 — voir SEC-ADMIN-ROUTES-1
   // pour l'audit du pattern hi (secret NEXT_PUBLIC) sur les autres routes admin.
@@ -468,7 +463,7 @@ export default function Admin() {
         .select('role')
         .eq('id', data.session.user.id)
         .single()
-      const role = prof?.role ?? data.session.user.user_metadata?.role
+      const role = prof?.role ?? null
       if (role !== 'admin' && role !== 'admin_enqueteur') { router.push('/'); return }
       const token = data.session.access_token
       setUserEmail(data.session.user.email ?? '')
@@ -2195,7 +2190,7 @@ export default function Admin() {
                     onClick={async () => {
                       setLoadingImport(true)
                       try {
-                        const res  = await fetch(s.route, { headers: { 'x-internal-secret': process.env.NEXT_PUBLIC_INTERNAL_API_SECRET ?? '' } })
+                        const res  = await fetch(s.route, { headers: hiAuth() })
                         const data = await res.json()
                         alert(`✅ ${s.label} : ${data.imported || 0} importés · ${data.skipped || 0} ignorés`)
                         chargerDonnees()

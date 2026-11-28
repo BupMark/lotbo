@@ -16,7 +16,7 @@ const ROLES_ADMIN_COMPLET = ['admin']
 
 // SEC-ADMIN-ROUTES-1 — vérifie le JWT de session Supabase (Authorization: Bearer)
 // et confirme le rôle admin côté serveur, plutôt que de faire confiance à un secret
-// exposé au navigateur (NEXT_PUBLIC_INTERNAL_API_SECRET, utilisé ailleurs).
+// exposé au navigateur (ancien NEXT_PUBLIC_INTERNAL_API_SECRET, retiré le 28 nov. 2026).
 export async function verifierAdmin(request: Request): Promise<VerifierAdminResult> {
   const authHeader = request.headers.get('authorization') ?? ''
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : ''

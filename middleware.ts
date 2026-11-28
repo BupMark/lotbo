@@ -42,13 +42,13 @@ export async function middleware(request: NextRequest) {
     if (!user) {
       return NextResponse.redirect(new URL('/login', request.url))
     }
-    // user_metadata.role est vide pour les comptes Google OAuth — lire profiles
+    // Source unique du rôle : profiles.role (user_metadata est modifiable par l'utilisateur)
     const { data: profile } = await supabase
       .from('profiles')
       .select('role')
       .eq('id', user.id)
       .single()
-    const role = profile?.role ?? user.user_metadata?.role
+    const role = profile?.role ?? null
     if (role !== 'admin' && role !== 'admin_enqueteur') {
       return NextResponse.redirect(new URL('/', request.url))
     }
@@ -64,7 +64,7 @@ export async function middleware(request: NextRequest) {
       .select('role')
       .eq('id', user.id)
       .single()
-    const role = profile?.role ?? user.user_metadata?.role
+    const role = profile?.role ?? null
     if (role !== 'contributeur_terrain' && role !== 'admin') {
       return NextResponse.redirect(new URL('/', request.url))
     }
