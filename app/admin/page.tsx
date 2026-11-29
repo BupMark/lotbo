@@ -884,8 +884,16 @@ export default function Admin() {
     setCountEnAttente(c => Math.max(0, c - 1))
     const ev = evenements.find(e => e.id === id)
     if (ev) {
-      fetch('/api/notify-abonnes', { method: 'POST', headers: hiAuth(), body: JSON.stringify({ id: ev.id, titre: ev.titre, lieu: ev.lieu, ville: ev.ville, date: ev.date, categorie: ev.categorie }) }).catch(() => {})
-      fetch('/api/push-notify',    { method: 'POST', headers: hiAuth(), body: JSON.stringify({ titre: ev.titre, lieu: ev.lieu, url: `https://app.lotbo.app/evenement/${ev.id}` }) }).catch(() => {})
+      // Annonce unique : le serveur refuse de réannoncer un événement déjà annoncé ;
+      // le push n'est envoyé que pour une première annonce
+      fetch('/api/notify-abonnes', { method: 'POST', headers: hiAuth(), body: JSON.stringify({ id: ev.id }) })
+        .then(r => r.json())
+        .then((r: { success?: boolean; deja_annonce?: boolean }) => {
+          if (r.success && !r.deja_annonce) {
+            fetch('/api/push-notify', { method: 'POST', headers: hiAuth(), body: JSON.stringify({ titre: ev.titre, lieu: ev.lieu, url: `https://app.lotbo.app/evenement/${ev.id}` }) }).catch(() => {})
+          }
+        })
+        .catch(() => {})
       if (ev.user_id) {
         await fetch('/api/admin/notifications', {
           method: 'POST', headers: hiAuth(),

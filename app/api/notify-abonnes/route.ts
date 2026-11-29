@@ -12,11 +12,18 @@ function makeAdminClient() {
 
 interface Body {
   id: string
-  titre: string
-  lieu: string
-  ville: string
-  date: string
-  categorie: string
+}
+
+// Texte venant d'un formulaire public : échappé avant insertion dans le HTML
+function echapper(valeur: unknown): string {
+  const texte = typeof valeur === 'string' ? valeur : ''
+  return texte.slice(0, 200)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+}
+
+function texte(valeur: unknown): string {
+  return typeof valeur === 'string' ? valeur : ''
 }
 
 function contenuEmail(titre: string, lieu: string, date: string, id: string): string {
@@ -29,11 +36,11 @@ function contenuEmail(titre: string, lieu: string, date: string, id: string): st
       </div>
       <h1 style="color:#F7F2E8;font-size:18px;margin-bottom:8px">🎉 Nouvel événement près de chez toi</h1>
       <div style="background:rgba(255,255,255,0.06);border:1px solid #2a2a2a;border-radius:10px;padding:20px;margin-bottom:24px">
-        <p style="color:#F7F2E8;font-size:16px;font-weight:bold;margin-bottom:12px">${titre}</p>
-        <p style="color:#8C5A40;font-size:13px;margin-bottom:6px">📍 ${lieu}</p>
-        <p style="color:#8C5A40;font-size:13px">📅 ${date}</p>
+        <p style="color:#F7F2E8;font-size:16px;font-weight:bold;margin-bottom:12px">${echapper(titre)}</p>
+        <p style="color:#8C5A40;font-size:13px;margin-bottom:6px">📍 ${echapper(lieu)}</p>
+        <p style="color:#8C5A40;font-size:13px">📅 ${echapper(date)}</p>
       </div>
-      <a href="https://app.lotbo.app/evenement/${id}"
+      <a href="https://app.lotbo.app/evenement/${encodeURIComponent(id)}"
          style="background:#C8431A;color:#F7F2E8;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:14px;display:inline-block">
         Voir l'événement →
       </a>
@@ -66,13 +73,37 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { id, titre, lieu, ville, date, categorie } = await request.json() as Body
-    if (!id || !titre) {
+    const { id } = await request.json() as Body
+    if (!id || typeof id !== 'string') {
       return NextResponse.json({ error: 'Données manquantes' }, { status: 400 })
     }
 
     const admin = makeAdminClient()
-    const sujet = `🎉 Nouvel événement : ${titre}`
+
+    // Phase 2 — l'événement est relu en base (on ne fait plus confiance au corps)
+    const { data: evBrut } = await admin.from('evenements').select('*').eq('id', id).single()
+    const ev = evBrut as Record<string, unknown> | null
+    if (!ev || ev.statut !== 'approuve') {
+      return NextResponse.json({ error: 'Événement introuvable ou non approuvé' }, { status: 404 })
+    }
+    const titre     = texte(ev.titre)
+    const lieu      = texte(ev.lieu)
+    const ville     = texte(ev.ville)
+    const date      = texte(ev.date) || texte(ev.date_debut)
+    const categorie = texte(ev.categorie)
+
+    // Phase 2 — un événement n'est annoncé qu'UNE fois, même s'il est
+    // réapprouvé (hors ligne → en ligne). Clé primaire = evenement_id.
+    const { error: errAnnonce } = await admin.from('annonces_evenements').insert([{ evenement_id: id }])
+    if (errAnnonce) {
+      if (errAnnonce.code === '23505') {
+        return NextResponse.json({ success: true, deja_annonce: true })
+      }
+      // Table absente (SQL pas encore exécuté) : on annonce quand même
+      console.error('[NotifyAbonnes] annonces_evenements :', errAnnonce.message)
+    }
+
+    const sujet = `🎉 Nouvel événement : ${titre.slice(0, 120)}`
     const html  = contenuEmail(titre, lieu, date, id)
 
     let membresNotifies = 0
