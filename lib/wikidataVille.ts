@@ -86,14 +86,15 @@ function distanceKm(a: { lat: number, lng: number }, b: { lat: number, lng: numb
 }
 
 /**
- * Trouve l'élément Wikidata d'une ville : recherche par nom, candidats situés
- * dans le bon pays (P17 → P297) et dotés de coordonnées (P625). Si un point de
- * référence est fourni (médiane des événements), on garde le candidat le plus
- * proche (« New York » : la ville Q60 plutôt que l'État Q1384).
+ * Trouve l'élément Wikidata d'une ville. Candidats retenus : bon pays
+ * (P17 → P297), coordonnées (P625) et, si un point de référence est fourni
+ * (médiane des événements), à 60 km au plus. Parmi eux, on garde l'ordre de
+ * pertinence de la recherche en préférant ceux qui ont une population (P1082) :
+ * « New York » → la ville Q60 (ni l'État à 264 km, ni un quartier sans population).
  */
 export async function trouverVille(ville: string, iso: string, ref?: { lat: number, lng: number } | null): Promise<{ qid: string, km: number | null } | null> {
   const vus = new Set<string>()
-  let meilleur: { qid: string, km: number | null } | null = null
+  let sansPopulation: { qid: string, km: number | null } | null = null
   for (const langue of ['en', 'fr']) {
     const url = `https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&type=item&limit=10&language=${langue}&uselang=${langue}&search=${encodeURIComponent(ville)}`
     const res = await json<{ search?: { id: string }[] }>(url)
@@ -107,13 +108,13 @@ export async function trouverVille(ville: string, iso: string, ref?: { lat: numb
       if (!e || !c) continue
       const codes = await isoDesPays(e)
       if (!codes.some(code => memePays(code, iso))) continue
-      if (!ref) return { qid: id, km: null }
-      const km = Math.round(distanceKm(ref, { lat: c.latitude, lng: c.longitude }))
-      if (!meilleur || (meilleur.km ?? Infinity) > km) meilleur = { qid: id, km }
+      const km = ref ? Math.round(distanceKm(ref, { lat: c.latitude, lng: c.longitude })) : null
+      if (km !== null && km > 60) continue
+      if (valeurs(e, 'P1082').length > 0) return { qid: id, km }
+      if (!sansPopulation) sansPopulation = { qid: id, km }
     }
-    if (meilleur && (meilleur.km ?? Infinity) <= 30) return meilleur
   }
-  return meilleur
+  return sansPopulation
 }
 
 function populationRecente(e: Entite): { n: number, annee: number | null } | null {
