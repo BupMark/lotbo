@@ -380,7 +380,15 @@
       "demanderLoyita": "Mande Loyita konsèy",
       "continuer": "Kontinye",
       "prochainBadge": "Pwochen badj"
-    }
+    },
+    "alertePaysTitre": "Pwen an nan {paysPoint}",
+    "alertePaysTexte": "Ou te mete {pays}. Gen yon lòt kote ki ka gen menm non an yon lòt peyi.",
+    "chercherEnPays": "Chèche « {lieu} » nan {pays}",
+    "placerALaMain": "Mete pwen an ak men",
+    "aidePlacerALaMain": "Trennen pwen an sou kat la jiska bon kote a.",
+    "lieuBienEn": "Kote a vrèman nan {paysPoint}",
+    "pointVerifie": "Pwen an nan {pays}{ville}",
+    "lieuIntrouvableEnPays": "Nou pa jwenn kote a nan {pays}. Mete pwen an ak men."
   },
   "sidebar": {
     "alune": "An avan",

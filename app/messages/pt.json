@@ -380,7 +380,15 @@
       "demanderLoyita": "Pedir ideias à Loyita",
       "continuer": "Continuar",
       "prochainBadge": "Próximo distintivo"
-    }
+    },
+    "alertePaysTitre": "O ponto está em {paysPoint}",
+    "alertePaysTexte": "Você indicou {pays}. Outro lugar pode ter o mesmo nome em outro país.",
+    "chercherEnPays": "Buscar “{lieu}” em {pays}",
+    "placerALaMain": "Posicionar o ponto manualmente",
+    "aidePlacerALaMain": "Arraste o ponto no mapa até o local certo.",
+    "lieuBienEn": "O local fica mesmo em {paysPoint}",
+    "pointVerifie": "Ponto em {pays}{ville}",
+    "lieuIntrouvableEnPays": "Local não encontrado em {pays}. Posicione o ponto manualmente."
   },
   "sidebar": {
     "alune": "Destaques",

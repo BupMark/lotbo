@@ -380,7 +380,15 @@
       "demanderLoyita": "Ask Loyita for ideas",
       "continuer": "Continue",
       "prochainBadge": "Next badge"
-    }
+    },
+    "alertePaysTitre": "The pin is in {paysPoint}",
+    "alertePaysTexte": "You entered {pays}. Another place may have the same name elsewhere.",
+    "chercherEnPays": "Search “{lieu}” in {pays}",
+    "placerALaMain": "Place the pin manually",
+    "aidePlacerALaMain": "Drag the pin on the map to the right spot.",
+    "lieuBienEn": "The venue really is in {paysPoint}",
+    "pointVerifie": "Pin in {pays}{ville}",
+    "lieuIntrouvableEnPays": "Venue not found in {pays}. Place the pin manually."
   },
   "sidebar": {
     "alune": "Featured",

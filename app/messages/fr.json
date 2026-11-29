@@ -380,7 +380,15 @@
       "demanderLoyita": "Demander des idées à Loyita",
       "continuer": "Continuer",
       "prochainBadge": "Prochain badge"
-    }
+    },
+    "alertePaysTitre": "Le point est en {paysPoint}",
+    "alertePaysTexte": "Tu as indiqué {pays}. Un autre lieu porte peut-être le même nom ailleurs.",
+    "chercherEnPays": "Chercher « {lieu} » en {pays}",
+    "placerALaMain": "Placer le point à la main",
+    "aidePlacerALaMain": "Fais glisser le point sur la carte jusqu'au bon endroit.",
+    "lieuBienEn": "Le lieu est bien en {paysPoint}",
+    "pointVerifie": "Point en {pays}{ville}",
+    "lieuIntrouvableEnPays": "Lieu introuvable en {pays}. Place le point à la main."
   },
   "sidebar": {
     "alune": "À la une",

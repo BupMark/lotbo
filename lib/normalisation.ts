@@ -225,3 +225,23 @@ function nomPaysIso(code: string): string | null {
 export function codeVersNomPays(v: string): string {
   return CODE_PAYS[v] ?? nomPaysIso(v) ?? v
 }
+/** Nom de pays (tel qu'enregistré dans LOTBO) → code ISO à 2 lettres, ou null */
+export function nomVersCodePays(nom: string): string | null {
+  const cible = normaliserPays(nom)
+  if (!cible) return null
+  for (const [cle, valeur] of Object.entries(CODE_PAYS)) {
+    if (/^[A-Z]{2}$/.test(cle) && valeur === cible) return cle
+  }
+  try {
+    const noms = new Intl.DisplayNames(['fr'], { type: 'region' })
+    for (let a = 65; a <= 90; a++) {
+      for (let b = 65; b <= 90; b++) {
+        const code = String.fromCharCode(a, b)
+        if (noms.of(code) === cible) return code
+      }
+    }
+  } catch {
+    // Intl indisponible
+  }
+  return null
+}

@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect, useCallback, useMemo, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { supabase } from '../../lib/supabase'
-import { normaliserVille, normaliserPays } from '../../lib/normalisation'
+import { normaliserVille, normaliserPays, codeVersNomPays, nomVersCodePays } from '../../lib/normalisation'
 import { FUSEAUX_PAR_REGION, REGIONS } from '../../lib/fuseauxEtCategories'
 import { track } from '../../lib/amplitude'
 import { type Langue, getTraductions } from '../../lib/i18n'
@@ -612,6 +612,10 @@ function AjouterEvenement() {
   const [coordsPin, setCoordsPin]             = useState<Coords | null>(null)
   const [pinConfirme, setPinConfirme]         = useState(false)
   const [rechercheTexte, setRechercheTexte]   = useState('')
+  // Phase 2 (29 nov.) : pays réel du point vs pays indiqué (Bananier → Guadeloupe, etc.)
+  const [paysDuPointBrut, setPaysDuPoint]     = useState<{ cle: string, code: string, nom: string, ville: string | null } | null>(null)
+  const [aidePlacement, setAidePlacement]     = useState(false)
+  const [rechercheEnPays, setRechercheEnPays] = useState<'idle' | 'encours' | 'introuvable'>('idle')
   const suggestionsRef = useRef<HTMLDivElement>(null)
   const debounceRef    = useRef<ReturnType<typeof setTimeout> | null>(null)
   const biaisGeoCacheRef = useRef<{ ville: string; pays: string; lat: number; lng: number } | null>(null)
@@ -1088,12 +1092,74 @@ function AjouterEvenement() {
     }
   }
 
+  // Pays réel du point (géocodage inverse), relu à chaque déplacement du point
+  useEffect(() => {
+    if (!coordsPin) return
+    const cle = `${coordsPin.latitude},${coordsPin.longitude}`
+    let annule = false
+    const verifier = async () => {
+      try {
+        const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN
+        const res = await fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${coordsPin.longitude},${coordsPin.latitude}.json?access_token=${token}&types=place,country`)
+        const data = await res.json() as { features?: { place_type: string[], text: string, properties?: { short_code?: string } }[] }
+        const pays = data.features?.find(f => f.place_type.includes('country'))
+        const ville = data.features?.find(f => f.place_type.includes('place'))
+        const code = pays?.properties?.short_code?.toUpperCase()
+        if (!annule) setPaysDuPoint(code ? { cle, code, nom: codeVersNomPays(code), ville: ville?.text ?? null } : null)
+      } catch {
+        if (!annule) setPaysDuPoint(null)
+      }
+    }
+    verifier()
+    return () => { annule = true }
+  }, [coordsPin])
+
+  const nomPaysAffiche = (code: string, repli: string) => {
+    try {
+      const loc = langue === 'ht' ? 'fr' : langue
+      return new Intl.DisplayNames([loc], { type: 'region' }).of(code) || repli
+    } catch {
+      return repli
+    }
+  }
+  // Résultat valable seulement pour le point actuel (pas de reste d'un ancien point)
+  const paysDuPoint = coordsPin && paysDuPointBrut?.cle === `${coordsPin.latitude},${coordsPin.longitude}` ? paysDuPointBrut : null
+  const codePaysSaisi = useMemo(() => (form.pays ? nomVersCodePays(form.pays) : null), [form.pays])
+  // Outre-mer français : Mapbox peut répondre « France » pour la Martinique, la Guadeloupe…
+  const OUTRE_MER_FR = ['GP', 'MQ', 'GF', 'RE', 'YT', 'PM', 'BL', 'MF', 'NC', 'PF', 'WF']
+  const memePays = (a: string, b: string) => a === b
+    || (a === 'FR' && OUTRE_MER_FR.includes(b)) || (b === 'FR' && OUTRE_MER_FR.includes(a))
+  const paysIncoherent = !!(paysDuPoint && codePaysSaisi && !memePays(paysDuPoint.code, codePaysSaisi))
+
+  const chercherDansPaysSaisi = async () => {
+    if (!codePaysSaisi) return
+    setRechercheEnPays('encours')
+    const lieu = (form.nom_lieu || rechercheTexte.split(',')[0] || '').trim()
+    const texte = [lieu, form.ville].filter(Boolean).join(', ')
+    try {
+      const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN
+      const res = await fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(texte)}.json?access_token=${token}&limit=1&country=${codePaysSaisi.toLowerCase()}`)
+      const data = await res.json() as { features?: { center: [number, number], place_name: string }[] }
+      const f = data.features?.[0]
+      if (f) {
+        setCoordsPin({ longitude: f.center[0], latitude: f.center[1], adresse: f.place_name })
+        setPinConfirme(false)
+        setRechercheEnPays('idle')
+      } else {
+        setRechercheEnPays('introuvable')
+      }
+    } catch {
+      setRechercheEnPays('introuvable')
+    }
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!selectedType) { alert(t.ajouter.erreurType); return }
     if (multiJours && form.date_fin && form.date_fin < form.date) { alert(t.ajouter.erreurDateFin); return }
     if (!coordsPin) { alert(t.ajouter.erreurPin); return }
     if (!pinConfirme) { alert(t.ajouter.erreurPinConfirme); return }
+    if (paysIncoherent) { alert(t.ajouter.alertePaysTitre.replace('{paysPoint}', paysDuPoint?.nom || '')); return }
     if (visibilite === 'discret' && (!codeAcces || codeAcces.length < 4)) { alert(t.ajouter.erreurCode); return }
     setLoading(true)
 
@@ -1840,7 +1906,42 @@ function AjouterEvenement() {
             {coordsPin && (
               <div style={{ marginTop: 12 }}>
                 <CarteInteractive coords={coordsPin} onCoordsChange={handlePinChange} />
-                <div style={{ marginTop: 10 }}>
+                {paysIncoherent && paysDuPoint && (() => {
+                  const paysPoint = nomPaysAffiche(paysDuPoint.code, paysDuPoint.nom)
+                  const paysSaisi = codePaysSaisi ? nomPaysAffiche(codePaysSaisi, form.pays) : form.pays
+                  const lieu = (form.nom_lieu || rechercheTexte.split(',')[0] || form.ville).trim()
+                  return (
+                    <div style={{ background: '#FBEDE4', border: '1px solid #E9B79B', borderRadius: 12, padding: '11px 12px', marginTop: 10 }}>
+                      <p style={{ fontSize: 13, fontWeight: 'bold', color: '#8C3A18', margin: '0 0 4px' }}>⚠ {t.ajouter.alertePaysTitre.replace('{paysPoint}', paysPoint)}</p>
+                      <p style={{ fontSize: 12, color: '#6B3A22', margin: 0, lineHeight: 1.45 }}>{t.ajouter.alertePaysTexte.replace('{pays}', paysSaisi)}</p>
+                      <button type="button" onClick={chercherDansPaysSaisi} disabled={rechercheEnPays === 'encours'}
+                        style={{ display: 'block', width: '100%', marginTop: 10, background: '#C8431A', color: 'white', border: 'none', borderRadius: 20, padding: '10px 12px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer' }}>
+                        {t.ajouter.chercherEnPays.replace('{lieu}', lieu).replace('{pays}', paysSaisi)}
+                      </button>
+                      <button type="button" onClick={() => setAidePlacement(true)}
+                        style={{ display: 'block', width: '100%', marginTop: 7, background: 'white', color: '#C8431A', border: '1px solid #C8431A', borderRadius: 20, padding: '9px 12px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer' }}>
+                        {t.ajouter.placerALaMain}
+                      </button>
+                      {(aidePlacement || rechercheEnPays === 'introuvable') && (
+                        <p style={{ fontSize: 12, color: '#6B3A22', margin: '8px 0 0' }}>
+                          {rechercheEnPays === 'introuvable' ? t.ajouter.lieuIntrouvableEnPays.replace('{pays}', paysSaisi) : t.ajouter.aidePlacerALaMain}
+                        </p>
+                      )}
+                      <button type="button" onClick={() => setForm(f => ({ ...f, pays: paysDuPoint.nom }))}
+                        style={{ display: 'block', margin: '9px auto 0', background: 'none', border: 'none', color: '#8C5A40', fontSize: 12, textDecoration: 'underline', cursor: 'pointer' }}>
+                        {t.ajouter.lieuBienEn.replace('{paysPoint}', paysPoint)}
+                      </button>
+                    </div>
+                  )
+                })()}
+                {!paysIncoherent && paysDuPoint && codePaysSaisi && (
+                  <p style={{ fontSize: 12, color: '#3A2E26', margin: '8px 0 0' }}>
+                    ✓ {t.ajouter.pointVerifie
+                      .replace('{pays}', nomPaysAffiche(paysDuPoint.code, paysDuPoint.nom))
+                      .replace('{ville}', paysDuPoint.ville ? `, ${paysDuPoint.ville}` : '')}
+                  </p>
+                )}
+                <div style={{ marginTop: 10, display: paysIncoherent ? 'none' : 'block' }}>
                   {!pinConfirme ? (
                     <div style={{ display: 'flex', gap: 8 }}>
                       <button type="button" onClick={() => setPinConfirme(true)} style={{ flex: 2, background: '#2D9E6B', color: 'white', border: 'none', borderRadius: 8, padding: '10px 12px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer' }}>{t.ajouter.confirmerEmplacement}</button>
