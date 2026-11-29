@@ -5,14 +5,16 @@
 -- Non traités ici (noms différents, à décider) : México / Ciudad de México,
 -- CABA / Ciudad Autónoma de Buenos Aires.
 
--- Étape 0 (lecture seule) : déclencheurs sur evenements, à vérifier avant l'étape 2
+-- ═══ BLOC 1 (lecture seule) : déclencheurs sur evenements, à vérifier avant le bloc 3
 SELECT tgname, pg_get_triggerdef(oid) AS definition
 FROM pg_trigger
 WHERE tgrelid = 'public.evenements'::regclass AND NOT tgisinternal;
 
--- Table de correspondance (temporaire, disparaît à la fin de la session)
-CREATE TEMP TABLE villes_canon (pays text, cle text, canonique text);
-INSERT INTO villes_canon VALUES
+-- ═══ BLOC 2 : table de correspondance + aperçu (aucune modification d'événement)
+-- Table ordinaire (l'éditeur Supabase ouvre une session par exécution), RLS
+-- active sans politique : invisible depuis l'app. Supprimée au bloc 3.
+CREATE TABLE public.villes_canon (pays text, cle text, canonique text);
+INSERT INTO public.villes_canon VALUES
  ('USA','newyork','New York'),
  ('Mexique','ciudaddemexico','Ciudad de México'),
  ('Martinique','fortdefrance','Fort-de-France'),
@@ -61,25 +63,50 @@ INSERT INTO villes_canon VALUES
  ('Côte d''Ivoire','adzope','Adzopé'),
  ('Bénin','azove','Azovè');
 
-CREATE TEMP VIEW a_corriger AS
+ALTER TABLE public.villes_canon ENABLE ROW LEVEL SECURITY;
+
+
+
+-- Aperçu
+WITH a_corriger AS (
 SELECT e.id, e.pays, e.ville AS avant, c.canonique AS apres
 FROM public.evenements e
-JOIN villes_canon c
+JOIN public.villes_canon c
   ON c.pays = e.pays
  AND c.cle = regexp_replace(translate(lower(trim(e.ville)),
        'àâäáãåçéèêëíìîïñóòôöõúùûüýÿœ','aaaaaaceeeeiiiinooooouuuuyyo'),
        '[^a-z0-9]', '', 'g')
-WHERE e.ville IS DISTINCT FROM c.canonique;
-
--- Étape 1 (lecture seule) : aperçu
+WHERE e.ville IS DISTINCT FROM c.canonique
+)
 SELECT pays, avant, apres, count(*) AS evenements
 FROM a_corriger GROUP BY 1,2,3 ORDER BY 4 DESC;
 
--- Étape 2 : correction
+-- ═══ BLOC 3 : correction, vérification, nettoyage
+WITH a_corriger AS (
+SELECT e.id, e.pays, e.ville AS avant, c.canonique AS apres
+FROM public.evenements e
+JOIN public.villes_canon c
+  ON c.pays = e.pays
+ AND c.cle = regexp_replace(translate(lower(trim(e.ville)),
+       'àâäáãåçéèêëíìîïñóòôöõúùûüýÿœ','aaaaaaceeeeiiiinooooouuuuyyo'),
+       '[^a-z0-9]', '', 'g')
+WHERE e.ville IS DISTINCT FROM c.canonique
+)
 UPDATE public.evenements e
 SET ville = a.apres
 FROM a_corriger a
 WHERE e.id = a.id;
 
--- Étape 3 : vérification (attendu : 0)
-SELECT count(*) AS restants FROM a_corriger;
+WITH a_corriger AS (
+SELECT e.id, e.pays, e.ville AS avant, c.canonique AS apres
+FROM public.evenements e
+JOIN public.villes_canon c
+  ON c.pays = e.pays
+ AND c.cle = regexp_replace(translate(lower(trim(e.ville)),
+       'àâäáãåçéèêëíìîïñóòôöõúùûüýÿœ','aaaaaaceeeeiiiinooooouuuuyyo'),
+       '[^a-z0-9]', '', 'g')
+WHERE e.ville IS DISTINCT FROM c.canonique
+)
+SELECT count(*) AS restants FROM a_corriger;   -- attendu : 0
+
+DROP TABLE public.villes_canon;
