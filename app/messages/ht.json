@@ -382,13 +382,13 @@
       "prochainBadge": "Pwochen badj"
     },
     "alertePaysTitre": "Pwen an nan {paysPoint}",
-    "alertePaysTexte": "Ou te mete {pays}. Gen yon lòt kote ki ka gen menm non an yon lòt peyi.",
+    "alertePaysTexte": "Ou te mete {pays}. Yon lòt kote ka gen menm non an nan yon lòt peyi.",
     "chercherEnPays": "Chèche « {lieu} » nan {pays}",
-    "placerALaMain": "Mete pwen an ak men",
+    "placerALaMain": "Plase pwen an ak men",
     "aidePlacerALaMain": "Trennen pwen an sou kat la jiska bon kote a.",
-    "lieuBienEn": "Kote a vrèman nan {paysPoint}",
+    "lieuBienEn": "Kote a se nan {paysPoint} tout bon vre.",
     "pointVerifie": "Pwen an nan {pays}{ville}",
-    "lieuIntrouvableEnPays": "Nou pa jwenn kote a nan {pays}. Mete pwen an ak men."
+    "lieuIntrouvableEnPays": "Nou pa jwenn kote a nan {pays}. Plase pwen an ak men."
   },
   "sidebar": {
     "alune": "An avan",
@@ -981,10 +981,10 @@
     "lieux": "Kote",
     "aVenirA": "K ap vini nan {ville}",
     "aucunAVenir": "Poko gen evènman k ap vini nan {ville}.",
-    "chargement": "N ap chaje…",
+    "chargement": "Chajman…",
     "voirCarte": "Gade sou kat la",
     "evenementsPasses": "Evènman ki pase",
-    "voirPlus": "Wè plis",
+    "voirPlus": "Gade plis",
     "suivre": "Swiv vil sa a",
     "suivie": "W ap swiv vil la",
     "introuvable": "Pa gen evènman pou {ville}.",
