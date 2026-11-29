@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   }
 
   const corps = await request.json().catch(() => ({})) as { limite?: number, apercu?: boolean, depart?: number }
-  const limite = Math.min(Math.max(Number(corps.limite) || 4, 1), 6)
+  const limite = Math.min(Math.max(Number(corps.limite) || 3, 1), 6)
   const depart = Math.max(Number(corps.depart) || 0, 0)
   const apercu = corps.apercu === true
 
@@ -39,6 +39,7 @@ export async function POST(request: Request) {
     .eq('statut', 'approuve').eq('source', 'sports')
     .or('ville.is.null,ville.eq.')
     .order('date_debut', { ascending: false })
+    .order('id', { ascending: true })
     .range(depart, depart + limite - 1)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 

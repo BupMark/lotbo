@@ -16,17 +16,21 @@ jobs:
   corriger:
     runs-on: ubuntu-latest
     steps:
-      - name: Corriger par lots de 4
+      - name: Corriger par lots de 3
         run: |
           set -o pipefail
           APERCU=${{ inputs.apercu }}
           DEPART=0
-          for i in $(seq 1 80); do
+          for i in $(seq 1 140); do
             HTTP=$(curl -s -o /tmp/rep.json -w "%{http_code}" --max-time 90 -X POST \
               -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
               -H "Content-Type: application/json" \
-              -d "{\"limite\":4,\"apercu\":$APERCU,\"depart\":$DEPART}" \
+              -d "{\"limite\":3,\"apercu\":$APERCU,\"depart\":$DEPART}" \
               "https://app.lotbo.app/api/admin/regeocoder-sports")
+            if [ "$HTTP" = "504" ]; then
+              # Délai dépassé (limite TheSportsDB) : pause puis même lot
+              echo "HTTP 504 — pause 30 s puis nouvel essai"; sleep 30; continue
+            fi
             if [ "$HTTP" != "200" ]; then echo "HTTP $HTTP"; head -c 600 /tmp/rep.json; echo; exit 1; fi
             REP=$(cat /tmp/rep.json)
             echo "$REP" | jq -c '{depart, traites, corriges, introuvables, restants}'
@@ -34,8 +38,8 @@ jobs:
             TRAITES=$(echo "$REP" | jq '.traites')
             if [ "$TRAITES" = "0" ]; then echo "Terminé."; break; fi
             if [ "$APERCU" = "true" ]; then
-              # Aperçu : 6 lots (24 matchs) suffisent pour juger
-              DEPART=$((DEPART + TRAITES)); if [ "$i" -ge 6 ]; then break; fi
+              # Aperçu : 8 lots (24 matchs) suffisent pour juger
+              DEPART=$((DEPART + TRAITES)); if [ "$i" -ge 8 ]; then break; fi
             else
               # Les matchs corrigés sortent de la liste : on ne saute que les introuvables
               DEPART=$((DEPART + $(echo "$REP" | jq '.introuvables')))
