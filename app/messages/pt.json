@@ -165,7 +165,15 @@
       "payant": "💳 Pago",
       "public": "🌐 Público",
       "prive": "🔒 Privado"
-    }
+    },
+    "partager": "Compartilhar",
+    "gerer": "Gerenciar",
+    "copierLien": "Copiar link",
+    "lienCopie": "Link copiado",
+    "inviterCoOrganisateur": "Convidar um coorganizador",
+    "coOrganisateurs": "Coorganizadores",
+    "statistiques": "Estatísticas",
+    "itineraire": "Como chegar"
   },
   "ajouter": {
     "retourCarte": "← Voltar ao mapa",

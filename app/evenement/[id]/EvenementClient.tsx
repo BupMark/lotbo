@@ -557,6 +557,9 @@ function EvenementPageInner() {
   const [modalStatsOuvert, setModalStatsOuvert]         = useState(false)
   const [estCoOrganisateur, setEstCoOrganisateur]       = useState(false)
   const [isDesktop, setIsDesktop]                       = useState(false)
+  const [menuPartage, setMenuPartage]                   = useState(false)
+  const [menuGerer, setMenuGerer]                       = useState(false)
+  const [lienCopie, setLienCopie]                       = useState(false)
   const [showNavMenu, setShowNavMenu]                   = useState(false)
   const [showCalMenu, setShowCalMenu]                   = useState(false)
 
@@ -1004,6 +1007,162 @@ function EvenementPageInner() {
     toastAmbiantLoyita('partage')
   }
 
+  // ── Ligne sociale (29 nov. 2026) : J'aime · Signaler · Corriger · Réclamer · Partager · Gérer ▾
+  const peutModifier = !!ev && (userProfile?.id === ev.user_id || roleOrg === 'owner' || roleOrg === 'admin' || roleOrg === 'editeur')
+  const peutGerer = peutModifier || estCoOrganisateur
+  const textePartage = t.evenement.decouvreEvenementSur + ' ' + ev.titre
+  const urlPartage = `https://app.lotbo.app/e/${ev.id}`
+
+  const inviterCoOrganisateur = async () => {
+                    const email = window.prompt('Email de la personne à inviter (laisse vide pour générer un lien à partager) :')
+                    if (email === null) return
+                    const { data: { session } } = await supabase.auth.getSession()
+                    if (!session) return
+                    const res = await fetch(`/api/evenement/${ev.id}/inviter-co-organisateur`, {
+                      method: 'POST',
+                      headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${session.access_token}`,
+                      },
+                      body: JSON.stringify({ type_cible: 'utilisateur', email: email.trim() || undefined }),
+                    })
+                    const json = await res.json() as { error?: string; lien?: string; cas?: string }
+                    if (!res.ok) {
+                      window.alert(json.error ?? 'Erreur lors de l\'invitation')
+                      return
+                    }
+                    if (json.cas === 'email_envoye') {
+                      window.alert('Invitation envoyée par email !')
+                    } else if (json.lien) {
+                      navigator.clipboard.writeText(json.lien).catch(() => {})
+                      window.alert('Lien copié dans le presse-papier : ' + json.lien)
+                    }
+  }
+
+  const partager = async () => {
+    setMenuGerer(false)
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: ev.titre, text: textePartage, url: urlPartage + '?utm_source=share&utm_medium=natif&utm_campaign=event' })
+        trackerPartage('natif')
+        return
+      } catch {
+        // annulé par l'utilisateur, ou partage indisponible : menu de secours
+      }
+    }
+    setMenuPartage(m => !m)
+  }
+
+  const copierLien = async () => {
+    try {
+      await navigator.clipboard.writeText(urlPartage)
+      setLienCopie(true)
+      trackerPartage('lien')
+      setTimeout(() => setLienCopie(false), 2000)
+    } catch { /* presse-papier indisponible */ }
+  }
+
+  const boutonSocial = (actif = false): React.CSSProperties => ({
+    display: 'inline-flex', alignItems: 'center', gap: 5,
+    background: actif ? 'rgba(200,67,26,0.12)' : 'white',
+    border: actif ? '1px solid #C8431A' : '1px solid #E8E0D0',
+    borderRadius: 999, padding: isDesktop ? '8px 13px' : '8px 11px', cursor: 'pointer',
+    color: actif ? '#C8431A' : '#5C4A3E', fontSize: 13, fontWeight: 'bold', whiteSpace: 'nowrap',
+  })
+  const elementMenu: React.CSSProperties = {
+    display: 'flex', alignItems: 'center', gap: 8, width: '100%', textAlign: 'left',
+    background: 'none', border: 'none', padding: '9px 14px', fontSize: 13, color: '#1A1410',
+    cursor: 'pointer', textDecoration: 'none',
+  }
+  const menuStyle: React.CSSProperties = {
+    position: 'absolute', top: 'calc(100% + 6px)', right: 0, zIndex: 60, minWidth: 220,
+    background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '4px 0',
+    boxShadow: '0 10px 28px rgba(26,20,16,0.14)',
+  }
+  const reseaux: { nom: string, url: string, canal: string }[] = [
+    { nom: 'WhatsApp', url: urlWhatsapp, canal: 'whatsapp' },
+    { nom: 'Facebook', url: urlFacebook, canal: 'facebook' },
+    { nom: 'X', url: 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(textePartage) + '&url=' + encodeURIComponent(urlPartage), canal: 'x' },
+    { nom: 'Telegram', url: 'https://t.me/share/url?url=' + encodeURIComponent(urlPartage) + '&text=' + encodeURIComponent(textePartage), canal: 'telegram' },
+    { nom: 'LinkedIn', url: 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(urlPartage), canal: 'linkedin' },
+    { nom: 'E-mail', url: 'mailto:?subject=' + encodeURIComponent(ev.titre) + '&body=' + encodeURIComponent(textePartage + ' ' + urlPartage), canal: 'email' },
+  ]
+
+  const ligneSociale = (
+    <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: isDesktop ? 0 : 18 }}>
+      {(menuPartage || menuGerer) && (
+        <div onClick={() => { setMenuPartage(false); setMenuGerer(false) }} style={{ position: 'fixed', inset: 0, zIndex: 50 }} />
+      )}
+      <button onClick={handleLike} style={boutonSocial(liked)} aria-pressed={liked}>
+        <span>{liked ? '❤️' : '🤍'}</span>
+        <span>{isDesktop ? t.evenement.jaime : ''}{nbLikes > 0 ? ` ${nbLikes}` : ''}</span>
+      </button>
+      <button onClick={() => setSignalementModal(true)} style={boutonSocial()} title={t.evenement.signalerCourt}>
+        <span>⚠️</span>{isDesktop && <span>{t.evenement.signalerCourt}</span>}
+      </button>
+      {userProfile && (
+        <button onClick={() => {
+            if (!userProfile?.charte_contributeur && !userProfile?.charte_acceptee) {
+              window.location.href = `/contributeur/charte?redirect=/evenement/${ev.id}`
+              return
+            }
+            setPropositionForm({ champ_modifie: 'titre', ancienne_valeur: ev?.titre || '', nouvelle_valeur: '' })
+            setPropositionModal(true)
+          }}
+          style={boutonSocial()} title={t.evenement.corrigerCourt}>
+          <span>✏️</span>{isDesktop && <span>{t.evenement.corrigerCourt}</span>}
+        </button>
+      )}
+      {ev.user_id !== userProfile?.id && (
+        <button onClick={() => { if (!userProfile) { window.location.href = '/login?redirect=/evenement/' + ev.id; return } setClaimModal(true) }}
+          style={boutonSocial()} title={t.evenement.cestMonEvenement}>
+          <span>🔑</span>{isDesktop && <span>{t.evenement.cestMonEvenement}</span>}
+        </button>
+      )}
+      <div style={{ position: 'relative', zIndex: menuPartage ? 61 : undefined }}>
+        <button onClick={partager} aria-expanded={menuPartage}
+          style={{ ...boutonSocial(), background: '#C8431A', border: '1px solid #C8431A', color: 'white' }}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 5l7 7-7 7" /><path d="M21 12H10a7 7 0 0 0-7 7" /></svg>
+          <span>{t.evenement.partager}</span>
+        </button>
+        {menuPartage && (
+          <div style={{ ...menuStyle, right: isDesktop ? 0 : undefined, left: isDesktop ? undefined : 0 }}>
+            {reseaux.map(r => (
+              <a key={r.canal} href={r.url} target="_blank" rel="noopener noreferrer" style={elementMenu}
+                onClick={() => { trackerPartage(r.canal); setMenuPartage(false) }}>{r.nom}</a>
+            ))}
+            <button style={elementMenu} onClick={copierLien}>{lienCopie ? `✓ ${t.evenement.lienCopie}` : t.evenement.copierLien}</button>
+            {seraiLa && (
+              <button style={elementMenu} onClick={() => { setMenuPartage(false); setCarteVisuelleouverte(true) }}>{t.evenement.creerCarteVisuelle}</button>
+            )}
+          </div>
+        )}
+      </div>
+      {peutGerer && (
+        <div style={{ position: 'relative', zIndex: menuGerer ? 61 : undefined }}>
+          <button onClick={() => { setMenuPartage(false); setMenuGerer(m => !m) }} aria-expanded={menuGerer}
+            style={{ ...boutonSocial(), background: '#1A1410', border: '1px solid #1A1410', color: '#F7F2E8' }}>
+            <span>⚙️</span><span>{t.evenement.gerer} ▾</span>
+          </button>
+          {menuGerer && (
+            <div style={menuStyle}>
+              {peutModifier && (
+                <a href={`/evenement/${ev.id}/modifier`} style={elementMenu}>✏️ {t.evenement.modifierEvenement}</a>
+              )}
+              {peutModifier && (
+                <button style={elementMenu} onClick={() => { setMenuGerer(false); inviterCoOrganisateur() }}>🤝 {t.evenement.inviterCoOrganisateur}</button>
+              )}
+              {peutModifier && (
+                <button style={elementMenu} onClick={() => { setMenuGerer(false); setModalCoOrgOuvert(true) }}>👥 {t.evenement.coOrganisateurs}</button>
+              )}
+              <button style={elementMenu} onClick={() => { setMenuGerer(false); setModalStatsOuvert(true) }}>📊 {t.evenement.statistiques}</button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+
   return (
     <main style={{ minHeight: '100dvh', background: '#F7F2E8', color: '#1A1410' }}>
 
@@ -1323,24 +1482,36 @@ function EvenementPageInner() {
         </>
       )}
 
-      <div style={{ maxWidth: isDesktop ? 1200 : '100%', margin: '0 auto', display: isDesktop ? 'grid' : 'block', gridTemplateColumns: isDesktop ? '480px 1fr' : undefined, alignItems: 'start', minHeight: isDesktop ? '100dvh' : undefined }}>
+      <div style={{ maxWidth: isDesktop ? 1200 : '100%', margin: '0 auto', display: isDesktop ? 'grid' : 'block', gridTemplateColumns: isDesktop ? 'minmax(0, 5fr) minmax(0, 6fr)' : undefined, gap: isDesktop ? 40 : undefined, padding: isDesktop ? '32px 24px 0' : undefined, alignItems: 'start' }}>
 
-        {/* Colonne gauche — Image sticky */}
-        <div style={{ position: isDesktop ? 'sticky' : 'static', top: 0, height: isDesktop ? '100dvh' : 280, overflow: 'hidden' }}>
-          <img src={ev.image_url || imageAuto || getEventImage(null, ev.categorie)} alt={ev.titre}
-            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-          {isDesktop && (
-            <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to right, transparent 60%, #F7F2E8 100%)' }} />
-          )}
-          {!ev.image_url && imageAuteur && (
-            <p style={{ position: 'absolute', bottom: 6, right: 10, fontSize: 10, color: 'rgba(255,255,255,0.5)' }}>
-              Photo: {imageAuteur} / Unsplash
-            </p>
+        {/* Colonne gauche — image puis carte (29 nov. 2026 : plus d'image pleine hauteur) */}
+        <div style={{ position: isDesktop ? 'sticky' : 'static', top: isDesktop ? 24 : undefined, display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div style={{ position: 'relative', height: isDesktop ? 360 : 280, overflow: 'hidden', borderRadius: isDesktop ? 16 : 0, background: '#E9E1D2' }}>
+            <img src={ev.image_url || imageAuto || getEventImage(null, ev.categorie)} alt={ev.titre}
+              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+            {!ev.image_url && imageAuteur && (
+              <p style={{ position: 'absolute', bottom: 6, right: 10, fontSize: 10, color: 'rgba(255,255,255,0.7)', margin: 0 }}>
+                Photo: {imageAuteur} / Unsplash
+              </p>
+            )}
+          </div>
+          {isDesktop && !enLigne && ev.latitude && ev.longitude && process.env.NEXT_PUBLIC_MAPBOX_TOKEN && (
+            <div style={{ position: 'relative', height: 200, borderRadius: 16, overflow: 'hidden', background: '#E9E1D2' }}>
+              <a href={`/?lat=${Number(ev.latitude).toFixed(5)}&lng=${Number(ev.longitude).toFixed(5)}&zoom=15`} aria-label={ev.lieu || ''}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                  src={`https://api.mapbox.com/styles/v1/mapbox/streets-v12/static/pin-l+C8431A(${Number(ev.longitude).toFixed(5)},${Number(ev.latitude).toFixed(5)})/${Number(ev.longitude).toFixed(5)},${Number(ev.latitude).toFixed(5)},14,0/640x400@2x?access_token=${process.env.NEXT_PUBLIC_MAPBOX_TOKEN}`} />
+              </a>
+              <a href={urlGoogleMaps} target="_blank" rel="noopener noreferrer"
+                style={{ position: 'absolute', right: 10, bottom: 10, background: '#F7F2E8', color: '#C8431A', fontSize: 12, fontWeight: 'bold', padding: '5px 12px', borderRadius: 14, textDecoration: 'none' }}>
+                {t.evenement.itineraire} →
+              </a>
+            </div>
           )}
         </div>
 
         {/* Colonne droite — Contenu */}
-        <div style={{ padding: isDesktop ? '40px 48px 80px' : '24px 16px 64px', maxWidth: isDesktop ? '100%' : 680, margin: isDesktop ? 0 : '0 auto' }}>
+        <div style={{ padding: isDesktop ? '0 0 80px' : '24px 16px 64px', maxWidth: isDesktop ? '100%' : 680, margin: isDesktop ? 0 : '0 auto', minWidth: 0, overflowWrap: 'anywhere' }}>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
             <button onClick={() => router.push('/')} style={{ background: 'none', border: 'none', color: '#8C5A40', fontSize: 13, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, padding: 0 }}>
@@ -1369,6 +1540,7 @@ function EvenementPageInner() {
           </div>
 
           <h1 style={{ fontSize: 'clamp(24px, 5vw, 36px)', fontWeight: 'bold', marginBottom: 16, fontFamily: 'serif', fontStyle: 'italic', color: '#1A1410', lineHeight: 1.2 }}>{ev.titre}</h1>
+          {!isDesktop && ligneSociale}
 
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 24 }}>
             <span style={{ background: 'rgba(200,67,26,0.15)', color: '#C8431A', padding: '4px 12px', borderRadius: 999, fontSize: 13, fontWeight: 'bold' }}>{ev.categorie}</span>
@@ -1529,140 +1701,14 @@ function EvenementPageInner() {
             )}
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 32 }}>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-              <button onClick={handleLike} style={{
-                display: 'flex', alignItems: 'center', gap: 6,
-                background: liked ? 'rgba(200,67,26,0.15)' : 'rgba(255,255,255,0.04)',
-                border: liked ? '1px solid #C8431A' : '1px solid #E8E0D0',
-                borderRadius: 999, padding: '8px 14px', cursor: 'pointer',
-                color: liked ? '#C8431A' : '#8C5A40', fontSize: 13, fontWeight: 'bold', transition: 'all 0.15s',
-              }}>
-                <span style={{ fontSize: 16 }}>{liked ? '❤️' : '🤍'}</span>
-                <span>{t.evenement.jaime}{nbLikes > 0 ? ` ${nbLikes}` : ''}</span>
-              </button>
-              <button onClick={() => setSignalementModal(true)} style={{
-                display: 'flex', alignItems: 'center', gap: 5,
-                background: 'white', border: '1px solid #E8E0D0',
-                borderRadius: 999, padding: '8px 12px', cursor: 'pointer', color: '#555', fontSize: 12, whiteSpace: 'nowrap',
-              }}>
-                <span style={{ fontSize: 14 }}>⚠️</span><span>{t.evenement.signalerCourt}</span>
-              </button>
-              {userProfile && (
-                <button onClick={() => {
-                    if (!userProfile?.charte_contributeur && !userProfile?.charte_acceptee) {
-                      window.location.href = `/contributeur/charte?redirect=/evenement/${ev.id}`
-                      return
-                    }
-                    setPropositionForm({ champ_modifie: 'titre', ancienne_valeur: ev?.titre || '', nouvelle_valeur: '' })
-                    setPropositionModal(true)
-                  }}
-                  style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'white', border: '1px solid #E8E0D0', borderRadius: 999, padding: '8px 12px', cursor: 'pointer', color: '#555', fontSize: 12, whiteSpace: 'nowrap' }}>
-                  <span style={{ fontSize: 14 }}>✏️</span><span>{t.evenement.corrigerCourt}</span>
-                </button>
-              )}
-              {ev.user_id !== userProfile?.id && (
-                <button onClick={() => { if (!userProfile) { window.location.href = '/login?redirect=/evenement/' + ev.id; return } setClaimModal(true) }}
-                  style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'white', border: '1px solid #E8E0D0', borderRadius: 999, padding: '8px 12px', cursor: 'pointer', color: '#555', fontSize: 12, whiteSpace: 'nowrap' }}>
-                  <span style={{ fontSize: 14 }}>🔑</span><span>{t.evenement.cestMonEvenement}</span>
-                </button>
-              )}
-            </div>
-            {ev && (userProfile?.id === ev.user_id || roleOrg === 'owner' || roleOrg === 'admin' || roleOrg === 'editeur') && (
-              <div style={{ marginBottom: 8, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <a href={`/evenement/${ev.id}/modifier`} style={{
-                  display: 'inline-flex', alignItems: 'center', gap: 6,
-                  background: 'rgba(200,67,26,0.1)', color: '#C8431A',
-                  border: '1px solid rgba(200,67,26,0.3)',
-                  borderRadius: 999, padding: '8px 18px',
-                  fontSize: 13, fontWeight: 'bold', textDecoration: 'none',
-                }}>
-                  {t.evenement.modifierEvenement}
-                </a>
-                <button
-                  onClick={async () => {
-                    const email = window.prompt('Email de la personne à inviter (laisse vide pour générer un lien à partager) :')
-                    if (email === null) return
-                    const { data: { session } } = await supabase.auth.getSession()
-                    if (!session) return
-                    const res = await fetch(`/api/evenement/${ev.id}/inviter-co-organisateur`, {
-                      method: 'POST',
-                      headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${session.access_token}`,
-                      },
-                      body: JSON.stringify({ type_cible: 'utilisateur', email: email.trim() || undefined }),
-                    })
-                    const json = await res.json() as { error?: string; lien?: string; cas?: string }
-                    if (!res.ok) {
-                      window.alert(json.error ?? 'Erreur lors de l\'invitation')
-                      return
-                    }
-                    if (json.cas === 'email_envoye') {
-                      window.alert('Invitation envoyée par email !')
-                    } else if (json.lien) {
-                      navigator.clipboard.writeText(json.lien).catch(() => {})
-                      window.alert('Lien copié dans le presse-papier : ' + json.lien)
-                    }
-                  }}
-                  style={{
-                    display: 'inline-flex', alignItems: 'center', gap: 6,
-                    background: 'white', color: '#8C5A40',
-                    border: '1px solid #E8E0D0',
-                    borderRadius: 999, padding: '8px 18px',
-                    fontSize: 13, fontWeight: 'bold', cursor: 'pointer',
-                  }}
-                >
-                  🤝 Inviter un co-organisateur
-                </button>
-                <button
-                  onClick={() => setModalCoOrgOuvert(true)}
-                  style={{
-                    display: 'inline-flex', alignItems: 'center', gap: 6,
-                    background: 'white', color: '#8C5A40',
-                    border: '1px solid #E8E0D0',
-                    borderRadius: 999, padding: '8px 18px',
-                    fontSize: 13, fontWeight: 'bold', cursor: 'pointer',
-                  }}
-                >
-                  ⚙️ Gérer
-                </button>
-              </div>
-            )}
-            {ev && (userProfile?.id === ev.user_id || roleOrg === 'owner' || roleOrg === 'admin' || roleOrg === 'editeur' || estCoOrganisateur) && (
-              <div style={{ marginBottom: 8 }}>
-                <button
-                  onClick={() => setModalStatsOuvert(true)}
-                  style={{
-                    display: 'inline-flex', alignItems: 'center', gap: 6,
-                    background: 'white', color: '#8C5A40',
-                    border: '1px solid #E8E0D0',
-                    borderRadius: 999, padding: '8px 18px',
-                    fontSize: 13, fontWeight: 'bold', cursor: 'pointer',
-                  }}
-                >
-                  📊 Statistiques
-                </button>
-              </div>
-            )}
+          <div style={{ marginBottom: 32 }}>
+            {isDesktop && ligneSociale}
             {modalCoOrgOuvert && ev && (
               <ModalCoOrganisateurs evenementId={ev.id} onClose={() => setModalCoOrgOuvert(false)} />
             )}
             {modalStatsOuvert && ev && (
               <ModalStatistiques evenementId={ev.id} onClose={() => setModalStatsOuvert(false)} />
             )}
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-              <span style={{ fontSize: 12, color: '#8C5A40', marginRight: 4 }}>{t.evenement.partagerLabel}</span>
-              <a href={urlWhatsapp} target="_blank" onClick={() => trackerPartage('whatsapp')} title="WhatsApp" style={{ width: 38, height: 38, borderRadius: '50%', background: '#25D366', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', flexShrink: 0 }}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-              </a>
-              <a href={urlFacebook} target="_blank" onClick={() => trackerPartage('facebook')} title="Facebook" style={{ width: 38, height: 38, borderRadius: '50%', background: '#1877F2', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', flexShrink: 0 }}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-              </a>
-              <a href={'https://twitter.com/intent/tweet?text=' + encodeURIComponent(t.evenement.decouvreEvenementSur + ' ' + ev.titre) + '&url=' + encodeURIComponent(urlEvenement)} target="_blank" onClick={() => trackerPartage('x')} title="X" style={{ width: 38, height: 38, borderRadius: '50%', background: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', flexShrink: 0 }}>
-                <span style={{ color: 'white', fontWeight: 'bold', fontSize: 15 }}>𝕏</span>
-              </a>
-            </div>
           </div>
 
           <div style={{ height: 1, background: '#E8E0D0', marginBottom: 32 }} />

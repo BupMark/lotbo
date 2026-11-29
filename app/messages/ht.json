@@ -165,7 +165,15 @@
       "payant": "💳 Peye",
       "public": "🌐 Piblik",
       "prive": "🔒 Prive"
-    }
+    },
+    "partager": "Pataje",
+    "gerer": "Jere",
+    "copierLien": "Kopye lyen an",
+    "lienCopie": "Lyen an kopye",
+    "inviterCoOrganisateur": "Envite yon ko-òganizatè",
+    "coOrganisateurs": "Ko-òganizatè yo",
+    "statistiques": "Estatistik",
+    "itineraire": "Wout pou ale"
   },
   "ajouter": {
     "retourCarte": "← Retounen nan kat la",

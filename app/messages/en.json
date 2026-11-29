@@ -165,7 +165,15 @@
       "payant": "💳 Paid",
       "public": "🌐 Public",
       "prive": "🔒 Private"
-    }
+    },
+    "partager": "Share",
+    "gerer": "Manage",
+    "copierLien": "Copy link",
+    "lienCopie": "Link copied",
+    "inviterCoOrganisateur": "Invite a co-organizer",
+    "coOrganisateurs": "Co-organizers",
+    "statistiques": "Statistics",
+    "itineraire": "Directions"
   },
   "ajouter": {
     "retourCarte": "← Back to map",

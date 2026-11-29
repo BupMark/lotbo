@@ -165,7 +165,15 @@
       "payant": "💳 Payant",
       "public": "🌐 Public",
       "prive": "🔒 Privé"
-    }
+    },
+    "partager": "Partager",
+    "gerer": "Gérer",
+    "copierLien": "Copier le lien",
+    "lienCopie": "Lien copié",
+    "inviterCoOrganisateur": "Inviter un co-organisateur",
+    "coOrganisateurs": "Co-organisateurs",
+    "statistiques": "Statistiques",
+    "itineraire": "Itinéraire"
   },
   "ajouter": {
     "retourCarte": "← Retour à la carte",
