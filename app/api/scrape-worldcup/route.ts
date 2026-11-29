@@ -44,7 +44,7 @@ export async function GET(request: Request) {
   for (let round = 1; round <= totalRounds; round++) {
     try {
       const res = await fetch(
-        `https://www.thesportsdb.com/api/v1/json/3/eventsround.php?id=4429&r=${round}&s=2026`,
+        `https://www.thesportsdb.com/api/v1/json/${process.env.THESPORTSDB_API_KEY || "123"}/eventsround.php?id=4429&r=${round}&s=2026`,
         { headers: { 'User-Agent': 'Lotbo/1.0 (https://lotbo.app)' } }
       )
       const data = await res.json()

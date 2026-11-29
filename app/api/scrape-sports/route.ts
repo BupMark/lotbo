@@ -80,7 +80,7 @@ export async function GET(request: Request) {
   for (const ligue of LIGUES) {
     try {
       const res = await fetch(
-        `https://www.thesportsdb.com/api/v1/json/3/eventsnextleague.php?id=${ligue.id}`,
+        `https://www.thesportsdb.com/api/v1/json/${process.env.THESPORTSDB_API_KEY || "123"}/eventsnextleague.php?id=${ligue.id}`,
         { headers: { 'User-Agent': 'Lotbo/1.0 (https://lotbo.app)' } }
       )
       const data = await res.json()

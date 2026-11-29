@@ -41,7 +41,7 @@ async function geocodeStade(stade: string, ville: string): Promise<{ longitude: 
 async function lookupTeamLocation(idTeam: string): Promise<{ ville: string, pays: string } | null> {
   try {
     const res = await fetch(
-      `https://www.thesportsdb.com/api/v1/json/3/lookupteam.php?id=${idTeam}`,
+      `https://www.thesportsdb.com/api/v1/json/${process.env.THESPORTSDB_API_KEY || "123"}/lookupteam.php?id=${idTeam}`,
       { headers: { 'User-Agent': 'Lotbo/1.0 (https://lotbo.app)' } }
     )
     const data = await res.json()
@@ -80,7 +80,7 @@ export async function GET(request: Request) {
 
   try {
     const res = await fetch(
-      `https://www.thesportsdb.com/api/v1/json/3/eventsseason.php?id=${ID_LEAGUE}&s=${SAISON}`,
+      `https://www.thesportsdb.com/api/v1/json/${process.env.THESPORTSDB_API_KEY || "123"}/eventsseason.php?id=${ID_LEAGUE}&s=${SAISON}`,
       { headers: { 'User-Agent': 'Lotbo/1.0 (https://lotbo.app)' } }
     )
     const data = await res.json()
