@@ -31,7 +31,17 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'TICKETMASTER_API_KEY manquante' }, { status: 500 })
   }
 
-  const aujourd_hui = new Date().toISOString().split('.')[0] + 'Z'
+  // Phase 2 (28 nov.) : l'ancienne requête prenait les 20 prochains événements à
+  // partir de MAINTENANT (événements du jour même, passés le lendemain : 23 000
+  // lignes, 0 à venir). On vise désormais les 60 prochains jours, triés par
+  // pertinence, avec une page qui tourne à chaque passage (toutes les 6 h) pour
+  // couvrir des événements différents.
+  const formatTm = (d: Date) => d.toISOString().split('.')[0] + 'Z'
+  const maintenant = Date.now()
+  const debutFenetre = formatTm(new Date(maintenant + 24 * 3600 * 1000))      // à partir de demain
+  const finFenetre   = formatTm(new Date(maintenant + 60 * 24 * 3600 * 1000)) // jusqu'à J+60
+  const PAGES_ROTATION = 10                                                     // 10 × 30 = 300 premiers
+  const page = Math.floor(maintenant / (6 * 3600 * 1000)) % PAGES_ROTATION
   let imported = 0
   let skipped  = 0
   let doublons = 0
@@ -39,7 +49,7 @@ export async function GET(request: Request) {
 
   for (const classification of CLASSIFICATIONS) {
     try {
-      const url = `https://app.ticketmaster.com/discovery/v2/events.json?apikey=${apiKey}&classificationName=${classification.segment}&startDateTime=${aujourd_hui}&size=20&sort=date,asc&expand=venues`
+      const url = `https://app.ticketmaster.com/discovery/v2/events.json?apikey=${apiKey}&classificationName=${classification.segment}&startDateTime=${debutFenetre}&endDateTime=${finFenetre}&size=30&page=${page}&sort=relevance,desc&expand=venues`
 
       const res    = await fetch(url)
       const data   = await res.json()
@@ -137,6 +147,7 @@ export async function GET(request: Request) {
     imported,
     skipped,
     doublons_cross_sources: doublons,
+    fenetre: { debut: debutFenetre, fin: finFenetre, page },
     results,
   })
 }
