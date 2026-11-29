@@ -35,9 +35,13 @@ export async function GET(request: Request) {
         const role = (r as { role: string }).role || 'visiteur'
         parRole[role] = (parRole[role] || 0) + 1
       }
-      // total exact depuis le count Supabase, fallback sur la longueur des données
-      const totalFinal = total ?? (roles || []).length
-      return NextResponse.json({ total: totalFinal, parRole })
+      // Phase 2 (29 nov.) : le total = comptes de connexion (auth.users), comme la
+      // liste détaillée. Le compte des profils (table profiles) donnait 65 au lieu
+      // de 81 : 16 comptes n'ont pas de ligne profiles.
+      const { data: authData } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 })
+      const totalAuth = (authData as { total?: number } | null)?.total ?? authData?.users?.length
+      const totalFinal = totalAuth ?? total ?? (roles || []).length
+      return NextResponse.json({ total: totalFinal, parRole, profils: total ?? null })
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Erreur inconnue'
       return NextResponse.json({ error: message }, { status: 500 })
