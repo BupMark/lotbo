@@ -16,7 +16,7 @@ jobs:
   corriger:
     runs-on: ubuntu-latest
     steps:
-      - name: Corriger par lots de 10
+      - name: Corriger par lots de 8
         run: |
           set -o pipefail
           APERCU=${{ inputs.apercu }}
@@ -25,14 +25,14 @@ jobs:
             REP=$(curl -f -s --max-time 90 -X POST \
               -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
               -H "Content-Type: application/json" \
-              -d "{\"limite\":10,\"apercu\":$APERCU,\"depart\":$DEPART}" \
+              -d "{\"limite\":8,\"apercu\":$APERCU,\"depart\":$DEPART}" \
               "https://app.lotbo.app/api/admin/regeocoder-sports")
             echo "$REP" | jq -c '{depart, traites, corriges, introuvables, restants}'
             echo "$REP" | jq -r '.resultats[] | "  \(.statut) · \(.ville // "-") · \(.pays // "-") · \(.titre)"'
             TRAITES=$(echo "$REP" | jq '.traites')
             if [ "$TRAITES" = "0" ]; then echo "Terminé."; break; fi
             if [ "$APERCU" = "true" ]; then
-              # Aperçu : 3 lots (30 matchs) suffisent pour juger
+              # Aperçu : 3 lots (24 matchs) suffisent pour juger
               DEPART=$((DEPART + TRAITES)); if [ "$i" -ge 3 ]; then break; fi
             else
               # Les matchs corrigés sortent de la liste : on ne saute que les introuvables

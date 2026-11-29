@@ -4,7 +4,8 @@
 // (Valencia → Huelva, Everton → îles Caïmans). On procède désormais ainsi :
 // 1. la ville vient de TheSportsDB (strCity de l'événement, sinon strLocation
 //    du stade via lookupvenue) ;
-// 2. Mapbox ne géocode que cette VILLE (types=place), limitée au pays.
+// 2. Mapbox ne géocode que cette VILLE (types=place), limitée au pays, nom
+//    en anglais (Valencia et non València, comme les autres sources).
 // Sans ville fiable : aucun point, plutôt qu'un point faux.
 
 export const ISO_ANGLAIS: Record<string, string> = {
@@ -29,6 +30,18 @@ export interface ResultatGeoVille {
 
 const CLE_SPORTSDB = () => process.env.THESPORTSDB_API_KEY || '123'
 
+const attendre = (ms: number) => new Promise(r => setTimeout(r, ms))
+
+/** Appel TheSportsDB avec nouvelle tentative si la limite de débit est atteinte (429) */
+async function appelSportsDb(url: string): Promise<Response | null> {
+  for (let essai = 0; essai < 3; essai++) {
+    const res = await fetch(url)
+    if (res.status !== 429) return res
+    await attendre(6000 * (essai + 1))
+  }
+  return null
+}
+
 interface VenueSportsDb { strLocation?: string | null, strCountry?: string | null }
 const cacheStades = new Map<string, VenueSportsDb | null>()
 
@@ -37,8 +50,8 @@ export async function lireStade(idVenue: string | null | undefined): Promise<Ven
   if (!idVenue) return null
   if (cacheStades.has(idVenue)) return cacheStades.get(idVenue) ?? null
   try {
-    const res = await fetch(`https://www.thesportsdb.com/api/v1/json/${CLE_SPORTSDB()}/lookupvenue.php?id=${idVenue}`)
-    const data = res.ok ? await res.json() as { venues?: VenueSportsDb[] | null } : null
+    const res = await appelSportsDb(`https://www.thesportsdb.com/api/v1/json/${CLE_SPORTSDB()}/lookupvenue.php?id=${idVenue}`)
+    const data = res?.ok ? await res.json() as { venues?: VenueSportsDb[] | null } : null
     const v = data?.venues?.[0] ?? null
     cacheStades.set(idVenue, v)
     return v
@@ -58,8 +71,8 @@ export interface EvenementSportsDb {
 /** Relit un événement TheSportsDB par son identifiant */
 export async function lireEvenementSportsDb(idEvent: string): Promise<EvenementSportsDb | null> {
   try {
-    const res = await fetch(`https://www.thesportsdb.com/api/v1/json/${CLE_SPORTSDB()}/lookupevent.php?id=${idEvent}`)
-    if (!res.ok) return null
+    const res = await appelSportsDb(`https://www.thesportsdb.com/api/v1/json/${CLE_SPORTSDB()}/lookupevent.php?id=${idEvent}`)
+    if (!res?.ok) return null
     const data = await res.json() as { events?: EvenementSportsDb[] | null }
     return data.events?.[0] ?? null
   } catch {
@@ -94,7 +107,7 @@ export async function geocoderVille(ville: string, paysAnglais: string): Promise
   if (!ville.trim() || !token) return null
   const iso = ISO_ANGLAIS[paysAnglais] || null
   const filtre = iso ? `&country=${iso}` : ''
-  const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(ville)}.json?access_token=${token}&limit=1&types=place,locality${filtre}`
+  const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(ville)}.json?access_token=${token}&limit=1&types=place,locality&language=en${filtre}`
   try {
     const res = await fetch(url)
     if (!res.ok) return null

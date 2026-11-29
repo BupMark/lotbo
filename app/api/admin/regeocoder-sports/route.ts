@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   }
 
   const corps = await request.json().catch(() => ({})) as { limite?: number, apercu?: boolean, depart?: number }
-  const limite = Math.min(Math.max(Number(corps.limite) || 10, 1), 15)
+  const limite = Math.min(Math.max(Number(corps.limite) || 8, 1), 12)
   const depart = Math.max(Number(corps.depart) || 0, 0)
   const apercu = corps.apercu === true
 
@@ -50,9 +50,9 @@ export async function POST(request: Request) {
   for (const ev of lignes) {
     // TheSportsDB gratuit : ~30 requêtes/min — on espace les appels
     const evSdb = ev.source_id ? await lireEvenementSportsDb(ev.source_id) : null
-    await pause(1200)
+    await pause(2000)
     const lieuMatch = evSdb ? await villeDuMatch(evSdb) : null
-    if (evSdb?.idVenue) await pause(1200)
+    if (evSdb?.idVenue) await pause(2000)
     const geo = lieuMatch ? await geocoderVille(lieuMatch.ville, lieuMatch.paysAnglais) : null
     if (!geo) {
       introuvables++
