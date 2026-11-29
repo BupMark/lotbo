@@ -422,6 +422,11 @@ export default function Admin() {
 
   // T-7 — Validation candidatures enquêteur
   const [accessToken,         setAccessToken]         = useState<string | null>(null)
+  // Phase 2 (29 nov.) : le jeton est aussi gardé dans une ref. chargerDonnees() est
+  // appelé dans le même effet que setAccessToken : l'état n'était pas encore à jour,
+  // donc les premiers appels API partaient SANS session (401) → « Membres 0 » et
+  // profilesMap vide (cause de la rétrogradation d'admin du 28 nov.).
+  const jetonRef = useRef<string>('')
   const [userRole, setUserRole] = useState<string | null>(null)
   const [candidatures,        setCandidatures]        = useState<EnqueteurCandidature[]>([])
   const [entreesRevisionGeo,    setEntreesRevisionGeo]    = useState<EntreeRevisionGeo[]>([])
@@ -452,7 +457,7 @@ export default function Admin() {
   // pour l'audit du pattern hi (secret NEXT_PUBLIC) sur les autres routes admin.
   const hiAuth = (): Record<string, string> => ({
     'Content-Type': 'application/json',
-    ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+    ...((jetonRef.current || accessToken) ? { Authorization: `Bearer ${jetonRef.current || accessToken}` } : {}),
   })
 
   useEffect(() => {
@@ -466,6 +471,7 @@ export default function Admin() {
       const role = prof?.role ?? null
       if (role !== 'admin' && role !== 'admin_enqueteur') { router.push('/'); return }
       const token = data.session.access_token
+      jetonRef.current = token
       setUserEmail(data.session.user.email ?? '')
       setAccessToken(token)
       setUserRole(role)
@@ -479,6 +485,18 @@ export default function Admin() {
       }
     })
   }, [])
+
+  // Phase 2 (29 nov.) : villes et pays comptés par la base (stats_app), comme la
+  // page d'accueil. Les listes locales sont plafonnées par Supabase (2 000 à
+  // 5 000 lignes) : elles servaient de compteur et affichaient 853 villes / 23 pays.
+  const appliquerComptesExacts = async () => {
+    const { data } = await supabase.rpc('stats_app')
+    const ligne = (data as { villes: number; pays: number }[] | null)?.[0]
+    if (ligne) {
+      setCountVilles(Number(ligne.villes) || 0)
+      setCountPays(Number(ligne.pays) || 0)
+    }
+  }
 
   const chargerDonnees = async () => {
     // ── 1. Counts exacts via count:exact — pas de limite 1000 ────────────────
@@ -606,6 +624,7 @@ export default function Admin() {
       setCountPays(allPays.length)
       setRepartitionPays(allPays)
     }
+    await appliquerComptesExacts()
 
     // ── 6. Count membres (auth.users) via endpoint léger ─────────────────────
     try {
@@ -699,6 +718,7 @@ export default function Admin() {
       setCountPays(allPays.length)
       setRepartitionPays(allPays)
     }
+    await appliquerComptesExacts()
 
     const { data: statsLong } = await supabase
       .from('evenements')
