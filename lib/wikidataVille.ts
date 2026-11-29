@@ -78,25 +78,42 @@ const OUTRE_MER_FR = ['GP', 'MQ', 'GF', 'RE', 'YT', 'PM', 'BL', 'MF', 'NC', 'PF'
 const memePays = (a: string, b: string) => a === b
   || (a === 'FR' && OUTRE_MER_FR.includes(b)) || (b === 'FR' && OUTRE_MER_FR.includes(a))
 
+function distanceKm(a: { lat: number, lng: number }, b: { lat: number, lng: number }): number {
+  const r = Math.PI / 180
+  const x = (b.lng - a.lng) * r * Math.cos(((a.lat + b.lat) / 2) * r)
+  const y = (b.lat - a.lat) * r
+  return Math.sqrt(x * x + y * y) * 6371
+}
+
 /**
- * Trouve l'élément Wikidata d'une ville : recherche par nom, puis premier
- * résultat situé dans le bon pays (P17 → P297) et doté de coordonnées (P625).
+ * Trouve l'élément Wikidata d'une ville : recherche par nom, candidats situés
+ * dans le bon pays (P17 → P297) et dotés de coordonnées (P625). Si un point de
+ * référence est fourni (médiane des événements), on garde le candidat le plus
+ * proche (« New York » : la ville Q60 plutôt que l'État Q1384).
  */
-export async function trouverVille(ville: string, iso: string): Promise<string | null> {
+export async function trouverVille(ville: string, iso: string, ref?: { lat: number, lng: number } | null): Promise<{ qid: string, km: number | null } | null> {
+  const vus = new Set<string>()
+  let meilleur: { qid: string, km: number | null } | null = null
   for (const langue of ['en', 'fr']) {
-    const url = `https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&type=item&limit=8&language=${langue}&uselang=${langue}&search=${encodeURIComponent(ville)}`
+    const url = `https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&type=item&limit=10&language=${langue}&uselang=${langue}&search=${encodeURIComponent(ville)}`
     const res = await json<{ search?: { id: string }[] }>(url)
-    const ids = (res?.search ?? []).map(r => r.id)
+    const ids = (res?.search ?? []).map(r => r.id).filter(id => !vus.has(id))
+    ids.forEach(id => vus.add(id))
     if (!ids.length) continue
     const ents = await entites(ids, 'claims')
     for (const id of ids) {
       const e = ents[id]
-      if (!e || valeurs(e, 'P625').length === 0) continue
+      const c = e ? valeurs(e, 'P625')[0]?.mainsnak.datavalue?.value as { latitude: number, longitude: number } | undefined : undefined
+      if (!e || !c) continue
       const codes = await isoDesPays(e)
-      if (codes.some(c => memePays(c, iso))) return id
+      if (!codes.some(code => memePays(code, iso))) continue
+      if (!ref) return { qid: id, km: null }
+      const km = Math.round(distanceKm(ref, { lat: c.latitude, lng: c.longitude }))
+      if (!meilleur || (meilleur.km ?? Infinity) > km) meilleur = { qid: id, km }
     }
+    if (meilleur && (meilleur.km ?? Infinity) <= 30) return meilleur
   }
-  return null
+  return meilleur
 }
 
 function populationRecente(e: Entite): { n: number, annee: number | null } | null {
@@ -125,7 +142,12 @@ async function imageCommons(fichier: string) {
   const data = await json<{ query?: { pages?: Record<string, { imageinfo?: Info[] }> } }>(url)
   const info = Object.values(data?.query?.pages ?? {})[0]?.imageinfo?.[0]
   if (!info) return null
-  const auteur = info.extmetadata?.Artist?.value ? sansHtml(info.extmetadata.Artist.value).slice(0, 120) : null
+  // Auteur court : « This image or media was taken by X. To see… » → « X »
+  let auteur = info.extmetadata?.Artist?.value ? sansHtml(info.extmetadata.Artist.value) : null
+  if (auteur) {
+    auteur = auteur.replace(/^.*?(?:taken|created) (?:or created )?by\s+/i, '').split(/\s\.\s|\.\s+To\s|\s@/)[0].trim()
+    if (auteur.length > 60) auteur = auteur.slice(0, 57).replace(/\s+\S*$/, '') + '…'
+  }
   const licence = info.extmetadata?.LicenseShortName?.value ?? null
   // Sans licence connue, on n'affiche pas la photo
   if (!licence) return null
@@ -161,7 +183,10 @@ export async function construireFiche(qid: string): Promise<FicheVille | null> {
   }
 
   let region: ParLangue | null = null
-  const qRegion = idsDe(e, 'P131')[0]
+  // Entité administrative actuelle : sans date de fin (P582), rang préféré d'abord
+  const regions = valeurs(e, 'P131').filter(c => !c.qualifiers?.P582)
+  regions.sort((a, b) => (b.rank === 'preferred' ? 1 : 0) - (a.rank === 'preferred' ? 1 : 0))
+  const qRegion = (regions[0]?.mainsnak.datavalue?.value as { id?: string } | undefined)?.id
   if (qRegion) {
     const reg = (await entites([qRegion], 'labels'))[qRegion]
     if (reg?.labels) {

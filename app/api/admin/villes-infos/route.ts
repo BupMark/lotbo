@@ -57,7 +57,15 @@ export async function POST(request: Request) {
   const resultats: Record<string, unknown>[] = []
   for (const c of cibles) {
     const iso = nomVersCodePays(c.pays)
-    const qid = qidForce ?? (iso ? await trouverVille(c.ville, iso) : null)
+    // Point de référence : médiane des événements de la ville
+    const { data: pts } = await admin.from('evenements').select('latitude, longitude')
+      .eq('statut', 'approuve').eq('ville', c.ville).eq('pays', c.pays)
+      .not('latitude', 'is', null).limit(500)
+    const lat = mediane((pts || []).map(p => Number(p.latitude)).filter(Number.isFinite))
+    const lng = mediane((pts || []).map(p => Number(p.longitude)).filter(Number.isFinite))
+    const ref = lat !== null && lng !== null ? { lat, lng } : null
+    const trouve = qidForce ? null : (iso ? await trouverVille(c.ville, iso, ref) : null)
+    const qid = qidForce ?? trouve?.qid ?? null
     if (!qid) {
       resultats.push({ ville: c.ville, pays: c.pays, statut: 'introuvable' })
       if (!apercu) {
@@ -69,13 +77,8 @@ export async function POST(request: Request) {
     if (!fiche) { resultats.push({ ville: c.ville, pays: c.pays, qid, statut: 'erreur_wikidata' }); continue }
 
     // Garde-fou de distance avec les événements de la ville
-    const { data: pts } = await admin.from('evenements').select('latitude, longitude')
-      .eq('statut', 'approuve').eq('ville', c.ville).eq('pays', c.pays)
-      .not('latitude', 'is', null).limit(500)
-    const lat = mediane((pts || []).map(p => Number(p.latitude)).filter(Number.isFinite))
-    const lng = mediane((pts || []).map(p => Number(p.longitude)).filter(Number.isFinite))
-    const km = lat !== null && lng !== null && fiche.latitude !== null && fiche.longitude !== null
-      ? Math.round(distanceKm({ lat, lng }, { lat: fiche.latitude, lng: fiche.longitude }))
+    const km = ref && fiche.latitude !== null && fiche.longitude !== null
+      ? Math.round(distanceKm(ref, { lat: fiche.latitude, lng: fiche.longitude }))
       : null
     const suspect = km !== null && km > 60 && !qidForce
 
