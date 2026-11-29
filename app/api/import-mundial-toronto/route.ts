@@ -226,7 +226,7 @@ export async function GET(request: Request) {
         date: evt.date_debut,
         description: evt.description,
         categorie: evt.categorie,
-        statut: 'publié',
+        statut: 'approuve',
         source: 'mundial_2026',
         source_id: evt.source_id,
         acces: evt.acces,

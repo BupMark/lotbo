@@ -262,7 +262,7 @@ export async function GET(request: Request) {
           date_fin:    dateFinDiff,
           date:        dateDebut,
           categorie:   mapCategorie(ev.category),
-          statut:      'publié',
+          statut:      'approuve',
           source:      'peatix',
           source_id:   sourceId,
           acces:       'public',

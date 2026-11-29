@@ -88,7 +88,7 @@ export async function GET(request: Request) {
         date_fin: evt.date_fin,
         description: evt.description,
         categorie: evt.categorie,
-        statut: 'publié',
+        statut: 'approuve',
         source: 'festival_masques',
         source_id: evt.source_id,
         date: evt.date_debut,

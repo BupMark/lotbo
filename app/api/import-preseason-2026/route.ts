@@ -156,7 +156,7 @@ export async function GET(request: Request) {
         categorie: 'Sport',
         acces: 'public',
         prix: 'payant',
-        statut: 'publié',
+        statut: 'approuve',
         source: 'preseason2026',
         source_id: m.source_id,
         lien: 'https://en.billet-de-match.com',

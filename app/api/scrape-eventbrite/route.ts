@@ -156,7 +156,7 @@ export async function GET(request: Request) {
       if (locationStr) {
         coords = await geocode(locationStr)
         if (coords) {
-          statut = 'publié'
+          statut = 'approuve'
           lieu = locationStr
           geocoded++
         }
