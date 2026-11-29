@@ -131,7 +131,6 @@ const CODE_PAYS: Record<string, string> = {
   'Nepal':                           'Népal',
   'Népal':                           'Népal',
   // Phase 2 (29 nov.) : variantes vues en base et pays Ticketmaster / TheSportsDB
-  'USA ':                            'USA',
   'United States Of America':        'USA',
   'United States of America':        'USA',
   'GB':                              'Royaume-Uni',
@@ -173,6 +172,15 @@ const CODE_PAYS: Record<string, string> = {
   'United Arab Emirates':            'Émirats arabes unis',
   'TR':                              'Turquie',
   'Turkey':                          'Turquie',
+  'FI':                              'Finlande',
+  'Finland':                         'Finlande',
+  'GR':                              'Grèce',
+  'Greece':                          'Grèce',
+  'CZ':                              'République tchèque',
+  'Czech Republic':                  'République tchèque',
+  'Czechia':                         'République tchèque',
+  'ZA':                              'Afrique du Sud',
+  'South Africa':                    'Afrique du Sud',
   'Republique democratique du Congo':'Congo (RDC)',
   'République démocratique du Congo':'Congo (RDC)',
 }
