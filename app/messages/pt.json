@@ -939,5 +939,32 @@
     "formulaire_nom_lieu": "O nome do local ajuda as pessoas a orientarem-se.",
     "formulaire_date": "Quando começa?",
     "formulaire_date_fin": "O teu evento dura vários dias — até quando?"
+  },
+  "motDePasse": {
+    "lienOublie": "Esqueceu a senha?",
+    "titreOublie": "Senha esquecida",
+    "texteOublie": "Digite o e-mail da sua conta. Você vai receber um link para escolher uma nova senha.",
+    "placeholderEmail": "Seu e-mail",
+    "envoyer": "Enviar o link",
+    "envoiEnCours": "Enviando…",
+    "envoye": "Se existir uma conta com este endereço, um e-mail acabou de ser enviado. Verifique também a pasta de spam.",
+    "memeNavigateur": "Abra o link neste aparelho, neste mesmo navegador.",
+    "erreurEmail": "Digite um e-mail válido.",
+    "erreurEnvoi": "O envio falhou. Tente novamente em alguns minutos.",
+    "retourConnexion": "Voltar ao login",
+    "titreNouveau": "Nova senha",
+    "texteNouveau": "Escolha uma nova senha com pelo menos 8 caracteres.",
+    "placeholderNouveau": "Nova senha (mín. 8 caracteres)",
+    "placeholderConfirmer": "Confirme a senha",
+    "enregistrer": "Salvar",
+    "enregistrement": "Salvando…",
+    "erreurLongueur": "A senha deve ter pelo menos 8 caracteres.",
+    "erreurDifferents": "As duas senhas não são iguais.",
+    "erreurDivulgue": "Esta senha apareceu em um vazamento de dados conhecido. Escolha outra.",
+    "erreurIdentique": "A nova senha deve ser diferente da anterior.",
+    "erreurGenerique": "A alteração falhou. Tente novamente ou peça um novo link.",
+    "lienExpire": "Este link expirou ou já foi usado.",
+    "demanderNouveauLien": "Pedir um novo link",
+    "succes": "Sua senha foi alterada. Redirecionando…"
   }
 }

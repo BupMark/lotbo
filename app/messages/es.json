@@ -939,5 +939,32 @@
     "formulaire_nom_lieu": "El nombre del lugar ayuda a la gente a ubicarse.",
     "formulaire_date": "¿Cuándo empieza?",
     "formulaire_date_fin": "Tu evento dura varios días — ¿hasta cuándo?"
+  },
+  "motDePasse": {
+    "lienOublie": "¿Olvidaste tu contraseña?",
+    "titreOublie": "Contraseña olvidada",
+    "texteOublie": "Escribe el correo electrónico de tu cuenta. Recibirás un enlace para elegir una nueva contraseña.",
+    "placeholderEmail": "Tu correo",
+    "envoyer": "Enviar el enlace",
+    "envoiEnCours": "Enviando…",
+    "envoye": "Si existe una cuenta con esta dirección, se acaba de enviar un correo. Revisa también la carpeta de spam.",
+    "memeNavigateur": "Abre el enlace en este dispositivo, en este mismo navegador.",
+    "erreurEmail": "Escribe un correo electrónico válido.",
+    "erreurEnvoi": "El envío falló. Inténtalo de nuevo en unos minutos.",
+    "retourConnexion": "Volver al inicio de sesión",
+    "titreNouveau": "Nueva contraseña",
+    "texteNouveau": "Elige una nueva contraseña de al menos 8 caracteres.",
+    "placeholderNouveau": "Nueva contraseña (mín. 8 caracteres)",
+    "placeholderConfirmer": "Confirma la contraseña",
+    "enregistrer": "Guardar",
+    "enregistrement": "Guardando…",
+    "erreurLongueur": "La contraseña debe tener al menos 8 caracteres.",
+    "erreurDifferents": "Las dos contraseñas no coinciden.",
+    "erreurDivulgue": "Esta contraseña apareció en una filtración de datos conocida. Elige otra.",
+    "erreurIdentique": "La nueva contraseña debe ser diferente de la anterior.",
+    "erreurGenerique": "El cambio falló. Inténtalo de nuevo o pide un nuevo enlace.",
+    "lienExpire": "Este enlace ha caducado o ya se ha utilizado.",
+    "demanderNouveauLien": "Pedir un nuevo enlace",
+    "succes": "Tu contraseña ha sido cambiada. Redirigiendo…"
   }
 }

@@ -939,5 +939,32 @@
     "formulaire_nom_lieu": "The venue name helps people find their way.",
     "formulaire_date": "When does it start?",
     "formulaire_date_fin": "Your event runs several days — until when?"
+  },
+  "motDePasse": {
+    "lienOublie": "Forgot your password?",
+    "titreOublie": "Forgot password",
+    "texteOublie": "Enter the email address of your account. You will receive a link to choose a new password.",
+    "placeholderEmail": "Your email",
+    "envoyer": "Send the link",
+    "envoiEnCours": "Sending…",
+    "envoye": "If an account exists with this address, an email has just been sent. Remember to check your spam folder.",
+    "memeNavigateur": "Open the link on this device, in this same browser.",
+    "erreurEmail": "Enter a valid email address.",
+    "erreurEnvoi": "Sending failed. Please try again in a few minutes.",
+    "retourConnexion": "Back to sign in",
+    "titreNouveau": "New password",
+    "texteNouveau": "Choose a new password of at least 8 characters.",
+    "placeholderNouveau": "New password (8 characters min.)",
+    "placeholderConfirmer": "Confirm the password",
+    "enregistrer": "Save",
+    "enregistrement": "Saving…",
+    "erreurLongueur": "The password must be at least 8 characters long.",
+    "erreurDifferents": "The two passwords do not match.",
+    "erreurDivulgue": "This password has appeared in a known data breach. Please choose another one.",
+    "erreurIdentique": "The new password must be different from the old one.",
+    "erreurGenerique": "The change failed. Try again, or request a new link.",
+    "lienExpire": "This link has expired or has already been used.",
+    "demanderNouveauLien": "Request a new link",
+    "succes": "Your password has been changed. Redirecting…"
   }
 }

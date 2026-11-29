@@ -6,12 +6,16 @@ import { useRouter } from 'next/navigation'
 import { track } from '../../lib/amplitude'
 import { celebrerPremiereFois } from '../../lib/celebrerAction'
 import { cheminInterne } from '../../lib/redirection'
+import { getTraductions } from '../../lib/i18n'
+import { useLangue } from '../../lib/useLangue'
 
 const CGU_VERSION = 'v2-23juin2026'
 
 export default function Login() {
   const router = useRouter()
   const [mode, setMode]                         = useState<'connexion' | 'inscription'>('connexion')
+  const { langue: langueUi } = useLangue()
+  const tMdp = getTraductions(langueUi).motDePasse as Record<string, string>
   const [email, setEmail]                       = useState('')
   const [password, setPassword]                 = useState('')
   const [prenom, setPrenom]                     = useState('')
@@ -223,7 +227,7 @@ export default function Login() {
   const handleSignup = async (e: React.MouseEvent) => {
     e.preventDefault()
     if (!prenom.trim())      { setMessage('Entre ton prénom pour continuer.'); setMessageType('erreur'); return }
-    if (password.length < 6) { setMessage('Le mot de passe doit contenir au moins 6 caractères.'); setMessageType('erreur'); return }
+    if (password.length < 8) { setMessage('Le mot de passe doit contenir au moins 8 caractères.'); setMessageType('erreur'); return }
     if (!accepteCGU)         { setMessage("Tu dois accepter les CGU et la politique de confidentialité pour continuer."); setMessageType('erreur'); return }
     if (!accepteCharte)      { setMessage("Tu dois accepter la charte des membres pour continuer."); setMessageType('erreur'); return }
     setLoading(true); setMessage('')
@@ -494,7 +498,7 @@ export default function Login() {
           <div style={{ position: 'relative' }}>
             <input
               type={showPassword ? 'text' : 'password'}
-              placeholder={mode === 'inscription' ? 'Crée un mot de passe (6 car. min.) *' : 'Ton mot de passe'}
+              placeholder={mode === 'inscription' ? 'Crée un mot de passe (8 car. min.) *' : 'Ton mot de passe'}
               value={password}
               onChange={e => setPassword(e.target.value)}
               style={{ ...inputStyle, paddingRight: 48 }}
@@ -505,6 +509,13 @@ export default function Login() {
               {showPassword ? '🙈' : '👁'}
             </button>
           </div>
+
+          {mode === 'connexion' && (
+            <a href="/mot-de-passe-oublie"
+              style={{ alignSelf: 'flex-end', color: '#8C5A40', fontSize: 13, textDecoration: 'underline', padding: '10px 0', marginTop: -6 }}>
+              {tMdp.lienOublie}
+            </a>
+          )}
 
           {/* ── Bloc consentements — mode inscription uniquement ── */}
           {mode === 'inscription' && (
