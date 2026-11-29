@@ -11,6 +11,7 @@ jobs:
     steps:
       - name: Appel route scrape-liguehaitienne
         run: |
-          curl -f -s -o /dev/null -w "%{http_code}" \
+          set -o pipefail
+          curl -f -s -w "\nHTTP %{http_code}\n" \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
-            "https://app.lotbo.app/api/scrape-liguehaitienne"
+            "https://app.lotbo.app/api/scrape-liguehaitienne" | tail -c 1500

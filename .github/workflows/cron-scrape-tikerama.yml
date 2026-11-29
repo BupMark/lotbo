@@ -10,6 +10,7 @@ jobs:
     steps:
       - name: Appel route scrape-tikerama
         run: |
-          curl -f -s -o /dev/null -w "%{http_code}" --max-time 90 \
+          set -o pipefail
+          curl -f -s -w "\nHTTP %{http_code}\n" --max-time 90 \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
-            "https://app.lotbo.app/api/cron/scrape-tikerama"
+            "https://app.lotbo.app/api/cron/scrape-tikerama" | tail -c 1500

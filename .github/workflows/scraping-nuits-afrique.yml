@@ -1,8 +1,8 @@
 name: Scraping — Nuits d'Afrique
 
 on:
-  schedule:
-    - cron: '0 3 * * *'   # 03h00 UTC tous les jours
+  # CRON arrêté le 28 nov. 2026 : liste épuisée : 32 événements, tous déjà en base depuis le 11 juillet.
+  # Relance manuelle possible (Actions → Run workflow).
   workflow_dispatch:
 
 jobs:

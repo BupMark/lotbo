@@ -1,8 +1,8 @@
 name: Scraping Asie — Peatix
 
 on:
-  schedule:
-    - cron: '0 2 * * *'
+  # CRON arrêté le 28 nov. 2026 : Peatix n'a jamais importé un seul événement (0 ligne source peatix en base).
+  # Relance manuelle possible (Actions → Run workflow).
   workflow_dispatch:
 
 jobs:
