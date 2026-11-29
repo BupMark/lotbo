@@ -23,4 +23,8 @@ WHERE id = '79edb339-14ec-4fe6-b3b4-df43dd202f81';                       -- Maï
 UPDATE public.evenements SET latitude = 18.1833, longitude = -72.7500
 WHERE id = '41b7b23a-0988-4814-a82f-f5cab0b9b5d0';                       -- Bainet (était au Québec)
 
--- En attente de décision : e5953fd7 « Grande Finale GENIE ENDS » (Gatineau / point en Haïti)
+-- Confirmé par Handgod : l'École Notre-Dame de la Sagesse est à Petit-Goâve
+UPDATE public.evenements
+SET ville = 'Petit-Goâve', pays = 'Haïti',
+    lieu = 'École Notre-Dame de la Sagesse, Petit-Goâve'
+WHERE id = 'e5953fd7-02df-4ffe-95b3-01c5a4d5116b';                       -- Grande Finale GENIE ENDS
