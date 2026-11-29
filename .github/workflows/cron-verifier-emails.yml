@@ -1,0 +1,21 @@
+name: Surveillance — e-mails d'authentification
+
+# Phase 2 (29 nov. 2026) : test quotidien de l'envoi d'e-mail de Supabase.
+# En cas d'échec : e-mail d'alerte à admin@lotbo.app (API Brevo, canal
+# indépendant du SMTP), notification in-app, et ce workflow passe en rouge.
+
+on:
+  schedule:
+    - cron: '17 12 * * *'   # 12 h 17 UTC = 7 h 17 Haïti
+  workflow_dispatch:
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tester l'envoi d'e-mail Supabase
+        run: |
+          set -o pipefail
+          curl -f -s -w "\nHTTP %{http_code}\n" --max-time 30 \
+            -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
+            "https://app.lotbo.app/api/cron/verifier-emails" | tail -c 800
