@@ -301,19 +301,8 @@ export default function Login() {
         }
       } catch {}
 
-      // Vérifier si c'est un supporter fondateur
-      try {
-        const { data: supporter } = await supabase
-          .from('supporters')
-          .select('id, palier, badge_attribue')
-          .eq('email', email.toLowerCase().trim())
-          .eq('badge_attribue', false)
-          .single()
-        if (supporter) {
-          await supabase.from('profiles').update({ badge: supporter.palier }).eq('id', data.user.id)
-          await supabase.from('supporters').update({ badge_attribue: true, user_id: data.user.id }).eq('id', supporter.id)
-        }
-      } catch {}
+      // Badge supporter fondateur : attribué côté serveur par /auth/callback
+      // (lien de confirmation d'e-mail), plus depuis le navigateur (SEC lot 6)
 
       // Newsletter si opt-in
       if (newsletter) {

@@ -651,7 +651,7 @@ function EvenementPageInner() {
             }
           }
           const { count } = await supabase.from('participations')
-            .select('*', { count: 'exact', head: true }).eq('evenement_id', id)
+            .select('evenement_id', { count: 'exact', head: true }).eq('evenement_id', id)
           setNbParticipants(count || 0)
         }
         const { data: comms } = await supabase.from('commentaires').select('*')

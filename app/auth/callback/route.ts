@@ -6,16 +6,23 @@ import { lierEnqueteurSiEmailCorrespond } from '../../../lib/enqueteurLink'
 import { cheminInterne } from '../../../lib/redirection'
 
 // ── Helper : attribuer badge supporter si email trouvé ────────────────────────
+// SEC lot 6 — exécuté avec la clé service : la table supporters n'est plus
+// lisible publiquement et profiles.badge n'est plus modifiable par le navigateur
 async function attribuerBadgeSupporter(
-  supabase: ReturnType<typeof createServerClient>,
+  _supabaseUtilisateur: ReturnType<typeof createServerClient>,
   userId: string,
   email: string
 ) {
   try {
+    const supabase = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.SUPABASE_SERVICE_ROLE_KEY!,
+      { auth: { autoRefreshToken: false, persistSession: false } }
+    )
     const { data: supporter } = await supabase
       .from('supporters')
       .select('id, palier, badge_attribue')
-      .eq('email', email)
+      .eq('email', email.toLowerCase().trim())
       .eq('badge_attribue', false)
       .single()
 
