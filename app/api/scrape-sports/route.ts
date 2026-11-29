@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { verifierAdmin } from '../../../lib/adminAuth'
-import { normaliserPays } from '../../../lib/normalisation'
+import { normaliserPays, normaliserVille } from '../../../lib/normalisation'
+import { geocoderStade, ISO_ANGLAIS, ISO_LIGUE } from '../../../lib/geocodageStade'
 
 const LIGUES = [
     // ── Football ──
@@ -42,21 +43,12 @@ const COORDS_PAYS: Record<string, { longitude: number, latitude: number, ville: 
     'Turquie': { longitude: 32.8597, latitude: 39.9334, ville: 'Ankara' },
   }
 
-async function geocodeStade(stade: string, ville: string, pays: string): Promise<{ longitude: number, latitude: number }> {
-  try {
-    const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN
-    const query = encodeURIComponent(`${stade}, ${ville || pays}`)
-    const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${query}.json?access_token=${token}&limit=1`
-    const res = await fetch(url)
-    const data = await res.json()
-    if (data.features && data.features.length > 0) {
-      const [longitude, latitude] = data.features[0].center
-      return { longitude, latitude }
-    }
-  } catch {
-    // fallback
-  }
-  return COORDS_PAYS[pays] || { longitude: 0, latitude: 0 }
+async function geocodeStade(stade: string, ville: string, paysAnglais: string, paysLigue: string): Promise<{ longitude: number, latitude: number, ville: string | null }> {
+  const iso = ISO_ANGLAIS[paysAnglais] || ISO_LIGUE[paysLigue] || null
+  const r = await geocoderStade(stade, ville, iso)
+  if (r) return r
+  const repli = COORDS_PAYS[paysLigue]
+  return repli ? { longitude: repli.longitude, latitude: repli.latitude, ville: null } : { longitude: 0, latitude: 0, ville: null }
 }
 
 export async function GET(request: Request) {
@@ -101,13 +93,14 @@ export async function GET(request: Request) {
         // Géocoder le stade
         const coords = await geocodeStade(
           ev.strVenue || '',
-          ev.strVille || ev.strPays || '',
+          ev.strCity || '',
+          ev.strCountry || '',
           ligue.pays
         )
 
         const titre = `${ligue.emoji} ${ev.strEvent}`
         const lieu = ev.strVenue
-          ? `${ev.strVenue}${ev.strVille ? ', ' + ev.strVille : ''}`
+          ? `${ev.strVenue}${ev.strCity ? ', ' + ev.strCity : ''}`
           : ligue.pays
         const date = ev.dateEvent || ''
         const heure = ev.strTime ? ev.strTime.slice(0, 5) : ''
@@ -120,7 +113,7 @@ export async function GET(request: Request) {
           heure_debut: heure,
           description: `${ev.strHomeTeam} vs ${ev.strAwayTeam} · ${ligue.nom} · Saison ${ev.strSeason}`,
           // Phase 2 (29 nov.) : ville et pays enregistrés (absents jusqu'ici)
-          ville: ev.strCity || null,
+          ville: ev.strCity ? normaliserVille(ev.strCity) : (coords.ville ? normaliserVille(coords.ville) : null),
           pays: normaliserPays(ev.strCountry || (['Europe', 'International'].includes(ligue.pays) ? '' : ligue.pays)) || null,
           longitude: coords.longitude,
           latitude: coords.latitude,
