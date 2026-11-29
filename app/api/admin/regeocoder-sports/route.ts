@@ -61,7 +61,8 @@ export async function POST(request: Request) {
       continue
     }
     const ville = normaliserVille(geo.ville)
-    const pays = ev.pays || (geo.paysIso ? codeVersNomPays(geo.paysIso) : null)
+    // Pays du géocodage d'abord : l'ancien import mettait « USA » aux matchs de Toronto
+    const pays = geo.paysIso ? codeVersNomPays(geo.paysIso) : ev.pays
     resultats.push({ titre: ev.titre, ville, pays, statut: apercu ? 'apercu' : 'corrige' })
     if (!apercu) {
       const { error: errMaj } = await admin.from('evenements')

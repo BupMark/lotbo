@@ -88,7 +88,9 @@ export async function villeDuMatch(ev: EvenementSportsDb): Promise<{ ville: stri
     const stade = await lireStade(ev.idVenue)
     // strLocation : « Valencia » ou « Valencia, Spain » ou « London, England »
     const loc = (stade?.strLocation || '').split(',').map(s => s.trim()).filter(Boolean)
-    if (!ville && loc[0]) ville = loc[0]
+    // Toute la localité (« Aston, Birmingham ») : Mapbox trouve le quartier
+    // puis on remonte à la ville (voir geocoderVille)
+    if (!ville && loc.length) ville = loc.slice(0, 2).join(', ')
     if (!pays) pays = (stade?.strCountry || '').trim()
   }
   return ville ? { ville, paysAnglais: pays } : null
@@ -97,6 +99,7 @@ export async function villeDuMatch(ev: EvenementSportsDb): Promise<{ ville: stri
 interface ContexteMapbox { id: string, text: string, short_code?: string }
 interface FeatureMapbox {
   center: [number, number]
+  place_type?: string[]
   text?: string
   context?: ContexteMapbox[]
 }
@@ -115,9 +118,13 @@ export async function geocoderVille(ville: string, paysAnglais: string): Promise
     const f = data.features?.[0]
     if (!f) return null
     const paysCtx = f.context?.find(c => c.id.startsWith('country.'))?.short_code
+    // Quartier (locality) : on garde la ville qui le contient
+    // (Puente de Vallecas → Madrid, Bronx → New York, Aston → Birmingham)
+    const villeCtx = f.context?.find(c => c.id.startsWith('place.'))?.text
+    const estQuartier = f.place_type?.includes('locality') && !f.place_type?.includes('place')
     return {
       longitude: f.center[0], latitude: f.center[1],
-      ville: f.text || ville,
+      ville: (estQuartier && villeCtx) ? villeCtx : (f.text || ville),
       paysIso: paysCtx ? paysCtx.toUpperCase() : (iso && !iso.includes(',') ? iso.toUpperCase() : null),
     }
   } catch {

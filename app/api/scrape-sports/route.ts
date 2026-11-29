@@ -108,8 +108,9 @@ export async function GET(request: Request) {
           description: `${ev.strHomeTeam} vs ${ev.strAwayTeam} · ${ligue.nom} · Saison ${ev.strSeason}`,
           // Phase 2 (29 nov.) : ville et pays enregistrés (absents jusqu'ici)
           ville: coords.ville ? normaliserVille(coords.ville) : null,
-          pays: normaliserPays(ev.strCountry || (['Europe', 'International'].includes(ligue.pays) ? '' : ligue.pays))
-            || (geo?.paysIso ? codeVersNomPays(geo.paysIso) : null),
+          pays: (geo?.paysIso ? codeVersNomPays(geo.paysIso) : null)
+            || normaliserPays(ev.strCountry || (['Europe', 'International'].includes(ligue.pays) ? '' : ligue.pays))
+            || null,
           longitude: coords.longitude,
           latitude: coords.latitude,
           categorie: 'Sport',

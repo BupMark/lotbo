@@ -59,6 +59,7 @@ const VILLE_CANON: Record<string, string> = {
   tlajomulcodezuniga: 'Tlajomulco de Zúñiga', staugustine: 'St. Augustine',
   cocavan: 'Co. Cavan', legrosmorne: 'Le Gros-Morne', villaortuzar: 'Villa Ortúzar',
   adzope: 'Adzopé', azove: 'Azovè', ciudaddemexico: 'Ciudad de México',
+  newyorkcity: 'New York', sepangdistrict: 'Sepang', villeneuvedascq: "Villeneuve-d'Ascq",
 }
 
 function strip(s: string): string {
@@ -210,6 +211,17 @@ const CODE_PAYS: Record<string, string> = {
   'République démocratique du Congo':'Congo (RDC)',
 }
 
+// Code ISO à 2 lettres absent de CODE_PAYS : nom français standard (ex. 'MY' → 'Malaisie')
+function nomPaysIso(code: string): string | null {
+  if (!/^[A-Z]{2}$/.test(code)) return null
+  try {
+    const nom = new Intl.DisplayNames(['fr'], { type: 'region' }).of(code)
+    return nom && nom !== code ? nom : null
+  } catch {
+    return null
+  }
+}
+
 export function codeVersNomPays(v: string): string {
-  return CODE_PAYS[v] ?? v
+  return CODE_PAYS[v] ?? nomPaysIso(v) ?? v
 }
