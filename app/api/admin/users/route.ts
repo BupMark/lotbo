@@ -13,6 +13,14 @@ function makeAdminClient() {
 }
 
 // GET — liste tous les utilisateurs (profiles + auth.users + comptes événements)
+// Compte technique utilisé par le cron de surveillance des emails.
+function estCompteTechnique(email: string | undefined): boolean {
+  if (!email) return false
+  const surveillance = process.env.SURVEILLANCE_EMAIL?.toLowerCase()
+  const e = email.toLowerCase()
+  return e === surveillance || e.includes('+surveillance@')
+}
+
 export async function GET(request: Request) {
   const acces = await verifierAdmin(request)
   if (!acces.ok) {
@@ -38,8 +46,13 @@ export async function GET(request: Request) {
       // Phase 2 (29 nov.) : le total = comptes de connexion (auth.users), comme la
       // liste détaillée. Le compte des profils (table profiles) donnait 65 au lieu
       // de 81 : 16 comptes n'ont pas de ligne profiles.
+      // Le compte technique de surveillance des emails (SURVEILLANCE_EMAIL) n'est
+      // pas un membre : il est exclu du total.
       const { data: authData } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 })
-      const totalAuth = (authData as { total?: number } | null)?.total ?? authData?.users?.length
+      const comptes = authData?.users ?? []
+      const totalAuth = comptes.length > 0
+        ? comptes.filter(u => !estCompteTechnique(u.email)).length
+        : null
       const totalFinal = totalAuth ?? total ?? (roles || []).length
       return NextResponse.json({ total: totalFinal, parRole, profils: total ?? null })
     } catch (err: unknown) {
@@ -60,7 +73,7 @@ export async function GET(request: Request) {
       authMap[u.id] = {
         email:            u.email ?? '',
         last_sign_in_at:  u.last_sign_in_at ?? null,
-        banned_until:     (u as any).banned_until ?? null,
+        banned_until:     (u as { banned_until?: string | null }).banned_until ?? null,
       }
     }
 
