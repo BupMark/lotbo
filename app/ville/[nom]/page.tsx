@@ -19,6 +19,8 @@ interface EvenementCarte {
   lieu: string | null
   categorie: string | null
   image_url: string | null
+  image_focus_x?: number | null
+  image_focus_y?: number | null
 }
 
 interface PointVille {
@@ -78,7 +80,7 @@ function enLangue(v: ParLangue | null, langue: Langue): { texte: string, langue:
   return null
 }
 
-const CHAMPS = 'id, titre, date_debut, heure_debut, lieu, categorie, image_url'
+const CHAMPS = 'id, titre, date_debut, heure_debut, lieu, categorie, image_url, image_focus_x, image_focus_y'
 const PAR_PAGE_PASSES = 12
 
 const LOCALES: Record<Langue, string> = {
@@ -138,7 +140,8 @@ function CarteEvenement({ ev, langue, t, passe }: { ev: EvenementCarte; langue: 
     <a href={`/evenement/${ev.id}`} className={passe ? 'vp-carte vp-passe' : 'vp-carte'}>
       <div className="vp-photo">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={getEventImage(ev.image_url, ev.categorie || 'Autre')} alt="" loading="lazy" />
+        <img src={getEventImage(ev.image_url, ev.categorie || 'Autre')} alt="" loading="lazy"
+          style={ev.image_url ? { objectPosition: `${ev.image_focus_x ?? 50}% ${ev.image_focus_y ?? 50}%` } : undefined} />
         {p && !passe && (
           <div className="vp-date">
             <span>{p.jour.replace('.', '').toUpperCase()}</span>

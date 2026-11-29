@@ -97,6 +97,8 @@ interface Evenement {
   titre: string
   lieu: string
   ville?: string | null
+  image_focus_x?: number | null
+  image_focus_y?: number | null
   date: string
   date_fin: string | null
   heure_debut: string | null
@@ -1489,7 +1491,8 @@ function EvenementPageInner() {
         <div style={{ position: isDesktop ? 'sticky' : 'static', top: isDesktop ? 24 : undefined, display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div style={{ position: 'relative', height: isDesktop ? 360 : 280, overflow: 'hidden', borderRadius: isDesktop ? 16 : 0, background: '#E9E1D2' }}>
             <img src={ev.image_url || imageAuto || getEventImage(null, ev.categorie)} alt={ev.titre}
-              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block',
+                objectPosition: ev.image_url ? `${ev.image_focus_x ?? 50}% ${ev.image_focus_y ?? 50}%` : undefined }} />
             {!ev.image_url && imageAuteur && (
               <p style={{ position: 'absolute', bottom: 6, right: 10, fontSize: 10, color: 'rgba(255,255,255,0.7)', margin: 0 }}>
                 Photo: {imageAuteur} / Unsplash

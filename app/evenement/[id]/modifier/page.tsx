@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, useRef } from 'react'
+import ChoixPointFocal from '../../../../components/ChoixPointFocal'
 import { useParams, useRouter } from 'next/navigation'
 import { supabase } from '../../../../lib/supabase'
 import CarteInteractive, { Coords } from '../../../components/CarteInteractive'
@@ -69,6 +70,8 @@ export default function ModifierEvenement() {
   const [prix, setPrix]             = useState<'gratuit' | 'payant'>('gratuit')
   const [image, setImage]           = useState<File | null>(null)
   const [imagePreview, setImagePreview] = useState<string | null>(null)
+  const [focusX, setFocusX] = useState(50)
+  const [focusY, setFocusY] = useState(50)
 
   const [latitude, setLatitude]         = useState<number | null>(null)
   const [longitude, setLongitude]       = useState<number | null>(null)
@@ -110,6 +113,8 @@ export default function ModifierEvenement() {
       setAcces(evData.acces || 'public')
       setPrix(evData.prix || 'gratuit')
       setImagePreview(evData.image_url || null)
+      setFocusX(evData.image_focus_x ?? 50)
+      setFocusY(evData.image_focus_y ?? 50)
       setLatitude(evData.latitude ?? null)
       setLongitude(evData.longitude ?? null)
       setPinConfirme(evData.latitude != null)
@@ -157,6 +162,7 @@ export default function ModifierEvenement() {
     setImage(file)
     const reader = new FileReader()
     reader.onload = () => setImagePreview(reader.result as string)
+    setFocusX(50); setFocusY(50)
     reader.readAsDataURL(file)
   }
 
@@ -273,6 +279,8 @@ export default function ModifierEvenement() {
           acces,
           prix,
           image_url,
+          image_focus_x: focusX,
+          image_focus_y: focusY,
           ...(coordsModifiees && latitude !== null && longitude !== null
             ? { latitude, longitude }
             : {}),
@@ -357,6 +365,11 @@ export default function ModifierEvenement() {
           <label style={labelStyle}>Image de l&apos;événement</label>
           {imagePreview && (
             <img src={imagePreview} alt="preview" style={{ width: '100%', height: 200, objectFit: 'cover', borderRadius: 10, marginBottom: 12 }} />
+          )}
+          {imagePreview && (
+            <div style={{ marginBottom: 12 }}>
+              <ChoixPointFocal src={imagePreview} x={focusX} y={focusY} onChange={(x, y) => { setFocusX(x); setFocusY(y) }} />
+            </div>
           )}
           <label style={{ display: 'inline-block', background: '#F7F2E8', border: '1px dashed #C8431A', borderRadius: 10, padding: '10px 20px', cursor: 'pointer', fontSize: 13, color: '#C8431A', fontWeight: 'bold' }}>
             📷 {imagePreview ? "Changer l'image" : 'Ajouter une image'}

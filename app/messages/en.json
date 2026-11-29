@@ -1008,5 +1008,13 @@
     "lireLaSuite": "Read more",
     "reduire": "Show less",
     "carte": "Map"
+  },
+  "pointFocal": {
+    "pointFocalTitre": "Key part of the image",
+    "pointFocalAide": "Tap what should stay visible when the image is cropped (a face, a title…).",
+    "apercuCadrage": "Crop preview",
+    "cadrageCarte": "Event card",
+    "cadragePage": "Page (mobile)",
+    "recentrer": "Re-center"
   }
 }

@@ -1008,5 +1008,13 @@
     "lireLaSuite": "Lire la suite",
     "reduire": "Réduire",
     "carte": "Carte"
+  },
+  "pointFocal": {
+    "pointFocalTitre": "Partie importante de l'image",
+    "pointFocalAide": "Touche ce qui doit rester visible quand l'image est recadrée (un visage, un titre…).",
+    "apercuCadrage": "Aperçu du cadrage",
+    "cadrageCarte": "Carte d'événement",
+    "cadragePage": "Page (mobile)",
+    "recentrer": "Recentrer"
   }
 }

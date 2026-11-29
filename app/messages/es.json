@@ -1008,5 +1008,13 @@
     "lireLaSuite": "Leer más",
     "reduire": "Mostrar menos",
     "carte": "Mapa"
+  },
+  "pointFocal": {
+    "pointFocalTitre": "Parte importante de la imagen",
+    "pointFocalAide": "Toca lo que debe quedar visible cuando se recorta la imagen (un rostro, un título…).",
+    "apercuCadrage": "Vista previa del recorte",
+    "cadrageCarte": "Tarjeta del evento",
+    "cadragePage": "Página (móvil)",
+    "recentrer": "Volver a centrar"
   }
 }

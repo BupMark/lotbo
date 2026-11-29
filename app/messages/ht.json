@@ -1031,5 +1031,13 @@
     "lireLaSuite": "Li rès la",
     "reduire": "Redui",
     "carte": "Kat"
+  },
+  "pointFocal": {
+    "pointFocalTitre": "Pati enpòtan nan imaj la",
+    "pointFocalAide": "Touche sa ki dwe rete vizib lè yo koupe imaj la (yon figi, yon tit…).",
+    "apercuCadrage": "Apèsi kadraj la",
+    "cadrageCarte": "Kat evènman",
+    "cadragePage": "Paj (telefòn)",
+    "recentrer": "Remete l nan mitan"
   }
 }

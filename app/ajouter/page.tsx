@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useCallback, useMemo, Suspense } from 'rea
 import { useSearchParams } from 'next/navigation'
 import { supabase } from '../../lib/supabase'
 import { normaliserVille, normaliserPays, codeVersNomPays, nomVersCodePays } from '../../lib/normalisation'
+import ChoixPointFocal from '../../components/ChoixPointFocal'
 import { FUSEAUX_PAR_REGION, REGIONS } from '../../lib/fuseauxEtCategories'
 import { track } from '../../lib/amplitude'
 import { type Langue, getTraductions } from '../../lib/i18n'
@@ -564,6 +565,8 @@ function AjouterEvenement() {
   // F10 — image state
   const [image, setImage]                     = useState<File | null>(null)
   const [imageUnsplash, setImageUnsplash]     = useState<UnsplashPhoto | null>(null)
+  // Point focal de l'image (29 nov. 2026)
+  const [focus, setFocus]                     = useState<{ cle: string, x: number, y: number } | null>(null)
   const [showImageBloc, setShowImageBloc]     = useState(false)
   const [imageBlocIgnore, setImageBlocIgnore] = useState(false)
   const fileInputRef                          = useRef<HTMLInputElement>(null)
@@ -728,6 +731,13 @@ function AjouterEvenement() {
     observer.observe(imageSectionRef.current)
     return () => observer.disconnect()
   }, [imageBlocIgnore, image, imageUnsplash])
+
+  // Aperçu local de l'image choisie, pour le point focal (point remis au centre à chaque nouvelle image)
+  const apercuImage = useMemo(() => (image ? URL.createObjectURL(image) : null), [image])
+  useEffect(() => () => { if (apercuImage) URL.revokeObjectURL(apercuImage) }, [apercuImage])
+  const cleImage = apercuImage || imageUnsplash?.url || ''
+  const focusX = focus && focus.cle === cleImage ? focus.x : 50
+  const focusY = focus && focus.cle === cleImage ? focus.y : 50
 
   const chargerEvenementScan = async (events: ScanEvent[], index: number, total: number) => {
     const d = events[index]
@@ -1257,6 +1267,7 @@ function AjouterEvenement() {
       event_type_id: selectedType, description: form.description, lien: form.lien,
       longitude: coordsPin.longitude, latitude: coordsPin.latitude,
       acces: form.acces, prix: form.prix, image_url,
+      image_focus_x: focusX, image_focus_y: focusY,
       statut: statutInsertion,
       soumis_en_tant_que: soumisEnTantQue,
       organisation_id: orgSelectionnee || null,
@@ -2266,6 +2277,10 @@ function AjouterEvenement() {
                 <span style={{ color: '#2D9E6B', fontSize: 12, fontWeight: 'bold' }}>✓ {image.name}</span>
                 <button type="button" onClick={() => setImage(null)} style={{ background: 'none', border: 'none', color: '#8C5A40', fontSize: 11, cursor: 'pointer', textDecoration: 'underline' }}>{t.ajouter.photoSupprimer}</button>
               </div>
+            )}
+            {(apercuImage || imageUnsplash) && (
+              <ChoixPointFocal src={apercuImage || imageUnsplash?.url || ''} x={focusX} y={focusY}
+                onChange={(x, y) => setFocus({ cle: cleImage, x, y })} />
             )}
           </div>
 
