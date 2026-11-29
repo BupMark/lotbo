@@ -34,10 +34,10 @@ const attendre = (ms: number) => new Promise(r => setTimeout(r, ms))
 
 /** Appel TheSportsDB avec nouvelle tentative si la limite de débit est atteinte (429) */
 async function appelSportsDb(url: string): Promise<Response | null> {
-  for (let essai = 0; essai < 3; essai++) {
+  for (let essai = 0; essai < 2; essai++) {
     const res = await fetch(url)
     if (res.status !== 429) return res
-    await attendre(6000 * (essai + 1))
+    await attendre(5000)
   }
   return null
 }

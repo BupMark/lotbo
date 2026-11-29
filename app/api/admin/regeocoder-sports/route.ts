@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   }
 
   const corps = await request.json().catch(() => ({})) as { limite?: number, apercu?: boolean, depart?: number }
-  const limite = Math.min(Math.max(Number(corps.limite) || 8, 1), 12)
+  const limite = Math.min(Math.max(Number(corps.limite) || 4, 1), 6)
   const depart = Math.max(Number(corps.depart) || 0, 0)
   const apercu = corps.apercu === true
 
