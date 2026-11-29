@@ -966,5 +966,19 @@
     "lienExpire": "This link has expired or has already been used.",
     "demanderNouveauLien": "Request a new link",
     "succes": "Your password has been changed. Redirecting…"
+  },
+  "villePage": {
+    "aVenir": "Upcoming",
+    "passes": "Past",
+    "lieux": "Venues",
+    "aVenirA": "Upcoming in {ville}",
+    "aucunAVenir": "No upcoming events in {ville} yet.",
+    "chargement": "Loading…",
+    "voirCarte": "View on map",
+    "evenementsPasses": "Past events",
+    "voirPlus": "Show more",
+    "suivre": "Follow this city",
+    "suivie": "Following",
+    "introuvable": "No events found for {ville}."
   }
 }

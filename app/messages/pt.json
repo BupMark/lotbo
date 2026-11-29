@@ -966,5 +966,19 @@
     "lienExpire": "Este link expirou ou já foi usado.",
     "demanderNouveauLien": "Pedir um novo link",
     "succes": "Sua senha foi alterada. Redirecionando…"
+  },
+  "villePage": {
+    "aVenir": "Próximos",
+    "passes": "Passados",
+    "lieux": "Locais",
+    "aVenirA": "Próximos em {ville}",
+    "aucunAVenir": "Ainda não há eventos próximos em {ville}.",
+    "chargement": "Carregando…",
+    "voirCarte": "Ver no mapa",
+    "evenementsPasses": "Eventos passados",
+    "voirPlus": "Ver mais",
+    "suivre": "Seguir esta cidade",
+    "suivie": "Cidade seguida",
+    "introuvable": "Nenhum evento encontrado para {ville}."
   }
 }

@@ -380,6 +380,15 @@ export default function Home() {
       zoom: 8,
     })
     map.on('load', () => {
+      // Lien « Voir sur la carte » des pages ville : /?lat=..&lng=..&zoom=..
+      const q = new URLSearchParams(window.location.search)
+      const lat = Number(q.get('lat')), lng = Number(q.get('lng'))
+      if (q.get('lat') && Number.isFinite(lat) && Number.isFinite(lng)
+          && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+        const zoom = Math.min(Math.max(Number(q.get('zoom')) || 12, 3), 16)
+        map.jumpTo({ center: [lng, lat], zoom })
+        return
+      }
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(pos => {
           map.flyTo({ center: [pos.coords.longitude, pos.coords.latitude], zoom: 14 })

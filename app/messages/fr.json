@@ -966,5 +966,19 @@
     "lienExpire": "Ce lien a expiré ou a déjà été utilisé.",
     "demanderNouveauLien": "Demander un nouveau lien",
     "succes": "Ton mot de passe est modifié. Redirection…"
+  },
+  "villePage": {
+    "aVenir": "À venir",
+    "passes": "Passés",
+    "lieux": "Lieux",
+    "aVenirA": "À venir à {ville}",
+    "aucunAVenir": "Aucun événement à venir pour l'instant à {ville}.",
+    "chargement": "Chargement…",
+    "voirCarte": "Voir sur la carte",
+    "evenementsPasses": "Événements passés",
+    "voirPlus": "Voir plus",
+    "suivre": "Suivre cette ville",
+    "suivie": "Ville suivie",
+    "introuvable": "Aucun événement trouvé pour {ville}."
   }
 }

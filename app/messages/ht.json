@@ -966,5 +966,42 @@
     "lienExpire": "Lyen sa a ekspire oswa yo te deja itilize l.",
     "demanderNouveauLien": "Mande yon nouvo lyen",
     "succes": "Modpas ou chanje. N ap redirije w…"
+  },
+  "villePage": {
+    "aVenir": "K ap vini",
+    "passes": "Pase",
+    "lieux": "Kote",
+    "aVenirA": "K ap vini nan {ville}",
+    "aucunAVenir": "Poko gen evènman k ap vini nan {ville}.",
+    "chargement": "N ap chaje…",
+    "voirCarte": "Gade sou kat la",
+    "evenementsPasses": "Evènman ki pase",
+    "voirPlus": "Wè plis",
+    "suivre": "Swiv vil sa a",
+    "suivie": "W ap swiv vil la",
+    "introuvable": "Pa gen evènman pou {ville}.",
+    "jours": [
+      "dim.",
+      "len.",
+      "mad.",
+      "mèk.",
+      "jed.",
+      "van.",
+      "sam."
+    ],
+    "mois": [
+      "janv.",
+      "fevr.",
+      "mas",
+      "avr.",
+      "me",
+      "jen",
+      "jiyè",
+      "out",
+      "sept.",
+      "okt.",
+      "nov.",
+      "des."
+    ]
   }
 }

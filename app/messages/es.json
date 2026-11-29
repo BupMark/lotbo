@@ -966,5 +966,19 @@
     "lienExpire": "Este enlace ha caducado o ya se ha utilizado.",
     "demanderNouveauLien": "Pedir un nuevo enlace",
     "succes": "Tu contraseña ha sido cambiada. Redirigiendo…"
+  },
+  "villePage": {
+    "aVenir": "Próximos",
+    "passes": "Pasados",
+    "lieux": "Lugares",
+    "aVenirA": "Próximos en {ville}",
+    "aucunAVenir": "Todavía no hay eventos próximos en {ville}.",
+    "chargement": "Cargando…",
+    "voirCarte": "Ver en el mapa",
+    "evenementsPasses": "Eventos pasados",
+    "voirPlus": "Ver más",
+    "suivre": "Seguir esta ciudad",
+    "suivie": "Ciudad seguida",
+    "introuvable": "No se encontraron eventos para {ville}."
   }
 }
