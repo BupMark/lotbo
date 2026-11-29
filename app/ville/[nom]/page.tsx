@@ -48,6 +48,9 @@ interface TextesVille {
   creditTexte: string
   creditPhoto: string
   sourceDonnees: string
+  lireLaSuite: string
+  reduire: string
+  carte: string
   jours?: string[]
   mois?: string[]
 }
@@ -157,6 +160,21 @@ function CarteEvenement({ ev, langue, t, passe }: { ev: EvenementCarte; langue: 
   )
 }
 
+// Icônes au trait (couleur héritée), pour les chiffres de la fiche
+function Icone({ nom }: { nom: 'habitants' | 'aVenir' | 'passes' | 'lieux' | 'region' }) {
+  const traces: Record<typeof nom, React.ReactNode> = {
+    habitants: <><circle cx="9" cy="8" r="3" /><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" /><circle cx="17" cy="9" r="2.5" /><path d="M15.5 14.2c2.9.4 5.5 2.6 5.5 5.8" /></>,
+    aVenir: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></>,
+    passes: <><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h5" /><path d="M12 8v4l3 2" /></>,
+    lieux: <><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>,
+    region: <><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" /><path d="M9 4v14M15 6v14" /></>,
+  }
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{traces[nom]}</svg>
+  )
+}
+
 export default function FicheVillePage() {
   const params = useParams()
   const ville = normaliserVille(decodeURIComponent(String(params.nom || '')))
@@ -171,6 +189,7 @@ export default function FicheVillePage() {
   const [chargePasses, setChargePasses] = useState(false)
   const [chargement, setChargement] = useState(true)
   const [fiches, setFiches] = useState<FicheVille[]>([])
+  const [texteOuvert, setTexteOuvert] = useState(false)
 
   const aujourdhui = useMemo(() => new Date().toISOString().split('T')[0], [])
 
@@ -240,23 +259,39 @@ export default function FicheVillePage() {
   return (
     <div style={{ minHeight: '100vh', background: '#F7F2E8', paddingBottom: 80 }}>
       <style>{`
-        .vp-wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+        .vp-wrap{max-width:1100px;margin:0 auto;padding:0 16px}
         .vp-hero{background:#1A1410;color:#F7F2E8}
-        .vp-hero-in{display:grid;gap:16px;padding:22px 16px 20px;max-width:1040px;margin:0 auto}
+        .vp-hero-in{max-width:1100px;margin:0 auto;padding:26px 16px 18px}
         .vp-kick{font-size:12px;letter-spacing:.08em;color:#E8B49A;margin:0;text-transform:uppercase}
-        .vp-nom{font-size:28px;font-weight:bold;margin:4px 0 14px;line-height:1.15}
-        .vp-map{display:block;position:relative;border-radius:12px;overflow:hidden;background:#2E241D;height:120px}
+        .vp-nom{font-size:30px;font-weight:bold;margin:4px 0 10px;line-height:1.15}
+        .vp-desc{font-size:14px;color:#F1E6D6;margin:0 0 14px;max-width:560px}
+        .vp-credit{max-width:1100px;margin:0 auto;padding:0 16px 8px;font-size:11px;color:#D9C9B0}
+        .vp-credit a{color:#F1E6D6}
+        .vp-layout{display:block;margin-top:14px}
+        .vp-aside{display:flex;flex-direction:column;gap:12px}
+        .vp-boite{background:#fff;border:1px solid #E8E0D0;border-radius:12px;padding:12px 14px}
+        .vp-chiffres{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
+        .vp-chiffre{display:flex;flex-direction:column;align-items:center;gap:2px;color:#C8431A}
+        .vp-chiffre b{font-size:16px;color:#1A1410}
+        .vp-chiffre span{font-size:11px;color:#8C5A40}
+        .vp-region{display:flex;align-items:center;gap:6px;font-size:13px;color:#3A2E26;margin:10px 0 0}
+        .vp-region svg{color:#C8431A;flex:none}
+        .vp-source{font-size:11px;color:#A08670;margin:8px 0 0}
+        .vp-map{display:none;position:relative;border-radius:12px;overflow:hidden;background:#E9E1D2;height:170px}
         .vp-map img{width:100%;height:100%;object-fit:cover;display:block}
         .vp-map span{position:absolute;right:8px;bottom:8px;background:#F7F2E8;color:#C8431A;font-size:12px;font-weight:bold;padding:4px 10px;border-radius:14px}
-        .vp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#fff;border:1px solid #E8E0D0;border-radius:12px;margin:16px 0 0;max-width:460px}
-        .vp-stat{padding:10px 6px;text-align:center}
-        .vp-stat+.vp-stat{border-left:1px solid #E8E0D0}
-        .vp-stat b{display:block;font-size:18px;color:#1A1410}
-        .vp-stat span{font-size:12px;color:#8C5A40}
+        .vp-dtitre{font-size:15px;font-weight:bold;color:#1A1410;margin:0 0 6px}
+        .vp-extrait{font-size:13px;line-height:1.6;color:#3A2E26;margin:0}
+        .vp-extrait.replie{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+        .vp-liens{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:8px}
+        .vp-lien{background:none;border:none;padding:0;color:#C8431A;font-size:13px;font-weight:bold;cursor:pointer;text-decoration:none}
+        .vp-wiki{display:inline-block;background:#1A1410;color:#F7F2E8;border-radius:20px;padding:7px 14px;font-size:12px;font-weight:bold;text-decoration:none}
+        .vp-carte-mobile{display:inline}
+        .vp-plier{display:inline}
         .vp-h{font-size:17px;font-weight:bold;color:#1A1410;margin:22px 0 10px}
         .vp-liste{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin:0 -16px;padding-left:16px;padding-right:16px}
         .vp-liste .vp-carte{flex:0 0 78%;scroll-snap-align:start}
-        .vp-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:10px}
+        .vp-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:10px}
         .vp-carte{display:block;background:#fff;border:1px solid #E8E0D0;border-radius:12px;overflow:hidden;text-decoration:none;color:#1A1410}
         .vp-photo{position:relative;height:120px;background:#E9E1D2}
         .vp-photo img{width:100%;height:100%;object-fit:cover;display:block}
@@ -273,42 +308,34 @@ export default function FicheVillePage() {
         .vp-pli{display:flex;justify-content:space-between;align-items:center;width:100%;background:#fff;border:1px solid #E8E0D0;border-radius:12px;padding:12px 14px;font-size:14px;font-weight:bold;color:#1A1410;cursor:pointer;margin-top:24px}
         .vp-plus{display:block;margin:14px auto 0;background:transparent;border:1px solid #C8431A;color:#C8431A;border-radius:20px;padding:9px 20px;font-size:13px;font-weight:bold;cursor:pointer}
         .vp-vide{color:#8C5A40;font-size:13px}
-        .vp-desc{font-size:14px;color:#F1E6D6;margin:-6px 0 14px;max-width:520px}
-        .vp-credit{max-width:1040px;margin:0 auto;padding:0 16px 8px;font-size:11px;color:#D9C9B0}
-        .vp-credit a{color:#F1E6D6}
-        .vp-fiche-chiffres{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;font-size:13px;color:#3A2E26;margin-top:10px}
-        .vp-source{font-size:11px;color:#A08670}
-        .vp-decouvrir{background:#fff;border:1px solid #E8E0D0;border-radius:12px;padding:16px;margin-top:24px}
-        .vp-extrait{font-size:14px;line-height:1.6;color:#3A2E26;margin:0}
-        .vp-wiki{display:inline-block;margin-top:12px;background:#1A1410;color:#F7F2E8;border-radius:20px;padding:8px 16px;font-size:13px;font-weight:bold;text-decoration:none}
-        @media (min-width:768px){
-          .vp-hero-in{grid-template-columns:minmax(0,1fr) 280px;align-items:center;padding:28px 16px}
-          .vp-nom{font-size:36px}
-          .vp-map{height:150px}
+        @media (min-width:900px){
+          .vp-nom{font-size:40px}
+          .vp-hero-in{padding:44px 16px 26px}
+          .vp-layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:24px;align-items:start;margin-top:20px}
+          .vp-aside{position:sticky;top:16px}
+          .vp-chiffres{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;text-align:left}
+          .vp-chiffre{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:0}
+          .vp-chiffre b{font-size:18px}
+          .vp-chiffre span{width:100%;padding-left:26px;margin-top:-2px}
+          .vp-map{display:block}
+          .vp-carte-mobile,.vp-plier{display:none}
+          .vp-extrait.replie{display:block;-webkit-line-clamp:unset;overflow:visible}
+          .vp-main .vp-h:first-child{margin-top:0}
           .vp-liste{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;margin:0;padding:0}
           .vp-liste .vp-carte{flex:none}
         }
       `}</style>
 
       <div className="vp-hero" style={fiche?.image_url ? {
-        backgroundImage: `linear-gradient(rgba(26,20,16,.62), rgba(26,20,16,.78)), url(${fiche.image_url})`,
+        backgroundImage: `linear-gradient(rgba(26,20,16,.55), rgba(26,20,16,.75)), url(${fiche.image_url})`,
         backgroundSize: 'cover', backgroundPosition: 'center',
       } : undefined}>
         <div className="vp-hero-in">
-          <div>
-            {pays && <p className="vp-kick">{pays}</p>}
-            <h1 className="vp-nom">{ville}</h1>
-            {description && <p className="vp-desc">{description.texte}</p>}
-            <SuivreVilleBouton ville={ville} pays={pays} variante="pilule"
-              libelles={{ suivre: t.suivre, suivie: t.suivie }} />
-          </div>
-          {carteUrl && (
-            <a href={lienCarte} className="vp-map" aria-label={t.voirCarte}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={carteUrl} alt="" loading="lazy" />
-              <span>{t.voirCarte} →</span>
-            </a>
-          )}
+          {pays && <p className="vp-kick">{pays}</p>}
+          <h1 className="vp-nom">{ville}</h1>
+          {description && <p className="vp-desc">{description.texte}</p>}
+          <SuivreVilleBouton ville={ville} pays={pays} variante="pilule"
+            libelles={{ suivre: t.suivre, suivie: t.suivie }} />
         </div>
         {fiche?.image_url && (
           <p className="vp-credit">
@@ -322,62 +349,79 @@ export default function FicheVillePage() {
         {chargement ? (
           <p className="vp-vide" style={{ marginTop: 20 }}>{t.chargement}</p>
         ) : (
-          <>
-            <div className="vp-stats">
-              <div className="vp-stat"><b>{aVenir.length}</b><span>{t.aVenir}</span></div>
-              <div className="vp-stat"><b>{nbPasses}</b><span>{t.passes}</span></div>
-              <div className="vp-stat"><b>{nbLieux}</b><span>{t.lieux}</span></div>
+          <div className="vp-layout">
+            <aside className="vp-aside">
+              <div className="vp-boite">
+                <div className="vp-chiffres">
+                  {fiche?.population ? (
+                    <div className="vp-chiffre"><Icone nom="habitants" /><b>{formatNombre(fiche.population)}</b>
+                      <span>{t.habitants}{fiche.population_annee ? ` (${fiche.population_annee})` : ''}</span></div>
+                  ) : null}
+                  <div className="vp-chiffre"><Icone nom="aVenir" /><b>{aVenir.length}</b><span>{t.aVenir}</span></div>
+                  <div className="vp-chiffre"><Icone nom="passes" /><b>{formatNombre(nbPasses)}</b><span>{t.passes}</span></div>
+                  <div className="vp-chiffre"><Icone nom="lieux" /><b>{nbLieux}</b><span>{t.lieux}</span></div>
+                </div>
+                {region && <p className="vp-region"><Icone nom="region" />{t.region} : <b>{region.texte}</b></p>}
+                {fiche && <p className="vp-source">{t.sourceDonnees}</p>}
+              </div>
+
+              {carteUrl && (
+                <a href={lienCarte} className="vp-map" aria-label={t.voirCarte}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={carteUrl} alt="" loading="lazy" />
+                  <span>{t.voirCarte} →</span>
+                </a>
+              )}
+
+              {extrait ? (
+                <section className="vp-boite" lang={extrait.langue}>
+                  <h2 className="vp-dtitre">{remplacer(t.decouvrir, ville)}</h2>
+                  <p className={texteOuvert ? 'vp-extrait' : 'vp-extrait replie'}>{extrait.texte}</p>
+                  <div className="vp-liens">
+                    <button type="button" className="vp-lien vp-plier" onClick={() => setTexteOuvert(o => !o)} aria-expanded={texteOuvert}>
+                      {texteOuvert ? `${t.reduire} ▴` : `${t.lireLaSuite} ▾`}
+                    </button>
+                    {carteUrl && <a href={lienCarte} className="vp-lien vp-carte-mobile">{t.carte}</a>}
+                    {lienWiki && <a className="vp-wiki" href={lienWiki.texte} target="_blank" rel="noopener noreferrer">{t.enSavoirPlus} →</a>}
+                  </div>
+                  <p className="vp-source">{t.creditTexte}</p>
+                </section>
+              ) : carteUrl ? (
+                <a href={lienCarte} className="vp-lien vp-carte-mobile">{t.voirCarte} →</a>
+              ) : null}
+            </aside>
+
+            <div className="vp-main">
+              <h2 className="vp-h">{remplacer(t.aVenirA, ville)}</h2>
+              {aVenir.length === 0 ? (
+                <p className="vp-vide">{remplacer(t.aucunAVenir, ville)}</p>
+              ) : (
+                <div className="vp-liste">
+                  {aVenir.map(ev => <CarteEvenement key={ev.id} ev={ev} langue={langue} t={t} />)}
+                </div>
+              )}
+
+              {nbPasses > 0 && (
+                <>
+                  <button className="vp-pli" onClick={basculerPasses} aria-expanded={passesOuverts}>
+                    <span>{t.evenementsPasses} · {formatNombre(nbPasses)}</span>
+                    <span style={{ color: '#8C5A40' }}>{passesOuverts ? '▲' : '▼'}</span>
+                  </button>
+                  {passesOuverts && (
+                    <>
+                      <div className="vp-grille">
+                        {passes.map(ev => <CarteEvenement key={ev.id} ev={ev} langue={langue} t={t} passe />)}
+                      </div>
+                      {chargePasses && <p className="vp-vide" style={{ marginTop: 10 }}>{t.chargement}</p>}
+                      {!chargePasses && passes.length < nbPasses && (
+                        <button className="vp-plus" onClick={() => chargerPasses(passes.length)}>{t.voirPlus}</button>
+                      )}
+                    </>
+                  )}
+                </>
+              )}
             </div>
-            {(fiche?.population || region) && (
-              <div className="vp-fiche-chiffres">
-                {fiche?.population ? (
-                  <span><b>{formatNombre(fiche.population)}</b> {t.habitants.toLowerCase()}{fiche.population_annee ? ` (${fiche.population_annee})` : ''}</span>
-                ) : null}
-                {region && <span>{t.region} : <b>{region.texte}</b></span>}
-                <span className="vp-source">{t.sourceDonnees}</span>
-              </div>
-            )}
-
-            <h2 className="vp-h">{remplacer(t.aVenirA, ville)}</h2>
-            {aVenir.length === 0 ? (
-              <p className="vp-vide">{remplacer(t.aucunAVenir, ville)}</p>
-            ) : (
-              <div className="vp-liste">
-                {aVenir.map(ev => <CarteEvenement key={ev.id} ev={ev} langue={langue} t={t} />)}
-              </div>
-            )}
-
-            {extrait && (
-              <section className="vp-decouvrir" lang={extrait.langue}>
-                <h2 className="vp-h" style={{ marginTop: 0 }}>{remplacer(t.decouvrir, ville)}</h2>
-                <p className="vp-extrait">{extrait.texte}</p>
-                {lienWiki && (
-                  <a className="vp-wiki" href={lienWiki.texte} target="_blank" rel="noopener noreferrer">{t.enSavoirPlus} →</a>
-                )}
-                <p className="vp-source" style={{ marginTop: 8 }}>{t.creditTexte}</p>
-              </section>
-            )}
-
-            {nbPasses > 0 && (
-              <>
-                <button className="vp-pli" onClick={basculerPasses} aria-expanded={passesOuverts}>
-                  <span>{t.evenementsPasses} · {nbPasses}</span>
-                  <span style={{ color: '#8C5A40' }}>{passesOuverts ? '▲' : '▼'}</span>
-                </button>
-                {passesOuverts && (
-                  <>
-                    <div className="vp-grille">
-                      {passes.map(ev => <CarteEvenement key={ev.id} ev={ev} langue={langue} t={t} passe />)}
-                    </div>
-                    {chargePasses && <p className="vp-vide" style={{ marginTop: 10 }}>{t.chargement}</p>}
-                    {!chargePasses && passes.length < nbPasses && (
-                      <button className="vp-plus" onClick={() => chargerPasses(passes.length)}>{t.voirPlus}</button>
-                    )}
-                  </>
-                )}
-              </>
-            )}
-          </>
+          </div>
         )}
       </div>
     </div>

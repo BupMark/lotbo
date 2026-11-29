@@ -994,6 +994,9 @@
     "enSavoirPlus": "Saiba mais na Wikipédia",
     "creditTexte": "Texto: Wikipédia, CC BY-SA 4.0",
     "creditPhoto": "Foto",
-    "sourceDonnees": "Dados: Wikidata"
+    "sourceDonnees": "Dados: Wikidata",
+    "lireLaSuite": "Ler mais",
+    "reduire": "Mostrar menos",
+    "carte": "Mapa"
   }
 }
