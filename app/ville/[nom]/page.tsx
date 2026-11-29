@@ -312,7 +312,15 @@ export default function FicheVillePage() {
           .vp-nom{font-size:40px}
           .vp-hero-in{padding:44px 16px 26px}
           .vp-layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:24px;align-items:start;margin-top:20px}
-          .vp-aside{position:sticky;top:16px}
+          .vp-aside{position:sticky;top:16px;background:#1A1410;border-radius:16px;padding:14px}
+          .vp-aside .vp-boite{background:#2A211B;border-color:#3A2E26}
+          .vp-aside .vp-chiffre b,.vp-aside .vp-dtitre{color:#F7F2E8}
+          .vp-aside .vp-chiffre span,.vp-aside .vp-source{color:#C9B79F}
+          .vp-aside .vp-chiffre{color:#E8865F}
+          .vp-aside .vp-region{color:#E8DCCB}
+          .vp-aside .vp-region svg{color:#E8865F}
+          .vp-aside .vp-extrait{color:#E8DCCB}
+          .vp-aside .vp-wiki{background:#C8431A;color:#fff}
           .vp-chiffres{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;text-align:left}
           .vp-chiffre{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:0}
           .vp-chiffre b{font-size:18px}
