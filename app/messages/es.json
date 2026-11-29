@@ -173,7 +173,9 @@
     "inviterCoOrganisateur": "Invitar a un coorganizador",
     "coOrganisateurs": "Coorganizadores",
     "statistiques": "Estadísticas",
-    "itineraire": "Cómo llegar"
+    "itineraire": "Cómo llegar",
+    "heureDe": "hora de {ville}",
+    "pourToi": "Para ti: {heure}"
   },
   "ajouter": {
     "retourCarte": "← Volver al mapa",

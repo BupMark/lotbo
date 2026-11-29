@@ -173,7 +173,9 @@
     "inviterCoOrganisateur": "Envite yon ko-òganizatè",
     "coOrganisateurs": "Ko-òganizatè yo",
     "statistiques": "Estatistik",
-    "itineraire": "Wout pou ale"
+    "itineraire": "Wout pou ale",
+    "heureDe": "lè nan {ville}",
+    "pourToi": "Pou ou : {heure}"
   },
   "ajouter": {
     "retourCarte": "← Retounen nan kat la",

@@ -45,32 +45,28 @@ function adresseIncomplete(ev: { latitude?: number | null; longitude?: number | 
   return !ev.latitude || !ev.longitude
 }
 
-function afficherHeureFuseau(heure: string, fuseauOrganisateur: string, dateEvenement: string | undefined, t: any): string {
-  if (!heure) return heure
+/**
+ * Heure d'un événement : l'heure saisie est celle du lieu (fuseau de l'organisateur).
+ * Si le visiteur est dans un autre fuseau, on calcule aussi son heure à lui.
+ * Retourne { lieu: '19:00', visiteur: '20:00' | null }.
+ */
+function heuresFuseau(heure: string, fuseauOrganisateur: string, dateEvenement: string | undefined): { lieu: string, visiteur: string | null } {
+  const [h, m] = (heure || '').split(':').map(Number)
+  if (!Number.isFinite(h) || !Number.isFinite(m)) return { lieu: heure, visiteur: null }
+  const lieu = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
   try {
-    const [h, m] = heure.split(':').map(Number)
-    // heureOrga = la valeur saisie telle quelle, aucune conversion
-    // nécessaire puisque heure_debut est déjà l'heure locale de l'organisateur
-    const heureOrga = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
-
     const fuseauVisiteur = Intl.DateTimeFormat().resolvedOptions().timeZone
-    if (fuseauVisiteur === fuseauOrganisateur) return heureOrga
-
-    // Convertir l'heure murale (fuseauOrganisateur) en instant UTC réel,
-    // en tenant compte de la date de l'événement (heure d'été le cas échéant)
+    if (fuseauVisiteur === fuseauOrganisateur) return { lieu, visiteur: null }
+    // Heure murale du lieu → instant UTC réel (heure d'été comprise), puis heure du visiteur
     const baseDate = dateEvenement ? new Date(dateEvenement + 'T00:00:00') : new Date()
-    const [year, month, day] = [baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate()]
-    const utcGuess = new Date(Date.UTC(year, month, day, h, m))
-    const tzString = utcGuess.toLocaleString('en-US', { timeZone: fuseauOrganisateur })
-    const tzDate = new Date(tzString)
-    const offset = utcGuess.getTime() - tzDate.getTime()
-    const instantReel = new Date(utcGuess.getTime() + offset)
-
-    const heureVisiteur = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: fuseauVisiteur, hour12: false }).format(instantReel)
-
-    if (heureOrga === heureVisiteur) return heureOrga
-    return `${heureOrga} (${t.evenement.heureLocale}) · ${t.evenement.chezVous} : ${heureVisiteur}`
-  } catch { return heure }
+    const utcGuess = new Date(Date.UTC(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), h, m))
+    const tzDate = new Date(utcGuess.toLocaleString('en-US', { timeZone: fuseauOrganisateur }))
+    const instantReel = new Date(utcGuess.getTime() + (utcGuess.getTime() - tzDate.getTime()))
+    const visiteur = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: fuseauVisiteur, hour12: false }).format(instantReel)
+    return { lieu, visiteur: visiteur === lieu ? null : visiteur }
+  } catch {
+    return { lieu, visiteur: null }
+  }
 }
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -100,6 +96,7 @@ interface Evenement {
   id: string
   titre: string
   lieu: string
+  ville?: string | null
   date: string
   date_fin: string | null
   heure_debut: string | null
@@ -1070,6 +1067,8 @@ function EvenementPageInner() {
     borderRadius: 999, padding: isDesktop ? '8px 13px' : '8px 11px', cursor: 'pointer',
     color: actif ? '#C8431A' : '#5C4A3E', fontSize: 13, fontWeight: 'bold', whiteSpace: 'nowrap',
   })
+  const ligneInfo: React.CSSProperties = { display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 15, color: '#8C5A40' }
+  const iconeInfo: React.CSSProperties = { color: '#C8431A', display: 'inline-flex', marginTop: 2 }
   const elementMenu: React.CSSProperties = {
     display: 'flex', alignItems: 'center', gap: 8, width: '100%', textAlign: 'left',
     background: 'none', border: 'none', padding: '9px 14px', fontSize: 13, color: '#1A1410',
@@ -1559,25 +1558,37 @@ function EvenementPageInner() {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 32 }}>
             {enLigne ? (
-              <p style={{ color: '#8C5A40', fontSize: 15 }}>🌐 <span style={{ color: '#1A1410', fontWeight: 'bold' }}>{ev.lieu}</span></p>
+              <div style={ligneInfo}><span style={iconeInfo}><Icone nom="enLigne" /></span><span style={{ color: '#1A1410', fontWeight: 'bold' }}>{ev.lieu}</span></div>
             ) : sansCoordonnes ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                <p style={{ color: '#8C5A40', fontSize: 15 }}>📍 <span style={{ color: '#1A1410', fontWeight: 'bold' }}>{ev.lieu || 'Lieu à confirmer'}</span></p>
+                <div style={ligneInfo}><span style={iconeInfo}><Icone nom="lieu" /></span><span style={{ color: '#1A1410', fontWeight: 'bold' }}>{ev.lieu || 'Lieu à confirmer'}</span></div>
                 <span style={{ background: 'rgba(212,168,32,0.12)', color: '#D4A820', border: '1px solid rgba(212,168,32,0.3)', padding: '2px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' }}>📍 Adresse non communiquée</span>
               </div>
             ) : (
-              <p style={{ color: '#8C5A40', fontSize: 15 }}>📍 <span style={{ color: '#1A1410', fontWeight: 'bold' }}>{ev.lieu}</span></p>
+              <div style={ligneInfo}><span style={iconeInfo}><Icone nom="lieu" /></span><span style={{ color: '#1A1410', fontWeight: 'bold' }}>{ev.lieu}</span></div>
             )}
-            <p style={{ color: '#8C5A40', fontSize: 15 }}>📅 <span style={{ color: '#1A1410' }}>{periodeAffichee}</span></p>
-            {ev.heure_debut && (
-              <p style={{ color: '#8C5A40', fontSize: 15 }}>
-                🕐 <span style={{ color: '#1A1410' }}>
-                  {afficherHeureFuseau(ev.heure_debut, ev.fuseau_organisateur || 'America/Port-au-Prince', ev.date, t)}
-                  {ev.heure_fin ? ` → ${afficherHeureFuseau(ev.heure_fin, ev.fuseau_organisateur || 'America/Port-au-Prince', ev.date, t)}` : ''}
-                </span>
-              </p>
-            )}
-            {ev.organisateur && <p style={{ color: '#8C5A40', fontSize: 15 }}>👤 <span style={{ color: '#1A1410' }}>{ev.organisateur}</span></p>}
+            <div style={ligneInfo}><span style={iconeInfo}><Icone nom="date" /></span><span style={{ color: '#1A1410' }}>{periodeAffichee}</span></div>
+            {ev.heure_debut && (() => {
+              const fuseau = ev.fuseau_organisateur || 'America/Port-au-Prince'
+              const debut = heuresFuseau(ev.heure_debut, fuseau, ev.date)
+              const fin = ev.heure_fin ? heuresFuseau(ev.heure_fin, fuseau, ev.date) : null
+              const ou = ev.ville ? t.evenement.heureDe.replace('{ville}', ev.ville) : t.evenement.heureLocale
+              return (
+                <div style={ligneInfo}>
+                  <span style={iconeInfo}><Icone nom="heure" /></span>
+                  <div>
+                    <span style={{ color: '#1A1410' }}>{debut.lieu}{fin ? ` → ${fin.lieu}` : ''}</span>
+                    {debut.visiteur && <span style={{ color: '#8C5A40', fontSize: 13 }}> · {ou}</span>}
+                    {debut.visiteur && (
+                      <p style={{ color: '#8C5A40', fontSize: 13, margin: '2px 0 0' }}>
+                        {t.evenement.pourToi.replace('{heure}', `${debut.visiteur}${fin?.visiteur ? ` → ${fin.visiteur}` : ''}`)}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )
+            })()}
+            {ev.organisateur && <div style={ligneInfo}><span style={iconeInfo}><Icone nom="organisateur" /></span><span style={{ color: '#1A1410' }}>{ev.organisateur}</span></div>}
             {coOrganisateurs.length > 0 && (
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
                 {coOrganisateurs.map((c, i) => (

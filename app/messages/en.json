@@ -173,7 +173,9 @@
     "inviterCoOrganisateur": "Invite a co-organizer",
     "coOrganisateurs": "Co-organizers",
     "statistiques": "Statistics",
-    "itineraire": "Directions"
+    "itineraire": "Directions",
+    "heureDe": "{ville} time",
+    "pourToi": "Your time: {heure}"
   },
   "ajouter": {
     "retourCarte": "← Back to map",
