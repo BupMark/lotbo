@@ -1,0 +1,27 @@
+name: Correction — ville et pays par GPS
+
+# Phase 2 (29 nov. 2026) : complète ville/pays vides à partir des coordonnées
+# (géocodage inverse Mapbox). Hors matchs « sports ». Lancement manuel.
+
+on:
+  workflow_dispatch:
+    inputs:
+      apercu:
+        description: 'Aperçu seulement (aucune modification)'
+        type: boolean
+        default: true
+
+jobs:
+  completer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compléter ville et pays
+        run: |
+          HTTP=$(curl -s -o /tmp/rep.json -w "%{http_code}" --max-time 90 -X POST \
+            -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
+            -H "Content-Type: application/json" \
+            -d "{\"apercu\":${{ inputs.apercu }}}" \
+            "https://app.lotbo.app/api/admin/completer-ville-gps")
+          if [ "$HTTP" != "200" ]; then echo "HTTP $HTTP"; head -c 600 /tmp/rep.json; exit 1; fi
+          jq -c '{apercu, traites, corriges}' /tmp/rep.json
+          jq -r '.resultats[] | "  \(.statut) · \(.ville // "-") · \(.pays // "-") · \(.source) · \(.gps) · \(.titre)"' /tmp/rep.json
