@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
-import { normaliserPays } from '../../../lib/normalisation'
 
 function makeAdminClient() {
   return createClient(
@@ -18,29 +17,13 @@ export async function GET() {
     .from('evenements')
     .select('*', { count: 'exact', head: true })
 
-  // ── Villes distinctes — depuis les événements approuvés ───────────────────
-  const { data: villesData } = await admin
-    .from('evenements')
-    .select('ville')
-    .eq('statut', 'approuve')
-    .not('ville', 'is', null)
-    .limit(2000)
-
-  const villes = new Set(
-    villesData?.map(e => e.ville?.trim()).filter(Boolean)
-  ).size
-
-  // ── Pays distincts — depuis les événements approuvés ──────────────────────
-  const { data: paysData } = await admin
-    .from('evenements')
-    .select('pays')
-    .eq('statut', 'approuve')
-    .not('pays', 'is', null)
-    .limit(2000)
-
-  const pays = new Set(
-    paysData?.map(e => e.pays?.trim()).filter(Boolean).map(p => normaliserPays(p))
-  ).size
+  // Phase 2 (29 nov.) : villes et pays comptés par la base (stats_app), comme
+  // l'app et l'admin. L'ancien calcul ne lisait que 2 000 lignes : lotbo.app
+  // affichait 293 villes et 24 pays au lieu d'environ 2 600 et 90.
+  const { data: statsData } = await admin.rpc('stats_app')
+  const ligne = (statsData as { villes: number; pays: number }[] | null)?.[0]
+  const villes = Number(ligne?.villes) || 0
+  const pays   = Number(ligne?.pays) || 0
 
   return NextResponse.json(
     { total: total_recu || 0, villes, pays },
