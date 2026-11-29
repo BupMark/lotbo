@@ -1,3 +1,6 @@
+'use client'
+import { useEffect, useState } from 'react'
+import { supabase } from '../lib/supabase'
 import { NIVEAUX, getInitiales } from '../lib/classementUtils'
 import { calculerNiveau } from '../lib/points'
 import { getTraductions, type Langue } from '../lib/i18n'
@@ -13,15 +16,30 @@ interface PodiumTop3Props {
 
 export default function PodiumTop3({ top3, isDesktop, langue = 'fr' }: PodiumTop3Props) {
   const t = getTraductions(langue)
+  // Filigrane : photo du n° 1, sinon photo de la ville n° 1 du moment (fiche de ville)
+  const [photoVilleTop, setPhotoVilleTop] = useState<string | null>(null)
+  const photoMembre = top3[0]?.photo_url || null
+  useEffect(() => {
+    if (photoMembre) return
+    let annule = false
+    supabase.from('classement_villes_historique').select('ville').order('devenue_top_le', { ascending: false }).limit(1).maybeSingle()
+      .then(async ({ data }) => {
+        const ville = (data as { ville?: string } | null)?.ville
+        if (!ville) return
+        const { data: fiche } = await supabase.from('villes_infos').select('image_url').eq('ville', ville).not('image_url', 'is', null).limit(1).maybeSingle()
+        if (!annule) setPhotoVilleTop((fiche as { image_url?: string } | null)?.image_url ?? null)
+      })
+    return () => { annule = true }
+  }, [photoMembre])
   if (top3.length === 0) return null
-  const fond = top3[0]?.photo_url || null
+  const fond = photoMembre || photoVilleTop
 
   return (
     <div className="pod3" style={{ marginBottom: isDesktop ? 0 : 24 }}>
       <style>{`
         .pod3{position:relative;max-width:520px;margin-left:auto;margin-right:auto;background:#1A1410;border-radius:18px;overflow:hidden;color:#F7F2E8}
-        .pod3-fond{position:absolute;inset:-20px;background-size:cover;background-position:center;filter:blur(14px) saturate(.7);opacity:.28}
-        .pod3-voile{position:absolute;inset:0;background:linear-gradient(180deg,rgba(26,20,16,.55),rgba(26,20,16,.92))}
+        .pod3-fond{position:absolute;inset:-20px;background-size:cover;background-position:center;filter:blur(6px) saturate(.8);opacity:.45}
+        .pod3-voile{position:absolute;inset:0;background:linear-gradient(180deg,rgba(26,20,16,.45),rgba(26,20,16,.88))}
         .pod3-in{position:relative;padding:16px 16px 0}
         .pod3-t{font-size:13px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;color:#E8865F;margin:0 0 6px}
         .pod3-m{display:flex;align-items:flex-end;justify-content:center;gap:8px}

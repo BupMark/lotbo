@@ -1034,8 +1034,9 @@
     "depuisLe": "depuis le {date}",
     "foisNumeroUn": "{n} fois n° 1",
     "premiereFois": "1re fois n° 1",
-    "aEteNumeroUn": "A été n° 1 {n} fois",
-    "partagerCelebration": "Partager"
+    "aEteNumeroUn": "A été n° 1 du classement des villes {n} fois",
+    "partagerCelebration": "Partager",
+    "derniereFois": "Dernière fois le {date}"
   },
   "pointFocal": {
     "pointFocalTitre": "Partie importante de l'image",

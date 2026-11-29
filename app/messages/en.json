@@ -1034,8 +1034,9 @@
     "depuisLe": "since {date}",
     "foisNumeroUn": "#1 {n} times",
     "premiereFois": "#1 for the first time",
-    "aEteNumeroUn": "Has been #1 {n} times",
-    "partagerCelebration": "Share"
+    "aEteNumeroUn": "Has been the #1 city {n} times",
+    "partagerCelebration": "Share",
+    "derniereFois": "Last time on {date}"
   },
   "pointFocal": {
     "pointFocalTitre": "Key part of the image",

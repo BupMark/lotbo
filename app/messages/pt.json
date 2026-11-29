@@ -1034,8 +1034,9 @@
     "depuisLe": "desde {date}",
     "foisNumeroUn": "{n} vezes nº 1",
     "premiereFois": "nº 1 pela primeira vez",
-    "aEteNumeroUn": "Já foi nº 1 {n} vezes",
-    "partagerCelebration": "Compartilhar"
+    "aEteNumeroUn": "Já foi a cidade nº 1 {n} vezes",
+    "partagerCelebration": "Compartilhar",
+    "derniereFois": "Última vez em {date}"
   },
   "pointFocal": {
     "pointFocalTitre": "Parte importante da imagem",

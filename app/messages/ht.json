@@ -1057,8 +1057,9 @@
     "depuisLe": "depi {date}",
     "foisNumeroUn": "{n} fwa nimewo 1",
     "premiereFois": "Premye fwa nimewo 1",
-    "aEteNumeroUn": "Te nimewo 1 {n} fwa",
-    "partagerCelebration": "Pataje"
+    "aEteNumeroUn": "Te premye vil nan klasman an {n} fwa",
+    "partagerCelebration": "Pataje",
+    "derniereFois": "Dènye fwa : {date}"
   },
   "pointFocal": {
     "pointFocalTitre": "Pati enpòtan nan imaj la",

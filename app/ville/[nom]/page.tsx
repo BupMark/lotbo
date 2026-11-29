@@ -60,6 +60,7 @@ interface TextesVille {
   premiereFois: string
   aEteNumeroUn: string
   partagerCelebration: string
+  derniereFois: string
   jours?: string[]
   mois?: string[]
 }
@@ -201,7 +202,7 @@ export default function FicheVillePage() {
   const [fiches, setFiches] = useState<FicheVille[]>([])
   const [texteOuvert, setTexteOuvert] = useState(false)
   // Ville n° 1 (29 nov. 2026) : statut actuel et historique (classement_villes_historique)
-  const [numeroUn, setNumeroUn] = useState<{ actuel: boolean, depuis: string | null, fois: number, nb: number | null } | null>(null)
+  const [numeroUn, setNumeroUn] = useState<{ actuel: boolean, depuis: string | null, fois: number, nb: number | null, derniere: string | null } | null>(null)
   const [celebrationOuverte, setCelebrationOuverte] = useState(false)
 
   const aujourdhui = useMemo(() => new Date().toISOString().split('T')[0], [])
@@ -227,7 +228,7 @@ export default function FicheVillePage() {
         supabase.from('classement_villes_historique').select('ville, devenue_top_le, nb_evenements')
           .order('devenue_top_le', { ascending: false }).limit(1).maybeSingle(),
         supabase.from('classement_villes_historique').select('devenue_top_le')
-          .eq('ville', ville).limit(200),
+          .eq('ville', ville).order('devenue_top_le', { ascending: false }).limit(200),
       ])
       setAVenir((venir.data as EvenementCarte[] | null) || [])
       setPoints((pts.data as PointVille[] | null) || [])
@@ -241,6 +242,7 @@ export default function FicheVillePage() {
           depuis: dernier?.ville === ville ? dernier.devenue_top_le : null,
           fois,
           nb: dernier?.ville === ville ? dernier.nb_evenements : null,
+          derniere: ((historique.data || [])[0] as { devenue_top_le?: string } | undefined)?.devenue_top_le ?? null,
         })
       }
       setChargement(false)
@@ -303,6 +305,8 @@ export default function FicheVillePage() {
         .vp-chiffre span{font-size:11px;color:#8C5A40}
         .vp-region{display:flex;align-items:center;gap:6px;font-size:13px;color:#3A2E26;margin:10px 0 0}
         .vp-region svg{color:#C8431A;flex:none}
+        .vp-region-k{display:block;font-size:11px;color:#8C5A40}
+        .vp-aside .vp-region-k{color:#C9B79F}
         .vp-source{font-size:11px;color:#A08670;margin:8px 0 0}
         .vp-map{display:none;position:relative;border-radius:12px;overflow:hidden;background:#E9E1D2;height:170px}
         .vp-map img{width:100%;height:100%;object-fit:cover;display:block}
@@ -340,6 +344,10 @@ export default function FicheVillePage() {
         .vp-n1-t{font-size:15px;font-weight:bold;margin:0}
         .vp-n1-s{font-size:12px;color:#FBE3D8;margin:2px 0 0}
         .vp-n1-b{flex:none;background:#fff;color:#C8431A;border:none;border-radius:18px;padding:8px 14px;font-size:13px;font-weight:bold;cursor:pointer}
+        .vp-n1-passe{display:flex;align-items:center;gap:12px;background:#FBF1E6;border:1px solid #EBD9C3;border-radius:14px;padding:12px 14px;margin:14px 0 4px}
+        .vp-n1p-t{font-size:14px;font-weight:bold;color:#1A1410;margin:0}
+        .vp-n1p-s{font-size:12px;color:#8C5A40;margin:2px 0 0}
+        @media (min-width:900px){.vp-n1-passe{margin-top:0;margin-bottom:16px}}
         @keyframes vp-n1{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
         @media (prefers-reduced-motion:reduce){.vp-n1{animation:none}}
         @media (min-width:900px){
@@ -418,8 +426,7 @@ export default function FicheVillePage() {
                   <div className="vp-chiffre"><Icone nom="passes" /><b>{formatNombre(nbPasses)}</b><span>{t.passes}</span></div>
                   <div className="vp-chiffre"><Icone nom="lieux" /><b>{nbLieux}</b><span>{t.lieux}</span></div>
                 </div>
-                {region && <p className="vp-region"><Icone nom="region" />{t.region} : <b>{region.texte}</b></p>}
-                {numeroUn && !numeroUn.actuel && <p className="vp-region">🏆 {t.aEteNumeroUn.replace('{n}', String(numeroUn.fois))}</p>}
+                {region && <div className="vp-region"><Icone nom="region" /><div><span className="vp-region-k">{t.region}</span><b>{region.texte}</b></div></div>}
                 {fiche && <p className="vp-source">{t.sourceDonnees}</p>}
               </div>
 
@@ -450,6 +457,15 @@ export default function FicheVillePage() {
             </aside>
 
             <div className="vp-main">
+              {numeroUn && !numeroUn.actuel && (
+                <section className="vp-n1-passe">
+                  <span style={{ fontSize: 24 }}>🏆</span>
+                  <div>
+                    <p className="vp-n1p-t">{t.aEteNumeroUn.replace('{n}', String(numeroUn.fois))}</p>
+                    {numeroUn.derniere && <p className="vp-n1p-s">{t.derniereFois.replace('{date}', dateLongue(numeroUn.derniere.slice(0, 10), langue, t))}</p>}
+                  </div>
+                </section>
+              )}
               <h2 className="vp-h">{remplacer(t.aVenirA, ville)}</h2>
               {aVenir.length === 0 ? (
                 <p className="vp-vide">{remplacer(t.aucunAVenir, ville)}</p>
