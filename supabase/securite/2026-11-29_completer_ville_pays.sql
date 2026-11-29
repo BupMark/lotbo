@@ -58,10 +58,21 @@ proche AS (
   ) r ON true
 )
 UPDATE public.evenements e
-SET ville = CASE WHEN coalesce(trim(e.ville),'') = '' THEN p.ville_voisin ELSE e.ville END,
+SET ville = CASE WHEN coalesce(trim(e.ville),'') = '' THEN
+              CASE p.ville_voisin
+                WHEN 'Pinheiros'           THEN 'São Paulo'
+                WHEN 'Vila Nova Conceição' THEN 'São Paulo'
+                WHEN 'Santo Amaro'         THEN 'São Paulo'
+                WHEN 'Leblon'              THEN 'Rio de Janeiro'
+                WHEN 'Jardim Botânico'     THEN 'Rio de Janeiro'
+                WHEN 'Cernobbio (Como)'    THEN 'Cernobbio'
+                ELSE p.ville_voisin END
+            ELSE e.ville END,
     pays  = CASE WHEN coalesce(trim(e.pays),'')  = '' THEN p.pays_voisin  ELSE e.pays  END
 FROM proche p
-WHERE e.id = p.id AND p.km <= 5;
+WHERE e.id = p.id AND p.km <= 5
+  -- Kyabram (28) : à vérifier avant d'attribuer ; Cerâmica : quartier ambigu
+  AND p.ville_voisin NOT IN ('Kyabram', 'Cerâmica');
 
 -- BLOC 3 (vérification) : restants sans ville ou sans pays (attendu : ~239)
 SELECT coalesce(source,'manuel') AS source, count(*) AS restants
