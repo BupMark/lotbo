@@ -1010,6 +1010,13 @@
       "okt.",
       "nov.",
       "des."
-    ]
+    ],
+    "habitants": "Moun ki rete",
+    "region": "Rejyon",
+    "decouvrir": "Dekouvri {ville}",
+    "enSavoirPlus": "Plis enfòmasyon sou Wikipedya",
+    "creditTexte": "Tèks : Wikipedya, CC BY-SA 4.0",
+    "creditPhoto": "Foto",
+    "sourceDonnees": "Done : Wikidata"
   }
 }

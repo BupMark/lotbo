@@ -987,6 +987,13 @@
     "voirPlus": "Ver mais",
     "suivre": "Seguir esta cidade",
     "suivie": "Cidade seguida",
-    "introuvable": "Nenhum evento encontrado para {ville}."
+    "introuvable": "Nenhum evento encontrado para {ville}.",
+    "habitants": "Habitantes",
+    "region": "Região",
+    "decouvrir": "Descobrir {ville}",
+    "enSavoirPlus": "Saiba mais na Wikipédia",
+    "creditTexte": "Texto: Wikipédia, CC BY-SA 4.0",
+    "creditPhoto": "Foto",
+    "sourceDonnees": "Dados: Wikidata"
   }
 }

@@ -987,6 +987,13 @@
     "voirPlus": "Voir plus",
     "suivre": "Suivre cette ville",
     "suivie": "Ville suivie",
-    "introuvable": "Aucun événement trouvé pour {ville}."
+    "introuvable": "Aucun événement trouvé pour {ville}.",
+    "habitants": "Habitants",
+    "region": "Région",
+    "decouvrir": "Découvrir {ville}",
+    "enSavoirPlus": "En savoir plus sur Wikipédia",
+    "creditTexte": "Texte : Wikipédia, CC BY-SA 4.0",
+    "creditPhoto": "Photo",
+    "sourceDonnees": "Données : Wikidata"
   }
 }

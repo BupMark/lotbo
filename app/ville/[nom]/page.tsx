@@ -41,8 +41,38 @@ interface TextesVille {
   suivre: string
   suivie: string
   introuvable: string
+  habitants: string
+  region: string
+  decouvrir: string
+  enSavoirPlus: string
+  creditTexte: string
+  creditPhoto: string
+  sourceDonnees: string
   jours?: string[]
   mois?: string[]
+}
+
+type ParLangue = Partial<Record<Langue, string>>
+interface FicheVille {
+  pays: string
+  statut: string
+  population: number | null
+  population_annee: number | null
+  region: ParLangue | null
+  descriptions: ParLangue | null
+  extraits: ParLangue | null
+  liens_wikipedia: ParLangue | null
+  image_url: string | null
+  image_page: string | null
+  image_auteur: string | null
+  image_licence: string | null
+}
+
+/** Valeur dans la langue du visiteur, sinon français, sinon anglais */
+function enLangue(v: ParLangue | null, langue: Langue): { texte: string, langue: Langue } | null {
+  if (!v) return null
+  for (const l of [langue, 'fr', 'en'] as Langue[]) if (v[l]) return { texte: v[l] as string, langue: l }
+  return null
 }
 
 const CHAMPS = 'id, titre, date_debut, heure_debut, lieu, categorie, image_url'
@@ -140,13 +170,14 @@ export default function FicheVillePage() {
   const [passesOuverts, setPassesOuverts] = useState(false)
   const [chargePasses, setChargePasses] = useState(false)
   const [chargement, setChargement] = useState(true)
+  const [fiches, setFiches] = useState<FicheVille[]>([])
 
   const aujourdhui = useMemo(() => new Date().toISOString().split('T')[0], [])
 
   useEffect(() => {
     if (!ville) return
     const charger = async () => {
-      const [venir, pts, compte] = await Promise.all([
+      const [venir, pts, compte, infos] = await Promise.all([
         supabase.from('evenements').select(CHAMPS)
           .eq('statut', 'approuve').eq('ville', ville)
           .gte('date_debut', aujourdhui)
@@ -158,10 +189,14 @@ export default function FicheVillePage() {
         supabase.from('evenements').select('id', { count: 'exact', head: true })
           .eq('statut', 'approuve').eq('ville', ville)
           .lt('date_debut', aujourdhui),
+        supabase.from('villes_infos')
+          .select('pays, statut, population, population_annee, region, descriptions, extraits, liens_wikipedia, image_url, image_page, image_auteur, image_licence')
+          .eq('ville', ville).neq('statut', 'introuvable').limit(5),
       ])
       setAVenir((venir.data as EvenementCarte[] | null) || [])
       setPoints((pts.data as PointVille[] | null) || [])
       setNbPasses(compte.count || 0)
+      setFiches((infos.data as FicheVille[] | null) || [])
       setChargement(false)
     }
     charger()
@@ -185,6 +220,12 @@ export default function FicheVillePage() {
   }
 
   const pays = points.find(p => p.pays)?.pays || null
+  const fiche = fiches.find(f => f.pays === pays) || (fiches.length === 1 ? fiches[0] : null)
+  const extrait = enLangue(fiche?.extraits ?? null, langue)
+  const lienWiki = enLangue(fiche?.liens_wikipedia ?? null, langue)
+  const region = enLangue(fiche?.region ?? null, langue)
+  const description = enLangue(fiche?.descriptions ?? null, langue)
+  const formatNombre = (n: number) => new Intl.NumberFormat(LOCALES[langue]).format(n)
   const nbLieux = new Set(points.map(p => (p.lieu || '').trim().toLowerCase()).filter(Boolean)).size
   const c = centre(points)
   const jeton = process.env.NEXT_PUBLIC_MAPBOX_TOKEN
@@ -229,6 +270,14 @@ export default function FicheVillePage() {
         .vp-pli{display:flex;justify-content:space-between;align-items:center;width:100%;background:#fff;border:1px solid #E8E0D0;border-radius:12px;padding:12px 14px;font-size:14px;font-weight:bold;color:#1A1410;cursor:pointer;margin-top:24px}
         .vp-plus{display:block;margin:14px auto 0;background:transparent;border:1px solid #C8431A;color:#C8431A;border-radius:20px;padding:9px 20px;font-size:13px;font-weight:bold;cursor:pointer}
         .vp-vide{color:#8C5A40;font-size:13px}
+        .vp-desc{font-size:14px;color:#F1E6D6;margin:-6px 0 14px;max-width:520px}
+        .vp-credit{max-width:1040px;margin:0 auto;padding:0 16px 8px;font-size:11px;color:#D9C9B0}
+        .vp-credit a{color:#F1E6D6}
+        .vp-fiche-chiffres{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;font-size:13px;color:#3A2E26;margin-top:10px}
+        .vp-source{font-size:11px;color:#A08670}
+        .vp-decouvrir{background:#fff;border:1px solid #E8E0D0;border-radius:12px;padding:16px;margin-top:24px}
+        .vp-extrait{font-size:14px;line-height:1.6;color:#3A2E26;margin:0}
+        .vp-wiki{display:inline-block;margin-top:12px;background:#1A1410;color:#F7F2E8;border-radius:20px;padding:8px 16px;font-size:13px;font-weight:bold;text-decoration:none}
         @media (min-width:768px){
           .vp-hero-in{grid-template-columns:minmax(0,1fr) 280px;align-items:center;padding:28px 16px}
           .vp-nom{font-size:36px}
@@ -238,11 +287,15 @@ export default function FicheVillePage() {
         }
       `}</style>
 
-      <div className="vp-hero">
+      <div className="vp-hero" style={fiche?.image_url ? {
+        backgroundImage: `linear-gradient(rgba(26,20,16,.62), rgba(26,20,16,.78)), url(${fiche.image_url})`,
+        backgroundSize: 'cover', backgroundPosition: 'center',
+      } : undefined}>
         <div className="vp-hero-in">
           <div>
             {pays && <p className="vp-kick">{pays}</p>}
             <h1 className="vp-nom">{ville}</h1>
+            {description && <p className="vp-desc">{description.texte}</p>}
             <SuivreVilleBouton ville={ville} pays={pays} variante="pilule"
               libelles={{ suivre: t.suivre, suivie: t.suivie }} />
           </div>
@@ -254,6 +307,12 @@ export default function FicheVillePage() {
             </a>
           )}
         </div>
+        {fiche?.image_url && (
+          <p className="vp-credit">
+            📷 {t.creditPhoto} : {fiche.image_auteur || '?'} · {fiche.image_licence} ·{' '}
+            <a href={fiche.image_page || 'https://commons.wikimedia.org'} target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>
+          </p>
+        )}
       </div>
 
       <div className="vp-wrap">
@@ -266,6 +325,15 @@ export default function FicheVillePage() {
               <div className="vp-stat"><b>{nbPasses}</b><span>{t.passes}</span></div>
               <div className="vp-stat"><b>{nbLieux}</b><span>{t.lieux}</span></div>
             </div>
+            {(fiche?.population || region) && (
+              <div className="vp-fiche-chiffres">
+                {fiche?.population ? (
+                  <span><b>{formatNombre(fiche.population)}</b> {t.habitants.toLowerCase()}{fiche.population_annee ? ` (${fiche.population_annee})` : ''}</span>
+                ) : null}
+                {region && <span>{t.region} : <b>{region.texte}</b></span>}
+                <span className="vp-source">{t.sourceDonnees}</span>
+              </div>
+            )}
 
             <h2 className="vp-h">{remplacer(t.aVenirA, ville)}</h2>
             {aVenir.length === 0 ? (
@@ -274,6 +342,17 @@ export default function FicheVillePage() {
               <div className="vp-liste">
                 {aVenir.map(ev => <CarteEvenement key={ev.id} ev={ev} langue={langue} t={t} />)}
               </div>
+            )}
+
+            {extrait && (
+              <section className="vp-decouvrir" lang={extrait.langue}>
+                <h2 className="vp-h" style={{ marginTop: 0 }}>{remplacer(t.decouvrir, ville)}</h2>
+                <p className="vp-extrait">{extrait.texte}</p>
+                {lienWiki && (
+                  <a className="vp-wiki" href={lienWiki.texte} target="_blank" rel="noopener noreferrer">{t.enSavoirPlus} →</a>
+                )}
+                <p className="vp-source" style={{ marginTop: 8 }}>{t.creditTexte}</p>
+              </section>
             )}
 
             {nbPasses > 0 && (

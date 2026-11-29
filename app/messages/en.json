@@ -987,6 +987,13 @@
     "voirPlus": "Show more",
     "suivre": "Follow this city",
     "suivie": "Following",
-    "introuvable": "No events found for {ville}."
+    "introuvable": "No events found for {ville}.",
+    "habitants": "Population",
+    "region": "Region",
+    "decouvrir": "Discover {ville}",
+    "enSavoirPlus": "Read more on Wikipedia",
+    "creditTexte": "Text: Wikipedia, CC BY-SA 4.0",
+    "creditPhoto": "Photo",
+    "sourceDonnees": "Data: Wikidata"
   }
 }

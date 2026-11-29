@@ -1,0 +1,37 @@
+name: Fiches de ville (Wikidata, Wikipédia, Commons)
+
+# Phase 2 (29 nov. 2026) : remplit villes_infos pour les villes qui ont le
+# plus d'événements. « apercu » = true : affiche sans rien enregistrer.
+
+on:
+  workflow_dispatch:
+    inputs:
+      apercu:
+        description: 'Aperçu seulement (aucune modification)'
+        type: boolean
+        default: true
+      lots:
+        description: 'Nombre de lots de 4 villes (ignoré en aperçu)'
+        type: number
+        default: 10
+
+jobs:
+  remplir:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Remplir les fiches
+        run: |
+          APERCU=${{ inputs.apercu }}
+          LOTS=${{ inputs.lots }}
+          if [ "$APERCU" = "true" ]; then LOTS=1; fi
+          for i in $(seq 1 $LOTS); do
+            HTTP=$(curl -s -o /tmp/rep.json -w "%{http_code}" --max-time 90 -X POST \
+              -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
+              -H "Content-Type: application/json" \
+              -d "{\"apercu\":$APERCU,\"limite\":4}" \
+              "https://app.lotbo.app/api/admin/villes-infos")
+            if [ "$HTTP" = "504" ]; then echo "HTTP 504 — pause 20 s"; sleep 20; continue; fi
+            if [ "$HTTP" != "200" ]; then echo "HTTP $HTTP"; head -c 600 /tmp/rep.json; exit 1; fi
+            jq -r '.resultats[] | "  \(.statut) · \(.ville) (\(.pays)) · \(.qid // "-") · \(.km // "-") km · pop \(.population // "-") (\(.annee // "-")) · \(.region // "-") · extraits \(.langues_extrait // [] | join(",")) · photo \(.photo // "non")"' /tmp/rep.json
+            if [ "$(jq '.traites' /tmp/rep.json)" = "0" ]; then echo "Terminé."; break; fi
+          done

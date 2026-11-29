@@ -1,0 +1,192 @@
+// Fiche de ville : Wikidata (CC0) + résumés Wikipédia (CC BY-SA 4.0) + photo
+// Wikimedia Commons (auteur et licence conservés pour l'affichage).
+// Utilisé par /api/admin/villes-infos (serveur uniquement).
+
+const UA = 'LOTBO/1.0 (https://lotbo.app; admin@lotbo.app)'
+export const LANGUES_WIKI = ['fr', 'en', 'es', 'pt', 'ht'] as const
+type LangueWiki = typeof LANGUES_WIKI[number]
+type ParLangue = Partial<Record<LangueWiki, string>>
+
+interface Snak { datavalue?: { value: unknown } }
+interface Claim { mainsnak: Snak, rank?: string, qualifiers?: Record<string, Snak[]> }
+interface Entite {
+  id: string
+  claims?: Record<string, Claim[]>
+  labels?: Record<string, { value: string }>
+  descriptions?: Record<string, { value: string }>
+  sitelinks?: Record<string, { title: string }>
+}
+
+export interface FicheVille {
+  wikidata_id: string
+  population: number | null
+  population_annee: number | null
+  region: ParLangue | null
+  descriptions: ParLangue | null
+  extraits: ParLangue | null
+  liens_wikipedia: ParLangue | null
+  latitude: number | null
+  longitude: number | null
+  image_url: string | null
+  image_page: string | null
+  image_auteur: string | null
+  image_licence: string | null
+}
+
+async function json<T>(url: string): Promise<T | null> {
+  try {
+    const res = await fetch(url, { headers: { 'User-Agent': UA, 'Api-User-Agent': UA }, signal: AbortSignal.timeout(10000) })
+    if (!res.ok) return null
+    return await res.json() as T
+  } catch {
+    return null
+  }
+}
+
+async function entites(ids: string[], props = 'claims|labels|descriptions|sitelinks'): Promise<Record<string, Entite>> {
+  if (ids.length === 0) return {}
+  const url = `https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&ids=${ids.join('|')}&props=${props}&languages=${LANGUES_WIKI.join('|')}`
+  const data = await json<{ entities?: Record<string, Entite> }>(url)
+  return data?.entities ?? {}
+}
+
+const valeurs = (e: Entite, prop: string): Claim[] =>
+  (e.claims?.[prop] ?? []).filter(c => c.rank !== 'deprecated' && c.mainsnak.datavalue)
+
+const idsDe = (e: Entite, prop: string): string[] =>
+  valeurs(e, prop).map(c => (c.mainsnak.datavalue!.value as { id: string }).id).filter(Boolean)
+
+const cacheIsoPays = new Map<string, string | null>()
+
+/** Codes ISO (P297) des pays (P17) d'une entité */
+async function isoDesPays(e: Entite): Promise<string[]> {
+  const qids = idsDe(e, 'P17')
+  const manquants = qids.filter(q => !cacheIsoPays.has(q))
+  if (manquants.length) {
+    const pays = await entites(manquants, 'claims')
+    for (const q of manquants) {
+      const p = pays[q]
+      const iso = p ? valeurs(p, 'P297')[0]?.mainsnak.datavalue?.value : null
+      cacheIsoPays.set(q, typeof iso === 'string' ? iso.toUpperCase() : null)
+    }
+  }
+  return qids.map(q => cacheIsoPays.get(q)).filter((v): v is string => !!v)
+}
+
+// Outre-mer français : Wikidata rattache souvent Fort-de-France à la France (FR)
+const OUTRE_MER_FR = ['GP', 'MQ', 'GF', 'RE', 'YT', 'PM', 'BL', 'MF', 'NC', 'PF', 'WF']
+const memePays = (a: string, b: string) => a === b
+  || (a === 'FR' && OUTRE_MER_FR.includes(b)) || (b === 'FR' && OUTRE_MER_FR.includes(a))
+
+/**
+ * Trouve l'élément Wikidata d'une ville : recherche par nom, puis premier
+ * résultat situé dans le bon pays (P17 → P297) et doté de coordonnées (P625).
+ */
+export async function trouverVille(ville: string, iso: string): Promise<string | null> {
+  for (const langue of ['en', 'fr']) {
+    const url = `https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&type=item&limit=8&language=${langue}&uselang=${langue}&search=${encodeURIComponent(ville)}`
+    const res = await json<{ search?: { id: string }[] }>(url)
+    const ids = (res?.search ?? []).map(r => r.id)
+    if (!ids.length) continue
+    const ents = await entites(ids, 'claims')
+    for (const id of ids) {
+      const e = ents[id]
+      if (!e || valeurs(e, 'P625').length === 0) continue
+      const codes = await isoDesPays(e)
+      if (codes.some(c => memePays(c, iso))) return id
+    }
+  }
+  return null
+}
+
+function populationRecente(e: Entite): { n: number, annee: number | null } | null {
+  let meilleure: { n: number, annee: number | null, prefere: boolean } | null = null
+  for (const c of valeurs(e, 'P1082')) {
+    const v = c.mainsnak.datavalue!.value as { amount: string }
+    const n = Math.round(Number(v.amount))
+    if (!Number.isFinite(n) || n <= 0) continue
+    const t = (c.qualifiers?.P585?.[0]?.datavalue?.value as { time?: string } | undefined)?.time
+    const annee = t ? Number(t.slice(1, 5)) : null
+    const prefere = c.rank === 'preferred'
+    if (!meilleure
+      || (prefere && !meilleure.prefere)
+      || (prefere === meilleure.prefere && (annee ?? 0) > (meilleure.annee ?? 0))) {
+      meilleure = { n, annee, prefere }
+    }
+  }
+  return meilleure ? { n: meilleure.n, annee: meilleure.annee } : null
+}
+
+const sansHtml = (s: string) => s.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+
+async function imageCommons(fichier: string) {
+  const url = `https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=1280&titles=${encodeURIComponent('File:' + fichier)}`
+  type Info = { thumburl?: string, url?: string, descriptionurl?: string, extmetadata?: Record<string, { value: string }> }
+  const data = await json<{ query?: { pages?: Record<string, { imageinfo?: Info[] }> } }>(url)
+  const info = Object.values(data?.query?.pages ?? {})[0]?.imageinfo?.[0]
+  if (!info) return null
+  const auteur = info.extmetadata?.Artist?.value ? sansHtml(info.extmetadata.Artist.value).slice(0, 120) : null
+  const licence = info.extmetadata?.LicenseShortName?.value ?? null
+  // Sans licence connue, on n'affiche pas la photo
+  if (!licence) return null
+  return { url: info.thumburl ?? info.url ?? null, page: info.descriptionurl ?? null, auteur, licence }
+}
+
+async function resume(langue: LangueWiki, titre: string): Promise<string | null> {
+  const url = `https://${langue}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(titre.replace(/ /g, '_'))}`
+  const data = await json<{ extract?: string, type?: string }>(url)
+  if (!data?.extract || data.type === 'disambiguation') return null
+  return data.extract.length > 700 ? data.extract.slice(0, 697).replace(/\s+\S*$/, '') + '…' : data.extract
+}
+
+/** Construit la fiche d'une ville à partir de son élément Wikidata */
+export async function construireFiche(qid: string): Promise<FicheVille | null> {
+  const e = (await entites([qid]))[qid]
+  if (!e) return null
+
+  const coords = valeurs(e, 'P625')[0]?.mainsnak.datavalue?.value as { latitude: number, longitude: number } | undefined
+  const pop = populationRecente(e)
+
+  const descriptions: ParLangue = {}
+  for (const l of LANGUES_WIKI) if (e.descriptions?.[l]) descriptions[l] = e.descriptions[l].value
+
+  const liens: ParLangue = {}
+  const extraits: ParLangue = {}
+  for (const l of LANGUES_WIKI) {
+    const titre = e.sitelinks?.[`${l}wiki`]?.title
+    if (!titre) continue
+    liens[l] = `https://${l}.wikipedia.org/wiki/${encodeURIComponent(titre.replace(/ /g, '_'))}`
+    const r = await resume(l, titre)
+    if (r) extraits[l] = r
+  }
+
+  let region: ParLangue | null = null
+  const qRegion = idsDe(e, 'P131')[0]
+  if (qRegion) {
+    const reg = (await entites([qRegion], 'labels'))[qRegion]
+    if (reg?.labels) {
+      region = {}
+      for (const l of LANGUES_WIKI) if (reg.labels[l]) region[l] = reg.labels[l].value
+    }
+  }
+
+  const fichier = valeurs(e, 'P18')[0]?.mainsnak.datavalue?.value
+  const image = typeof fichier === 'string' ? await imageCommons(fichier) : null
+
+  const vide = (o: ParLangue) => (Object.keys(o).length ? o : null)
+  return {
+    wikidata_id: qid,
+    population: pop?.n ?? null,
+    population_annee: pop?.annee ?? null,
+    region: region && Object.keys(region).length ? region : null,
+    descriptions: vide(descriptions),
+    extraits: vide(extraits),
+    liens_wikipedia: vide(liens),
+    latitude: coords?.latitude ?? null,
+    longitude: coords?.longitude ?? null,
+    image_url: image?.url ?? null,
+    image_page: image?.page ?? null,
+    image_auteur: image?.auteur ?? null,
+    image_licence: image?.licence ?? null,
+  }
+}
