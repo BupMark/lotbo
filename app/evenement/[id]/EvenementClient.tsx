@@ -11,6 +11,7 @@ import { getTraductions, type Langue } from '../../../lib/i18n'
 import { getSessionId } from '../../../lib/getSessionId'
 import ModalCoOrganisateurs from '../../../components/ModalCoOrganisateurs'
 import ModalStatistiques from '../../../components/ModalStatistiques'
+import { Icone, LogoReseau } from '../../../components/IconesEvenement'
 import { celebrerPremiereFois, toastAmbiantLoyita } from '../../../lib/celebrerAction'
 
 
@@ -1094,11 +1095,11 @@ function EvenementPageInner() {
         <div onClick={() => { setMenuPartage(false); setMenuGerer(false) }} style={{ position: 'fixed', inset: 0, zIndex: 50 }} />
       )}
       <button onClick={handleLike} style={boutonSocial(liked)} aria-pressed={liked}>
-        <span>{liked ? '❤️' : '🤍'}</span>
+        <Icone nom="jaime" plein={liked} />
         <span>{isDesktop ? t.evenement.jaime : ''}{nbLikes > 0 ? ` ${nbLikes}` : ''}</span>
       </button>
       <button onClick={() => setSignalementModal(true)} style={boutonSocial()} title={t.evenement.signalerCourt}>
-        <span>⚠️</span>{isDesktop && <span>{t.evenement.signalerCourt}</span>}
+        <Icone nom="signaler" />{isDesktop && <span>{t.evenement.signalerCourt}</span>}
       </button>
       {userProfile && (
         <button onClick={() => {
@@ -1110,30 +1111,31 @@ function EvenementPageInner() {
             setPropositionModal(true)
           }}
           style={boutonSocial()} title={t.evenement.corrigerCourt}>
-          <span>✏️</span>{isDesktop && <span>{t.evenement.corrigerCourt}</span>}
+          <Icone nom="corriger" />{isDesktop && <span>{t.evenement.corrigerCourt}</span>}
         </button>
       )}
       {ev.user_id !== userProfile?.id && (
         <button onClick={() => { if (!userProfile) { window.location.href = '/login?redirect=/evenement/' + ev.id; return } setClaimModal(true) }}
           style={boutonSocial()} title={t.evenement.cestMonEvenement}>
-          <span>🔑</span>{isDesktop && <span>{t.evenement.cestMonEvenement}</span>}
+          <Icone nom="reclamer" />{isDesktop && <span>{t.evenement.cestMonEvenement}</span>}
         </button>
       )}
       <div style={{ position: 'relative', zIndex: menuPartage ? 61 : undefined }}>
         <button onClick={partager} aria-expanded={menuPartage}
           style={{ ...boutonSocial(), background: '#C8431A', border: '1px solid #C8431A', color: 'white' }}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 5l7 7-7 7" /><path d="M21 12H10a7 7 0 0 0-7 7" /></svg>
+          <Icone nom="partager" />
           <span>{t.evenement.partager}</span>
         </button>
         {menuPartage && (
           <div style={{ ...menuStyle, right: isDesktop ? 0 : undefined, left: isDesktop ? undefined : 0 }}>
             {reseaux.map(r => (
               <a key={r.canal} href={r.url} target="_blank" rel="noopener noreferrer" style={elementMenu}
-                onClick={() => { trackerPartage(r.canal); setMenuPartage(false) }}>{r.nom}</a>
+                onClick={() => { trackerPartage(r.canal); setMenuPartage(false) }}>
+                {r.canal === 'email' ? <Icone nom="email" /> : <LogoReseau reseau={r.canal as 'whatsapp' | 'facebook' | 'x' | 'telegram' | 'linkedin'} />}{r.nom}</a>
             ))}
-            <button style={elementMenu} onClick={copierLien}>{lienCopie ? `✓ ${t.evenement.lienCopie}` : t.evenement.copierLien}</button>
+            <button style={elementMenu} onClick={copierLien}><Icone nom="lien" />{lienCopie ? `✓ ${t.evenement.lienCopie}` : t.evenement.copierLien}</button>
             {seraiLa && (
-              <button style={elementMenu} onClick={() => { setMenuPartage(false); setCarteVisuelleouverte(true) }}>{t.evenement.creerCarteVisuelle}</button>
+              <button style={elementMenu} onClick={() => { setMenuPartage(false); setCarteVisuelleouverte(true) }}><Icone nom="carte" />{t.evenement.creerCarteVisuelle}</button>
             )}
           </div>
         )}
@@ -1142,20 +1144,20 @@ function EvenementPageInner() {
         <div style={{ position: 'relative', zIndex: menuGerer ? 61 : undefined }}>
           <button onClick={() => { setMenuPartage(false); setMenuGerer(m => !m) }} aria-expanded={menuGerer}
             style={{ ...boutonSocial(), background: '#1A1410', border: '1px solid #1A1410', color: '#F7F2E8' }}>
-            <span>⚙️</span><span>{t.evenement.gerer} ▾</span>
+            <Icone nom="gerer" /><span>{t.evenement.gerer} ▾</span>
           </button>
           {menuGerer && (
             <div style={menuStyle}>
               {peutModifier && (
-                <a href={`/evenement/${ev.id}/modifier`} style={elementMenu}>✏️ {t.evenement.modifierEvenement}</a>
+                <a href={`/evenement/${ev.id}/modifier`} style={elementMenu}><Icone nom="modifier" />{t.evenement.modifierEvenement}</a>
               )}
               {peutModifier && (
-                <button style={elementMenu} onClick={() => { setMenuGerer(false); inviterCoOrganisateur() }}>🤝 {t.evenement.inviterCoOrganisateur}</button>
+                <button style={elementMenu} onClick={() => { setMenuGerer(false); inviterCoOrganisateur() }}><Icone nom="inviter" />{t.evenement.inviterCoOrganisateur}</button>
               )}
               {peutModifier && (
-                <button style={elementMenu} onClick={() => { setMenuGerer(false); setModalCoOrgOuvert(true) }}>👥 {t.evenement.coOrganisateurs}</button>
+                <button style={elementMenu} onClick={() => { setMenuGerer(false); setModalCoOrgOuvert(true) }}><Icone nom="equipe" />{t.evenement.coOrganisateurs}</button>
               )}
-              <button style={elementMenu} onClick={() => { setMenuGerer(false); setModalStatsOuvert(true) }}>📊 {t.evenement.statistiques}</button>
+              <button style={elementMenu} onClick={() => { setMenuGerer(false); setModalStatsOuvert(true) }}><Icone nom="stats" />{t.evenement.statistiques}</button>
             </div>
           )}
         </div>
