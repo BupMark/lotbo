@@ -34,8 +34,14 @@ export default function MotDePasseOubliePage() {
       redirectTo: `${window.location.origin}/auth/callback?redirect=/nouveau-mot-de-passe`,
     })
     setLoading(false)
-    // Erreur de limite d'envoi ou de réseau : on le dit ; sinon message neutre
-    if (error && /rate|limit|network|fetch/i.test(error.message)) { setErreur(t.erreurEnvoi); return }
+    // Supabase ne signale jamais si le compte existe : une erreur ici est une
+    // vraie panne d'envoi (SMTP, limite, réseau). On l'affiche au lieu de
+    // prétendre que l'e-mail est parti.
+    if (error) {
+      console.error('[mot-de-passe-oublie]', error.status, error.message)
+      setErreur(`${t.erreurEnvoi} (${error.status ?? '?'})`)
+      return
+    }
     setEnvoye(true)
   }
 
