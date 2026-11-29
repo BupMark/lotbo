@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { verifierAdmin } from '../../../lib/adminAuth'
+import { normaliserPays } from '../../../lib/normalisation'
 
 const LIGUES = [
     // ── Football ──
@@ -118,6 +119,9 @@ export async function GET(request: Request) {
           date_debut: date,
           heure_debut: heure,
           description: `${ev.strHomeTeam} vs ${ev.strAwayTeam} · ${ligue.nom} · Saison ${ev.strSeason}`,
+          // Phase 2 (29 nov.) : ville et pays enregistrés (absents jusqu'ici)
+          ville: ev.strCity || null,
+          pays: normaliserPays(ev.strCountry || (['Europe', 'International'].includes(ligue.pays) ? '' : ligue.pays)) || null,
           longitude: coords.longitude,
           latitude: coords.latitude,
           categorie: 'Sport',

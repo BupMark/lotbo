@@ -84,7 +84,8 @@ export async function GET(request: Request) {
         }
 
         const ville    = venue?.city?.name    || ''
-        const pays     = normaliserPays(venue?.country?.name || '')
+        // Phase 2 : le code ISO (US, GB…) est plus fiable que le nom (« United States Of America »)
+        const pays     = normaliserPays(venue?.country?.countryCode || venue?.country?.name || '')
         const adresse  = venue?.address?.line1 || ''
         const image    = ev.images?.find((img: { ratio: string; width: number; url: string }) =>
           img.ratio === '16_9' && img.width > 500
@@ -113,6 +114,10 @@ export async function GET(request: Request) {
         const { error } = await supabase.from('evenements').insert([{
           titre,
           lieu,
+          // Phase 2 (29 nov.) : ville et pays n'étaient jamais enregistrés →
+          // 23 490 événements absents des compteurs, du classement et du suivi de villes
+          ville:       ville || null,
+          pays:        pays || null,
           date,
           date_debut:  date,
           heure_debut: heure,
