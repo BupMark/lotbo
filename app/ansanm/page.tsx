@@ -294,7 +294,7 @@ export default function AnsanmPage() {
   return (
     <main style={{ minHeight: '100dvh', background: '#F7F2E8', paddingBottom: 96 }}>
       <MenuLateralAnsanm />
-      <div style={{ margin: '0 auto', maxWidth: 1180, padding: isDesktop ? '32px 32px 64px' : '24px 16px 64px' }}>
+      <div style={{ margin: '0 auto', maxWidth: 1180, padding: isDesktop ? '32px 32px 64px' : '14px 12px 64px' }}>
 
         {/* Titre */}
         <div style={{ textAlign: 'center', marginBottom: 24 }}>

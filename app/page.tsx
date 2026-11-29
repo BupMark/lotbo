@@ -1116,6 +1116,30 @@ export default function Home() {
           color: #1A1410;
         }
 
+        .card-actions { display: none; }
+        /* Mobile < 768px — densité (29 nov. 2026) : images bord à bord, séparateurs fins */
+        @media (max-width: 767px) {
+          .lotbo-vue-liste { padding-left: 0 !important; padding-right: 0 !important; }
+          .lotbo-vue-liste > * { margin-left: 12px; margin-right: 12px; }
+          .lotbo-vue-liste > .lotbo-grid-evenements { margin-left: 0; margin-right: 0; }
+          .lotbo-grid-evenements { gap: 0 !important; }
+          .lotbo-event-card {
+            flex-direction: column; align-items: stretch; gap: 0;
+            background: transparent; border: none; border-radius: 0; box-shadow: none;
+            padding: 0 0 12px; margin: 0 0 12px; border-bottom: 1px solid #E8DFD1;
+          }
+          .lotbo-event-card:hover { box-shadow: none; transform: none; }
+          .lotbo-event-card .card-image,
+          .lotbo-event-card .card-image-placeholder {
+            width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 0; font-size: 40px;
+          }
+          .lotbo-event-card .card-body { padding: 8px 12px 0; }
+          .card-titre { white-space: normal; font-size: 15px; }
+          .card-actions { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
+          .card-actions button { display: inline-flex; align-items: center; gap: 5px; background: none; border: none; padding: 0; color: #5C4A3E; font-size: 12px; font-weight: bold; cursor: pointer; }
+          .card-voir { margin-left: auto; color: #C8431A; font-size: 12px; font-weight: bold; }
+        }
+
         /* Tablette — 2 colonnes ≥ 768px */
         @media (min-width: 768px) {
           .lotbo-grid-evenements {
@@ -1714,6 +1738,22 @@ export default function Home() {
                       <span style={{ background: 'rgba(212,168,32,0.15)', color: '#D4A820', padding: '2px 8px', borderRadius: 20, fontSize: 10 }}>🗓️ Multi-jours</span>
                     )}
                     <span style={{ background: '#E8E0D0', color: '#8C5A40', padding: '2px 8px', borderRadius: 20, fontSize: 10 }}>{ev.prix}</span>
+                  </div>
+                  {/* Actions sous l'événement (mobile) */}
+                  <div className="card-actions">
+                    <button type="button" onClick={async (e) => {
+                      e.preventDefault(); e.stopPropagation()
+                      const url = `https://app.lotbo.app/e/${ev.id}`
+                      if (typeof navigator.share === 'function') {
+                        try { await navigator.share({ title: ev.titre, url }) } catch { /* annulé */ }
+                      } else {
+                        try { await navigator.clipboard.writeText(url) } catch { /* indisponible */ }
+                      }
+                    }}>
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 5l7 7-7 7" /><path d="M21 12H10a7 7 0 0 0-7 7" /></svg>
+                      {t.evenement.partager}
+                    </button>
+                    <span className="card-voir">{t.evenement.voir} →</span>
                   </div>
                 </div>
                 <button

@@ -1064,8 +1064,8 @@ function EvenementPageInner() {
 
   const boutonSocial = (actif = false): React.CSSProperties => ({
     display: 'inline-flex', alignItems: 'center', gap: 5,
-    background: actif ? 'rgba(200,67,26,0.12)' : 'white',
-    border: actif ? '1px solid #C8431A' : '1px solid #E8E0D0',
+    background: isDesktop ? (actif ? 'rgba(200,67,26,0.12)' : 'white') : 'transparent',
+    border: isDesktop ? (actif ? '1px solid #C8431A' : '1px solid #E8E0D0') : 'none',
     borderRadius: 999, padding: isDesktop ? '8px 13px' : '8px 11px', cursor: 'pointer',
     color: actif ? '#C8431A' : '#5C4A3E', fontSize: 13, fontWeight: 'bold', whiteSpace: 'nowrap',
   })
@@ -1091,7 +1091,8 @@ function EvenementPageInner() {
   ]
 
   const ligneSociale = (
-    <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: isDesktop ? 0 : 18 }}>
+    <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: isDesktop ? 8 : 2, marginBottom: isDesktop ? 0 : 12,
+      ...(isDesktop ? {} : { borderTop: '1px solid #E8DFD1', borderBottom: '1px solid #E8DFD1', padding: '4px 0' }) }}>
       {(menuPartage || menuGerer) && (
         <div onClick={() => { setMenuPartage(false); setMenuGerer(false) }} style={{ position: 'fixed', inset: 0, zIndex: 50 }} />
       )}
@@ -1489,7 +1490,13 @@ function EvenementPageInner() {
 
         {/* Colonne gauche — image puis carte (29 nov. 2026 : plus d'image pleine hauteur) */}
         <div style={{ position: isDesktop ? 'sticky' : 'static', top: isDesktop ? 24 : undefined, display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div style={{ position: 'relative', height: isDesktop ? 360 : 280, overflow: 'hidden', borderRadius: isDesktop ? 16 : 0, background: '#E9E1D2' }}>
+          <div style={{ position: 'relative', height: isDesktop ? 360 : 300, overflow: 'hidden', borderRadius: isDesktop ? 16 : 0, background: '#E9E1D2' }}>
+            {!isDesktop && (
+              <button onClick={() => router.push('/')} aria-label="Retour"
+                style={{ position: 'absolute', top: 12, left: 12, zIndex: 2, width: 36, height: 36, borderRadius: '50%', border: 'none', background: 'rgba(26,20,16,0.55)', color: 'white', fontSize: 18, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                ←
+              </button>
+            )}
             <img src={ev.image_url || imageAuto || getEventImage(null, ev.categorie)} alt={ev.titre}
               style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block',
                 objectPosition: ev.image_url ? `${ev.image_focus_x ?? 50}% ${ev.image_focus_y ?? 50}%` : undefined }} />
@@ -1515,10 +1522,10 @@ function EvenementPageInner() {
         </div>
 
         {/* Colonne droite — Contenu */}
-        <div style={{ padding: isDesktop ? '0 0 80px' : '24px 16px 64px', maxWidth: isDesktop ? '100%' : 680, margin: isDesktop ? 0 : '0 auto', minWidth: 0, overflowWrap: 'anywhere' }}>
+        <div style={{ padding: isDesktop ? '0 0 80px' : '12px 12px 64px', maxWidth: isDesktop ? '100%' : 680, margin: isDesktop ? 0 : '0 auto', minWidth: 0, overflowWrap: 'anywhere' }}>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-            <button onClick={() => router.push('/')} style={{ background: 'none', border: 'none', color: '#8C5A40', fontSize: 13, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, padding: 0 }}>
+          <div style={{ display: isDesktop || isAdmin ? 'flex' : 'none', justifyContent: 'space-between', alignItems: 'center', marginBottom: isDesktop ? 24 : 8 }}>
+            <button onClick={() => router.push('/')} style={{ visibility: isDesktop ? 'visible' : 'hidden', background: 'none', border: 'none', color: '#8C5A40', fontSize: 13, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, padding: 0 }}>
               ← Retour à la carte
             </button>
             {isAdmin && (
@@ -1543,7 +1550,7 @@ function EvenementPageInner() {
             )}
           </div>
 
-          <h1 style={{ fontSize: 'clamp(24px, 5vw, 36px)', fontWeight: 'bold', marginBottom: 16, fontFamily: 'serif', fontStyle: 'italic', color: '#1A1410', lineHeight: 1.2 }}>{ev.titre}</h1>
+          <h1 style={{ fontSize: isDesktop ? 36 : 22, fontWeight: 'bold', marginBottom: isDesktop ? 16 : 8, fontFamily: isDesktop ? 'serif' : 'inherit', fontStyle: isDesktop ? 'italic' : 'normal', color: '#1A1410', lineHeight: 1.2 }}>{ev.titre}</h1>
           {!isDesktop && ligneSociale}
 
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 24 }}>
@@ -1559,7 +1566,7 @@ function EvenementPageInner() {
             )}
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 32 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: isDesktop ? 10 : 6, marginBottom: isDesktop ? 32 : 14 }}>
             {enLigne ? (
               <div style={ligneInfo}><span style={iconeInfo}><Icone nom="enLigne" /></span><span style={{ color: '#1A1410', fontWeight: 'bold' }}>{ev.lieu}</span></div>
             ) : sansCoordonnes ? (

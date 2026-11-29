@@ -288,11 +288,11 @@ export default function FicheVillePage() {
   return (
     <div style={{ minHeight: '100vh', background: '#F7F2E8', paddingBottom: 80 }}>
       <style>{`
-        .vp-wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+        .vp-wrap{max-width:1100px;margin:0 auto;padding:0 12px}
         .vp-hero{background:#1A1410;color:#F7F2E8}
-        .vp-hero-in{max-width:1100px;margin:0 auto;padding:26px 16px 18px}
+        .vp-hero-in{max-width:1100px;margin:0 auto;padding:22px 12px 16px}
         .vp-kick{font-size:12px;letter-spacing:.08em;color:#E8B49A;margin:0;text-transform:uppercase}
-        .vp-nom{font-size:30px;font-weight:bold;margin:4px 0 10px;line-height:1.15}
+        .vp-nom{font-size:26px;font-weight:bold;margin:4px 0 10px;line-height:1.15}
         .vp-desc{font-size:14px;color:#F1E6D6;margin:0 0 14px;max-width:560px}
         .vp-credit{max-width:1100px;margin:0 auto;padding:0 16px 8px;font-size:11px;color:#D9C9B0}
         .vp-credit a{color:#F1E6D6}
@@ -320,7 +320,7 @@ export default function FicheVillePage() {
         .vp-carte-mobile{display:inline}
         .vp-plier{display:inline}
         .vp-h{font-size:17px;font-weight:bold;color:#1A1410;margin:22px 0 10px}
-        .vp-liste{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin:0 -16px;padding-left:16px;padding-right:16px}
+        .vp-liste{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin:0 -12px;padding-left:12px;padding-right:12px}
         .vp-liste .vp-carte{flex:0 0 78%;scroll-snap-align:start}
         .vp-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:10px}
         .vp-carte{display:block;background:#fff;border:1px solid #E8E0D0;border-radius:12px;overflow:hidden;text-decoration:none;color:#1A1410}
