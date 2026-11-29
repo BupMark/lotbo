@@ -175,7 +175,8 @@
     "statistiques": "Statistics",
     "itineraire": "Directions",
     "heureDe": "{ville} time",
-    "pourToi": "Your time: {heure}"
+    "pourToi": "Your time: {heure}",
+    "syRendre": "Directions"
   },
   "ajouter": {
     "retourCarte": "← Back to map",
@@ -1036,7 +1037,8 @@
     "premiereFois": "#1 for the first time",
     "aEteNumeroUn": "Has been the #1 city {n} times",
     "partagerCelebration": "Share",
-    "derniereFois": "Last time on {date}"
+    "derniereFois": "Last time on {date}",
+    "voirLesAutres": "See the other {n}"
   },
   "pointFocal": {
     "pointFocalTitre": "Key part of the image",

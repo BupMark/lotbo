@@ -175,7 +175,8 @@
     "statistiques": "Estatísticas",
     "itineraire": "Como chegar",
     "heureDe": "horário de {ville}",
-    "pourToi": "Para você: {heure}"
+    "pourToi": "Para você: {heure}",
+    "syRendre": "Como chegar"
   },
   "ajouter": {
     "retourCarte": "← Voltar ao mapa",
@@ -1036,7 +1037,8 @@
     "premiereFois": "nº 1 pela primeira vez",
     "aEteNumeroUn": "Já foi a cidade nº 1 {n} vezes",
     "partagerCelebration": "Compartilhar",
-    "derniereFois": "Última vez em {date}"
+    "derniereFois": "Última vez em {date}",
+    "voirLesAutres": "Ver os outros {n}"
   },
   "pointFocal": {
     "pointFocalTitre": "Parte importante da imagem",

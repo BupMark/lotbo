@@ -175,7 +175,8 @@
     "statistiques": "Statistiques",
     "itineraire": "Itinéraire",
     "heureDe": "heure de {ville}",
-    "pourToi": "Pour toi : {heure}"
+    "pourToi": "Pour toi : {heure}",
+    "syRendre": "S'y rendre"
   },
   "ajouter": {
     "retourCarte": "← Retour à la carte",
@@ -1036,7 +1037,8 @@
     "premiereFois": "1re fois n° 1",
     "aEteNumeroUn": "A été n° 1 du classement des villes {n} fois",
     "partagerCelebration": "Partager",
-    "derniereFois": "Dernière fois le {date}"
+    "derniereFois": "Dernière fois le {date}",
+    "voirLesAutres": "Voir les {n} autres"
   },
   "pointFocal": {
     "pointFocalTitre": "Partie importante de l'image",

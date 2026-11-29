@@ -61,6 +61,7 @@ interface TextesVille {
   aEteNumeroUn: string
   partagerCelebration: string
   derniereFois: string
+  voirLesAutres: string
   jours?: string[]
   mois?: string[]
 }
@@ -90,6 +91,8 @@ function enLangue(v: ParLangue | null, langue: Langue): { texte: string, langue:
 
 const CHAMPS = 'id, titre, date_debut, heure_debut, lieu, categorie, image_url, image_focus_x, image_focus_y'
 const PAR_PAGE_PASSES = 12
+// Mobile : 4 événements à venir, puis « Voir les N autres »
+const NB_A_VENIR = 4
 
 const LOCALES: Record<Langue, string> = {
   fr: 'fr-FR', en: 'en-GB', es: 'es-ES', pt: 'pt-BR', ht: 'fr-FR',
@@ -201,6 +204,7 @@ export default function FicheVillePage() {
   const [chargement, setChargement] = useState(true)
   const [fiches, setFiches] = useState<FicheVille[]>([])
   const [texteOuvert, setTexteOuvert] = useState(false)
+  const [aVenirTous, setAVenirTous] = useState(false)
   // Ville n° 1 (29 nov. 2026) : statut actuel et historique (classement_villes_historique)
   const [numeroUn, setNumeroUn] = useState<{ actuel: boolean, depuis: string | null, fois: number, nb: number | null, derniere: string | null } | null>(null)
   const [celebrationOuverte, setCelebrationOuverte] = useState(false)
@@ -320,8 +324,11 @@ export default function FicheVillePage() {
         .vp-carte-mobile{display:inline}
         .vp-plier{display:inline}
         .vp-h{font-size:17px;font-weight:bold;color:#1A1410;margin:22px 0 10px}
-        .vp-liste{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin:0 -12px;padding-left:12px;padding-right:12px}
-        .vp-liste .vp-carte{flex:0 0 78%;scroll-snap-align:start}
+        .vp-liste{display:flex;flex-direction:column;gap:12px}
+        .vp-liste .vp-carte{display:grid;grid-template-columns:116px minmax(0,1fr)}
+        .vp-liste .vp-photo{height:100%;min-height:104px}
+        .vp-cache-mobile{display:none}
+        .vp-plus-mobile{display:block}
         .vp-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:10px}
         .vp-carte{display:block;background:#fff;border:1px solid #E8E0D0;border-radius:12px;overflow:hidden;text-decoration:none;color:#1A1410}
         .vp-photo{position:relative;height:120px;background:#E9E1D2}
@@ -371,8 +378,11 @@ export default function FicheVillePage() {
           .vp-carte-mobile,.vp-plier{display:none}
           .vp-extrait.replie{display:block;-webkit-line-clamp:unset;overflow:visible}
           .vp-main .vp-h:first-child{margin-top:0}
-          .vp-liste{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;margin:0;padding:0}
-          .vp-liste .vp-carte{flex:none}
+          .vp-liste{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+          .vp-liste .vp-carte{display:block}
+          .vp-liste .vp-photo{height:120px;min-height:0}
+          .vp-cache-mobile{display:block}
+          .vp-plus-mobile{display:none}
         }
       `}</style>
 
@@ -470,9 +480,20 @@ export default function FicheVillePage() {
               {aVenir.length === 0 ? (
                 <p className="vp-vide">{remplacer(t.aucunAVenir, ville)}</p>
               ) : (
-                <div className="vp-liste">
-                  {aVenir.map(ev => <CarteEvenement key={ev.id} ev={ev} langue={langue} t={t} />)}
-                </div>
+                <>
+                  <div className="vp-liste">
+                    {aVenir.map((ev, i) => (
+                      <div key={ev.id} className={i >= NB_A_VENIR && !aVenirTous ? 'vp-cache-mobile' : undefined}>
+                        <CarteEvenement ev={ev} langue={langue} t={t} />
+                      </div>
+                    ))}
+                  </div>
+                  {aVenir.length > NB_A_VENIR && (
+                    <button className="vp-plus vp-plus-mobile" onClick={() => setAVenirTous(v => !v)}>
+                      {aVenirTous ? t.reduire : t.voirLesAutres.replace('{n}', String(aVenir.length - NB_A_VENIR))}
+                    </button>
+                  )}
+                </>
               )}
 
               {nbPasses > 0 && (

@@ -175,7 +175,8 @@
     "statistiques": "Estatistik",
     "itineraire": "Wout pou ale",
     "heureDe": "lè nan {ville}",
-    "pourToi": "Pou ou : {heure}"
+    "pourToi": "Pou ou : {heure}",
+    "syRendre": "Ale la"
   },
   "ajouter": {
     "retourCarte": "← Retounen nan kat la",
@@ -1059,7 +1060,8 @@
     "premiereFois": "Premye fwa nimewo 1",
     "aEteNumeroUn": "Te premye vil nan klasman an {n} fwa",
     "partagerCelebration": "Pataje",
-    "derniereFois": "Dènye fwa : {date}"
+    "derniereFois": "Dènye fwa : {date}",
+    "voirLesAutres": "Gade {n} lòt yo"
   },
   "pointFocal": {
     "pointFocalTitre": "Pati enpòtan nan imaj la",

@@ -1611,15 +1611,15 @@ function EvenementPageInner() {
 
             {/* ── FEAT-MAPS-NAVIGATE-1 — Bouton S'y rendre avec choix Google Maps / Apple Plans ── */}
             {!enLigne && !sansCoordonnes && ev.latitude && ev.longitude && (
-              <div style={{ display: 'flex', gap: 8, marginBottom: 24 }}>
+              <div style={{ display: 'flex', gap: 8, marginBottom: isDesktop ? 24 : 14 }}>
                 <div style={{ position: 'relative', flex: 1 }}>
                   <button
                     onClick={() => setShowNavMenu(v => !v)}
-                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '12px 16px', color: '#1A1410', fontSize: 14, fontWeight: 'bold', cursor: 'pointer' }}
+                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', background: 'white', border: '1px solid #E8E0D0', borderRadius: 999, padding: '10px 12px', color: '#1A1410', fontSize: 14, fontWeight: 'bold', cursor: 'pointer', whiteSpace: 'nowrap' }}
                   >
-                    <span style={{ fontSize: 20 }}>🧭</span>
-                    {"S'y rendre"}
-                    <span style={{ fontSize: 12, color: '#8C5A40', marginLeft: 4 }}>{showNavMenu ? '▲' : '▼'}</span>
+                    <span style={{ color: '#C8431A', display: 'inline-flex' }}><Icone nom="lieu" /></span>
+                    <span>{t.evenement.syRendre}</span>
+                    <span style={{ fontSize: 10, color: '#8C5A40' }}>{showNavMenu ? '▲' : '▼'}</span>
                   </button>
                   {showNavMenu && (
                     <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 10, background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, marginTop: 4, overflow: 'hidden', boxShadow: '0 4px 16px rgba(0,0,0,0.08)' }}>
@@ -1647,11 +1647,11 @@ function EvenementPageInner() {
                 <div style={{ position: 'relative', flex: 1 }}>
                   <button
                     onClick={() => setShowCalMenu(v => !v)}
-                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '12px 16px', color: '#1A1410', fontSize: 14, fontWeight: 'bold', cursor: 'pointer' }}
+                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', background: 'white', border: '1px solid #E8E0D0', borderRadius: 999, padding: '10px 12px', color: '#1A1410', fontSize: 14, fontWeight: 'bold', cursor: 'pointer', whiteSpace: 'nowrap' }}
                   >
-                    <span style={{ fontSize: 16 }}>📅</span>
-                    <span style={{ fontSize: 14 }}>{t.evenement.calendrier}</span>
-                    <span style={{ fontSize: 12, color: '#8C5A40', marginLeft: 4 }}>{showCalMenu ? '▲' : '▼'}</span>
+                    <span style={{ color: '#C8431A', display: 'inline-flex' }}><Icone nom="date" /></span>
+                    <span>{t.evenement.calendrier}</span>
+                    <span style={{ fontSize: 10, color: '#8C5A40' }}>{showCalMenu ? '▲' : '▼'}</span>
                   </button>
                   {showCalMenu && (
                     <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 10, background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, marginTop: 4, overflow: 'hidden', boxShadow: '0 4px 16px rgba(0,0,0,0.08)' }}>
