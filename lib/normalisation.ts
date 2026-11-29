@@ -3,9 +3,9 @@
 // quelle variante saisie ou renvoyée par Google Places / scrapers.
 
 const VILLE_MAP: Record<string, string> = {
-  'petion-ville':   'Pétionville',
-  'petion ville':   'Pétionville',
-  'petionville':    'Pétionville',
+  'petion-ville':   'Pétion-Ville',
+  'petion ville':   'Pétion-Ville',
+  'petionville':    'Pétion-Ville',
   'cap-haitien':    'Cap-Haïtien',
   'cap haitien':    'Cap-Haïtien',
   'okap':           'Cap-Haïtien',
@@ -39,6 +39,28 @@ const VILLE_MAP: Record<string, string> = {
   'montevideo':        'Montevideo',
 }
 
+// Phase 2 (29 nov. 2026) : écritures officielles retenues lors du regroupement
+// des doublons (supabase/securite/2026-11-29_villes_doublons.sql). Clé = nom
+// sans accents, majuscules, espaces, tirets, points ni apostrophes. Les noms
+// ambigus d'un pays à l'autre (León/Léon, Mexico) n'y figurent pas.
+const VILLE_CANON: Record<string, string> = {
+  newyork: 'New York', fortdefrance: 'Fort-de-France', montreal: 'Montréal',
+  lestroisilets: 'Les Trois-Îlets', bruxelles: 'Bruxelles', jacmel: 'Jacmel',
+  petitgoave: 'Petit-Goâve', petionville: 'Pétion-Ville',
+  newcastleupontyne: 'Newcastle upon Tyne', quebec: 'Québec',
+  sannicolas: 'San Nicolás',
+  ciudadautonomadebuenosaires: 'Ciudad Autónoma de Buenos Aires',
+  legosier: 'Le Gosier', rivieresalee: 'Rivière-Salée', caphaitien: 'Cap-Haïtien',
+  cuauhtemoc: 'Cuauhtémoc', caba: 'CABA', leogane: 'Léogâne', miragoane: 'Miragoâne',
+  sainteanne: 'Sainte-Anne', codublin: 'Co. Dublin', stpetersburg: 'St. Petersburg',
+  jeremie: 'Jérémie', stlouis: 'St. Louis', pointeapitre: 'Pointe-à-Pitre',
+  stcatharines: 'St. Catharines', cayesjacmel: 'Cayes-Jacmel',
+  rivierepilote: 'Rivière-Pilote', portmargot: 'Port-Margot', portauciel: 'Port-au-Ciel',
+  tlajomulcodezuniga: 'Tlajomulco de Zúñiga', staugustine: 'St. Augustine',
+  cocavan: 'Co. Cavan', legrosmorne: 'Le Gros-Morne', villaortuzar: 'Villa Ortúzar',
+  adzope: 'Adzopé', azove: 'Azovè', ciudaddemexico: 'Ciudad de México',
+}
+
 function strip(s: string): string {
   return s.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 }
@@ -48,7 +70,10 @@ function capitaliserMots(s: string): string {
 }
 
 export function normaliserVille(ville: string): string {
-  return VILLE_MAP[strip(ville)] ?? capitaliserMots(ville)
+  // Retire les émojis et symboles parasites (ex. « Yamoussoukro 📍 »)
+  const propre = ville.replace(/[^\p{L}\p{N}\s.'’()-]/gu, '').replace(/\s+/g, ' ').trim()
+  const s = strip(propre)
+  return VILLE_MAP[s] ?? VILLE_CANON[s.replace(/[^a-z0-9]/g, '')] ?? capitaliserMots(propre)
 }
 
 export function normaliserPays(p: string): string {
