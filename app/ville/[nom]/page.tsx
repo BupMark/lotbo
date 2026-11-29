@@ -223,7 +223,10 @@ export default function FicheVillePage() {
   const fiche = fiches.find(f => f.pays === pays) || (fiches.length === 1 ? fiches[0] : null)
   const extrait = enLangue(fiche?.extraits ?? null, langue)
   const lienWiki = enLangue(fiche?.liens_wikipedia ?? null, langue)
-  const region = enLangue(fiche?.region ?? null, langue)
+  const regionBrute = enLangue(fiche?.region ?? null, langue)
+  // Région identique au pays ou à la ville (« Mexique », « Glasgow ») : sans intérêt
+  const memeNom = (a: string, b: string | null) => !!b && a.trim().toLowerCase() === b.trim().toLowerCase()
+  const region = regionBrute && !memeNom(regionBrute.texte, pays) && !memeNom(regionBrute.texte, ville) ? regionBrute : null
   const description = enLangue(fiche?.descriptions ?? null, langue)
   const formatNombre = (n: number) => new Intl.NumberFormat(LOCALES[langue]).format(n)
   const nbLieux = new Set(points.map(p => (p.lieu || '').trim().toLowerCase()).filter(Boolean)).size
@@ -309,7 +312,7 @@ export default function FicheVillePage() {
         </div>
         {fiche?.image_url && (
           <p className="vp-credit">
-            📷 {t.creditPhoto} : {fiche.image_auteur || '?'} · {fiche.image_licence} ·{' '}
+            📷 {t.creditPhoto} : {fiche.image_auteur ? `${fiche.image_auteur} · ` : ''}{fiche.image_licence} ·{' '}
             <a href={fiche.image_page || 'https://commons.wikimedia.org'} target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>
           </p>
         )}

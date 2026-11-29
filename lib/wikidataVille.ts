@@ -34,13 +34,17 @@ export interface FicheVille {
 }
 
 async function json<T>(url: string): Promise<T | null> {
-  try {
-    const res = await fetch(url, { headers: { 'User-Agent': UA, 'Api-User-Agent': UA }, signal: AbortSignal.timeout(10000) })
-    if (!res.ok) return null
-    return await res.json() as T
-  } catch {
-    return null
+  for (let essai = 0; essai < 2; essai++) {
+    try {
+      const res = await fetch(url, { headers: { 'User-Agent': UA, 'Api-User-Agent': UA }, signal: AbortSignal.timeout(10000) })
+      if (res.ok) return await res.json() as T
+      if (res.status !== 429 && res.status < 500) return null
+    } catch {
+      // nouvel essai
+    }
+    await new Promise(r => setTimeout(r, 1500))
   }
+  return null
 }
 
 async function entites(ids: string[], props = 'claims|labels|descriptions|sitelinks'): Promise<Record<string, Entite>> {
@@ -66,7 +70,9 @@ async function isoDesPays(e: Entite): Promise<string[]> {
     const pays = await entites(manquants, 'claims')
     for (const q of manquants) {
       const p = pays[q]
-      const iso = p ? valeurs(p, 'P297')[0]?.mainsnak.datavalue?.value : null
+      // Échec réseau : ne rien mettre en cache, pour réessayer à la ville suivante
+      if (!p) continue
+      const iso = valeurs(p, 'P297')[0]?.mainsnak.datavalue?.value
       cacheIsoPays.set(q, typeof iso === 'string' ? iso.toUpperCase() : null)
     }
   }
