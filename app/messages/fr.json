@@ -905,7 +905,13 @@
     "pays": "pays",
     "niveauActuel": "Niveau actuel",
     "organisateurTitre": "Organisateur",
-    "prochainBadge": "Prochain badge"
+    "prochainBadge": "Prochain badge",
+    "annonce": {
+      "annonceUn": "1 nouvel événement ajouté",
+      "annoncePlusieurs": "{n} nouveaux événements ajoutés",
+      "voirEvenements": "Voir les événements",
+      "voirEvenement": "Voir l'événement"
+    }
   },
   "podium": {
     "top3": "🥇 Top 3",

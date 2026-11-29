@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import CarteAnnonceAnsanm, { type ApercuEvenementAnnonce } from '../../components/CarteAnnonceAnsanm'
 import { supabase } from '../../lib/supabase'
 import { useLangue } from '../../lib/useLangue'
 import { type Langue, getTraductions } from '../../lib/i18n'
@@ -98,6 +99,9 @@ export default function AnsanmPage() {
   // ── Fil d'activité communautaire ──
   const [filEvenements, setFilEvenements] = useState<EntreeFil[]>([])
   const [filAutres, setFilAutres] = useState<EntreeFil[]>([])
+  // Cartes d'annonce (29 nov. 2026) : affiches des événements et photos des villes
+  const [apercusEv, setApercusEv] = useState<Record<string, ApercuEvenementAnnonce>>({})
+  const [photosVilles, setPhotosVilles] = useState<Record<string, string>>({})
   const [accordeonOuvert, setAccordeonOuvert] = useState(false)
   const [loadingFil, setLoadingFil] = useState(true)
 
@@ -200,6 +204,27 @@ export default function AnsanmPage() {
       setLoadingFil(false)
     })
   }, [])
+
+  useEffect(() => {
+    const entrees = filEvenements.filter(e => e.type === 'evenement_approuve').slice(0, 30)
+    const ids = Array.from(new Set(entrees.flatMap(e => (e.evenement_ids || []).slice(0, 3))))
+    const villes = Array.from(new Set(entrees.map(e => e.ville).filter((v): v is string => !!v)))
+    if (ids.length === 0 && villes.length === 0) return
+    let annule = false
+    Promise.all([
+      ids.length ? supabase.from('evenements').select('id, image_url, categorie, image_focus_x, image_focus_y').in('id', ids).limit(200) : Promise.resolve({ data: [] }),
+      villes.length ? supabase.from('villes_infos').select('ville, image_url').in('ville', villes).not('image_url', 'is', null).limit(200) : Promise.resolve({ data: [] }),
+    ]).then(([evs, vis]) => {
+      if (annule) return
+      const carteEv: Record<string, ApercuEvenementAnnonce> = {}
+      for (const e of (evs.data || []) as ApercuEvenementAnnonce[]) carteEv[e.id] = e
+      const carteVi: Record<string, string> = {}
+      for (const v of (vis.data || []) as { ville: string, image_url: string }[]) carteVi[v.ville] = v.image_url
+      setApercusEv(carteEv)
+      setPhotosVilles(carteVi)
+    })
+    return () => { annule = true }
+  }, [filEvenements])
 
   useEffect(() => {
     if (!accessToken) return
@@ -562,6 +587,20 @@ export default function AnsanmPage() {
                           background: entree.highlight ? 'rgba(200,67,26,0.08)' : 'rgba(26,20,16,0.02)',
                           border: entree.highlight ? '1px solid rgba(200,67,26,0.35)' : '1px solid #F0E8DC',
                           borderLeft: `4px solid ${STYLE_PAR_TYPE[entree.type]?.couleur || '#E8E0D0'}`,
+                        }
+
+                        if (entree.type === 'evenement_approuve') {
+                          return (
+                            <CarteAnnonceAnsanm
+                              key={`${entree.type}-${entree.ville}-${i}`}
+                              href={href}
+                              ville={entree.ville}
+                              nombre={Math.max(entree.count || ids.length || 1, 1)}
+                              evenements={ids.slice(0, 3).map(id => apercusEv[id]).filter((e): e is ApercuEvenementAnnonce => !!e)}
+                              photoVille={entree.ville ? photosVilles[entree.ville] ?? null : null}
+                              textes={t.ansanm.annonce}
+                            />
+                          )
                         }
 
                         return href ? (

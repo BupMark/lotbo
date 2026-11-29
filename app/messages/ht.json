@@ -905,7 +905,13 @@
     "pays": "peyi",
     "niveauActuel": "Nivo aktyèl",
     "organisateurTitre": "Òganizatè",
-    "prochainBadge": "Pwochen badj"
+    "prochainBadge": "Pwochen badj",
+    "annonce": {
+      "annonceUn": "1 nouvo evènman ajoute",
+      "annoncePlusieurs": "{n} nouvo evènman ajoute",
+      "voirEvenements": "Gade evènman yo",
+      "voirEvenement": "Gade evènman an"
+    }
   },
   "podium": {
     "top3": "🥇 Top 3",

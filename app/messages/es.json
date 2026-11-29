@@ -905,7 +905,13 @@
     "pays": "países",
     "niveauActuel": "Nivel actual",
     "organisateurTitre": "Organizador",
-    "prochainBadge": "Próxima insignia"
+    "prochainBadge": "Próxima insignia",
+    "annonce": {
+      "annonceUn": "1 nuevo evento añadido",
+      "annoncePlusieurs": "{n} nuevos eventos añadidos",
+      "voirEvenements": "Ver los eventos",
+      "voirEvenement": "Ver el evento"
+    }
   },
   "podium": {
     "top3": "🥇 Top 3",
