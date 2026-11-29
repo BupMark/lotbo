@@ -911,7 +911,7 @@ export default function Admin() {
           // Anti-rétrogradation : ne jamais promouvoir vers un rôle identique ou inférieur
           if (nouveauRole !== roleActuel) fetch('/api/admin/users', {
             method: 'PATCH', headers: hiAuth(),
-            body: JSON.stringify({ id: ev.user_id, role: nouveauRole, raison: 'Promotion automatique — premier événement approuvé' }),
+            body: JSON.stringify({ id: ev.user_id, role: nouveauRole, raison: 'Promotion automatique — premier événement approuvé', promotion_auto: true }),
           }).then(async (res) => {
             if (res.ok) {
               // Mettre à jour profilesMap local

@@ -151,7 +151,9 @@ export async function PATCH(request: Request) {
 
   try {
     const body = await request.json()
-    const { id, role, suspendu, raison } = body as { id: string; role?: string; suspendu?: boolean; raison?: string }
+    const { id, role, suspendu, raison, promotion_auto } = body as {
+      id: string; role?: string; suspendu?: boolean; raison?: string; promotion_auto?: boolean
+    }
 
     if (!id) return NextResponse.json({ error: 'id manquant' }, { status: 400 })
 
@@ -171,6 +173,19 @@ export async function PATCH(request: Request) {
         .eq('id', id)
         .single()
       const ancien_role = profil?.role ?? 'inconnu'
+
+      // Anti-rétrogradation (journal_admin du 28 nov. : un admin rétrogradé en
+      // contributeur par la promotion automatique). La promotion automatique ne
+      // s'applique qu'aux rôles inférieurs, lus EN BASE et non dans le navigateur.
+      const ROLES_INFERIEURS = ['visiteur', 'membre', 'contributeur']
+      const estPromotionAuto = promotion_auto === true || (raison ?? '').startsWith('Promotion automatique')
+      if (estPromotionAuto && profil && !ROLES_INFERIEURS.includes(ancien_role)) {
+        return NextResponse.json({ success: true, ignore: `rôle actuel ${ancien_role} conservé` })
+      }
+      // Un admin ne peut pas se retirer lui-même son rôle (évite de perdre l'accès)
+      if (id === adminUserId && ancien_role === 'admin' && role !== 'admin') {
+        return NextResponse.json({ error: 'Impossible de retirer son propre rôle admin' }, { status: 400 })
+      }
 
       // Upsert au lieu de update — crée le profil s'il n'existe pas encore
       const { error } = await admin
