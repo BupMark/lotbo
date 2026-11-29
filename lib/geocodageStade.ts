@@ -1,11 +1,11 @@
-// Géocodage des stades (scraper sports + correction des anciens imports).
-// Bug corrigé le 29 nov. 2026 : sans filtre pays, Mapbox renvoyait n'importe
-// quel point au monde (ex. toute la Liga espagnole placée à Kyabram, Australie).
-
-export const ISO_LIGUE: Record<string, string> = {
-  Angleterre: 'gb', Espagne: 'es', Allemagne: 'de', Italie: 'it', France: 'fr',
-  USA: 'us,ca', Turquie: 'tr',
-}
+// Localisation des matchs (scraper sports + correction des anciens imports).
+//
+// 29 nov. 2026 : géocoder le NOM DU STADE avec Mapbox est peu fiable
+// (Valencia → Huelva, Everton → îles Caïmans). On procède désormais ainsi :
+// 1. la ville vient de TheSportsDB (strCity de l'événement, sinon strLocation
+//    du stade via lookupvenue) ;
+// 2. Mapbox ne géocode que cette VILLE (types=place), limitée au pays.
+// Sans ville fiable : aucun point, plutôt qu'un point faux.
 
 export const ISO_ANGLAIS: Record<string, string> = {
   England: 'gb', Scotland: 'gb', Wales: 'gb', 'United Kingdom': 'gb', Spain: 'es',
@@ -15,60 +15,99 @@ export const ISO_ANGLAIS: Record<string, string> = {
   Argentina: 'ar', Australia: 'au', Japan: 'jp', Qatar: 'qa', 'Saudi Arabia': 'sa',
   Monaco: 'mc', Hungary: 'hu', Azerbaijan: 'az', Singapore: 'sg',
   'United Arab Emirates': 'ae', Bahrain: 'bh', China: 'cn', 'Czech Republic': 'cz',
-  Denmark: 'dk',
+  Denmark: 'dk', Norway: 'no', Sweden: 'se', Poland: 'pl',
+  Ukraine: 'ua', Croatia: 'hr', Serbia: 'rs', Cyprus: 'cy', Israel: 'il',
 }
 
-export interface ResultatGeoStade {
+export interface ResultatGeoVille {
   longitude: number
   latitude: number
-  ville: string | null
+  ville: string
   /** Code pays ISO en majuscules (ex. 'ES'), d'après Mapbox */
   paysIso: string | null
+}
+
+const CLE_SPORTSDB = () => process.env.THESPORTSDB_API_KEY || '123'
+
+interface VenueSportsDb { strLocation?: string | null, strCountry?: string | null }
+const cacheStades = new Map<string, VenueSportsDb | null>()
+
+/** Localité d'un stade TheSportsDB (mise en cache pour la durée de l'appel) */
+export async function lireStade(idVenue: string | null | undefined): Promise<VenueSportsDb | null> {
+  if (!idVenue) return null
+  if (cacheStades.has(idVenue)) return cacheStades.get(idVenue) ?? null
+  try {
+    const res = await fetch(`https://www.thesportsdb.com/api/v1/json/${CLE_SPORTSDB()}/lookupvenue.php?id=${idVenue}`)
+    const data = res.ok ? await res.json() as { venues?: VenueSportsDb[] | null } : null
+    const v = data?.venues?.[0] ?? null
+    cacheStades.set(idVenue, v)
+    return v
+  } catch {
+    return null
+  }
+}
+
+export interface EvenementSportsDb {
+  idEvent?: string
+  idVenue?: string | null
+  strVenue?: string | null
+  strCity?: string | null
+  strCountry?: string | null
+}
+
+/** Relit un événement TheSportsDB par son identifiant */
+export async function lireEvenementSportsDb(idEvent: string): Promise<EvenementSportsDb | null> {
+  try {
+    const res = await fetch(`https://www.thesportsdb.com/api/v1/json/${CLE_SPORTSDB()}/lookupevent.php?id=${idEvent}`)
+    if (!res.ok) return null
+    const data = await res.json() as { events?: EvenementSportsDb[] | null }
+    return data.events?.[0] ?? null
+  } catch {
+    return null
+  }
+}
+
+/** Ville et pays (anglais) d'un match, d'après TheSportsDB */
+export async function villeDuMatch(ev: EvenementSportsDb): Promise<{ ville: string, paysAnglais: string } | null> {
+  let ville = (ev.strCity || '').trim()
+  let pays = (ev.strCountry || '').trim()
+  if (!ville || !pays) {
+    const stade = await lireStade(ev.idVenue)
+    // strLocation : « Valencia » ou « Valencia, Spain » ou « London, England »
+    const loc = (stade?.strLocation || '').split(',').map(s => s.trim()).filter(Boolean)
+    if (!ville && loc[0]) ville = loc[0]
+    if (!pays) pays = (stade?.strCountry || '').trim()
+  }
+  return ville ? { ville, paysAnglais: pays } : null
 }
 
 interface ContexteMapbox { id: string, text: string, short_code?: string }
 interface FeatureMapbox {
   center: [number, number]
-  place_type?: string[]
   text?: string
-  properties?: { short_code?: string }
   context?: ContexteMapbox[]
 }
 
-async function interrogerMapbox(texte: string, iso: string | null): Promise<ResultatGeoStade | null> {
+/** Géocode une VILLE (pas un stade), limitée au pays si connu */
+export async function geocoderVille(ville: string, paysAnglais: string): Promise<ResultatGeoVille | null> {
   const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN
-  if (!texte.trim() || !token) return null
+  if (!ville.trim() || !token) return null
+  const iso = ISO_ANGLAIS[paysAnglais] || null
   const filtre = iso ? `&country=${iso}` : ''
-  const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(texte)}.json?access_token=${token}&limit=1${filtre}`
-  const res = await fetch(url)
-  if (!res.ok) return null
-  const data = await res.json() as { features?: FeatureMapbox[] }
-  const f = data.features?.[0]
-  if (!f) return null
-  const ville = f.place_type?.includes('place') ? f.text ?? null
-    : f.context?.find(c => c.id.startsWith('place.'))?.text ?? null
-  const pays = f.context?.find(c => c.id.startsWith('country.'))?.short_code
-    ?? (f.place_type?.includes('country') ? f.properties?.short_code : undefined)
-  return {
-    longitude: f.center[0], latitude: f.center[1], ville,
-    paysIso: pays ? pays.toUpperCase() : null,
-  }
-}
-
-/**
- * Géocode un stade, limité au pays quand il est connu.
- * Essais : « stade, ville » → « ville » → « stade ». Renvoie null si rien
- * n'est trouvé : mieux vaut pas de point qu'un point faux.
- */
-export async function geocoderStade(stade: string, ville: string, iso: string | null): Promise<ResultatGeoStade | null> {
-  const essais = [[stade, ville].filter(Boolean).join(', '), ville, iso ? stade : '']
-  for (const texte of essais) {
-    try {
-      const r = await interrogerMapbox(texte, iso)
-      if (r) return r
-    } catch {
-      // essai suivant
+  const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(ville)}.json?access_token=${token}&limit=1&types=place,locality${filtre}`
+  try {
+    const res = await fetch(url)
+    if (!res.ok) return null
+    const data = await res.json() as { features?: FeatureMapbox[] }
+    const f = data.features?.[0]
+    if (!f) return null
+    const paysCtx = f.context?.find(c => c.id.startsWith('country.'))?.short_code
+    return {
+      longitude: f.center[0], latitude: f.center[1],
+      ville: f.text || ville,
+      paysIso: paysCtx ? paysCtx.toUpperCase() : (iso && !iso.includes(',') ? iso.toUpperCase() : null),
     }
+  } catch {
+    return null
   }
-  return null
 }

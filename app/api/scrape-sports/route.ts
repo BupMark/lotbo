@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { verifierAdmin } from '../../../lib/adminAuth'
-import { normaliserPays, normaliserVille } from '../../../lib/normalisation'
-import { geocoderStade, ISO_ANGLAIS, ISO_LIGUE } from '../../../lib/geocodageStade'
+import { normaliserPays, normaliserVille, codeVersNomPays } from '../../../lib/normalisation'
+import { villeDuMatch, geocoderVille } from '../../../lib/geocodageStade'
 
 const LIGUES = [
     // ── Football ──
@@ -43,14 +43,6 @@ const COORDS_PAYS: Record<string, { longitude: number, latitude: number, ville: 
     'Turquie': { longitude: 32.8597, latitude: 39.9334, ville: 'Ankara' },
   }
 
-async function geocodeStade(stade: string, ville: string, paysAnglais: string, paysLigue: string): Promise<{ longitude: number, latitude: number, ville: string | null }> {
-  const iso = ISO_ANGLAIS[paysAnglais] || ISO_LIGUE[paysLigue] || null
-  const r = await geocoderStade(stade, ville, iso)
-  if (r) return r
-  const repli = COORDS_PAYS[paysLigue]
-  return repli ? { longitude: repli.longitude, latitude: repli.latitude, ville: null } : { longitude: 0, latitude: 0, ville: null }
-}
-
 export async function GET(request: Request) {
   const secret = request.headers.get('x-internal-secret')
   const secretValide = secret === process.env.INTERNAL_API_SECRET
@@ -90,13 +82,15 @@ export async function GET(request: Request) {
 
         if (existing) { skipped++; continue }
 
-        // Géocoder le stade
-        const coords = await geocodeStade(
-          ev.strVenue || '',
-          ev.strCity || '',
-          ev.strCountry || '',
-          ligue.pays
-        )
+        // Localiser le match : ville TheSportsDB, puis géocodage de la ville
+        const lieuMatch = await villeDuMatch(ev)
+        const geo = lieuMatch ? await geocoderVille(lieuMatch.ville, lieuMatch.paysAnglais) : null
+        const repli = COORDS_PAYS[ligue.pays]
+        const coords = geo
+          ? { longitude: geo.longitude, latitude: geo.latitude, ville: geo.ville }
+          // Repli (ancien comportement) : centre du pays, mais SANS ville,
+          // pour ne pas rattacher le match à la capitale par erreur.
+          : { longitude: repli?.longitude ?? 0, latitude: repli?.latitude ?? 0, ville: null }
 
         const titre = `${ligue.emoji} ${ev.strEvent}`
         const lieu = ev.strVenue
@@ -113,8 +107,9 @@ export async function GET(request: Request) {
           heure_debut: heure,
           description: `${ev.strHomeTeam} vs ${ev.strAwayTeam} · ${ligue.nom} · Saison ${ev.strSeason}`,
           // Phase 2 (29 nov.) : ville et pays enregistrés (absents jusqu'ici)
-          ville: ev.strCity ? normaliserVille(ev.strCity) : (coords.ville ? normaliserVille(coords.ville) : null),
-          pays: normaliserPays(ev.strCountry || (['Europe', 'International'].includes(ligue.pays) ? '' : ligue.pays)) || null,
+          ville: coords.ville ? normaliserVille(coords.ville) : null,
+          pays: normaliserPays(ev.strCountry || (['Europe', 'International'].includes(ligue.pays) ? '' : ligue.pays))
+            || (geo?.paysIso ? codeVersNomPays(geo.paysIso) : null),
           longitude: coords.longitude,
           latitude: coords.latitude,
           categorie: 'Sport',

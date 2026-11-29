@@ -2,24 +2,19 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { verifierAdmin } from '../../../../lib/adminAuth'
 import { codeVersNomPays, normaliserVille } from '../../../../lib/normalisation'
-import { geocoderStade } from '../../../../lib/geocodageStade'
+import { lireEvenementSportsDb, villeDuMatch, geocoderVille } from '../../../../lib/geocodageStade'
 
 // 29 nov. 2026 — Corrige les matchs importés par l'ancien scraper sports :
 // coordonnées fausses (géocodage sans filtre pays) et ville/pays vides.
 // Traite un lot par appel ; relancer jusqu'à restants = 0.
-// Corps JSON : { limite?: number (1-50, défaut 25), apercu?: boolean }
+// Ville relue chez TheSportsDB (événement → stade), puis géocodage de la VILLE.
+// Corps JSON : { limite?: number (1-15, défaut 10), apercu?: boolean, depart?: number }
 
-const ISO_EMOJI: [string, string][] = [
-  ['🇪🇸', 'es'], ['🇩🇪', 'de'], ['🇮🇹', 'it'], ['🇫🇷', 'fr'], ['🇹🇷', 'tr'],
-  ['🏴', 'gb'], ['🏀', 'us,ca'], ['⚾', 'us,ca'], ['🏒', 'us,ca'], ['🏈', 'us'], ['🥊', 'us'],
-]
+interface Ligne { id: string, titre: string, source_id: string | null, pays: string | null }
 
-interface Ligne { id: string, titre: string, lieu: string | null, pays: string | null }
+const pause = (ms: number) => new Promise(r => setTimeout(r, ms))
 
-function isoDepuisTitre(titre: string): string | null {
-  for (const [emoji, iso] of ISO_EMOJI) if (titre.startsWith(emoji)) return iso
-  return null
-}
+export const maxDuration = 60
 
 export async function POST(request: Request) {
   const secret = request.headers.get('x-internal-secret')
@@ -28,8 +23,9 @@ export async function POST(request: Request) {
     if (!acces.ok) return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
   }
 
-  const corps = await request.json().catch(() => ({})) as { limite?: number, apercu?: boolean }
-  const limite = Math.min(Math.max(Number(corps.limite) || 25, 1), 50)
+  const corps = await request.json().catch(() => ({})) as { limite?: number, apercu?: boolean, depart?: number }
+  const limite = Math.min(Math.max(Number(corps.limite) || 10, 1), 15)
+  const depart = Math.max(Number(corps.depart) || 0, 0)
   const apercu = corps.apercu === true
 
   const admin = createClient(
@@ -39,25 +35,28 @@ export async function POST(request: Request) {
   )
 
   const { data, error } = await admin.from('evenements')
-    .select('id, titre, lieu, pays')
+    .select('id, titre, source_id, pays')
     .eq('statut', 'approuve').eq('source', 'sports')
     .or('ville.is.null,ville.eq.')
     .order('date_debut', { ascending: false })
-    .limit(limite)
+    .range(depart, depart + limite - 1)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
   const resultats: { titre: string, ville: string | null, pays: string | null, statut: string }[] = []
+  const lignes = (data || []) as Ligne[]
   let corriges = 0
   let introuvables = 0
 
-  for (const ev of (data || []) as Ligne[]) {
-    const morceaux = (ev.lieu || '').split(',').map(m => m.trim()).filter(Boolean)
-    const stade = morceaux[0] || ''
-    const villeLieu = morceaux.length > 1 ? morceaux[morceaux.length - 1] : ''
-    const geo = await geocoderStade(stade, villeLieu, isoDepuisTitre(ev.titre))
-    if (!geo || !geo.ville) {
+  for (const ev of lignes) {
+    // TheSportsDB gratuit : ~30 requêtes/min — on espace les appels
+    const evSdb = ev.source_id ? await lireEvenementSportsDb(ev.source_id) : null
+    await pause(1200)
+    const lieuMatch = evSdb ? await villeDuMatch(evSdb) : null
+    if (evSdb?.idVenue) await pause(1200)
+    const geo = lieuMatch ? await geocoderVille(lieuMatch.ville, lieuMatch.paysAnglais) : null
+    if (!geo) {
       introuvables++
-      resultats.push({ titre: ev.titre, ville: null, pays: null, statut: 'introuvable' })
+      resultats.push({ titre: ev.titre, ville: lieuMatch?.ville ?? null, pays: null, statut: evSdb ? 'introuvable' : 'evenement_absent_sportsdb' })
       continue
     }
     const ville = normaliserVille(geo.ville)
@@ -77,5 +76,5 @@ export async function POST(request: Request) {
     .eq('statut', 'approuve').eq('source', 'sports')
     .or('ville.is.null,ville.eq.')
 
-  return NextResponse.json({ apercu, traites: resultats.length, corriges, introuvables, restants: count ?? null, resultats })
+  return NextResponse.json({ apercu, depart, traites: resultats.length, corriges, introuvables, restants: count ?? null, resultats })
 }
