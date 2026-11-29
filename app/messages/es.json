@@ -911,6 +911,22 @@
       "annoncePlusieurs": "{n} nuevos eventos añadidos",
       "voirEvenements": "Ver los eventos",
       "voirEvenement": "Ver el evento"
+    },
+    "fil": {
+      "bienvenue": "Bienvenida",
+      "badge": "Insignia",
+      "souhaiteLui": "Deséale un buen día",
+      "souhaiteLeur": "Deséales un buen día",
+      "objectifAtteint": "Bravo por este trabajo de campo",
+      "voirVille": "Ver la página de {ville}",
+      "paliers": {
+        "1_mois": "1 mes",
+        "3_mois": "3 meses",
+        "6_mois": "6 meses",
+        "1_an": "1 año",
+        "2_ans": "2 años",
+        "5_ans": "5 años"
+      }
     }
   },
   "podium": {
@@ -1013,7 +1029,13 @@
     "sourceDonnees": "Datos: Wikidata",
     "lireLaSuite": "Leer más",
     "reduire": "Mostrar menos",
-    "carte": "Mapa"
+    "carte": "Mapa",
+    "numeroUn": "{ville}, n.º 1 en LOTBO",
+    "depuisLe": "desde el {date}",
+    "foisNumeroUn": "{n} veces n.º 1",
+    "premiereFois": "n.º 1 por primera vez",
+    "aEteNumeroUn": "Ha sido n.º 1 {n} veces",
+    "partagerCelebration": "Compartir"
   },
   "pointFocal": {
     "pointFocalTitre": "Parte importante de la imagen",

@@ -7,6 +7,7 @@ import { normaliserVille } from '../../../lib/normalisation'
 import { getEventImage } from '../../../lib/fallbackImages'
 import { useLangue } from '../../../lib/useLangue'
 import { getTraductions, type Langue } from '../../../lib/i18n'
+import CarteVilleCelebration from '../../../components/CarteVilleCelebration'
 
 // Page ville — étape 1 (29 nov. 2026) : bandeau, chiffres, à venir en cartes,
 // mini-carte Mapbox, événements passés repliés, dates et textes en 5 langues.
@@ -53,6 +54,12 @@ interface TextesVille {
   lireLaSuite: string
   reduire: string
   carte: string
+  numeroUn: string
+  depuisLe: string
+  foisNumeroUn: string
+  premiereFois: string
+  aEteNumeroUn: string
+  partagerCelebration: string
   jours?: string[]
   mois?: string[]
 }
@@ -193,13 +200,16 @@ export default function FicheVillePage() {
   const [chargement, setChargement] = useState(true)
   const [fiches, setFiches] = useState<FicheVille[]>([])
   const [texteOuvert, setTexteOuvert] = useState(false)
+  // Ville n° 1 (29 nov. 2026) : statut actuel et historique (classement_villes_historique)
+  const [numeroUn, setNumeroUn] = useState<{ actuel: boolean, depuis: string | null, fois: number, nb: number | null } | null>(null)
+  const [celebrationOuverte, setCelebrationOuverte] = useState(false)
 
   const aujourdhui = useMemo(() => new Date().toISOString().split('T')[0], [])
 
   useEffect(() => {
     if (!ville) return
     const charger = async () => {
-      const [venir, pts, compte, infos] = await Promise.all([
+      const [venir, pts, compte, infos, top, historique] = await Promise.all([
         supabase.from('evenements').select(CHAMPS)
           .eq('statut', 'approuve').eq('ville', ville)
           .gte('date_debut', aujourdhui)
@@ -214,11 +224,25 @@ export default function FicheVillePage() {
         supabase.from('villes_infos')
           .select('pays, statut, population, population_annee, region, descriptions, extraits, liens_wikipedia, image_url, image_page, image_auteur, image_licence')
           .eq('ville', ville).neq('statut', 'introuvable').limit(5),
+        supabase.from('classement_villes_historique').select('ville, devenue_top_le, nb_evenements')
+          .order('devenue_top_le', { ascending: false }).limit(1).maybeSingle(),
+        supabase.from('classement_villes_historique').select('devenue_top_le')
+          .eq('ville', ville).limit(200),
       ])
       setAVenir((venir.data as EvenementCarte[] | null) || [])
       setPoints((pts.data as PointVille[] | null) || [])
       setNbPasses(compte.count || 0)
       setFiches((infos.data as FicheVille[] | null) || [])
+      const dernier = top.data as { ville: string, devenue_top_le: string, nb_evenements: number } | null
+      const fois = (historique.data || []).length
+      if (fois > 0) {
+        setNumeroUn({
+          actuel: dernier?.ville === ville,
+          depuis: dernier?.ville === ville ? dernier.devenue_top_le : null,
+          fois,
+          nb: dernier?.ville === ville ? dernier.nb_evenements : null,
+        })
+      }
       setChargement(false)
     }
     charger()
@@ -311,6 +335,13 @@ export default function FicheVillePage() {
         .vp-pli{display:flex;justify-content:space-between;align-items:center;width:100%;background:#fff;border:1px solid #E8E0D0;border-radius:12px;padding:12px 14px;font-size:14px;font-weight:bold;color:#1A1410;cursor:pointer;margin-top:24px}
         .vp-plus{display:block;margin:14px auto 0;background:transparent;border:1px solid #C8431A;color:#C8431A;border-radius:20px;padding:9px 20px;font-size:13px;font-weight:bold;cursor:pointer}
         .vp-vide{color:#8C5A40;font-size:13px}
+        .vp-n1{display:flex;align-items:center;gap:12px;background:#C8431A;color:#fff;border-radius:14px;padding:12px 14px;margin-top:14px;animation:vp-n1 .5s ease-out both}
+        .vp-n1-ic{font-size:26px;flex:none}
+        .vp-n1-t{font-size:15px;font-weight:bold;margin:0}
+        .vp-n1-s{font-size:12px;color:#FBE3D8;margin:2px 0 0}
+        .vp-n1-b{flex:none;background:#fff;color:#C8431A;border:none;border-radius:18px;padding:8px 14px;font-size:13px;font-weight:bold;cursor:pointer}
+        @keyframes vp-n1{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+        @media (prefers-reduced-motion:reduce){.vp-n1{animation:none}}
         @media (min-width:900px){
           .vp-nom{font-size:40px}
           .vp-hero-in{padding:44px 16px 26px}
@@ -360,6 +391,21 @@ export default function FicheVillePage() {
         {chargement ? (
           <p className="vp-vide" style={{ marginTop: 20 }}>{t.chargement}</p>
         ) : (
+          <>
+          {numeroUn?.actuel && (
+            <section className="vp-n1">
+              <span className="vp-n1-ic">🏆</span>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <p className="vp-n1-t">{remplacer(t.numeroUn, ville)}</p>
+                <p className="vp-n1-s">
+                  {numeroUn.depuis ? t.depuisLe.replace('{date}', dateLongue(numeroUn.depuis.slice(0, 10), langue, t)) : ''}
+                  {' · '}
+                  {numeroUn.fois > 1 ? t.foisNumeroUn.replace('{n}', String(numeroUn.fois)) : t.premiereFois}
+                </p>
+              </div>
+              <button type="button" className="vp-n1-b" onClick={() => setCelebrationOuverte(true)}>{t.partagerCelebration}</button>
+            </section>
+          )}
           <div className="vp-layout">
             <aside className="vp-aside">
               <div className="vp-boite">
@@ -373,6 +419,7 @@ export default function FicheVillePage() {
                   <div className="vp-chiffre"><Icone nom="lieux" /><b>{nbLieux}</b><span>{t.lieux}</span></div>
                 </div>
                 {region && <p className="vp-region"><Icone nom="region" />{t.region} : <b>{region.texte}</b></p>}
+                {numeroUn && !numeroUn.actuel && <p className="vp-region">🏆 {t.aEteNumeroUn.replace('{n}', String(numeroUn.fois))}</p>}
                 {fiche && <p className="vp-source">{t.sourceDonnees}</p>}
               </div>
 
@@ -433,8 +480,14 @@ export default function FicheVillePage() {
               )}
             </div>
           </div>
+          </>
         )}
       </div>
+      {celebrationOuverte && (
+        <CarteVilleCelebration ville={ville} pays={pays} nbEvenements={numeroUn?.nb ?? nbPasses + aVenir.length}
+          imageUrl={fiche?.image_url ?? null} auteur={fiche?.image_auteur ?? null} licence={fiche?.image_licence ?? null}
+          onClose={() => setCelebrationOuverte(false)} />
+      )}
     </div>
   )
 }

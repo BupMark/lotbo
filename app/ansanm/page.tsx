@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import CarteAnnonceAnsanm, { type ApercuEvenementAnnonce } from '../../components/CarteAnnonceAnsanm'
+import CarteFilAnsanm, { type PersonneFil } from '../../components/CarteFilAnsanm'
 import { supabase } from '../../lib/supabase'
 import { useLangue } from '../../lib/useLangue'
 import { type Langue, getTraductions } from '../../lib/i18n'
@@ -27,6 +28,8 @@ interface EntreeFil {
   derniere_activite: string
   evenement_ids?: string[]
   celebration_ville?: boolean
+  personnes?: PersonneFil[]
+  details?: { palier: string | null, pays: string | null, nb_evenements: number | null }
 }
 
 interface ContextePayload {
@@ -208,7 +211,8 @@ export default function AnsanmPage() {
   useEffect(() => {
     const entrees = filEvenements.filter(e => e.type === 'evenement_approuve').slice(0, 30)
     const ids = Array.from(new Set(entrees.flatMap(e => (e.evenement_ids || []).slice(0, 3))))
-    const villes = Array.from(new Set(entrees.map(e => e.ville).filter((v): v is string => !!v)))
+    const villes = Array.from(new Set([...entrees, ...filAutres.filter(e => e.type === 'ville_top_changee')]
+      .map(e => e.ville).filter((v): v is string => !!v)))
     if (ids.length === 0 && villes.length === 0) return
     let annule = false
     Promise.all([
@@ -224,7 +228,7 @@ export default function AnsanmPage() {
       setPhotosVilles(carteVi)
     })
     return () => { annule = true }
-  }, [filEvenements])
+  }, [filEvenements, filAutres])
 
   useEffect(() => {
     if (!accessToken) return
@@ -290,7 +294,7 @@ export default function AnsanmPage() {
   return (
     <main style={{ minHeight: '100dvh', background: '#F7F2E8', paddingBottom: 96 }}>
       <MenuLateralAnsanm />
-      <div style={{ margin: '0 auto', padding: isDesktop ? '32px 32px 64px' : '24px 16px 64px' }}>
+      <div style={{ margin: '0 auto', maxWidth: 1180, padding: isDesktop ? '32px 32px 64px' : '24px 16px 64px' }}>
 
         {/* Titre */}
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
@@ -626,31 +630,15 @@ export default function AnsanmPage() {
                         </button>
                       )}
                       <div id="ansanm-paliers" />
-                      {filAutres.map((entree, i) => {
-                        const href = entree.celebration_ville ? '/?celebration=1' : null
-                        const contenuStyle = {
-                          padding: '10px 12px', borderRadius: 10, fontSize: 13, color: '#1A1410',
-                          background: entree.highlight ? 'rgba(200,67,26,0.08)' : 'rgba(26,20,16,0.02)',
-                          border: entree.highlight ? '1px solid rgba(200,67,26,0.35)' : '1px solid #F0E8DC',
-                          borderLeft: `4px solid ${STYLE_PAR_TYPE[entree.type]?.couleur || '#E8E0D0'}`,
-                        }
-                        return href ? (
-                          <a
-                            key={`${entree.type}-${entree.ville}-${i}`}
-                            href={href}
-                            style={{ ...contenuStyle, textDecoration: 'none', display: 'block' }}
-                          >
-                            <span style={{ marginRight: 8 }}>{STYLE_PAR_TYPE[entree.type]?.icone || '•'}</span>{entree.libelle}
-                          </a>
-                        ) : (
-                          <div
-                            key={`${entree.type}-${entree.ville}-${i}`}
-                            style={contenuStyle}
-                          >
-                            <span style={{ marginRight: 8 }}>{STYLE_PAR_TYPE[entree.type]?.icone || '•'}</span>{entree.libelle}
-                          </div>
-                        )
-                      })}
+                      {filAutres.map((entree, i) => (
+                        <CarteFilAnsanm
+                          key={`${entree.type}-${entree.ville}-${i}`}
+                          entree={entree}
+                          href={entree.celebration_ville && entree.ville ? `/ville/${encodeURIComponent(entree.ville)}?numero1=1` : null}
+                          photoVille={entree.ville ? photosVilles[entree.ville] ?? null : null}
+                          textes={t.ansanm.fil}
+                        />
+                      ))}
                     </div>
                   )}
                 </div>

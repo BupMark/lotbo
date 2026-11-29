@@ -911,6 +911,22 @@
       "annoncePlusieurs": "{n} nouveaux événements ajoutés",
       "voirEvenements": "Voir les événements",
       "voirEvenement": "Voir l'événement"
+    },
+    "fil": {
+      "bienvenue": "Bienvenue",
+      "badge": "Badge",
+      "souhaiteLui": "Souhaite-lui une belle journée",
+      "souhaiteLeur": "Souhaite-leur une belle journée",
+      "objectifAtteint": "Bravo pour ce travail de terrain",
+      "voirVille": "Voir la page de {ville}",
+      "paliers": {
+        "1_mois": "1 mois",
+        "3_mois": "3 mois",
+        "6_mois": "6 mois",
+        "1_an": "1 an",
+        "2_ans": "2 ans",
+        "5_ans": "5 ans"
+      }
     }
   },
   "podium": {
@@ -1013,7 +1029,13 @@
     "sourceDonnees": "Données : Wikidata",
     "lireLaSuite": "Lire la suite",
     "reduire": "Réduire",
-    "carte": "Carte"
+    "carte": "Carte",
+    "numeroUn": "{ville}, n° 1 sur LOTBO",
+    "depuisLe": "depuis le {date}",
+    "foisNumeroUn": "{n} fois n° 1",
+    "premiereFois": "1re fois n° 1",
+    "aEteNumeroUn": "A été n° 1 {n} fois",
+    "partagerCelebration": "Partager"
   },
   "pointFocal": {
     "pointFocalTitre": "Partie importante de l'image",

@@ -112,12 +112,17 @@ export async function GET(request: Request) {
       return NextResponse.json({ fil_evenements: [], fil_autres: [] })
     }
 
-    const userIds = [...new Set(entrees.filter(e => e.user_id && TYPES_AVEC_PRENOMS.has(e.type)).map(e => e.user_id))]
+    const userIds = [...new Set(entrees.filter(e => e.user_id && (TYPES_AVEC_PRENOMS.has(e.type) || e.type === 'nouveau_membre')).map(e => e.user_id))]
     const prenomsMap = new Map<string, string>()
+    // Photo et prénom pour les cartes du fil (29 nov. 2026), seulement si le membre
+    // accepte d'apparaître dans Ansanm (visible_ansanm)
+    const personnesMap = new Map<string, { prenom: string, photo_url: string | null }>()
     if (userIds.length > 0) {
-      const { data: profils } = await admin.from('profiles').select('id, nom').in('id', userIds)
+      const { data: profils } = await admin.from('profiles').select('id, nom, photo_url, visible_ansanm').in('id', userIds)
       for (const p of profils || []) {
-        prenomsMap.set(p.id, (p.nom || '').split(' ')[0] || 'Un membre')
+        const prenom = (p.nom || '').split(' ')[0] || 'Un membre'
+        prenomsMap.set(p.id, prenom)
+        if (p.visible_ansanm !== false) personnesMap.set(p.id, { prenom, photo_url: p.photo_url || null })
       }
     }
 
@@ -153,8 +158,19 @@ export async function GET(request: Request) {
 
       const estCelebrationVille = type === 'ville_top_changee'
 
+      const personnes = [...new Set(items.map(i => i.user_id).filter(Boolean))]
+        .map(id => personnesMap.get(id as string))
+        .filter((x): x is { prenom: string, photo_url: string | null } => !!x)
+        .slice(0, 4)
+      const premier = (items[0].contenu || {}) as Record<string, unknown>
+      const details = {
+        palier: typeof premier.palier === 'string' ? premier.palier : null,
+        pays: typeof premier.pays === 'string' ? premier.pays : null,
+        nb_evenements: typeof premier.nb_evenements === 'number' ? premier.nb_evenements : null,
+      }
+
       return {
-        type, ville: villeAffichee, evenement_ids: evenementIds, count: n, libelle,
+        type, ville: villeAffichee, evenement_ids: evenementIds, count: n, libelle, personnes, details,
         highlight: estHighlight,
         derniere_activite: items[0].created_at,
         celebration_ville: estCelebrationVille,

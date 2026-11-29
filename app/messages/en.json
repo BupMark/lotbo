@@ -911,6 +911,22 @@
       "annoncePlusieurs": "{n} new events added",
       "voirEvenements": "See the events",
       "voirEvenement": "See the event"
+    },
+    "fil": {
+      "bienvenue": "Welcome",
+      "badge": "Badge",
+      "souhaiteLui": "Wish them a great day",
+      "souhaiteLeur": "Wish them a great day",
+      "objectifAtteint": "Great field work",
+      "voirVille": "See {ville}'s page",
+      "paliers": {
+        "1_mois": "1 month",
+        "3_mois": "3 months",
+        "6_mois": "6 months",
+        "1_an": "1 year",
+        "2_ans": "2 years",
+        "5_ans": "5 years"
+      }
     }
   },
   "podium": {
@@ -1013,7 +1029,13 @@
     "sourceDonnees": "Data: Wikidata",
     "lireLaSuite": "Read more",
     "reduire": "Show less",
-    "carte": "Map"
+    "carte": "Map",
+    "numeroUn": "{ville}, #1 on LOTBO",
+    "depuisLe": "since {date}",
+    "foisNumeroUn": "#1 {n} times",
+    "premiereFois": "#1 for the first time",
+    "aEteNumeroUn": "Has been #1 {n} times",
+    "partagerCelebration": "Share"
   },
   "pointFocal": {
     "pointFocalTitre": "Key part of the image",

@@ -911,6 +911,22 @@
       "annoncePlusieurs": "{n} nouvo evènman ajoute",
       "voirEvenements": "Gade evènman yo",
       "voirEvenement": "Gade evènman an"
+    },
+    "fil": {
+      "bienvenue": "Byenveni",
+      "badge": "Badj",
+      "souhaiteLui": "Swete l yon bèl jounen",
+      "souhaiteLeur": "Swete yo yon bèl jounen",
+      "objectifAtteint": "Bravo pou travay teren sa a",
+      "voirVille": "Gade paj {ville}",
+      "paliers": {
+        "1_mois": "1 mwa",
+        "3_mois": "3 mwa",
+        "6_mois": "6 mwa",
+        "1_an": "1 an",
+        "2_ans": "2 an",
+        "5_ans": "5 an"
+      }
     }
   },
   "podium": {
@@ -1036,7 +1052,13 @@
     "sourceDonnees": "Done : Wikidata",
     "lireLaSuite": "Li rès la",
     "reduire": "Redui",
-    "carte": "Kat"
+    "carte": "Kat",
+    "numeroUn": "{ville}, nimewo 1 sou LOTBO",
+    "depuisLe": "depi {date}",
+    "foisNumeroUn": "{n} fwa nimewo 1",
+    "premiereFois": "Premye fwa nimewo 1",
+    "aEteNumeroUn": "Te nimewo 1 {n} fwa",
+    "partagerCelebration": "Pataje"
   },
   "pointFocal": {
     "pointFocalTitre": "Pati enpòtan nan imaj la",

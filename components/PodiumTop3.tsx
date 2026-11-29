@@ -1,6 +1,9 @@
-import { NIVEAUX, getInitiales, medallePosition } from '../lib/classementUtils'
+import { NIVEAUX, getInitiales } from '../lib/classementUtils'
 import { calculerNiveau } from '../lib/points'
 import { getTraductions, type Langue } from '../lib/i18n'
+
+// Podium du classement (29 nov. 2026) : fond sombre, photo du n° 1 en filigrane,
+// largeur contenue (plus d'étirement sur grand écran), marches proportionnées.
 
 interface PodiumTop3Props {
   top3: { id: string; nom: string | null; photo_url: string | null; points_total: number; niveau: string }[]
@@ -10,94 +13,60 @@ interface PodiumTop3Props {
 
 export default function PodiumTop3({ top3, isDesktop, langue = 'fr' }: PodiumTop3Props) {
   const t = getTraductions(langue)
+  if (top3.length === 0) return null
+  const fond = top3[0]?.photo_url || null
+
   return (
-    <>
+    <div className="pod3" style={{ marginBottom: isDesktop ? 0 : 24 }}>
       <style>{`
-        @keyframes lotboRiseIn {
-          0% { transform: translateY(30px); opacity: 0; }
-          100% { transform: translateY(0); opacity: 1; }
-        }
-        @keyframes lotboGoldPulse {
-          0%, 100% { box-shadow: 0 0 0 0 rgba(212,168,32,0.4); }
-          50% { box-shadow: 0 0 0 8px rgba(212,168,32,0); }
-        }
-        .lotbo-podium-step { animation: lotboRiseIn 0.5s ease-out both; }
-        .lotbo-gold-glow { animation: lotboGoldPulse 2s ease-in-out infinite; }
+        .pod3{position:relative;max-width:520px;margin-left:auto;margin-right:auto;background:#1A1410;border-radius:18px;overflow:hidden;color:#F7F2E8}
+        .pod3-fond{position:absolute;inset:-20px;background-size:cover;background-position:center;filter:blur(14px) saturate(.7);opacity:.28}
+        .pod3-voile{position:absolute;inset:0;background:linear-gradient(180deg,rgba(26,20,16,.55),rgba(26,20,16,.92))}
+        .pod3-in{position:relative;padding:16px 16px 0}
+        .pod3-t{font-size:13px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;color:#E8865F;margin:0 0 6px}
+        .pod3-m{display:flex;align-items:flex-end;justify-content:center;gap:8px}
+        .pod3-c{display:flex;flex-direction:column;align-items:center;flex:1;max-width:130px;animation:pod3-up .5s ease-out both}
+        .pod3-av{border-radius:50%;object-fit:cover;border:3px solid #F7F2E8;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#fff}
+        .pod3-n{font-size:13px;font-weight:bold;margin:6px 0 1px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+        .pod3-p{font-size:11px;color:#C9B79F;margin:0 0 6px}
+        .pod3-b{width:100%;border-radius:10px 10px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:6px;gap:2px;font-weight:bold}
+        @keyframes pod3-up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+        @media (prefers-reduced-motion:reduce){.pod3-c{animation:none}}
       `}</style>
-      {top3.length > 0 && (
-        <div style={{
-          background: 'white', borderRadius: 16,
-          padding: isDesktop ? '24px' : '0',
-          border: isDesktop ? '1px solid #E8E0D0' : 'none',
-          marginBottom: isDesktop ? 0 : 24,
-        }}>
-          {isDesktop && (
-            <p style={{ fontWeight: 'bold', fontSize: 14, color: '#8C5A40', marginBottom: 16, textTransform: 'uppercase', letterSpacing: 1 }}>
-              {t.podium.top3}
-            </p>
-          )}
-          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 12, marginBottom: 16 }}>
-            {[top3[1], top3[0], top3[2]].map((membre, i) => {
-              if (!membre) return null
-              const pos  = i === 0 ? 2 : i === 1 ? 1 : 3
-              const haut = pos === 1 ? 140 : pos === 2 ? 110 : 90
-
-              const animationDelay = pos === 1 ? '0.9s' : pos === 2 ? '0.5s' : '0.1s'
-
-              return (
-                <div
-                  key={membre.id}
-                  className="lotbo-podium-step"
-                  style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flex: pos === 1 ? 1.2 : 1, animationDelay }}
-                >
-                  <div
-                    className={pos === 1 ? 'lotbo-gold-glow' : undefined}
-                    style={{ position: 'relative', marginBottom: 8, borderRadius: pos === 1 ? '50%' : undefined }}
-                  >
-                    {membre.photo_url ? (
-                      <img src={membre.photo_url} alt={membre.nom || ''} style={{
-                        width: pos === 1 ? 72 : 56, height: pos === 1 ? 72 : 56,
-                        borderRadius: '50%', objectFit: 'cover',
-                        border: `3px solid ${pos === 1 ? '#D4A820' : pos === 2 ? '#8C8C8C' : '#C8431A'}`,
-                      }} />
-                    ) : (
-                      <div style={{
-                        width: pos === 1 ? 72 : 56, height: pos === 1 ? 72 : 56,
-                        borderRadius: '50%', background: '#C8431A',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        color: 'white', fontWeight: 'bold', fontSize: pos === 1 ? 24 : 18,
-                        border: `3px solid ${pos === 1 ? '#D4A820' : pos === 2 ? '#8C8C8C' : '#C8431A'}`,
-                      }}>
-                        {getInitiales(membre.nom)}
-                      </div>
-                    )}
-                    <span style={{ position: 'absolute', bottom: -4, right: -4, fontSize: 18 }}>
-                      {medallePosition(pos)}
-                    </span>
+      {fond && <div className="pod3-fond" style={{ backgroundImage: `url(${fond})` }} />}
+      <div className="pod3-voile" />
+      <div className="pod3-in">
+        <p className="pod3-t">🏆 {t.podium.top3}</p>
+        <div className="pod3-m">
+          {[top3[1], top3[0], top3[2]].map((membre, i) => {
+            if (!membre) return <div key={i} style={{ flex: 1 }} />
+            const pos = i === 0 ? 2 : i === 1 ? 1 : 3
+            const taille = pos === 1 ? 58 : 46
+            const hauteur = pos === 1 ? 74 : pos === 2 ? 52 : 40
+            const marche = pos === 1 ? '#C8431A' : pos === 2 ? '#3A2E26' : '#2A211B'
+            const delai = pos === 1 ? '0.5s' : pos === 2 ? '0.25s' : '0.05s'
+            return (
+              <div key={membre.id} className="pod3-c" style={{ animationDelay: delai }}>
+                {pos === 1 && <span style={{ fontSize: 18, lineHeight: 1, marginBottom: 2 }}>👑</span>}
+                {membre.photo_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={membre.photo_url} alt={membre.nom || ''} className="pod3-av" style={{ width: taille, height: taille }} />
+                ) : (
+                  <div className="pod3-av" style={{ width: taille, height: taille, background: pos === 1 ? '#C8431A' : '#8C5A40', fontSize: pos === 1 ? 20 : 16 }}>
+                    {getInitiales(membre.nom)}
                   </div>
-
-                  <p style={{ fontWeight: 'bold', fontSize: pos === 1 ? 14 : 12, color: '#1A1410', textAlign: 'center', marginBottom: 2, maxWidth: 80, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {membre.nom || t.podium.membreParDefaut}
-                  </p>
-                  <p style={{ color: '#C8431A', fontSize: 12, fontWeight: 'bold', marginBottom: 8 }}>{membre.points_total} {t.podium.points}</p>
-
-                  <div style={{
-                    width: '100%', height: haut,
-                    background: pos === 1 ? 'rgba(212,168,32,0.2)' : pos === 2 ? 'rgba(140,140,140,0.15)' : 'rgba(200,67,26,0.15)',
-                    borderRadius: '8px 8px 0 0',
-                    border: `2px solid ${pos === 1 ? 'rgba(212,168,32,0.4)' : pos === 2 ? 'rgba(140,140,140,0.3)' : 'rgba(200,67,26,0.3)'}`,
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  }}>
-                    <span style={{ fontSize: 28, opacity: 0.6 }}>
-                      {NIVEAUX[calculerNiveau(membre.points_total)]?.emoji || '🌱'}
-                    </span>
-                  </div>
+                )}
+                <p className="pod3-n">{membre.nom || t.podium.membreParDefaut}</p>
+                <p className="pod3-p">{membre.points_total} {t.podium.points}</p>
+                <div className="pod3-b" style={{ height: hauteur, background: marche, color: pos === 1 ? '#fff' : '#D9C9B0' }}>
+                  <span style={{ fontSize: pos === 1 ? 20 : 16 }}>{pos}</span>
+                  <span style={{ fontSize: 14, opacity: .85 }}>{NIVEAUX[calculerNiveau(membre.points_total)]?.emoji || '🌱'}</span>
                 </div>
-              )
-            })}
-          </div>
+              </div>
+            )
+          })}
         </div>
-      )}
-    </>
+      </div>
+    </div>
   )
 }
