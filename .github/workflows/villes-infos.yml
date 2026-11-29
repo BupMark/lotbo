@@ -14,6 +14,18 @@ on:
         description: 'Nombre de lots de 4 villes (ignoré en aperçu)'
         type: number
         default: 10
+      ville:
+        description: 'Une seule ville (facultatif, avec pays)'
+        type: string
+        default: ''
+      pays:
+        description: 'Pays de cette ville (ex. Haïti)'
+        type: string
+        default: ''
+      qid:
+        description: 'Élément Wikidata à imposer (facultatif, ex. Q34261)'
+        type: string
+        default: ''
 
 jobs:
   remplir:
@@ -24,14 +36,18 @@ jobs:
           APERCU=${{ inputs.apercu }}
           LOTS=${{ inputs.lots }}
           if [ "$APERCU" = "true" ]; then LOTS=1; fi
+          CORPS=$(jq -nc --argjson a "$APERCU" --arg v "${{ inputs.ville }}" --arg p "${{ inputs.pays }}" --arg q "${{ inputs.qid }}" \
+            '{apercu:$a, limite:4} + (if $v != "" then {ville:$v, pays:$p} else {} end) + (if $q != "" then {qid:$q} else {} end)')
+          if [ -n "${{ inputs.ville }}" ]; then LOTS=1; fi
           for i in $(seq 1 $LOTS); do
             HTTP=$(curl -s -o /tmp/rep.json -w "%{http_code}" --max-time 90 -X POST \
               -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
               -H "Content-Type: application/json" \
-              -d "{\"apercu\":$APERCU,\"limite\":4}" \
+              -d "$CORPS" \
               "https://app.lotbo.app/api/admin/villes-infos")
             if [ "$HTTP" = "504" ]; then echo "HTTP 504 — pause 20 s"; sleep 20; continue; fi
             if [ "$HTTP" != "200" ]; then echo "HTTP $HTTP"; head -c 600 /tmp/rep.json; exit 1; fi
+            jq -c '.resultats[] | select(.statut == "introuvable") | {ville, iso, reference, candidats}' /tmp/rep.json
             jq -r '.resultats[] | "  \(.statut) · \(.ville) (\(.pays)) · \(.qid // "-") · \(.km // "-") km · pop \(.population // "-") (\(.annee // "-")) · \(.region // "-") · extraits \(.langues_extrait // [] | join(",")) · photo \(.photo // "non")"' /tmp/rep.json
             if [ "$(jq '.traites' /tmp/rep.json)" = "0" ]; then echo "Terminé."; break; fi
           done

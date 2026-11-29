@@ -98,7 +98,10 @@ function distanceKm(a: { lat: number, lng: number }, b: { lat: number, lng: numb
  * pertinence de la recherche en préférant ceux qui ont une population (P1082) :
  * « New York » → la ville Q60 (ni l'État à 264 km, ni un quartier sans population).
  */
-export async function trouverVille(ville: string, iso: string, ref?: { lat: number, lng: number } | null): Promise<{ qid: string, km: number | null } | null> {
+export async function trouverVille(
+  ville: string, iso: string, ref?: { lat: number, lng: number } | null,
+  diagnostic?: string[],
+): Promise<{ qid: string, km: number | null } | null> {
   const vus = new Set<string>()
   let sansPopulation: { qid: string, km: number | null } | null = null
   for (const langue of ['en', 'fr']) {
@@ -113,8 +116,9 @@ export async function trouverVille(ville: string, iso: string, ref?: { lat: numb
       const c = e ? valeurs(e, 'P625')[0]?.mainsnak.datavalue?.value as { latitude: number, longitude: number } | undefined : undefined
       if (!e || !c) continue
       const codes = await isoDesPays(e)
-      if (!codes.some(code => memePays(code, iso))) continue
       const km = ref ? Math.round(distanceKm(ref, { lat: c.latitude, lng: c.longitude })) : null
+      diagnostic?.push(`${id} pays=${codes.join('/') || '?'} km=${km ?? '-'} pop=${valeurs(e, 'P1082').length > 0 ? 'oui' : 'non'}`)
+      if (!codes.some(code => memePays(code, iso))) continue
       if (km !== null && km > 60) continue
       if (valeurs(e, 'P1082').length > 0) return { qid: id, km }
       if (!sansPopulation) sansPopulation = { qid: id, km }

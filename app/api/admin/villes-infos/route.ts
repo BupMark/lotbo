@@ -64,10 +64,15 @@ export async function POST(request: Request) {
     const lat = mediane((pts || []).map(p => Number(p.latitude)).filter(Number.isFinite))
     const lng = mediane((pts || []).map(p => Number(p.longitude)).filter(Number.isFinite))
     const ref = lat !== null && lng !== null ? { lat, lng } : null
-    const trouve = qidForce ? null : (iso ? await trouverVille(c.ville, iso, ref) : null)
+    const diagnostic: string[] = []
+    const trouve = qidForce ? null : (iso ? await trouverVille(c.ville, iso, ref, diagnostic) : null)
     const qid = qidForce ?? trouve?.qid ?? null
     if (!qid) {
-      resultats.push({ ville: c.ville, pays: c.pays, statut: 'introuvable' })
+      resultats.push({
+        ville: c.ville, pays: c.pays, statut: 'introuvable', iso,
+        reference: ref ? `${ref.lat.toFixed(3)},${ref.lng.toFixed(3)} (${(pts || []).length} pts)` : null,
+        candidats: diagnostic.slice(0, 8),
+      })
       if (!apercu) {
         await admin.from('villes_infos').upsert({ ville: c.ville, pays: c.pays, statut: 'introuvable', maj: new Date().toISOString() }, { onConflict: 'ville,pays' })
       }
