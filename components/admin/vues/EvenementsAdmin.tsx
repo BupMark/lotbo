@@ -144,7 +144,14 @@ export default function EvenementsAdmin(props: {
                     {ev.mis_en_avant && pastille(te.aLaUne, 'brique')}
                   </div>
                   {ev.organisateur && <p style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: '#5C4A3E', margin: '4px 0 0' }}><span style={{ color: '#8C5A40', display: 'inline-flex' }}><Icone nom="organisateur" taille={14} /></span>{ev.organisateur}</p>}
-                  <p style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: '#5C4A3E', margin: '3px 0 0' }}><span style={{ color: '#8C5A40', display: 'inline-flex' }}><Icone nom="lieu" taille={14} /></span>{[ev.lieu, ev.ville].filter((x, i, t) => x && t.indexOf(x) === i).join(', ') || '—'}</p>
+                  <p style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: '#5C4A3E', margin: '3px 0 0' }}><span style={{ color: '#8C5A40', display: 'inline-flex' }}><Icone nom="lieu" taille={14} /></span>
+                    <span>
+                      {ev.lieu && ev.lieu !== ev.ville ? `${ev.lieu}${ev.ville ? ', ' : ''}` : ''}
+                      {ev.ville
+                        ? <a href={`/ville/${encodeURIComponent(ev.ville)}`} target="_blank" rel="noreferrer" style={{ color: '#C8431A', fontWeight: 700, textDecoration: 'none' }}>{ev.ville}</a>
+                        : (!ev.lieu ? '—' : '')}
+                    </span>
+                  </p>
                   <p style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: '#5C4A3E', margin: '3px 0 0' }}><span style={{ color: '#8C5A40', display: 'inline-flex' }}><Icone nom="date" taille={14} /></span>{dateCourte(ev, te, locale)}</p>
                   <p style={{ fontSize: 11.5, color: '#8C5A40', margin: '5px 0 0' }}>
                     {NOM_SOURCE[ev.source ?? ''] ?? ev.source ?? te.formulaire}

@@ -3,7 +3,7 @@
 // Admin › Import (sources) et Membres › Utilisateurs.
 // Repris tels quels de AdminApp (découpage du 30 nov. 2026).
 
-import type { Dispatch, SetStateAction } from 'react'
+import { useState, type Dispatch, type SetStateAction } from 'react'
 import type { UserAdmin, FiltreRole, FiltreStatutUser } from '../typesAdmin'
 import { type TextesAdmin, remplir, pluriel } from '../../../lib/textesAdmin'
 
@@ -201,6 +201,20 @@ export function UtilisateursAdmin({ users, loadingUsers, countMembres, parRole, 
   genererInvitation: (userId: string, email: string) => void
 }) {
   const tu = ta.membresVue
+  type CleTri = 'nom' | 'role' | 'inscription' | 'derniere' | 'evenements' | 'statut'
+  const [tri, setTri] = useState<{ cle: CleTri; sens: 'asc' | 'desc' }>({ cle: 'inscription', sens: 'desc' })
+  const basculerTri = (cle: CleTri) => setTri(t => t.cle === cle ? { cle, sens: t.sens === 'asc' ? 'desc' : 'asc' } : { cle, sens: cle === 'nom' || cle === 'role' || cle === 'statut' ? 'asc' : 'desc' })
+  const TRIS: { valeur: string; libelle: string; cle: CleTri; sens: 'asc' | 'desc' }[] = [
+    { valeur: 'nom-asc', libelle: tu.triNomAz, cle: 'nom', sens: 'asc' },
+    { valeur: 'nom-desc', libelle: tu.triNomZa, cle: 'nom', sens: 'desc' },
+    { valeur: 'inscription-desc', libelle: tu.triInscriptionRecente, cle: 'inscription', sens: 'desc' },
+    { valeur: 'inscription-asc', libelle: tu.triInscriptionAncienne, cle: 'inscription', sens: 'asc' },
+    { valeur: 'derniere-desc', libelle: tu.triDerniereRecente, cle: 'derniere', sens: 'desc' },
+    { valeur: 'derniere-asc', libelle: tu.triDerniereAncienne, cle: 'derniere', sens: 'asc' },
+    { valeur: 'role-asc', libelle: tu.triRole, cle: 'role', sens: 'asc' },
+    { valeur: 'evenements-desc', libelle: tu.triEvenements, cle: 'evenements', sens: 'desc' },
+    { valeur: 'statut-asc', libelle: tu.triStatut, cle: 'statut', sens: 'asc' },
+  ]
     const ROLES: FiltreRole[] = ['tous', 'membre', 'contributeur', 'contributeur_terrain', 'organisateur', 'ambassadeur', 'admin', 'admin_enqueteur']
 
     const couleurRole = (r: string): { bg: string; color: string } => {
@@ -224,7 +238,7 @@ export function UtilisateursAdmin({ users, loadingUsers, countMembres, parRole, 
 
     const isSuspendu = (u: UserAdmin) => !!u.banned_until && new Date(u.banned_until) > new Date()
 
-    const usersFiltres = users.filter(u => {
+    const usersFiltresBruts = users.filter(u => {
       const ROLES_CONTRIB = ['contributeur', 'contributeur_terrain', 'organisateur', 'ambassadeur', 'admin']
       if (filtreRole === 'contributeur' && !ROLES_CONTRIB.includes(normaliserRole(u.role))) return false
       if (filtreRole !== 'tous' && filtreRole !== 'membre' && filtreRole !== 'contributeur' && normaliserRole(u.role) !== filtreRole) return false
@@ -235,6 +249,24 @@ export function UtilisateursAdmin({ users, loadingUsers, countMembres, parRole, 
         if (!u.email.toLowerCase().includes(q) && !(u.nom || '').toLowerCase().includes(q)) return false
       }
       return true
+    })
+
+    // Tri (en-têtes cliquables ou liste « Trier »)
+    const ORDRE_ROLES = ['admin', 'admin_enqueteur', 'ambassadeur', 'organisateur', 'contributeur_terrain', 'contributeur', 'membre']
+    const valeurTri = (u: UserAdmin): string | number => {
+      switch (tri.cle) {
+        case 'nom': return (u.nom || u.email).toLocaleLowerCase()
+        case 'role': { const i = ORDRE_ROLES.indexOf(normaliserRole(u.role)); return i < 0 ? ORDRE_ROLES.length : i }
+        case 'inscription': return u.created_at ? new Date(u.created_at).getTime() : 0
+        case 'derniere': return u.last_sign_in_at ? new Date(u.last_sign_in_at).getTime() : 0
+        case 'evenements': return u.nb_soumis ?? 0
+        case 'statut': return isSuspendu(u) ? 0 : 1
+      }
+    }
+    const usersFiltres = [...usersFiltresBruts].sort((a, b) => {
+      const va = valeurTri(a), vb = valeurTri(b)
+      const c = typeof va === 'string' && typeof vb === 'string' ? va.localeCompare(vb, locale) : Number(va) - Number(vb)
+      return tri.sens === 'asc' ? c : -c
     })
 
     // Stats — normalise visiteur→membre, fallback sur parRole si users pas encore chargé
@@ -327,6 +359,14 @@ export function UtilisateursAdmin({ users, loadingUsers, countMembres, parRole, 
                     color: '#1A1410', outline: 'none',
                   }}
                 />
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, color: '#8C5A40', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                  {tu.trier}
+                  <select value={`${tri.cle}-${tri.sens}`} onChange={e => { const t = TRIS.find(x => x.valeur === e.target.value); if (t) setTri({ cle: t.cle, sens: t.sens }) }}
+                    style={{ appearance: 'none', background: 'white', border: '1px solid #E8E0D0', borderRadius: 999, padding: '5px 14px', fontSize: 12, color: '#1A1410', textTransform: 'none', letterSpacing: 0 }}>
+                    {TRIS.map(t => <option key={t.valeur} value={t.valeur}>{t.libelle}</option>)}
+                    {!TRIS.some(t => t.cle === tri.cle && t.sens === tri.sens) && <option value={`${tri.cle}-${tri.sens}`}>—</option>}
+                  </select>
+                </label>
               </div>
               <p style={{ color: '#8C5A40', fontSize: 11 }}>{pluriel(usersFiltres.length, tu.compte, locale)}</p>
             </div>
@@ -337,8 +377,16 @@ export function UtilisateursAdmin({ users, loadingUsers, countMembres, parRole, 
                 <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 680 }}>
                   <thead>
                     <tr style={{ borderBottom: '1px solid #E8E0D0' }}>
-                      {[tu.colUtilisateur, tu.colRole, tu.colInscription, tu.colEvenements, tu.colDerniere, tu.colStatut, tu.colActions].map(h => (
-                        <th key={h} style={{ padding: '10px 12px', textAlign: 'left', fontSize: 10, color: '#8C5A40', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 'bold', whiteSpace: 'nowrap' }}>{h}</th>
+                      {([[tu.colUtilisateur, 'nom'], [tu.colRole, 'role'], [tu.colInscription, 'inscription'], [tu.colEvenements, 'evenements'], [tu.colDerniere, 'derniere'], [tu.colStatut, 'statut'], [tu.colActions, null]] as [string, CleTri | null][]).map(([h, cle]) => (
+                        <th key={h} aria-sort={cle && tri.cle === cle ? (tri.sens === 'asc' ? 'ascending' : 'descending') : undefined}
+                          style={{ padding: '10px 12px', textAlign: 'left', fontSize: 10, color: cle && tri.cle === cle ? '#C8431A' : '#8C5A40', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 'bold', whiteSpace: 'nowrap' }}>
+                          {cle ? (
+                            <button type="button" onClick={() => basculerTri(cle)} aria-label={remplir(tu.trierPar, { col: h })}
+                              style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', color: 'inherit', textTransform: 'inherit', letterSpacing: 'inherit', cursor: 'pointer' }}>
+                              {h}{tri.cle === cle ? (tri.sens === 'asc' ? ' ↑' : ' ↓') : ''}
+                            </button>
+                          ) : h}
+                        </th>
                       ))}
                     </tr>
                   </thead>

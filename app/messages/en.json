@@ -1607,7 +1607,18 @@
       "erreur": "Error",
       "inviter": "Invite",
       "reactiver": "Reactivate",
-      "suspendre": "Suspend"
+      "suspendre": "Suspend",
+      "trier": "Sort:",
+      "triNomAz": "Name A → Z",
+      "triNomZa": "Name Z → A",
+      "triInscriptionRecente": "Sign-up: newest",
+      "triInscriptionAncienne": "Sign-up: oldest",
+      "triDerniereRecente": "Last login: newest",
+      "triDerniereAncienne": "Last login: oldest",
+      "triRole": "Role",
+      "triEvenements": "Events submitted",
+      "triStatut": "Status (suspended first)",
+      "trierPar": "Sort by {col}"
     },
     "fenetres": {
       "villes": "Cities",

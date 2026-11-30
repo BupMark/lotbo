@@ -1607,7 +1607,18 @@
       "erreur": "Erreur",
       "inviter": "Inviter",
       "reactiver": "Réactiver",
-      "suspendre": "Suspendre"
+      "suspendre": "Suspendre",
+      "trier": "Trier :",
+      "triNomAz": "Nom A → Z",
+      "triNomZa": "Nom Z → A",
+      "triInscriptionRecente": "Inscription : plus récente",
+      "triInscriptionAncienne": "Inscription : plus ancienne",
+      "triDerniereRecente": "Dernière connexion : plus récente",
+      "triDerniereAncienne": "Dernière connexion : plus ancienne",
+      "triRole": "Rôle",
+      "triEvenements": "Événements soumis",
+      "triStatut": "Statut (suspendus d'abord)",
+      "trierPar": "Trier par {col}"
     },
     "fenetres": {
       "villes": "Villes",

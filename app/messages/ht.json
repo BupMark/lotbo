@@ -1651,7 +1651,18 @@
       "erreur": "Erè",
       "inviter": "Envite",
       "reactiver": "Reyaktive",
-      "suspendre": "Sispann"
+      "suspendre": "Sispann",
+      "trier": "Klase :",
+      "triNomAz": "Non A → Z",
+      "triNomZa": "Non Z → A",
+      "triInscriptionRecente": "Enskripsyon : pi resan",
+      "triInscriptionAncienne": "Enskripsyon : pi ansyen",
+      "triDerniereRecente": "Dènye koneksyon : pi resan",
+      "triDerniereAncienne": "Dènye koneksyon : pi ansyen",
+      "triRole": "Wòl",
+      "triEvenements": "Evènman yo voye",
+      "triStatut": "Estati (sispann yo anvan)",
+      "trierPar": "Klase pa {col}"
     },
     "fenetres": {
       "villes": "Vil",

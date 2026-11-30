@@ -97,7 +97,9 @@ export default function DoublonsAdmin({ jeton, ta, locale, onCompteur }: { jeton
           return (
             <section key={g.evenements.map(e => e.id).join()} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 14, padding: '12px 14px', opacity: fait ? 0.55 : enCours === i ? 0.7 : 1 }}>
               <p style={{ margin: '0 0 8px', fontWeight: 800, fontSize: 14 }}>
-                {remplir(td.titreGroupe, { n: g.evenements.length, ville: g.ville ?? td.villeInconnue, date: dateLongue(g.date, locale) })}
+                {remplir(td.titreGroupe, { n: g.evenements.length, ville: '§', date: dateLongue(g.date, locale) }).split('§').map((morceau, k) => k === 0 ? <span key={k}>{morceau}</span> : (
+                  <span key={k}>{g.ville ? <a href={`/ville/${encodeURIComponent(g.ville)}`} target="_blank" rel="noreferrer" style={{ color: '#C8431A', textDecoration: 'none' }}>{g.ville}</a> : td.villeInconnue}{morceau}</span>
+                ))}
                 {fait && <span style={{ marginLeft: 8, fontSize: 12, color: '#8C5A40', fontWeight: 700 }}>✓ {fait}</span>}
               </p>
               {g.evenements.map(e => {
