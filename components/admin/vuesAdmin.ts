@@ -3,12 +3,13 @@
 // Chaque vue a son adresse : /admin/<rubrique>/<vue>.
 
 export type OngletAdmin = 'accueil' | 'evenements' | 'signalements' | 'import' | 'utilisateurs' | 'reclamations'
-  | 'reclamations_org' | 'candidatures' | 'propositions' | 'revision_geo' | 'organisations'
+  | 'reclamations_org' | 'candidatures' | 'propositions' | 'revision_geo' | 'organisations' | 'villes'
 export type StatutVue = 'en_attente' | 'approuve' | 'rejete' | 'tous'
-export type IconeRubrique = 'accueil' | 'date' | 'signaler' | 'equipe' | 'televerser' | 'culture'
+export type IconeRubrique = 'accueil' | 'date' | 'signaler' | 'equipe' | 'televerser' | 'culture' | 'lieu'
 export type CleCompteur = 'enAttente' | 'approuves' | 'rejetes' | 'total' | 'revisionGeo' | 'propositions'
   | 'signalements' | 'reclamations' | 'reclamationsOrg' | 'membres' | 'candidatures' | 'sources'
   | 'orgToutes' | 'orgVerifiees' | 'orgSansProprietaire' | 'orgSuspendues'
+  | 'villesFiches' | 'villesSansFiche' | 'villesAVerifier'
 
 export interface VueAdmin {
   slug: string
@@ -62,6 +63,13 @@ export const RUBRIQUES: RubriqueAdmin[] = [
       { slug: 'sans-proprietaire', libelle: 'Sans propriétaire', onglet: 'organisations', filtre: 'sans-proprietaire', compteur: 'orgSansProprietaire' },
       { slug: 'suspendues', libelle: 'Suspendues', onglet: 'organisations', filtre: 'suspendues', compteur: 'orgSuspendues' },
       { slug: 'reclamations', libelle: 'Réclamations', onglet: 'reclamations_org', groupe: 'Propriété', compteur: 'reclamationsOrg' },
+    ],
+  },
+  {
+    id: 'villes', libelle: 'Villes', libelleCourt: 'Villes', icone: 'lieu', vues: [
+      { slug: 'fiches', libelle: 'Fiches', onglet: 'villes', filtre: 'fiches', compteur: 'villesFiches' },
+      { slug: 'sans-fiche', libelle: 'Sans fiche', onglet: 'villes', filtre: 'sans-fiche', compteur: 'villesSansFiche' },
+      { slug: 'a-verifier', libelle: 'À vérifier', onglet: 'villes', filtre: 'a-verifier', compteur: 'villesAVerifier' },
     ],
   },
   {

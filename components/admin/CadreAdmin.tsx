@@ -239,22 +239,28 @@ export default function CadreAdmin({ rubriques, rubrique, vue, estRacine, compte
 
       {/* Téléphone — barre du bas */}
       <nav className="adm-bas" aria-label="Rubriques de l'admin">
-        {rubriques.map(r => (
-          <button key={r.id || 'accueil'} type="button" className={r.id === rubrique.id ? 'on' : undefined} onClick={() => onNaviguer(cheminDe(r))}>
+        {rubriques.slice(0, 4).map(r => (
+          <button key={r.id || 'accueil'} type="button" className={r.id === rubrique.id && !profilMobileOuvert ? 'on' : undefined} onClick={() => { setProfilMobileOuvert(false); onNaviguer(cheminDe(r)) }}>
             <Icone nom={r.icone} taille={20} />
             {aTraiterParRubrique[r.id] && <span className="adm-pt" aria-hidden="true" />}
             {r.libelleCourt}
           </button>
         ))}
-        <button type="button" className={profilMobileOuvert ? 'on' : undefined} aria-expanded={profilMobileOuvert} onClick={() => setProfilMobileOuvert(o => !o)}>
+        <button type="button" className={profilMobileOuvert || rubriques.slice(4).some(r => r.id === rubrique.id) ? 'on' : undefined} aria-expanded={profilMobileOuvert} onClick={() => setProfilMobileOuvert(o => !o)}>
           <span style={{ width: 22, height: 22, borderRadius: '50%', background: '#C8431A', color: 'white', display: 'grid', placeItems: 'center', fontSize: 9, fontWeight: 700 }}>{initiales}</span>
-          Profil
+          {rubriques.slice(4).some(r => aTraiterParRubrique[r.id]) && <span className="adm-pt" aria-hidden="true" />}
+          Plus
         </button>
       </nav>
       {profilMobileOuvert && (
         <div className="adm-profil-mobile" onClick={() => setProfilMobileOuvert(false)}>
-          <div onClick={e => e.stopPropagation()} style={{ background: '#F7F2E8', borderRadius: '18px 18px 0 0', padding: '14px 14px calc(78px + env(safe-area-inset-bottom))' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '4px 4px 12px', borderBottom: '1px solid #E8E0D0' }}>
+          <div onClick={e => e.stopPropagation()} style={{ background: '#F7F2E8', borderRadius: '18px 18px 0 0', padding: '14px 14px calc(78px + env(safe-area-inset-bottom))', maxHeight: '85dvh', overflowY: 'auto' }}>
+            {rubriques.slice(4).map(r => (
+              <button key={r.id} type="button" className={`adm-sv${r.id === rubrique.id ? ' on' : ''}`} style={{ padding: '13px 8px', fontSize: 15 }} onClick={() => { setProfilMobileOuvert(false); onNaviguer(cheminDe(r)) }}>
+                <span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}><Icone nom={r.icone} taille={18} />{r.libelle}</span>
+              </button>
+            ))}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 4px 12px', margin: '8px 0 0', borderTop: '1px solid #E8E0D0', borderBottom: '1px solid #E8E0D0' }}>
               <span style={{ width: 40, height: 40, borderRadius: '50%', background: '#C8431A', color: 'white', display: 'grid', placeItems: 'center', fontSize: 14, fontWeight: 700 }}>{initiales}</span>
               <span style={{ minWidth: 0 }}>
                 <span style={{ display: 'block', fontWeight: 800, color: '#1A1410' }}>{prenom || 'Admin'}</span>

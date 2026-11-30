@@ -13,6 +13,38 @@ import { trouverVille, construireFiche } from '../../../../lib/wikidataVille'
 
 export const maxDuration = 60
 
+// GET (admin) — ?vue=fiches | sans-fiche | a-verifier : listes de l'écran Admin › Villes
+export async function GET(request: Request) {
+  const acces = await verifierAdmin(request)
+  if (!acces.ok) return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
+  const vue = new URL(request.url).searchParams.get('vue') ?? 'fiches'
+  const admin = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    { auth: { autoRefreshToken: false, persistSession: false } }
+  )
+  if (vue === 'sans-fiche') {
+    const { data, error } = await admin.rpc('villes_sans_fiche', { p_limite: 50 })
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    return NextResponse.json({ villes: data ?? [] })
+  }
+  const requete = admin.from('villes_infos')
+    .select('ville, pays, wikidata_id, statut, population, image_url, extraits, maj')
+    .order('ville', { ascending: true })
+    .limit(2000)
+  const { data, error } = vue === 'a-verifier' ? await requete.eq('statut', 'introuvable') : await requete.neq('statut', 'introuvable')
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  const { count: aVerifier } = await admin.from('villes_infos').select('id', { count: 'exact', head: true }).eq('statut', 'introuvable')
+  const { count: fiches } = await admin.from('villes_infos').select('id', { count: 'exact', head: true }).neq('statut', 'introuvable')
+  return NextResponse.json({
+    villes: (data ?? []).map(v => ({
+      ville: v.ville, pays: v.pays, wikidata_id: v.wikidata_id, statut: v.statut, population: v.population,
+      photo: !!v.image_url, langues: Object.keys((v.extraits as Record<string, string> | null) ?? {}), maj: v.maj,
+    })),
+    compteurs: { fiches: fiches ?? 0, aVerifier: aVerifier ?? 0 },
+  })
+}
+
 interface Cible { ville: string, pays: string, evenements?: number }
 
 function distanceKm(a: { lat: number, lng: number }, b: { lat: number, lng: number }): number {
