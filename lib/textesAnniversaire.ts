@@ -145,7 +145,7 @@ export const TEXTES_ANNIV: Record<Langue, TextesAnniv> = {
     evenements: ['evènman pataje', 'evènman pataje'], villes: ['vil', 'vil'], points: 'pwen', classement: 'nan klasman an', niveau: 'nivo',
     favoris: ['evènman nan favori', 'evènman nan favori'], seraiLa: '{n} « M ap la »', membreDepuis: 'Manm depi {date}',
     slogan: 'Tout evènman yo, yon sèl kote', partager: 'Pataje kat mwen', telecharger: 'Telechaje imaj la', plusTard: 'Pita', copie: 'Lyen an kopye',
-    invitationTitre: 'E si w ta pataje premye evènman w ?', invitationTexte: 'Yon afich ase : pran l an foto, LOTBO ranpli rès la. +10 pwen lè l pibliye.', invitationBouton: 'Eskane yon afich',
+    invitationTitre: 'E si w ta pataje premye evènman w ?', invitationTexte: 'Yon afich ase : pran foto l, LOTBO ranpli rès la. +10 pwen lè l pibliye.', invitationBouton: 'Eskane yon afich',
     pageTitre: '{prenom} ap fete {palier} sou LOTBO', pageTexte: 'LOTBO rasanble tout evènman ki bò kote w : konsè, fèt, mache, espò. Antre nan kominote a.', pageBouton: 'Dekouvri LOTBO',
     emailObjet: 'Se anivèsè LOTBO ou, {prenom}', emailEnsemble: 'ansanm sou LOTBO', emailMerci: 'Mèsi paske w fè kat evènman yo viv. Kat anivèsè w la ap tann ou.', emailBouton: 'Gade epi pataje kat mwen', emailPied: 'LOTBO · Tout evènman yo, yon sèl kote.',
   },
