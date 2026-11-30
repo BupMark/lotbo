@@ -12,6 +12,7 @@ import { type OngletAdmin, type CleCompteur, resoudreChemin, rubriquesPourRole }
 import OrganisationsAdmin, { type FiltreOrganisations } from './vues/OrganisationsAdmin'
 import VillesAdmin, { type FiltreVilles } from './vues/VillesAdmin'
 import DoublonsAdmin from './vues/DoublonsAdmin'
+import ScrapersAdmin from './vues/ScrapersAdmin'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -382,6 +383,8 @@ export default function Admin() {
   const [instantOuverture]                  = useState(() => Date.now())
   const [compteursOrg, setCompteursOrg]     = useState<Record<FiltreOrganisations, number> | null>(null)
   const recevoirCompteursOrg = useCallback((c: Record<FiltreOrganisations, number>) => setCompteursOrg(c), [])
+  const [echecsScrapers, setEchecsScrapers] = useState<number | undefined>(undefined)
+  const recevoirEchecs = useCallback((n: number) => setEchecsScrapers(n), [])
   const [compteurDoublons, setCompteurDoublons] = useState<number | undefined>(undefined)
   const recevoirCompteurDoublons = useCallback((n: number) => setCompteurDoublons(n), [])
   const [compteursVilles, setCompteursVilles] = useState<Partial<Record<'fiches' | 'aVerifier' | 'sansFiche', number>>>({})
@@ -1302,6 +1305,7 @@ export default function Admin() {
     signalements: enAttenteSig, reclamations: enAttenteRecl, reclamationsOrg: enAttenteReclOrg,
     membres: countMembres, candidatures: candidatures.length, sources: statsImport.length,
     doublons: compteurDoublons,
+    scrapersEchecs: echecsScrapers,
     villesFiches: compteursVilles.fiches, villesSansFiche: compteursVilles.sansFiche, villesAVerifier: compteursVilles.aVerifier,
     ...(compteursOrg ? { orgToutes: compteursOrg.toutes, orgVerifiees: compteursOrg.verifiees, orgSansProprietaire: compteursOrg['sans-proprietaire'], orgSuspendues: compteursOrg.suspendues } : {}),
   }
@@ -1410,6 +1414,10 @@ export default function Admin() {
         )}
 
         {/* ── Organisations ─────────────────────────────────────────────── */}
+        {onglet === 'scrapers' && accessToken && (
+          <ScrapersAdmin jeton={accessToken} onEchecs={recevoirEchecs} />
+        )}
+
         {onglet === 'doublons' && accessToken && (
           <DoublonsAdmin jeton={accessToken} onCompteur={recevoirCompteurDoublons} />
         )}

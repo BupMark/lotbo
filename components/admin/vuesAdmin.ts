@@ -3,13 +3,13 @@
 // Chaque vue a son adresse : /admin/<rubrique>/<vue>.
 
 export type OngletAdmin = 'accueil' | 'evenements' | 'signalements' | 'import' | 'utilisateurs' | 'reclamations'
-  | 'reclamations_org' | 'candidatures' | 'propositions' | 'revision_geo' | 'organisations' | 'villes' | 'doublons'
+  | 'reclamations_org' | 'candidatures' | 'propositions' | 'revision_geo' | 'organisations' | 'villes' | 'doublons' | 'scrapers'
 export type StatutVue = 'en_attente' | 'approuve' | 'rejete' | 'tous'
 export type IconeRubrique = 'accueil' | 'date' | 'signaler' | 'equipe' | 'televerser' | 'culture' | 'lieu'
 export type CleCompteur = 'enAttente' | 'approuves' | 'rejetes' | 'total' | 'revisionGeo' | 'propositions'
   | 'signalements' | 'reclamations' | 'reclamationsOrg' | 'membres' | 'candidatures' | 'sources'
   | 'orgToutes' | 'orgVerifiees' | 'orgSansProprietaire' | 'orgSuspendues'
-  | 'villesFiches' | 'villesSansFiche' | 'villesAVerifier' | 'doublons'
+  | 'villesFiches' | 'villesSansFiche' | 'villesAVerifier' | 'doublons' | 'scrapersEchecs'
 
 export interface VueAdmin {
   slug: string
@@ -75,6 +75,7 @@ export const RUBRIQUES: RubriqueAdmin[] = [
   },
   {
     id: 'import', libelle: 'Import et scrapers', libelleCourt: 'Import', icone: 'televerser', vues: [
+      { slug: 'etat', libelle: 'État des scrapers', onglet: 'scrapers', compteur: 'scrapersEchecs' },
       { slug: 'sources', libelle: 'Sources et import', onglet: 'import', compteur: 'sources' },
     ],
   },
