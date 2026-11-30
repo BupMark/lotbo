@@ -813,6 +813,22 @@
           "desc": "Evènman Wikimedia sou LOTBO"
         }
       }
+    },
+    "liste": {
+      "tri": "Klase",
+      "recents": "Resan",
+      "anciens": "Pi ansyen",
+      "aVenir": "K ap vini",
+      "passes": "Pase",
+      "statut": "Estati",
+      "tousStatuts": "Tout estati",
+      "recherche": "Chèche nan evènman m yo…",
+      "parPage": "Pa paj",
+      "nParPage": "{n} pa paj",
+      "aucun": "Pa gen evènman ki koresponn.",
+      "precedents": "Anvan",
+      "suivants": "Apre",
+      "sur": "sou"
     }
   },
   "consent": {

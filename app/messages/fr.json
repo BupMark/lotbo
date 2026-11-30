@@ -813,6 +813,22 @@
           "desc": "Événement Wikimedia sur LOTBO"
         }
       }
+    },
+    "liste": {
+      "tri": "Trier",
+      "recents": "Récents",
+      "anciens": "Plus anciens",
+      "aVenir": "À venir",
+      "passes": "Passés",
+      "statut": "Statut",
+      "tousStatuts": "Tous les statuts",
+      "recherche": "Chercher dans mes événements…",
+      "parPage": "Par page",
+      "nParPage": "{n} par page",
+      "aucun": "Aucun événement ne correspond.",
+      "precedents": "Précédents",
+      "suivants": "Suivants",
+      "sur": "sur"
     }
   },
   "consent": {

@@ -813,6 +813,22 @@
           "desc": "Wikimedia event on LOTBO"
         }
       }
+    },
+    "liste": {
+      "tri": "Sort",
+      "recents": "Recent",
+      "anciens": "Oldest",
+      "aVenir": "Upcoming",
+      "passes": "Past",
+      "statut": "Status",
+      "tousStatuts": "All statuses",
+      "recherche": "Search my events…",
+      "parPage": "Per page",
+      "nParPage": "{n} per page",
+      "aucun": "No matching events.",
+      "precedents": "Previous",
+      "suivants": "Next",
+      "sur": "of"
     }
   },
   "consent": {

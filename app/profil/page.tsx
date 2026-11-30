@@ -14,6 +14,28 @@ import { useLangue } from '../../lib/useLangue'
 import { usePushPermission } from '../../lib/usePushPermission'
 import PrePermissionModal from '../../components/PrePermissionModal'
 import NotifCloche from '../../components/NotifCloche'
+import CompteurAnime from '../../components/CompteurAnime'
+import { Icone } from '../../components/IconesEvenement'
+
+// Retire l'émoji de tête d'un libellé (« ⚙️ Admin » → « Admin »)
+const sansEmoji = (txt: string) => txt.replace(/^[^\p{L}\p{N}]+/u, '')
+
+// Événement de « Mes événements » (champs utilisés par la liste paginée)
+interface EvMien {
+  id: string
+  titre: string | null
+  lieu: string | null
+  ville?: string | null
+  statut: string
+  created_at: string
+  date?: string | null
+  date_debut?: string | null
+  image_url: string | null
+  categorie: string
+  image_focus_x?: number | null
+  image_focus_y?: number | null
+  soumis_en_tant_que?: string | null
+}
 import BadgeProgression from '../../components/BadgeProgression'
 import { BADGES_CONTRIBUTEUR, BADGES_ORGANISATEUR } from '../../lib/badges'
 import RechercheVilleSuivre from '../../components/RechercheVilleSuivre'
@@ -43,6 +65,12 @@ function ProfilInner() {
   const tabParam = searchParams.get('tab') as 'evenements' | 'badges' | 'favoris' | 'parametres' | null
   const [user, setUser] = useState<any>(null)
   const [evenements, setEvenements] = useState<any[]>([])
+  // Liste « Mes événements » (29 nov. 2026) : tri, statut, recherche, pagination
+  const [triEv, setTriEv]           = useState<'recents' | 'anciens' | 'aVenir' | 'passes'>('recents')
+  const [statutEv, setStatutEv]     = useState<'tous' | 'approuve' | 'en_attente' | 'rejete' | 'hors_ligne'>('tous')
+  const [rechercheEv, setRechercheEv] = useState('')
+  const [parPage, setParPage]       = useState(20)
+  const [pageEv, setPageEv]         = useState(0)
   const [profile, setProfile] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [editNom, setEditNom] = useState(false)
@@ -198,6 +226,7 @@ function ProfilInner() {
         .select('*')
         .eq('user_id', data.session.user.id)
         .order('created_at', { ascending: false })
+        .limit(2000)
       setEvenements(evs || [])
 
       const { data: favs } = await supabase
@@ -234,6 +263,7 @@ function ProfilInner() {
         .select('*')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false })
+        .limit(2000)
         .then(({ data }) => setEvenements(data || []))
     }
     const onVisible = () => { if (document.visibilityState === 'visible') rechargerMesEvenements() }
@@ -381,16 +411,24 @@ function ProfilInner() {
     <main style={{ minHeight: '100dvh', background: '#F7F2E8', color: '#1A1410' }}>
       <div style={{ maxWidth: isDesktop ? 1100 : 680, margin: '0 auto', padding: isDesktop ? '32px 32px 64px' : '32px 16px 64px' }}>
 
-        {/* Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 32 }}>
-          <div style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 22, fontWeight: 'bold' }}>
+        {/* Header (29 nov. 2026) : icônes sur mobile, plus de libellés qui passent à la ligne */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: isDesktop ? 10 : 6, marginBottom: isDesktop ? 32 : 18 }}>
+          <a href="/" aria-label={t.profil.header.retourCarte} style={{ color: '#8C5A40', display: 'inline-flex', alignItems: 'center', gap: 6, textDecoration: 'none', fontSize: 13 }}>
+            <Icone nom="retour" taille={18} />{isDesktop ? t.profil.header.retourCarte.replace('←', '').trim() : ''}
+          </a>
+          <div style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 22, fontWeight: 'bold', marginLeft: isDesktop ? 12 : 4 }}>
             <span style={{ color: '#1A1410' }}>lot</span><span style={{ color: '#C8431A' }}>bo</span>
           </div>
-          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-            <a href="/" style={{ color: '#8C5A40', fontSize: 13, textDecoration: 'none' }}>{t.profil.header.retourCarte}</a>
-            {isAdmin && <a href="/admin" style={{ background: 'rgba(212,168,32,0.15)', color: '#D4A820', padding: '6px 12px', borderRadius: 999, fontSize: 12, fontWeight: 'bold', textDecoration: 'none' }}>{t.profil.header.admin}</a>}
-            <button onClick={handleLogout} style={{ background: 'rgba(180,40,40,0.15)', color: '#e57373', border: '1px solid rgba(180,40,40,0.3)', borderRadius: 999, padding: '6px 12px', fontSize: 12, cursor: 'pointer' }}>{t.profil.header.deconnexion}</button>
+          <div style={{ marginLeft: 'auto', display: 'flex', gap: isDesktop ? 10 : 4, alignItems: 'center' }}>
+            {isAdmin && (
+              <a href="/admin" title={t.profil.header.admin} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#FBF1E6', color: '#8C5A40', padding: isDesktop ? '7px 13px' : 8, borderRadius: 999, fontSize: 12, fontWeight: 'bold', textDecoration: 'none' }}>
+                <Icone nom="admin" taille={17} />{isDesktop && t.profil.header.admin.replace(/^\W+/, '')}
+              </a>
+            )}
             <NotifCloche userId={user?.id} />
+            <button onClick={handleLogout} title={t.profil.header.deconnexion} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'transparent', color: '#A8573A', border: '1px solid #E8C9BC', borderRadius: 999, padding: isDesktop ? '6px 13px' : 7, fontSize: 12, cursor: 'pointer' }}>
+              <Icone nom="deconnexion" taille={17} />{isDesktop && t.profil.header.deconnexion}
+            </button>
           </div>
         </div>
 
@@ -453,13 +491,13 @@ function ProfilInner() {
 
                   {/* Badges rôles */}
                   <div style={{ display: 'flex', gap: 6, marginTop: 10, flexWrap: 'wrap' }}>
-                    {isAdmin && <span style={{ background: 'rgba(212,168,32,0.15)', color: '#D4A820', padding: '3px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' }}>{t.profil.badgesRoles.admin}</span>}
-                    {(rolesActifs.includes('contributeur_terrain')) && <span style={{ background: 'rgba(200,160,32,0.15)', color: '#C8A020', padding: '3px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' }}>{t.profil.badgesRoles.contributeurTerrain}</span>}
-                    {(rolesActifs.includes('contributeur') && !rolesActifs.includes('contributeur_terrain')) && profile?.charte_acceptee && <span style={{ background: 'rgba(212,168,32,0.15)', color: '#D4A820', padding: '3px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' }}>{t.profil.badgesRoles.engage}</span>}
-                    {rolesActifs.includes('ambassadeur') && <span style={{ background: 'rgba(45,158,107,0.15)', color: '#2D9E6B', padding: '3px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' }}>{t.profil.badgesRoles.ambassadeur}</span>}
-                    {(rolesActifs.includes('organisateur') || nbOrga > 0) && <span style={{ background: 'rgba(200,67,26,0.15)', color: '#C8431A', padding: '3px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' }}>{t.profil.badgesRoles.organisateur}</span>}
+                    {isAdmin && <span style={{ background: 'rgba(212,168,32,0.15)', color: '#D4A820', padding: '3px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' , display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icone nom="admin" taille={12} />{sansEmoji(t.profil.badgesRoles.admin)}</span>}
+                    {(rolesActifs.includes('contributeur_terrain')) && <span style={{ background: 'rgba(200,160,32,0.15)', color: '#C8A020', padding: '3px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' , display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icone nom="lieu" taille={12} />{sansEmoji(t.profil.badgesRoles.contributeurTerrain)}</span>}
+                    {(rolesActifs.includes('contributeur') && !rolesActifs.includes('contributeur_terrain')) && profile?.charte_acceptee && <span style={{ background: 'rgba(212,168,32,0.15)', color: '#D4A820', padding: '3px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' , display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icone nom="palier" taille={12} />{sansEmoji(t.profil.badgesRoles.engage)}</span>}
+                    {rolesActifs.includes('ambassadeur') && <span style={{ background: 'rgba(140,90,64,0.15)', color: '#5C4A3E', padding: '3px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' , display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icone nom="nouveauMembre" taille={12} />{sansEmoji(t.profil.badgesRoles.ambassadeur)}</span>}
+                    {(rolesActifs.includes('organisateur') || nbOrga > 0) && <span style={{ background: 'rgba(200,67,26,0.15)', color: '#C8431A', padding: '3px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' , display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icone nom="trophee" taille={12} />{sansEmoji(t.profil.badgesRoles.organisateur)}</span>}
                     {badgeContribActuel && <span style={{ background: 'rgba(212,168,32,0.15)', color: '#D4A820', padding: '3px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' }}>{badgeContribActuel.emoji} {t.profil.badges.contributeur[badgeContribActuel.id as keyof typeof t.profil.badges.contributeur]?.label ?? badgeContribActuel.id}</span>}
-                    {!!enqueteurData && <span style={{ background: 'rgba(139,69,19,0.15)', color: '#8B4513', padding: '3px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' }}>{t.profil.badgesRoles.enqueteurTerrain}</span>}
+                    {!!enqueteurData && <span style={{ background: 'rgba(139,69,19,0.15)', color: '#8B4513', padding: '3px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' , display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icone nom="cible" taille={12} />{sansEmoji(t.profil.badgesRoles.enqueteurTerrain)}</span>}
                   </div>
                   {enqueteurData && (
                     <div style={{ marginTop: 16, background: 'rgba(139,69,19,0.06)', borderRadius: 10, padding: '12px 14px' }}>
@@ -532,8 +570,8 @@ function ProfilInner() {
                     </div>
                   )}
                   {!enqueteurData && candidatureStatut === 'valide' && (
-                    <div style={{ marginTop: 16, background: 'rgba(45,158,107,0.08)', borderRadius: 10, padding: '12px 14px' }}>
-                      <p style={{ color: '#2D9E6B', fontSize: 12 }}>
+                    <div style={{ marginTop: 16, background: 'rgba(140,90,64,0.08)', borderRadius: 10, padding: '12px 14px' }}>
+                      <p style={{ color: '#5C4A3E', fontSize: 12 }}>
                         {t.profil.enqueteur?.candidatureValideeEnLiaison ?? 'Ta candidature est validée ! Reconnecte-toi pour activer ton badge.'}
                       </p>
                     </div>
@@ -565,10 +603,10 @@ function ProfilInner() {
                   { val: nbTotal, label: t.profil.stats.total, color: '#1A1410', bg: 'rgba(26,20,16,0.04)' },
                   { val: nbApprouves, label: t.profil.stats.approuves, color: '#C8431A', bg: 'rgba(200,67,26,0.08)' },
                   { val: nbEnAttente, label: t.profil.stats.enAttente, color: '#D4A820', bg: 'rgba(212,168,32,0.08)' },
-                  { val: paysCouverts, label: t.profil.stats.pays, color: '#2D9E6B', bg: 'rgba(45,158,107,0.08)' },
+                  { val: paysCouverts, label: t.profil.stats.pays, color: '#5C4A3E', bg: 'rgba(140,90,64,0.08)' },
                 ].map(s => (
                   <div key={s.label} style={{ background: s.bg, borderRadius: 10, padding: '12px 8px', textAlign: 'center' }}>
-                    <p style={{ fontSize: 20, fontWeight: 'bold', color: s.color }}>{s.val}</p>
+                    <p style={{ fontSize: 20, fontWeight: 'bold', color: s.color }}><CompteurAnime valeur={s.val} /></p>
                     <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 2 }}>{s.label}</p>
                   </div>
                 ))}
@@ -605,7 +643,7 @@ function ProfilInner() {
                   {savingBirthday ? t.anniversaire.enregistrement : t.anniversaire.enregistrer}
                 </button>
                 {birthdaySaved && (
-                  <p style={{ color: '#2D9E6B', fontSize: 12, fontWeight: 'bold', marginTop: 6 }}>
+                  <p style={{ color: '#5C4A3E', fontSize: 12, fontWeight: 'bold', marginTop: 6 }}>
                     {t.anniversaire.dateEnregistree}
                   </p>
                 )}
@@ -630,7 +668,7 @@ function ProfilInner() {
                         setLienCopie(true)
                         setTimeout(() => setLienCopie(false), 2000)
                       }}
-                      style={{ flex: 1, background: lienCopie ? 'rgba(45,158,107,0.15)' : 'rgba(200,67,26,0.08)', color: lienCopie ? '#2D9E6B' : '#C8431A', border: `1px solid ${lienCopie ? 'rgba(45,158,107,0.3)' : 'rgba(200,67,26,0.25)'}`, borderRadius: 8, padding: '8px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}
+                      style={{ flex: 1, background: lienCopie ? 'rgba(140,90,64,0.15)' : 'rgba(200,67,26,0.08)', color: lienCopie ? '#5C4A3E' : '#C8431A', border: `1px solid ${lienCopie ? 'rgba(140,90,64,0.3)' : 'rgba(200,67,26,0.25)'}`, borderRadius: 8, padding: '8px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}
                     >
                       {lienCopie ? t.profil.parrainage.copie : t.profil.parrainage.copierLien}
                     </button>
@@ -661,20 +699,22 @@ function ProfilInner() {
           {/* ── COLONNE DROITE — Onglets + Contenu ── */}
           <div style={{ minWidth: 0 }}>
 
-            {/* Onglets */}
-            <div style={{ display: 'flex', gap: 4, marginBottom: 20, overflowX: 'auto', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-              {[
-                { id: 'evenements', label: t.profil.onglets.evenements },
-                { id: 'badges', label: t.profil.onglets.badges },
-                { id: 'favoris', label: t.profil.onglets.favoris },
-                { id: 'parametres', label: t.profil.onglets.parametres },
-              ].map(o => (
-                <button key={o.id} onClick={() => setOnglet(o.id as any)} style={{
-                  flex: 'none', minWidth: 80, whiteSpace: 'nowrap', padding: '10px', borderRadius: 10, fontSize: 11, fontWeight: 'bold', cursor: 'pointer',
-                  background: onglet === o.id ? 'rgba(200,67,26,0.15)' : 'rgba(255,255,255,0.04)',
-                  border: onglet === o.id ? '1px solid #C8431A' : '1px solid #2a2a2a',
+            {/* Onglets : icône + soulignement brique */}
+            <div style={{ display: 'flex', gap: 2, marginBottom: 16, overflowX: 'auto', scrollbarWidth: 'none', borderBottom: '1px solid #E8DFD1' }}>
+              {([
+                { id: 'evenements', label: t.profil.onglets.evenements, icone: 'date' },
+                { id: 'badges', label: t.profil.onglets.badges, icone: 'badge' },
+                { id: 'favoris', label: t.profil.onglets.favoris, icone: 'favori' },
+                { id: 'parametres', label: t.profil.onglets.parametres, icone: 'gerer' },
+              ] as const).map(o => (
+                <button key={o.id} onClick={() => setOnglet(o.id)} style={{
+                  flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap',
+                  padding: '10px 12px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer', background: 'none', border: 'none',
+                  borderBottom: onglet === o.id ? '2px solid #C8431A' : '2px solid transparent', marginBottom: -1,
                   color: onglet === o.id ? '#C8431A' : '#8C5A40',
-                }}>{o.label}</button>
+                }}>
+                  <Icone nom={o.icone} taille={16} />{o.label.replace(/^[^\p{L}]+/u, '')}
+                </button>
               ))}
             </div>
 
@@ -693,28 +733,103 @@ function ProfilInner() {
                       {t.profil.evenements.videBouton}
                     </a>
                   </div>
-                ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                    {evenements.map(ev => {
-                      const s = statutLabel(ev.statut)
-                      return (
-                        <a key={ev.id} href={'/evenement/' + ev.id} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 14, display: 'flex', gap: 12, alignItems: 'flex-start', textDecoration: 'none', color: 'inherit' }}>
-                          <img src={getEventImage(ev.image_url, ev.categorie)} alt={ev.titre} style={{ width: 60, height: 60, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }} onError={(e) => { if (ev.image_url) { (e.target as HTMLImageElement).style.display = 'none'; return; } const img = e.target as HTMLImageElement; const fb = getEventImage(null, ev.categorie); if (img.src !== fb) img.src = fb; else img.style.display = 'none' }} />
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            <p style={{ fontWeight: 'bold', fontSize: 14, color: '#1A1410', marginBottom: 3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{ev.titre}</p>
-                            <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 2 }}>📍 {ev.lieu}</p>
-                            <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 8 }}>📅 {ev.date}</p>
-                            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                              <span style={{ background: 'rgba(200,67,26,0.15)', color: '#C8431A', padding: '2px 8px', borderRadius: 999, fontSize: 11 }}>{ev.categorie}</span>
-                              <span style={{ background: s.bg, color: s.color, padding: '2px 8px', borderRadius: 999, fontSize: 11 }}>{s.label}</span>
-                              {ev.soumis_en_tant_que === 'contributeur' && <span style={{ background: 'rgba(212,168,32,0.15)', color: '#D4A820', padding: '2px 8px', borderRadius: 999, fontSize: 11 }}>{t.profil.evenements.repere}</span>}
-                            </div>
-                          </div>
-                        </a>
-                      )
-                    })}
-                  </div>
-                )}
+                ) : (() => {
+                  const te = t.profil.liste
+                  const aujourdhui = new Date().toISOString().slice(0, 10)
+                  const dateEv = (ev: EvMien) => String(ev.date_debut || ev.date || '').slice(0, 10)
+                  const q = rechercheEv.trim().toLowerCase()
+                  let liste = (evenements as EvMien[]).filter((ev: EvMien) =>
+                    (statutEv === 'tous' || ev.statut === statutEv) &&
+                    (!q || `${ev.titre || ''} ${ev.lieu || ''} ${ev.ville || ''}`.toLowerCase().includes(q)))
+                  if (triEv === 'anciens') liste = [...liste].sort((a: EvMien, b: EvMien) => String(a.created_at).localeCompare(String(b.created_at)))
+                  if (triEv === 'aVenir') liste = liste.filter((ev: EvMien) => dateEv(ev) >= aujourdhui).sort((a: EvMien, b: EvMien) => dateEv(a).localeCompare(dateEv(b)))
+                  if (triEv === 'passes') liste = liste.filter((ev: EvMien) => dateEv(ev) < aujourdhui).sort((a: EvMien, b: EvMien) => dateEv(b).localeCompare(dateEv(a)))
+                  const total = liste.length
+                  const nbPages = Math.max(1, Math.ceil(total / parPage))
+                  const page = Math.min(pageEv, nbPages - 1)
+                  const tranche = liste.slice(page * parPage, page * parPage + parPage)
+                  const loc = langue === 'ht' ? 'fr-FR' : ({ fr: 'fr-FR', en: 'en-GB', es: 'es-ES', pt: 'pt-BR' } as Record<string, string>)[langue] || 'fr-FR'
+                  const dateCourte = (d: string) => {
+                    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d)
+                    if (!m) return d
+                    return new Intl.DateTimeFormat(loc, { weekday: 'short', day: 'numeric', month: 'short', year: m[1] === aujourdhui.slice(0, 4) ? undefined : 'numeric' })
+                      .format(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])))
+                  }
+                  const selStyle: React.CSSProperties = { background: 'white', border: '1px solid #E0D5C4', borderRadius: 999, padding: '7px 10px', fontSize: 12, color: '#5C4A3E', cursor: 'pointer', maxWidth: '100%' }
+                  const pbStyle = (actif: boolean): React.CSSProperties => ({ background: 'white', border: '1px solid #E0D5C4', borderRadius: 999, padding: '7px 13px', fontSize: 12, color: actif ? '#5C4A3E' : '#C9B79F', cursor: actif ? 'pointer' : 'default' })
+                  return (
+                    <>
+                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 6 }}>
+                        <select value={triEv} onChange={e => { setTriEv(e.target.value as typeof triEv); setPageEv(0) }} aria-label={te.tri} style={{ ...selStyle, background: '#1A1410', color: '#F7F2E8', borderColor: '#1A1410' }}>
+                          <option value="recents">{te.recents}</option>
+                          <option value="anciens">{te.anciens}</option>
+                          <option value="aVenir">{te.aVenir}</option>
+                          <option value="passes">{te.passes}</option>
+                        </select>
+                        <select value={statutEv} onChange={e => { setStatutEv(e.target.value as typeof statutEv); setPageEv(0) }} aria-label={te.statut} style={selStyle}>
+                          <option value="tous">{te.tousStatuts}</option>
+                          <option value="approuve">{t.profil.evenements.statutApprouve}</option>
+                          <option value="en_attente">{t.profil.evenements.statutEnAttente}</option>
+                          <option value="rejete">{t.profil.evenements.statutRejete}</option>
+                          <option value="hors_ligne">{t.profil.evenements.statutHorsLigne}</option>
+                        </select>
+                        <label style={{ flex: '1 1 160px', display: 'flex', alignItems: 'center', gap: 6, background: 'white', border: '1px solid #E0D5C4', borderRadius: 999, padding: '6px 12px', color: '#8C5A40' }}>
+                          <Icone nom="recherche" taille={15} />
+                          <input value={rechercheEv} onChange={e => { setRechercheEv(e.target.value); setPageEv(0) }} placeholder={te.recherche}
+                            style={{ border: 'none', outline: 'none', background: 'transparent', fontSize: 12, color: '#1A1410', minWidth: 0, flex: 1 }} />
+                        </label>
+                        <select value={parPage} onChange={e => { setParPage(Number(e.target.value)); setPageEv(0) }} aria-label={te.parPage} style={selStyle}>
+                          {[20, 30, 50, 100].map(n => <option key={n} value={n}>{te.nParPage.replace('{n}', String(n))}</option>)}
+                        </select>
+                      </div>
+
+                      {tranche.length === 0 ? (
+                        <p style={{ color: '#8C5A40', fontSize: 13, padding: '24px 0', textAlign: 'center' }}>{te.aucun}</p>
+                      ) : (
+                        <div>
+                          {tranche.map((ev: EvMien) => {
+                            const s = statutLabel(ev.statut)
+                            return (
+                              <a key={ev.id} href={'/evenement/' + ev.id} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '10px 0', borderBottom: '1px solid #EFE7DA', textDecoration: 'none' }}>
+                                <img src={getEventImage(ev.image_url, ev.categorie)} alt="" loading="lazy"
+                                  style={{ width: isDesktop ? 56 : 52, height: isDesktop ? 56 : 52, objectFit: 'cover', borderRadius: 10, flexShrink: 0,
+                                    objectPosition: ev.image_url ? `${ev.image_focus_x ?? 50}% ${ev.image_focus_y ?? 50}%` : undefined }}
+                                  onError={(e) => { if (ev.image_url) { (e.target as HTMLImageElement).src = getEventImage(null, ev.categorie) } }} />
+                                <div style={{ flex: 1, minWidth: 0 }}>
+                                  <p style={{ fontWeight: 'bold', fontSize: 14, color: '#1A1410', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{ev.titre}</p>
+                                  <p style={{ color: '#8C5A40', fontSize: 12, margin: '2px 0 0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                    {ev.lieu}{dateEv(ev) ? ` · ${dateCourte(dateEv(ev))}` : ''}
+                                  </p>
+                                  {!isDesktop && (
+                                    <div style={{ display: 'flex', gap: 5, marginTop: 4 }}>
+                                      <span style={{ background: s.bg, color: s.color, padding: '1px 7px', borderRadius: 999, fontSize: 10 }}>{s.label}</span>
+                                      {ev.soumis_en_tant_que === 'contributeur' && <span style={{ background: '#FAF0D2', color: '#7A5A0A', padding: '1px 7px', borderRadius: 999, fontSize: 10 }}>{t.profil.evenements.repere.replace(/^[^\p{L}]+/u, '')}</span>}
+                                    </div>
+                                  )}
+                                </div>
+                                {isDesktop && (
+                                  <div style={{ display: 'flex', gap: 5, flexShrink: 0 }}>
+                                    {ev.categorie && <span style={{ background: '#FBE7DE', color: '#8C3A18', padding: '2px 8px', borderRadius: 999, fontSize: 11 }}>{ev.categorie}</span>}
+                                    <span style={{ background: s.bg, color: s.color, padding: '2px 8px', borderRadius: 999, fontSize: 11 }}>{s.label}</span>
+                                    {ev.soumis_en_tant_que === 'contributeur' && <span style={{ background: '#FAF0D2', color: '#7A5A0A', padding: '2px 8px', borderRadius: 999, fontSize: 11 }}>{t.profil.evenements.repere.replace(/^[^\p{L}]+/u, '')}</span>}
+                                  </div>
+                                )}
+                              </a>
+                            )
+                          })}
+                        </div>
+                      )}
+
+                      {total > parPage && (
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, fontSize: 12, color: '#8C5A40' }}>
+                          <button type="button" disabled={page === 0} onClick={() => setPageEv(page - 1)} style={pbStyle(page > 0)}>← {isDesktop ? te.precedents : ''}</button>
+                          <span><b style={{ color: '#1A1410' }}>{page * parPage + 1}–{Math.min(total, page * parPage + parPage)}</b> {te.sur} {total.toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')}</span>
+                          <button type="button" disabled={page >= nbPages - 1} onClick={() => setPageEv(page + 1)} style={pbStyle(page < nbPages - 1)}>{isDesktop ? te.suivants : ''} →</button>
+                        </div>
+                      )}
+                    </>
+                  )
+                })()}
               </>
             )}
 
@@ -775,11 +890,11 @@ function ProfilInner() {
                       {hasWikiBadge && (() => {
                         const b = { id: 'contributeur_wikimedia', emoji: '🌐', label: t.profil.badges.speciaux.wikiContrib.label, desc: t.profil.badges.speciaux.wikiContrib.desc }
                         return (
-                          <div key="contributeur_wikimedia" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, padding: '12px 16px', borderRadius: 12, minWidth: 80, background: 'rgba(45,158,107,0.12)', border: '1px solid rgba(45,158,107,0.4)' }}>
+                          <div key="contributeur_wikimedia" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, padding: '12px 16px', borderRadius: 12, minWidth: 80, background: 'rgba(140,90,64,0.12)', border: '1px solid rgba(140,90,64,0.4)' }}>
                             <span style={{ fontSize: 28 }}>{b.emoji}</span>
-                            <p style={{ color: '#2D9E6B', fontSize: 11, fontWeight: 'bold', textAlign: 'center' }}>{b.label}</p>
+                            <p style={{ color: '#5C4A3E', fontSize: 11, fontWeight: 'bold', textAlign: 'center' }}>{b.label}</p>
                             <p style={{ color: '#8C5A40', fontSize: 10, textAlign: 'center' }}>{b.desc}</p>
-                            <button onClick={() => setBadgeSelectionne(b)} style={{ background: 'rgba(45,158,107,0.12)', border: 'none', borderRadius: 6, padding: '3px 8px', color: '#2D9E6B', fontSize: 10, cursor: 'pointer', fontWeight: 'bold', marginTop: 2 }}>🎨</button>
+                            <button onClick={() => setBadgeSelectionne(b)} style={{ background: 'rgba(140,90,64,0.12)', border: 'none', borderRadius: 6, padding: '3px 8px', color: '#5C4A3E', fontSize: 10, cursor: 'pointer', fontWeight: 'bold', marginTop: 2 }}>🎨</button>
                           </div>
                         )
                       })()}
@@ -942,7 +1057,7 @@ function ProfilInner() {
                       style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 10, padding: '12px', fontSize: 14, fontWeight: 'bold', cursor: 'pointer' }}>
                       {savingParams ? t.anniversaire.enregistrement : t.profil.parametres.enregistrerPreferences}
                     </button>
-                    {paramsSaved && <p style={{ color: '#2D9E6B', fontSize: 12, fontWeight: 'bold', textAlign: 'center' }}>{t.profil.parametres.preferencesEnregistrees}</p>}
+                    {paramsSaved && <p style={{ color: '#5C4A3E', fontSize: 12, fontWeight: 'bold', textAlign: 'center' }}>{t.profil.parametres.preferencesEnregistrees}</p>}
                   </div>
                 </div>
 

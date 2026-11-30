@@ -5,6 +5,7 @@ type NomIcone = 'jaime' | 'signaler' | 'corriger' | 'reclamer' | 'partager' | 'g
   | 'modifier' | 'inviter' | 'equipe' | 'stats' | 'email' | 'lien' | 'carte'
   | 'lieu' | 'date' | 'heure' | 'organisateur' | 'enLigne' | 'coOrganise'
   | 'nouveauMembre' | 'badge' | 'palier' | 'gateau' | 'cible' | 'trophee'
+  | 'admin' | 'deconnexion' | 'favori' | 'retour'
   | 'tout' | 'festival' | 'musique' | 'art' | 'sport' | 'gastronomie' | 'culture' | 'conference' | 'autre' | 'recherche' | 'filtres'
 
 const TRAITS: Record<NomIcone, string[]> = {
@@ -32,6 +33,10 @@ const TRAITS: Record<NomIcone, string[]> = {
   gateau: ['M3 20h18v-8a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3z', 'M3 14.803c.312.135.654.204 1 .197a2.4 2.4 0 0 0 2-1a2.4 2.4 0 0 1 2-1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2-1a2.4 2.4 0 0 1 2-1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1c.35.007.692-.062 1-.197', 'M12 4l1.465 1.638a2 2 0 1 1-3.015.099z'],
   cible: ['M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0', 'M7 12a5 5 0 1 0 5-5', 'M3 12a9 9 0 1 0 9-9', 'M12 3v4', 'M12 12l6-6'],
   trophee: ['M8 21h8', 'M12 17v4', 'M7 4h10', 'M17 4v8a5 5 0 0 1-10 0V4', 'M5 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0', 'M19 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0'],
+  admin: ['M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1-8.5 15a12 12 0 0 1-8.5-15a12 12 0 0 0 8.5-3'],
+  deconnexion: ['M14 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2', 'M9 12h12l-3-3', 'M18 15l3-3'],
+  favori: ['M18 7v14l-6-4l-6 4V7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4z'],
+  retour: ['M5 12h14', 'M5 12l6 6', 'M5 12l6-6'],
   tout: ['M4 4h6v6H4z', 'M14 4h6v6h-6z', 'M4 14h6v6H4z', 'M14 14h6v6h-6z'],
   festival: ['M4 5h2', 'M5 4v2', 'M11.5 4l-.5 2', 'M18 5h2', 'M19 4v2', 'M15 9l-1 1', 'M18 13l2-.5', 'M18 19h2', 'M19 18v2', 'M14 16.518l-6.518-6.518l-4.39 9.58a1 1 0 0 0 1.329 1.329z'],
   musique: ['M3 17a3 3 0 1 0 6 0a3 3 0 0 0-6 0', 'M13 17a3 3 0 1 0 6 0a3 3 0 0 0-6 0', 'M9 17V4h10v13', 'M9 8h10'],
