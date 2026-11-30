@@ -296,6 +296,39 @@ export default function AnsanmPage() {
     desc: t.profil.badges.organisateur[b.id as keyof typeof t.profil.badges.organisateur]?.desc,
   }))
 
+  // Progression + classement : colonne latérale sur ordinateur, à leur place sur mobile (30 nov. 2026)
+  const progressionEtClassement = (
+    <>
+                <div id="ansanm-progression">
+                  {loadingProgression ? (
+                    <div style={carte}>
+                      <p style={{ color: '#8C5A40', fontSize: 13, textAlign: 'center', margin: 0 }}>{t.ansanm.chargementProgression}</p>
+                    </div>
+                  ) : (
+                    <BadgeProgression
+                      nbContrib={nbContrib}
+                      nbApprouves={nbApprouves}
+                      badgesContributeur={badgesContributeurTraduits}
+                      badgesOrganisateur={badgesOrganisateurTraduits}
+                      titreContributeur={(b) => `${t.ansanm.niveauActuel} — ${b ? `${b.emoji} ${b.label}` : PAS_ENCORE_BADGE[langue]}`}
+                      titreOrganisateur={(b) => `${t.ansanm.organisateurTitre} — ${b ? `${b.emoji} ${b.label}` : PAS_ENCORE_BADGE[langue]}`}
+                      labelProchainBadge={t.ansanm.prochainBadge}
+                      compact
+                      langue={langue}
+                    />
+                  )}
+                </div>
+
+                {top3Classement.length > 0 && (
+                  <div id="ansanm-classement" style={{ marginTop: 16 }}>
+                    <p style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', marginBottom: 14 }}>{t.ansanm.top3Classement}</p>
+                    <PodiumTop3 top3={top3Classement} isDesktop={false} langue={langue} />
+                    <a href='/classement' style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', textDecoration: 'none', marginTop: 8, display: 'inline-block' }}>{t.ansanm.voirClassementComplet}</a>
+                  </div>
+                )}
+    </>
+  )
+
   return (
     <main style={{ minHeight: '100dvh', background: '#F7F2E8', paddingBottom: 96 }}>
       <MenuLateralAnsanm />
@@ -331,7 +364,9 @@ export default function AnsanmPage() {
           <p>{t.ansanm.sousTitre}</p>
         </div>
       </header>
-      <div style={{ margin: '0 auto', maxWidth: 1180, padding: isDesktop ? '0 32px 64px' : '0 12px 64px' }}>
+      {/* Mêmes marges que la liste des événements : 12 px · 32 px (≥ 768) · 48 px (≥ 1280) */}
+      <style>{`.ans-page{padding:0 12px 64px}@media (min-width:768px){.ans-page{padding:0 32px 64px}}@media (min-width:1280px){.ans-page{padding:0 48px 64px}}`}</style>
+      <div className="ans-page">
 
         {/* Stats globales — carte qui chevauche le bas de l'en-tête */}
         <div id="ansanm-stats" style={{ ...carte, textAlign: 'center', position: 'relative', zIndex: 2, marginTop: isDesktop ? -46 : -34, maxWidth: 520, marginLeft: 'auto', marginRight: 'auto', boxShadow: '0 8px 24px rgba(26,20,16,0.12)' }}>
@@ -359,13 +394,13 @@ export default function AnsanmPage() {
 
         <div style={{
           display: isDesktop ? 'grid' : 'block',
-          gridTemplateColumns: isDesktop ? '340px minmax(0, 1fr)' : undefined,
+          gridTemplateColumns: isDesktop ? '360px minmax(0, 1fr)' : undefined,
           gap: isDesktop ? 32 : 0,
           alignItems: 'start',
         }}>
 
           {/* ── COLONNE GAUCHE — Contexte + Aujourd'hui + Ville ── */}
-          <div style={{ position: isDesktop ? 'sticky' : 'static', top: isDesktop ? 24 : 'auto' }}>
+          <div style={{ minWidth: 0 }}>
 
             {/* Contexte dynamique */}
             {contexteActif && (
@@ -491,6 +526,10 @@ export default function AnsanmPage() {
               </div>
             )}
 
+            {isDesktop && userId && !loadingSession && (
+              <div style={{ marginTop: 16 }}>{progressionEtClassement}</div>
+            )}
+
           </div>
 
           {/* ── COLONNE DROITE — Toggle + Progression + Fil ── */}
@@ -540,33 +579,7 @@ export default function AnsanmPage() {
                   </div>
                 </div>
 
-                <div id="ansanm-progression">
-                  {loadingProgression ? (
-                    <div style={carte}>
-                      <p style={{ color: '#8C5A40', fontSize: 13, textAlign: 'center', margin: 0 }}>{t.ansanm.chargementProgression}</p>
-                    </div>
-                  ) : (
-                    <BadgeProgression
-                      nbContrib={nbContrib}
-                      nbApprouves={nbApprouves}
-                      badgesContributeur={badgesContributeurTraduits}
-                      badgesOrganisateur={badgesOrganisateurTraduits}
-                      titreContributeur={(b) => `${t.ansanm.niveauActuel} — ${b ? `${b.emoji} ${b.label}` : PAS_ENCORE_BADGE[langue]}`}
-                      titreOrganisateur={(b) => `${t.ansanm.organisateurTitre} — ${b ? `${b.emoji} ${b.label}` : PAS_ENCORE_BADGE[langue]}`}
-                      labelProchainBadge={t.ansanm.prochainBadge}
-                      compact
-                      langue={langue}
-                    />
-                  )}
-                </div>
-
-                {top3Classement.length > 0 && (
-                  <div id="ansanm-classement" style={{ marginTop: 16 }}>
-                    <p style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', marginBottom: 14 }}>{t.ansanm.top3Classement}</p>
-                    <PodiumTop3 top3={top3Classement} isDesktop={isDesktop} langue={langue} />
-                    <a href='/classement' style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', textDecoration: 'none', marginTop: 8, display: 'inline-block' }}>{t.ansanm.voirClassementComplet}</a>
-                  </div>
-                )}
+                {!isDesktop && progressionEtClassement}
 
                 {/* Bloc 3 — Enquêteurs actifs */}
                 {enqueteursActifs.length > 0 && (
