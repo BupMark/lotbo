@@ -1,6 +1,7 @@
 'use client'
 
 import { cssUrl } from '../lib/cssUrl'
+import { urlEvenement } from '../lib/lienEvenement'
 import { useEffect, useRef, useState } from 'react'
 
 const FONDS = [
@@ -720,7 +721,7 @@ export default function CarteVisuelle({ evenement, expression: expressionInitial
     }, 'image/png')
   }
 
-  const urlEvent = `https://app.lotbo.app/e/${evenement.id}?utm_source=share&utm_medium=carte&utm_campaign=je_serai_la`
+  const urlEvent = `${urlEvenement(evenement.id, evenement.titre)}?utm_source=share&utm_medium=carte&utm_campaign=je_serai_la`
   const textePartage = encodeURIComponent(`${texteExpression} · ${evenement.titre} — Découvre l'événement sur LOTBO : ${urlEvent}`)
   const { W: cW, H: cH } = getDimensions()
   const aspectRatio = `${cW}/${cH}`

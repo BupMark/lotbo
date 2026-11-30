@@ -1,6 +1,9 @@
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
+  // Titre, description et image de partage toujours dans le <head> (pas en flux) :
+  // les aperçus de liens (Facebook, WhatsApp, LinkedIn, iMessage…) ne lisent que le <head>.
+  htmlLimitedBots: /.*/,
   async headers() {
     const rules = [
       {

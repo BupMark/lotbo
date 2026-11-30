@@ -1,9 +1,11 @@
+import { urlEvenement } from '../lib/lienEvenement'
+
 export default async function sitemap() {
-    let evenements: { id: string }[] = []
+    let evenements: { id: string; titre: string | null }[] = []
   
     try {
       const url = process.env.NEXT_PUBLIC_SUPABASE_URL + 
-        '/rest/v1/evenements?statut=eq.approuve&select=id&limit=500'
+        '/rest/v1/evenements?statut=eq.approuve&select=id,titre&limit=500'
       
       const res = await fetch(url, {
         headers: {
@@ -28,7 +30,7 @@ export default async function sitemap() {
     ]
   
     const pagesEvenements = Array.isArray(evenements) ? evenements.map(ev => ({
-      url: `https://app.lotbo.app/evenement/${ev.id}`,
+      url: urlEvenement(ev.id, ev.titre),
       lastModified: new Date(),
       changeFrequency: 'weekly' as const,
       priority: 0.7,

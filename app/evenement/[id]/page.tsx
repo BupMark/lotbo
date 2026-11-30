@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { createClient } from '@supabase/supabase-js'
 import EvenementClient from './EvenementClient'
+import { idDepuisSegment, urlEvenement } from '../../../lib/lienEvenement'
 
 // ── OG image : priorité absolue à la photo du contributeur/organisateur.
 // Si absente, on ne force AUCUNE image ici — Next.js bascule automatiquement
@@ -9,60 +10,98 @@ import EvenementClient from './EvenementClient'
 // titre/lieu/date en overlay), plutôt qu'une photo Unsplash générique sans
 // rapport avec l'événement réel.
 
+// ── Petits outils de texte pour le partage ───────────────────────────────────
+function propre(texte: string | null | undefined): string {
+  return (texte ?? '').replace(/\s+/g, ' ').trim()
+}
+
+function couper(texte: string, max: number): string {
+  if (texte.length <= max) return texte
+  const coupe = texte.slice(0, max - 1)
+  const espace = coupe.lastIndexOf(' ')
+  return (espace > max * 0.6 ? coupe.slice(0, espace) : coupe).replace(/[\s,.;:!?-]+$/, '') + '…'
+}
+
+function dateLisible(date: string | null | undefined): string {
+  if (!date || !/^\d{4}-\d{2}-\d{2}/.test(date)) return ''
+  const d = new Date(`${date.slice(0, 10)}T12:00:00Z`)
+  if (Number.isNaN(d.getTime())) return ''
+  return new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(d)
+}
+
 // ── generateMetadata ──────────────────────────────────────────────────────────
 export async function generateMetadata(
   { params }: { params: Promise<{ id: string }> }
 ): Promise<Metadata> {
-  const { id } = await params
+  const { id: segment } = await params
+  const id = idDepuisSegment(segment)
 
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
   )
 
-  const { data: ev } = await supabase
+  const { data, error } = await supabase
     .from('evenements')
     .select('titre, lieu, date, description, image_url, categorie, ville, pays')
     .eq('id', id)
     .eq('statut', 'approuve')
-    .single()
+    .maybeSingle()
 
-  const titre      = ev?.titre       || 'Événement sur Lotbo'
-  const lieu       = ev?.lieu        || ev?.ville || ''
-  const date       = ev?.date        || ''
-  const categorie  = ev?.categorie   || ''
-  const description = ev?.description
-    ? ev.description.slice(0, 160)
-    : `${lieu ? lieu : ''}${date ? ' · ' + date : ''} · Découvre cet événement sur Lotbo`
+  const ev = data as {
+    titre: string | null; lieu: string | null; date: string | null; description: string | null
+    image_url: string | null; categorie: string | null; ville: string | null; pays: string | null
+  } | null
 
-  const url = `https://app.lotbo.app/evenement/${id}`
+  if (!ev) {
+    // Erreur réseau passagère : titre neutre, sans désindexer la page
+    if (error) return { title: { absolute: 'Événement · Lotbo' } }
+    return { title: { absolute: 'Événement introuvable · Lotbo' }, robots: { index: false } }
+  }
 
-  // ── Titre enrichi pour le partage ─────────────────────────────────────────
-  const titreOG      = titre
-  const descriptionOG = description
-    ? description.slice(0, 160)
-    : `${lieu ? lieu : ''}${date ? ' · ' + date : ''} · Découvre cet événement sur Lotbo`
+  const titre     = propre(ev.titre) || 'Événement'
+  const ville     = propre(ev.ville)
+  const lieu      = propre(ev.lieu)
+  const categorie = propre(ev.categorie)
+  const quand     = dateLisible(ev.date)
+
+  // Titre SEO : « Titre · Ville · sam. 12 déc. 2026 | Lotbo »
+  const titreSeo = [titre, ville && !titre.toLowerCase().includes(ville.toLowerCase()) ? ville : '', quand]
+    .filter(Boolean).join(' · ')
+
+  // Résumé factuel si la description manque ou est trop courte
+  const resume = [
+    categorie ? categorie.charAt(0).toUpperCase() + categorie.slice(1) : 'Événement',
+    lieu || ville ? `à ${lieu || ville}${lieu && ville && !lieu.includes(ville) ? `, ${ville}` : ''}` : '',
+    quand ? `le ${quand}` : '',
+  ].filter(Boolean).join(' ') + '. Lieu, horaires et infos sur Lotbo.'
+
+  const texte = propre(ev.description)
+  const description = couper(texte.length >= 40 ? texte : resume, 160)
+
+  const url = urlEvenement(id, ev.titre)
+  const image = ev.image_url && /^https?:\/\//.test(ev.image_url) ? ev.image_url : null
 
   return {
-    title: `${titre} · Lotbo`,
+    title: { absolute: `${titreSeo} | Lotbo` },
     description,
+    alternates: { canonical: url },
     openGraph: {
-      title:       titreOG,
-      description: descriptionOG,
+      title:       titreSeo,
+      description,
       url,
       siteName:    'Lotbo',
       type:        'article',
-      // Pas de "images" ici si aucune photo réelle n'existe — opengraph-image.tsx
-      // prend le relais automatiquement dans ce cas (voir commentaire en tête de fichier)
-      ...(ev?.image_url ? {
-        images: [{ url: ev.image_url, width: 1200, height: 630, alt: titre }],
-      } : {}),
+      locale:      'fr_FR',
+      // Sans photo réelle, opengraph-image.tsx (carte brandée) prend le relais automatiquement
+      ...(image ? { images: [{ url: image, alt: titre }] } : {}),
     },
     twitter: {
       card:        'summary_large_image',
-      title:       titreOG,
-      description: descriptionOG,
-      ...(ev?.image_url ? { images: [ev.image_url] } : {}),
+      site:        '@Lotboapp',
+      title:       titreSeo,
+      description,
+      ...(image ? { images: [image] } : {}),
     },
   }
 }
@@ -70,7 +109,8 @@ export async function generateMetadata(
 // ── Page ──────────────────────────────────────────────────────────────────────
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   // Doublon fusionné (Admin › Doublons) : l'ancienne adresse mène à l'événement gardé
-  const { id } = await params
+  const { id: segment } = await params
+  const id = idDepuisSegment(segment)
   if (/^[0-9a-f-]{36}$/i.test(id) && process.env.SUPABASE_SERVICE_ROLE_KEY) {
     const serveur = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,

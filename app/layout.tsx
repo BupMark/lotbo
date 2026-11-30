@@ -28,6 +28,7 @@ const playfairDisplay = Playfair_Display({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://app.lotbo.app"),
   title: "Lotbo — Tous les événements, un seul endroit",
   description: "Découvre les événements autour de toi. Concerts, marchés, expos, conférences.",
   manifest: "/manifest.json",

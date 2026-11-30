@@ -13,6 +13,7 @@ import ModalCoOrganisateurs from '../../../components/ModalCoOrganisateurs'
 import ModalStatistiques from '../../../components/ModalStatistiques'
 import { Icone, LogoReseau } from '../../../components/IconesEvenement'
 import { celebrerPremiereFois, toastAmbiantLoyita } from '../../../lib/celebrerAction'
+import { idDepuisSegment, urlEvenement as lienEvenement } from '../../../lib/lienEvenement'
 
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -514,7 +515,8 @@ function CommentairesList({
 
 // ── Page principale ───────────────────────────────────────────────────────────
 function EvenementPageInner() {
-  const { id }   = useParams()
+  const { id: segmentUrl } = useParams()
+  const id = idDepuisSegment(segmentUrl)
   const router   = useRouter()
   const searchParams = useSearchParams()
   const { langue } = useLangue()
@@ -905,7 +907,7 @@ function EvenementPageInner() {
     </main>
   )
 
-  const urlEvenement  = `https://app.lotbo.app/e/${ev.id}?utm_source=share&utm_medium=whatsapp&utm_campaign=event`
+  const urlEvenement  = `${lienEvenement(ev.id, ev.titre)}?utm_source=share&utm_medium=whatsapp&utm_campaign=event`
   const texteWhatsapp = 'Découvre cet événement sur Lotbo : ' + ev.titre + ' — ' + urlEvenement
   const urlWhatsapp   = 'https://wa.me/?text=' + encodeURIComponent(texteWhatsapp)
   const urlFacebook   = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(urlEvenement)
@@ -1011,7 +1013,7 @@ function EvenementPageInner() {
   const peutModifier = !!ev && (userProfile?.id === ev.user_id || roleOrg === 'owner' || roleOrg === 'admin' || roleOrg === 'editeur')
   const peutGerer = peutModifier || estCoOrganisateur
   const textePartage = t.evenement.decouvreEvenementSur + ' ' + ev.titre
-  const urlPartage = `https://app.lotbo.app/e/${ev.id}`
+  const urlPartage = lienEvenement(ev.id, ev.titre)
 
   const inviterCoOrganisateur = async () => {
                     const email = window.prompt('Email de la personne à inviter (laisse vide pour générer un lien à partager) :')

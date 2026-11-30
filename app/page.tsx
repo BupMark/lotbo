@@ -8,6 +8,7 @@ import mapboxgl from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import './popup.css'
 import { supabase } from '../lib/supabase'
+import { urlEvenement } from '../lib/lienEvenement'
 import { langues, type Langue, getTraductions } from '../lib/i18n'
 import { getEventImage, FALLBACK_IMAGES } from '../lib/fallbackImages'
 import NotifCloche from '../components/NotifCloche'
@@ -1853,7 +1854,7 @@ export default function Home() {
                   <div className="card-actions">
                     <button type="button" onClick={async (e) => {
                       e.preventDefault(); e.stopPropagation()
-                      const url = `https://app.lotbo.app/e/${ev.id}`
+                      const url = urlEvenement(ev.id, ev.titre)
                       if (typeof navigator.share === 'function') {
                         try { await navigator.share({ title: ev.titre, url }) } catch { /* annulé */ }
                       } else {
