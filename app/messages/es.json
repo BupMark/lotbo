@@ -23,6 +23,15 @@
       "ansanmAria": "Ansanm — Comunidad",
       "ansanm": "Ansanm",
       "profil": "Perfil"
+    },
+    "rechercheGlobale": {
+      "placeholder": "Ciudad, evento, artista…",
+      "annuler": "Cancelar",
+      "recentes": "Búsquedas recientes",
+      "effacerRecentes": "Borrar",
+      "villesPopulaires": "Ciudades populares",
+      "categories": "Categorías",
+      "voirEvenements": "Ver los eventos"
     }
   },
   "carte": {

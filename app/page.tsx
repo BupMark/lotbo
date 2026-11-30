@@ -250,6 +250,23 @@ export default function Home() {
       setRecherche(villeParam)
       setMode('liste')
     }
+    // Loupe de la barre du bas (RechercheGlobale) : ?q= ou ?categorie=
+    const qParam = params.get('q')
+    const catParam = params.get('categorie')
+    if (qParam) { setRecherche(qParam); setMode('liste') }
+    if (catParam && CATEGORIES.includes(catParam)) { setCategorie(catParam); setMode('liste') }
+  }, [])
+
+  // Loupe de la barre du bas, déjà sur l'accueil : appliquer sans recharger
+  useEffect(() => {
+    const surRecherche = (e: Event) => {
+      const { q, categorie: cat } = (e as CustomEvent<{ q?: string; categorie?: string }>).detail ?? {}
+      setRecherche(q ?? '')
+      setCategorie(cat && CATEGORIES.includes(cat) ? cat : 'Toutes')
+      setMode('liste')
+    }
+    window.addEventListener('lotbo:recherche', surRecherche)
+    return () => window.removeEventListener('lotbo:recherche', surRecherche)
   }, [])
 
   const nbFiltres = [

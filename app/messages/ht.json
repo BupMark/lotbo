@@ -23,6 +23,15 @@
       "ansanmAria": "Ansanm — Kominote",
       "ansanm": "Ansanm",
       "profil": "Pwofil"
+    },
+    "rechercheGlobale": {
+      "placeholder": "Vil, evènman, atis…",
+      "annuler": "Anile",
+      "recentes": "Dènye rechèch yo",
+      "effacerRecentes": "Efase",
+      "villesPopulaires": "Vil ki popilè yo",
+      "categories": "Kategori",
+      "voirEvenements": "Wè evènman yo"
     }
   },
   "carte": {

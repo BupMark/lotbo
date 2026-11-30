@@ -1,10 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { supabase } from '../lib/supabase'
 import { useLangue } from '../lib/useLangue'
 import { getTraductions } from '../lib/i18n'
+import RechercheGlobale from './RechercheGlobale'
 
 const EXCLUSIONS = ['/admin', '/login']
 
@@ -15,6 +16,8 @@ export default function TabBarGlobal() {
   const [userId, setUserId]   = useState<string | null>(null)
   const [nonLues, setNonLues] = useState(0)
   const [badgeAnsanm, setBadgeAnsanm] = useState(false)
+  const [rechercheOuverte, setRechercheOuverte] = useState(false)
+  const fermerRecherche = useCallback(() => setRechercheOuverte(false), [])
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -71,6 +74,7 @@ export default function TabBarGlobal() {
   const c = (active: boolean) => active ? '#C8431A' : 'rgba(255,255,255,0.5)'
 
   return (
+    <>
     <nav className="lotbo-tabbar-global" role="navigation" aria-label={t.nav.tabbar.navigationPrincipale}>
 
       {/* Carte */}
@@ -84,13 +88,14 @@ export default function TabBarGlobal() {
       </a>
 
       {/* Recherche */}
-      <a href="/?s=1" className="lotbo-tabbar-item" aria-label={t.nav.tabbar.recherche}>
+      <button type="button" onClick={() => setRechercheOuverte(true)} className="lotbo-tabbar-item" aria-label={t.nav.tabbar.recherche} aria-haspopup="dialog"
+        style={{ background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit', color: 'inherit' }}>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-          <circle cx="11" cy="11" r="7" stroke={c(false)} strokeWidth="1.8"/>
-          <path d="M16.5 16.5L21 21" stroke={c(false)} strokeWidth="1.8" strokeLinecap="round"/>
+          <circle cx="11" cy="11" r="7" stroke={c(rechercheOuverte)} strokeWidth="1.8"/>
+          <path d="M16.5 16.5L21 21" stroke={c(rechercheOuverte)} strokeWidth="1.8" strokeLinecap="round"/>
         </svg>
-        <span style={{ color: c(false) }}>{t.nav.tabbar.recherche}</span>
-      </a>
+        <span style={{ color: c(rechercheOuverte) }}>{t.nav.tabbar.recherche}</span>
+      </button>
 
       {/* Ajouter — FAB central */}
       <a href="/ajouter" className="lotbo-tabbar-item" aria-label={t.nav.tabbar.ajouterAria}>
@@ -146,5 +151,7 @@ export default function TabBarGlobal() {
       </a>
 
     </nav>
+    <RechercheGlobale ouvert={rechercheOuverte} onFermer={fermerRecherche} libelles={t.nav.rechercheGlobale} />
+    </>
   )
 }
