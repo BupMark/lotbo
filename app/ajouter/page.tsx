@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import { supabase } from '../../lib/supabase'
 import { normaliserVille, normaliserPays, codeVersNomPays, nomVersCodePays } from '../../lib/normalisation'
 import ChoixPointFocal from '../../components/ChoixPointFocal'
+import { Icone } from '../../components/IconesEvenement'
 import { FUSEAUX_PAR_REGION, REGIONS } from '../../lib/fuseauxEtCategories'
 import { track } from '../../lib/amplitude'
 import { type Langue, getTraductions } from '../../lib/i18n'
@@ -246,7 +247,7 @@ const PAYS_VERS_FUSEAU: Record<string, string> = {
 }
 
 const VISIBILITES = [
-  { value: 'public',  label: '🌍 Public',  description: 'Visible sur la carte pour tout le monde',                        color: '#2D9E6B', bg: 'rgba(45,158,107,0.12)',  border: 'rgba(45,158,107,0.4)'  },
+  { value: 'public',  label: '🌍 Public',  description: 'Visible sur la carte pour tout le monde',                        color: '#8C5A40', bg: 'rgba(140,90,64,0.12)',  border: 'rgba(140,90,64,0.4)'  },
   { value: 'discret', label: '🔒 Discret', description: 'Pin visible sur la carte — adresse révélée avec un code',       color: '#D4A820', bg: 'rgba(212,168,32,0.12)', border: 'rgba(212,168,32,0.4)' },
   { value: 'prive',   label: '🫧 Privé',   description: 'Invisible sur la carte — accessible uniquement via lien secret', color: '#C8431A', bg: 'rgba(200,67,26,0.12)',  border: 'rgba(200,67,26,0.4)'  },
 ]
@@ -326,7 +327,7 @@ interface ScanEvent {
 }
 
 // ── Confetti ──────────────────────────────────────────────────────────────────
-const CONFETTI_COLORS = ['#C8431A', '#D4A820', '#2D9E6B', '#F7F2E8', '#E8620A']
+const CONFETTI_COLORS = ['#C8431A', '#D4A820', '#8C5A40', '#F7F2E8', '#E8620A']
 
 function Confetti() {
   const pieces = Array.from({ length: 40 }, (_, i) => i)
@@ -509,7 +510,7 @@ function BlocIncitatiImage({
       )}
 
       {selected && (
-        <p style={{ color: '#2D9E6B', fontSize: 12, fontWeight: 'bold', marginBottom: 10 }}>
+        <p style={{ color: '#8C5A40', fontSize: 12, fontWeight: 'bold', marginBottom: 10 }}>
           {t.selectionnee}
         </p>
       )}
@@ -553,6 +554,109 @@ function BlocIncitatiImage({
 }
 
 // ── Composant principal ───────────────────────────────────────────────────────
+// ── Scan & Publie simplifié ──────────────────────────────────────────────
+// Formats et taille acceptés par /api/scan-event (TYPES_MIME_ACCEPTES, TAILLE_MAX_BASE64 ≈ 12 Mo de fichier).
+const TYPES_SCAN = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif']
+const TAILLE_MAX_SCAN = 12 * 1024 * 1024
+const MIME_PAR_EXTENSION: Record<string, string> = {
+  jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic', heif: 'image/heif',
+}
+function typeMimeScan(file: File): string {
+  if (file.type) return file.type
+  const ext = file.name.split('.').pop()?.toLowerCase() ?? ''
+  return MIME_PAR_EXTENSION[ext] ?? ''
+}
+
+type IdSection = 'essentiel' | 'date' | 'lieu' | 'image' | 'visibilite'
+type StatutSection = 'rempli' | 'aConfirmer'
+
+const CSS_SCAN = `
+.scan-zone { transition: border-color .2s, background .2s, transform .2s; }
+.scan-zone.glisse { border-color: #C8431A !important; background: rgba(200,67,26,0.09) !important; transform: scale(1.01); }
+.scan-bureau { display: none; }
+.scan-mobile { display: flex; }
+@media (hover: hover) and (pointer: fine) {
+  .scan-bureau { display: block; }
+  .scan-mobile-seul { display: none !important; }
+}
+@keyframes scanLigne { 0% { top: 4%; } 50% { top: 92%; } 100% { top: 4%; } }
+@keyframes scanApparition { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes scanPoint { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+.scan-ligne { position: absolute; left: 6%; right: 6%; height: 3px; border-radius: 3px; background: #C8431A; box-shadow: 0 0 14px 3px rgba(200,67,26,.55); animation: scanLigne 2.4s ease-in-out infinite; }
+.scan-item { opacity: 0; animation: scanApparition .4s ease forwards; }
+.scan-point { animation: scanPoint 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .scan-ligne, .scan-point { animation: none; }
+  .scan-item { animation: none; opacity: 1; }
+  .scan-zone.glisse { transform: none; }
+}
+`
+
+function EtapesScan({ actuelle, libelles }: { actuelle: number; libelles: string[] }) {
+  return (
+    <ol style={{ display: 'flex', alignItems: 'center', gap: 6, listStyle: 'none', padding: 0, margin: '0 0 16px' }}>
+      {libelles.map((lib, i) => {
+        const n = i + 1
+        const fait = n < actuelle
+        const enCours = n === actuelle
+        return (
+          <li key={lib} style={{ display: 'flex', alignItems: 'center', gap: 6, flex: i < libelles.length - 1 ? 1 : 'none', minWidth: 0 }}>
+            <span style={{
+              width: 24, height: 24, borderRadius: '50%', flex: 'none', display: 'grid', placeItems: 'center',
+              fontSize: 12, fontWeight: 700,
+              background: fait || enCours ? '#C8431A' : 'white',
+              color: fait || enCours ? '#F7F2E8' : '#8C5A40',
+              border: fait || enCours ? 'none' : '1px solid #E8E0D0',
+            }}>
+              {fait ? <Icone nom="coche" taille={13} /> : n}
+            </span>
+            <span style={{ fontSize: 12, fontWeight: enCours ? 700 : 500, color: enCours ? '#1A1410' : '#8C5A40', whiteSpace: 'nowrap' }}>{lib}</span>
+            {i < libelles.length - 1 && <span aria-hidden="true" style={{ flex: 1, height: 2, minWidth: 8, borderRadius: 2, background: fait ? '#C8431A' : '#E8E0D0' }} />}
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+function SectionFormulaire({ id, icone, titre, statut, ouvert, onBasculer, libelleRempli, libelleAConfirmer, children }: {
+  id: IdSection
+  icone: 'cible' | 'date' | 'lieu' | 'carte' | 'oeil'
+  titre: string
+  statut: StatutSection | null
+  ouvert: boolean
+  onBasculer: () => void
+  libelleRempli: string
+  libelleAConfirmer: string
+  children: React.ReactNode
+}) {
+  return (
+    <section data-section={id} style={{ background: 'white', border: `1px solid ${statut === 'aConfirmer' ? 'rgba(212,168,32,0.55)' : '#E8E0D0'}`, borderRadius: 14 }}>
+      <button type="button" onClick={onBasculer} aria-expanded={ouvert}
+        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left' }}>
+        <span style={{ width: 32, height: 32, borderRadius: 9, flex: 'none', display: 'grid', placeItems: 'center', background: 'rgba(200,67,26,0.08)', color: '#C8431A' }}>
+          <Icone nom={icone} taille={17} />
+        </span>
+        <span style={{ flex: 1, minWidth: 0, fontWeight: 700, fontSize: 15, color: '#1A1410' }}>{titre}</span>
+        {statut === 'rempli' && (
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 700, color: '#8C5A40', background: '#F7F2E8', borderRadius: 999, padding: '4px 9px' }}>
+            <Icone nom="coche" taille={12} />{libelleRempli}
+          </span>
+        )}
+        {statut === 'aConfirmer' && (
+          <span style={{ fontSize: 11, fontWeight: 700, color: '#9A7A12', background: 'rgba(212,168,32,0.14)', borderRadius: 999, padding: '4px 9px' }}>{libelleAConfirmer}</span>
+        )}
+        <span style={{ color: '#8C5A40', display: 'inline-flex', transform: ouvert ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }}>
+          <Icone nom="chevron" taille={18} />
+        </span>
+      </button>
+      <div style={{ display: ouvert ? 'flex' : 'none', flexDirection: 'column', gap: 16, padding: '2px 16px 18px' }}>
+        {children}
+      </div>
+    </section>
+  )
+}
+
 function AjouterEvenement() {
   const searchParams = useSearchParams()
   const [loading, setLoading]               = useState(false)
@@ -579,6 +683,15 @@ function AjouterEvenement() {
   const [scanMultiIndex, setScanMultiIndex]           = useState(0)
   const [scanMultiTotal, setScanMultiTotal]           = useState(0)
   const [scanMultiSelectMode, setScanMultiSelectMode] = useState(false)
+  const cameraInputRef                        = useRef<HTMLInputElement>(null)
+  const [modeSaisie, setModeSaisie]           = useState<'scan' | 'formulaire'>('scan')
+  const [zoneGlisse, setZoneGlisse]           = useState(false)
+  const [affiche, setAffiche]                 = useState<{ fichier: File; url: string } | null>(null)
+  const [scanReconnu, setScanReconnu]         = useState<{ cle: string; valeur: string }[] | null>(null)
+  const [sectionsOuvertes, setSectionsOuvertes] = useState<Record<IdSection, boolean>>({
+    essentiel: true, date: true, lieu: true, image: true, visibilite: true,
+  })
+  const basculerSection = (id: IdSection) => setSectionsOuvertes(o => ({ ...o, [id]: !o[id] }))
   const [scanMultiSelected, setScanMultiSelected]     = useState<Set<number>>(new Set())
   const imageSectionRef                       = useRef<HTMLDivElement>(null)
 
@@ -820,16 +933,43 @@ function AjouterEvenement() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const handleScan = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleScan = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (!file) return
+    e.target.value = ''
+    if (file) void lancerScan(file)
+  }
+
+  const deposerAffiche = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    setZoneGlisse(false)
+    if (scanLoading) return
+    const file = e.dataTransfer.files?.[0]
+    if (file) void lancerScan(file)
+  }
+
+  const lancerScan = async (file: File) => {
+    const ss = t.ajouter.scanSimple
+    const mimeScan = typeMimeScan(file)
+    if (!TYPES_SCAN.includes(mimeScan)) {
+      setScanMessage({ type: 'erreur', texte: ss.formatNonPris })
+      return
+    }
+    if (file.size > TAILLE_MAX_SCAN) {
+      setScanMessage({ type: 'erreur', texte: ss.tropLourd })
+      return
+    }
+    setAffiche(prev => {
+      if (prev) URL.revokeObjectURL(prev.url)
+      return { fichier: file, url: URL.createObjectURL(file) }
+    })
+    setScanReconnu(null)
     setScanLoading(true)
     setScanMessage(null)
     try {
       const reader = new FileReader()
       reader.onload = async () => {
         const base64 = (reader.result as string).split(',')[1]
-        const mimeType = file.type || 'image/jpeg'
+        const mimeType = mimeScan
         try {
           // SEC C2 — la route exige la session du membre
           const { data: { session: sessionScan } } = await supabase.auth.getSession()
@@ -893,10 +1033,29 @@ function AjouterEvenement() {
             }))
 
             // Mapping catégorie → event_type_id
+            let typeTrouve = false
             if (categorieDetectee) {
               const typeMatch = EVENT_TYPES.find(et => et.nom === categorieDetectee)
-              if (typeMatch) setSelectedType(typeMatch.id)
+              if (typeMatch) { setSelectedType(typeMatch.id); typeTrouve = true }
             }
+
+            // Scan & Publie simplifié — ce qui a été lu, et sections à ouvrir
+            const lieuLu = [nouveauLieu, nouvelleVille, nouveauPays].filter(Boolean).join(', ')
+            setScanReconnu([
+              { cle: ss.champTitre, valeur: d.titre || '' },
+              { cle: ss.champDate, valeur: [d.date_debut, d.date_fin].filter(Boolean).join(' → ') },
+              { cle: ss.champHeure, valeur: [d.heure_debut, d.heure_fin].filter(Boolean).join(' – ') },
+              { cle: ss.champLieu, valeur: lieuLu },
+              { cle: ss.champPrix, valeur: d.prix || '' },
+              { cle: ss.champOrganisateur, valeur: d.organisateur || '' },
+            ])
+            setSectionsOuvertes({
+              essentiel: !(d.titre && typeTrouve),
+              date: !(d.date_debut && d.heure_debut),
+              lieu: true,
+              image: !d.description,
+              visibilite: false,
+            })
 
             // Géocodage automatique si ville trouvée
             if (nouvelleVille) {
@@ -954,7 +1113,6 @@ function AjouterEvenement() {
       setScanMessage({ type: 'erreur', texte: t.ajouter.image.scanErreurService })
       setScanLoading(false)
     }
-    e.target.value = ''
   }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -1661,6 +1819,16 @@ function AjouterEvenement() {
     )
   }
 
+  // ── Scan & Publie simplifié — état des sections ───────────────────────────
+  const afficherFormulaire = modeSaisie === 'formulaire' || filledByScan || scanMultiTotal > 0
+  const statutsSections: Record<IdSection, StatutSection> = {
+    essentiel:  form.titre.trim() && selectedType !== null ? 'rempli' : 'aConfirmer',
+    date:       form.date && (touteJournee || form.heure_debut) ? 'rempli' : 'aConfirmer',
+    lieu:       form.ville.trim() && form.pays.trim() && coordsPin && pinConfirme ? 'rempli' : 'aConfirmer',
+    image:      form.description.trim() || image || imageUnsplash ? 'rempli' : 'aConfirmer',
+    visibilite: 'rempli',
+  }
+
   // ── Formulaire ────────────────────────────────────────────────────────────
   return (
     <main style={{ minHeight: '100dvh', background: '#F7F2E8', padding: '32px 16px' }}>
@@ -1669,43 +1837,154 @@ function AjouterEvenement() {
         <div style={{ marginBottom: 32 }}>
           <a href="/" style={{ color: '#8C5A40', fontSize: 13, textDecoration: 'none' }}>{t.ajouter.retourCarte}</a>
           <h1 style={{ color: '#1A1410', fontSize: 26, fontWeight: 'bold', marginTop: 12, marginBottom: 4 }}>{t.ajouter.titre_h1}</h1>
-          {/* ── FEAT-SCAN-PUBLIE — Bouton scan ── */}
-          <input
-            ref={scanInputRef}
-            type="file"
-            accept="image/*,application/pdf"
-            onChange={handleScan}
-            style={{ display: 'none' }}
-          />
-          <button
-            type="button"
-            onClick={() => scanInputRef.current?.click()}
-            disabled={scanLoading}
-            style={{
-              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
-              width: '100%', padding: '13px 16px', marginTop: 16, marginBottom: 4,
-              background: scanLoading ? 'rgba(200,67,26,0.08)' : 'rgba(200,67,26,0.06)',
-              border: '1px dashed rgba(200,67,26,0.4)',
-              borderRadius: 12, cursor: scanLoading ? 'not-allowed' : 'pointer',
-              color: '#C8431A', fontSize: 14, fontWeight: 'bold',
-              transition: 'all 0.2s',
-            }}
-          >
-            {scanLoading
-              ? <><span style={{ fontSize: 18 }}>⏳</span><span>{t.ajouter.scanEnCours}</span></>
-              : <><span style={{ fontSize: 18 }}>📸</span><span>{t.ajouter.scannerOuImporter}</span></>
-            }
-          </button>
-          {scanMessage && (
-            <div style={{
-              padding: '10px 14px', borderRadius: 10, fontSize: 13, lineHeight: 1.5,
-              background: scanMessage.type === 'verifier' ? 'rgba(45,158,107,0.08)' : 'rgba(200,67,26,0.08)',
-              border: `1px solid ${scanMessage.type === 'verifier' ? 'rgba(45,158,107,0.3)' : 'rgba(200,67,26,0.3)'}`,
-              color: scanMessage.type === 'verifier' ? '#2D9E6B' : '#C8431A',
-            }}>
-              {scanMessage.type === 'verifier' ? '✅ ' : '⚠️ '}{scanMessage.texte}
+          <style>{CSS_SCAN}</style>
+
+          {/* ── Scan & Publie simplifié — choix du mode ── */}
+          <div role="tablist" style={{ display: 'flex', background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 4, marginTop: 16, marginBottom: 16 }}>
+            {(['scan', 'formulaire'] as const).map(m => {
+              const actif = modeSaisie === m
+              return (
+                <button key={m} type="button" role="tab" aria-selected={actif} onClick={() => setModeSaisie(m)}
+                  style={{
+                    flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+                    padding: '10px 12px', borderRadius: 9, border: 'none', cursor: 'pointer', fontSize: 14, fontWeight: 700,
+                    background: actif ? '#C8431A' : 'transparent', color: actif ? '#F7F2E8' : '#8C5A40',
+                  }}>
+                  <Icone nom={m === 'scan' ? 'scan' : 'formulaire'} taille={17} />
+                  {m === 'scan' ? t.ajouter.scanSimple.modeScan : t.ajouter.scanSimple.modeFormulaire}
+                </button>
+              )
+            })}
+          </div>
+
+          {/* Champs fichier : galerie / fichier, et appareil photo (mobile) */}
+          <input ref={scanInputRef} type="file" accept={TYPES_SCAN.join(',')} onChange={handleScan} style={{ display: 'none' }} />
+          <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleScan} style={{ display: 'none' }} />
+
+          {modeSaisie === 'scan' && (
+            <EtapesScan
+              actuelle={loading ? 4 : filledByScan || scanMultiSelectMode ? 3 : scanLoading ? 2 : 1}
+              libelles={[t.ajouter.scanSimple.etapeAffiche, t.ajouter.scanSimple.etapeLecture, t.ajouter.scanSimple.etapeVerifier, t.ajouter.scanSimple.etapePublier]}
+            />
+          )}
+
+          {/* Zone de dépôt (avant lecture) */}
+          {modeSaisie === 'scan' && !scanLoading && !filledByScan && !scanMultiSelectMode && (
+            <div
+              className={`scan-zone${zoneGlisse ? ' glisse' : ''}`}
+              onDragOver={e => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; if (!zoneGlisse) setZoneGlisse(true) }}
+              onDragEnter={e => { e.preventDefault(); setZoneGlisse(true) }}
+              onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setZoneGlisse(false) }}
+              onDrop={deposerAffiche}
+              style={{
+                background: 'rgba(200,67,26,0.04)', border: '2px dashed rgba(200,67,26,0.45)', borderRadius: 18,
+                padding: '28px 18px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12,
+              }}
+            >
+              <span style={{ width: 60, height: 60, borderRadius: 18, display: 'grid', placeItems: 'center', background: '#C8431A', color: '#F7F2E8' }}>
+                <Icone nom={zoneGlisse ? 'televerser' : 'appareil'} taille={30} />
+              </span>
+              <p style={{ fontSize: 18, fontWeight: 800, color: '#1A1410', margin: 0 }}>
+                {zoneGlisse ? t.ajouter.scanSimple.zoneDeposer : t.ajouter.scanSimple.zoneTitre}
+              </p>
+              <p style={{ fontSize: 13, color: '#8C5A40', margin: 0, maxWidth: 420, lineHeight: 1.5 }}>{t.ajouter.scanSimple.zoneTexte}</p>
+
+              <p className="scan-bureau" style={{ fontSize: 14, fontWeight: 700, color: '#C8431A', margin: '6px 0 0' }}>
+                {t.ajouter.scanSimple.zoneGlisser} <span style={{ color: '#8C5A40', fontWeight: 500 }}>{t.ajouter.scanSimple.ou}</span>
+              </p>
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center', width: '100%', marginTop: 4 }}>
+                <button type="button" className="scan-mobile scan-mobile-seul" onClick={() => cameraInputRef.current?.click()}
+                  style={{ alignItems: 'center', justifyContent: 'center', gap: 8, flex: '1 1 160px', maxWidth: 260, padding: '13px 16px', borderRadius: 12, border: 'none', background: '#C8431A', color: '#F7F2E8', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
+                  <Icone nom="appareil" taille={18} />{t.ajouter.scanSimple.prendrePhoto}
+                </button>
+                <button type="button" onClick={() => scanInputRef.current?.click()}
+                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, flex: '1 1 160px', maxWidth: 260, padding: '13px 16px', borderRadius: 12, border: '1px solid #C8431A', background: 'white', color: '#C8431A', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
+                  <Icone nom="televerser" taille={18} />
+                  <span className="scan-mobile-seul">{t.ajouter.scanSimple.choisirGalerie}</span>
+                  <span className="scan-bureau">{t.ajouter.scanSimple.choisirFichier}</span>
+                </button>
+              </div>
+              <p style={{ fontSize: 11, color: '#8C5A40', margin: 0 }}>{t.ajouter.scanSimple.limites}</p>
             </div>
           )}
+
+          {/* Lecture en cours */}
+          {modeSaisie === 'scan' && scanLoading && (
+            <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 18, padding: 16, display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
+              {affiche && (
+                <div style={{ position: 'relative', width: 120, height: 160, borderRadius: 12, overflow: 'hidden', flex: 'none', background: '#1A1410' }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={affiche.url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.85 }} />
+                  <span className="scan-ligne" />
+                </div>
+              )}
+              <div style={{ flex: 1, minWidth: 180 }}>
+                <p style={{ fontSize: 16, fontWeight: 800, color: '#1A1410', margin: '0 0 2px' }}>{t.ajouter.scanSimple.lectureTitre}</p>
+                <p style={{ fontSize: 12, color: '#8C5A40', margin: '0 0 12px' }}>{t.ajouter.scanSimple.lectureTexte}</p>
+                <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 7 }}>
+                  {[t.ajouter.scanSimple.champTitre, t.ajouter.scanSimple.champDate, t.ajouter.scanSimple.champLieu, t.ajouter.scanSimple.champPrix].map((c, i) => (
+                    <li key={c} className="scan-item" style={{ animationDelay: `${0.3 + i * 0.7}s`, display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#1A1410' }}>
+                      <span className="scan-point" style={{ width: 8, height: 8, borderRadius: '50%', background: '#C8431A', animationDelay: `${i * 0.2}s` }} />
+                      {c}…
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          )}
+
+          {scanMessage && (
+            <div style={{
+              padding: '10px 14px', borderRadius: 10, fontSize: 13, lineHeight: 1.5, marginTop: 10,
+              background: scanMessage.type === 'verifier' ? 'white' : 'rgba(200,67,26,0.08)',
+              border: `1px solid ${scanMessage.type === 'verifier' ? '#E8E0D0' : 'rgba(200,67,26,0.3)'}`,
+              color: scanMessage.type === 'verifier' ? '#1A1410' : '#C8431A',
+            }}>
+              {scanMessage.type === 'verifier' ? '' : '⚠️ '}{scanMessage.texte}
+            </div>
+          )}
+
+          {/* Ce que LOTBO a lu */}
+          {filledByScan && scanReconnu && (
+            <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 18, padding: 16, marginTop: 10, display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+              {affiche && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={affiche.url} alt="" style={{ width: 96, height: 128, objectFit: 'cover', borderRadius: 10, flex: 'none' }} />
+              )}
+              <div style={{ flex: 1, minWidth: 200 }}>
+                <p style={{ fontSize: 11, fontWeight: 800, color: '#8C5A40', textTransform: 'uppercase', letterSpacing: '0.06em', margin: '0 0 8px' }}>{t.ajouter.scanSimple.reconnuTitre}</p>
+                <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {scanReconnu.map((r, i) => (
+                    <li key={r.cle} className="scan-item" style={{ animationDelay: `${i * 0.12}s`, display: 'flex', gap: 8, alignItems: 'baseline', fontSize: 13 }}>
+                      <span style={{ color: r.valeur ? '#C8431A' : '#B8A890', display: 'inline-flex', transform: 'translateY(2px)' }}>
+                        <Icone nom={r.valeur ? 'coche' : 'autre'} taille={14} />
+                      </span>
+                      <span style={{ color: '#8C5A40', minWidth: 86 }}>{r.cle}</span>
+                      <span style={{ color: r.valeur ? '#1A1410' : '#B8A890', fontWeight: r.valeur ? 600 : 400, minWidth: 0, overflowWrap: 'anywhere' }}>{r.valeur || t.ajouter.scanSimple.nonTrouve}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+                  {affiche && (image === affiche.fichier
+                    ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: '#8C5A40', background: '#F7F2E8', borderRadius: 999, padding: '7px 12px' }}><Icone nom="coche" taille={13} />{t.ajouter.scanSimple.afficheUtilisee}</span>
+                    : !image && !imageUnsplash && !typeMimeScan(affiche.fichier).includes('hei') && (
+                      <button type="button" onClick={() => { setImage(affiche.fichier); setImageUnsplash(null); setShowImageBloc(false) }}
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: '#C8431A', background: 'rgba(200,67,26,0.06)', border: '1px solid rgba(200,67,26,0.35)', borderRadius: 999, padding: '7px 12px', cursor: 'pointer' }}>
+                        <Icone nom="carte" taille={14} />{t.ajouter.scanSimple.utiliserAffiche}
+                      </button>
+                    ))}
+                  {scanMultiTotal <= 1 && (
+                    <button type="button" onClick={() => scanInputRef.current?.click()}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: '#8C5A40', background: 'white', border: '1px solid #E8E0D0', borderRadius: 999, padding: '7px 12px', cursor: 'pointer' }}>
+                      <Icone nom="scan" taille={14} />{t.ajouter.scanSimple.nouvelleAffiche}
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
           {filledByScan && (
             <div style={{
               borderRadius: 12,
@@ -1732,13 +2011,15 @@ function AjouterEvenement() {
                 <div style={{ flex: 1, minWidth: 140 }}>
                   <p style={{ fontSize: 11, color: '#8C5A40', fontWeight: 'bold', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.ajouter.rgpd.okAConserver}</p>
                   {[t.ajouter.rgpd.nomEvenement, t.ajouter.rgpd.lieuPublic, t.ajouter.rgpd.dateEtHeure, t.ajouter.rgpd.prix, t.ajouter.rgpd.siteWebOfficiel, t.ajouter.rgpd.pageOfficielle].map(item => (
-                    <p key={item} style={{ fontSize: 12, color: '#2D9E6B', marginBottom: 2 }}>✓ {item}</p>
+                    <p key={item} style={{ fontSize: 12, color: '#1A1410', marginBottom: 2 }}>✓ {item}</p>
                   ))}
                 </div>
               </div>
             </div>
           )}
-          <p style={{ color: '#8C5A40', fontSize: 13 }}>{t.ajouter.sous_titre}</p>
+          {modeSaisie === 'formulaire' && !filledByScan && (
+            <p style={{ color: '#8C5A40', fontSize: 13 }}>{t.ajouter.sous_titre}</p>
+          )}
         </div>
 
         {scanMultiSelectMode && scanMultiEvents.length > 0 && (
@@ -1816,7 +2097,19 @@ function AjouterEvenement() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        {afficherFormulaire && (
+        <form
+          onSubmit={handleSubmit}
+          onInvalidCapture={e => {
+            // Un champ obligatoire dans une section repliée : on rouvre la section puis on le montre
+            const champ = e.target as HTMLElement
+            const id = champ.closest('[data-section]')?.getAttribute('data-section') as IdSection | null
+            if (id && !sectionsOuvertes[id]) {
+              setSectionsOuvertes(o => ({ ...o, [id]: true }))
+              setTimeout(() => { if ('reportValidity' in champ) (champ as HTMLInputElement).reportValidity() }, 50)
+            }
+          }}
+          style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
 
           {scanMultiTotal > 1 && (
             <div style={{ background: '#C8431A', color: 'white', borderRadius: 10, padding: '12px 16px', marginBottom: 16 }}>
@@ -1834,503 +2127,524 @@ function AjouterEvenement() {
             </div>
           )}
 
-          <div>
-            <label style={labelStyle}>{t.ajouter.titre}</label>
-            <input name="titre" value={form.titre} placeholder={t.ajouter.placeholderTitre} onChange={handleChange} onBlur={gererBlurChampObligatoire('titre', form.titre, t.loyita.formulaire_titre)} style={inputStyle} required />
-          </div>
+          <SectionFormulaire id="essentiel" icone="cible" titre={t.ajouter.scanSimple.sectionEssentiel} statut={filledByScan ? statutsSections.essentiel : null}
+            ouvert={sectionsOuvertes.essentiel} onBasculer={() => basculerSection('essentiel')}
+            libelleRempli={t.ajouter.scanSimple.rempli} libelleAConfirmer={t.ajouter.scanSimple.aConfirmer}>
+            <div>
+              <label style={labelStyle}>{t.ajouter.titre}</label>
+              <input name="titre" value={form.titre} placeholder={t.ajouter.placeholderTitre} onChange={handleChange} onBlur={gererBlurChampObligatoire('titre', form.titre, t.loyita.formulaire_titre)} style={inputStyle} required />
+            </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <button
-                type="button"
-                onClick={() => setSoumisEnTantQue('organisateur')}
-                style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '14px 16px', borderRadius: 12, textAlign: 'left', cursor: 'pointer', background: soumisEnTantQue === 'organisateur' ? 'rgba(200,67,26,0.10)' : 'white', border: soumisEnTantQue === 'organisateur' ? '2px solid #C8431A' : '1px solid #E8E0D0', width: '100%' }}
-              >
-                <span style={{ fontSize: 28, flexShrink: 0 }}>🎪</span>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 2 }}>{t.ajouter.roleOrganisateur}</p>
-                  <p style={{ color: '#8C5A40', fontSize: 12 }}>{t.ajouter.roleOrganisateurDesc}</p>
-                </div>
-                {soumisEnTantQue === 'organisateur' && <span style={{ color: '#C8431A', fontSize: 18, flexShrink: 0 }}>✓</span>}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <button
+                  type="button"
+                  onClick={() => setSoumisEnTantQue('organisateur')}
+                  style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '14px 16px', borderRadius: 12, textAlign: 'left', cursor: 'pointer', background: soumisEnTantQue === 'organisateur' ? 'rgba(200,67,26,0.10)' : 'white', border: soumisEnTantQue === 'organisateur' ? '2px solid #C8431A' : '1px solid #E8E0D0', width: '100%' }}
+                >
+                  <span style={{ fontSize: 28, flexShrink: 0 }}>🎪</span>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <p style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 2 }}>{t.ajouter.roleOrganisateur}</p>
+                    <p style={{ color: '#8C5A40', fontSize: 12 }}>{t.ajouter.roleOrganisateurDesc}</p>
+                  </div>
+                  {soumisEnTantQue === 'organisateur' && <span style={{ color: '#C8431A', fontSize: 18, flexShrink: 0 }}>✓</span>}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSoumisEnTantQue('contributeur')}
+                  style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '14px 16px', borderRadius: 12, textAlign: 'left', cursor: 'pointer', background: soumisEnTantQue === 'contributeur' ? 'rgba(212,168,32,0.10)' : 'white', border: soumisEnTantQue === 'contributeur' ? '2px solid #D4A820' : '1px solid #E8E0D0', width: '100%' }}
+                >
+                  <span style={{ fontSize: 28, flexShrink: 0 }}>⭐</span>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <p style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 2 }}>{t.ajouter.roleContributeur}</p>
+                    <p style={{ color: '#8C5A40', fontSize: 12 }}>{t.ajouter.roleContributeurDesc}</p>
+                  </div>
+                  {soumisEnTantQue === 'contributeur' && <span style={{ color: '#D4A820', fontSize: 18, flexShrink: 0 }}>✓</span>}
+                </button>
+              </div>
+
+            <div>
+              <label style={labelStyle}>{t.ajouter.organisateur}</label>
+              <input name="organisateur" value={form.organisateur} onChange={handleChange} placeholder={t.ajouter.placeholderOrganisateur} style={inputStyle} />
+            </div>
+
+            <div>
+              <label style={labelStyle}>{t.ajouter.type}</label>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 4 }}>
+                {EVENT_TYPES.map(type => (
+                  <button key={type.id} type="button" onClick={() => setSelectedType(type.id)} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', borderRadius: 10, fontSize: 13, textAlign: 'left', cursor: 'pointer', background: selectedType === type.id ? 'rgba(200,67,26,0.15)' : 'white', border: selectedType === type.id ? '1px solid #C8431A' : '1px solid #E8E0D0', color: selectedType === type.id ? '#1A1410' : '#8C5A40' }}>
+                    <span>{type.icone}</span><span>{(t.ajouter.typesItems as Record<string,string>)[String(type.id)] || type.nom}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label style={labelStyle}>{t.ajouter.themesLabel} <span style={{ color: '#8C5A40' }}>{t.ajouter.themesAide}</span></label>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
+                {themesParents.map(theme => (
+                  <button key={theme.id} type="button" onClick={() => toggleTheme(theme.id)} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 999, fontSize: 12, cursor: 'pointer', background: selectedThemes.includes(theme.id) ? 'rgba(200,67,26,0.15)' : 'white', border: selectedThemes.includes(theme.id) ? '1px solid #C8431A' : '1px solid #E8E0D0', color: selectedThemes.includes(theme.id) ? '#1A1410' : '#8C5A40' }}>
+                    <span>{theme.icone}</span><span>{theme.nom}</span>
+                  </button>
+                ))}
+              </div>
+              {themesParents
+                .filter(parent => selectedThemes.includes(parent.id) && themesEnfantsParParent(parent.id).length > 0)
+                .map(parent => (
+                  <div key={parent.id} style={{ marginTop: 10, paddingLeft: 12, borderLeft: '2px solid #E8E0D0' }}>
+                    <p style={{ color: '#8C5A40', fontSize: 11, marginBottom: 6 }}>{parent.nom} — précise si possible :</p>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                      {themesEnfantsParParent(parent.id).map(enfant => (
+                        <button key={enfant.id} type="button" onClick={() => toggleTheme(enfant.id)} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 10px', borderRadius: 999, fontSize: 11, cursor: 'pointer', background: selectedThemes.includes(enfant.id) ? 'rgba(200,67,26,0.15)' : 'white', border: selectedThemes.includes(enfant.id) ? '1px solid #C8431A' : '1px solid #E8E0D0', color: selectedThemes.includes(enfant.id) ? '#1A1410' : '#8C5A40' }}>
+                          <span>{enfant.icone}</span><span>{enfant.nom}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+            </div>
+          </SectionFormulaire>
+
+          <SectionFormulaire id="date" icone="date" titre={t.ajouter.scanSimple.sectionDate} statut={filledByScan ? statutsSections.date : null}
+            ouvert={sectionsOuvertes.date} onBasculer={() => basculerSection('date')}
+            libelleRempli={t.ajouter.scanSimple.rempli} libelleAConfirmer={t.ajouter.scanSimple.aConfirmer}>
+            <div>
+              <button type="button" onClick={() => { setMultiJours(!multiJours); if (multiJours) setForm(f => ({ ...f, date_fin: '' })) }} style={{ display: 'flex', alignItems: 'center', gap: 10, background: multiJours ? 'rgba(200,67,26,0.12)' : 'white', border: multiJours ? '1px solid #C8431A' : '1px solid #E8E0D0', borderRadius: 10, padding: '10px 14px', color: multiJours ? '#1A1410' : '#8C5A40', fontSize: 13, cursor: 'pointer', width: '100%', textAlign: 'left' }}>
+                <span style={{ fontSize: 16 }}>{multiJours ? '✅' : '☐'}</span>
+                <span>{t.ajouter.multiJours}</span>
               </button>
-              <button
-                type="button"
-                onClick={() => setSoumisEnTantQue('contributeur')}
-                style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '14px 16px', borderRadius: 12, textAlign: 'left', cursor: 'pointer', background: soumisEnTantQue === 'contributeur' ? 'rgba(212,168,32,0.10)' : 'white', border: soumisEnTantQue === 'contributeur' ? '2px solid #D4A820' : '1px solid #E8E0D0', width: '100%' }}
-              >
-                <span style={{ fontSize: 28, flexShrink: 0 }}>⭐</span>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 2 }}>{t.ajouter.roleContributeur}</p>
-                  <p style={{ color: '#8C5A40', fontSize: 12 }}>{t.ajouter.roleContributeurDesc}</p>
-                </div>
-                {soumisEnTantQue === 'contributeur' && <span style={{ color: '#D4A820', fontSize: 18, flexShrink: 0 }}>✓</span>}
-              </button>
             </div>
 
-          <div>
-            <label style={labelStyle}>{t.ajouter.organisateur}</label>
-            <input name="organisateur" value={form.organisateur} onChange={handleChange} placeholder={t.ajouter.placeholderOrganisateur} style={inputStyle} />
-          </div>
-
-          <div style={{ display: 'flex', gap: 12 }}>
-            <div style={{ flex: 1 }}>
-              <label style={labelStyle}>{t.ajouter.ville}</label>
-              <input name="ville" value={form.ville} placeholder={t.ajouter.placeholderVille} onChange={handleChange} onBlur={gererBlurChampObligatoire('ville', form.ville, t.loyita.formulaire_ville)} style={inputStyle} required />
-            </div>
-            <div style={{ flex: 1 }}>
-              <label style={labelStyle}>{t.ajouter.pays}</label>
-              <input name="pays" value={form.pays} placeholder={t.ajouter.placeholderPays} onChange={handleChange} onBlur={gererBlurChampObligatoire('pays', form.pays, t.loyita.formulaire_pays)} style={inputStyle} required />
-            </div>
-          </div>
-
-          <div>
-            <label style={labelStyle}>{t.ajouter.nomLieu}</label>
-            <input name="nom_lieu" value={form.nom_lieu} placeholder={t.ajouter.placeholderNomLieu} onChange={handleChange} onBlur={gererBlurChampObligatoire('nom_lieu', form.nom_lieu, t.loyita.formulaire_nom_lieu)} style={inputStyle} required autoComplete="off" />
-            <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 4 }}>{t.ajouter.aideLieu}</p>
-          </div>
-
-          <div>
-            <label style={labelStyle}>{t.ajouter.adresse} <span style={{ color: '#8C5A40' }}>{t.ajouter.adresseOptionnel}</span></label>
-            <input name="adresse" value={form.adresse} placeholder={t.ajouter.placeholderAdresse} onChange={handleChange} style={inputStyle} />
-            <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 4 }}>{t.ajouter.aideAdresse}</p>
-          </div>
-
-          <div>
-            <label style={labelStyle}>{t.ajouter.localisation}</label>
-            <p style={{ color: '#8C5A40', fontSize: 11, marginBottom: 8 }}>{t.ajouter.aideLocalisation}</p>
-            <div style={{ position: 'relative' }} ref={suggestionsRef}>
-              <input value={rechercheTexte} onChange={handleRechercheChange} onFocus={() => suggestions.length > 0 && setShowSuggestions(true)} placeholder={t.ajouter.placeholderRecherche} style={{ ...inputStyle, border: pinConfirme ? '1px solid #2D9E6B' : coordsPin ? '1px solid #D4A820' : '1px solid #E8E0D0' }} autoComplete="off" />
-              {pinConfirme && <span style={{ position: 'absolute', right: 14, top: 14, color: '#2D9E6B', fontSize: 16 }}>✓</span>}
-              {showSuggestions && suggestions.length > 0 && (
-                <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 100, marginTop: 4, background: 'white', border: '1px solid #E8E0D0', borderRadius: 10, overflow: 'hidden', boxShadow: '0 8px 24px rgba(0,0,0,0.12)' }}>
-                  {suggestions.map((s, i) => (
-                    <button key={i} type="button" onClick={() => handleSelectSuggestion(s)} style={{ width: '100%', textAlign: 'left', padding: '10px 14px', background: 'transparent', border: 'none', borderBottom: i < suggestions.length - 1 ? '1px solid #E8E0D0' : 'none', color: '#1A1410', fontSize: 13, cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 2 }}
-                      onMouseEnter={e => (e.currentTarget.style.background = '#F7F2E8')}
-                      onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
-                    >
-                      <span style={{ fontWeight: 'bold', fontSize: 13 }}>{s.text || s.place_name.split(',')[0]}</span>
-                      <span style={{ color: '#8C5A40', fontSize: 11 }}>{s.place_name}</span>
-                    </button>
-                  ))}
+            <div style={{ display: 'flex', gap: 12 }}>
+              <div style={{ flex: 1 }}>
+                <label style={labelStyle}>{multiJours ? t.ajouter.dateDebut : t.ajouter.date}</label>
+                <input type="date" name="date" value={form.date} onChange={handleChange} onBlur={gererBlurChampObligatoire('date', form.date, t.loyita.formulaire_date)} style={inputStyle} required />
+              </div>
+              {multiJours && (
+                <div style={{ flex: 1 }}>
+                  <label style={labelStyle}>{t.ajouter.dateFin}</label>
+                  <input type="date" name="date_fin" value={form.date_fin} min={form.date || undefined} onChange={handleChange} onBlur={multiJours ? gererBlurChampObligatoire('date_fin', form.date_fin, t.loyita.formulaire_date_fin) : undefined} style={inputStyle} required={multiJours} />
                 </div>
               )}
             </div>
-            {coordsPin && (
-              <div style={{ marginTop: 12 }}>
-                <CarteInteractive coords={coordsPin} onCoordsChange={handlePinChange} />
-                {paysIncoherent && paysDuPoint && (() => {
-                  const paysPoint = nomPaysAffiche(paysDuPoint.code, paysDuPoint.nom)
-                  const paysSaisi = codePaysSaisi ? nomPaysAffiche(codePaysSaisi, form.pays) : form.pays
-                  const lieu = (form.nom_lieu || rechercheTexte.split(',')[0] || form.ville).trim()
-                  return (
-                    <div style={{ background: '#FBEDE4', border: '1px solid #E9B79B', borderRadius: 12, padding: '11px 12px', marginTop: 10 }}>
-                      <p style={{ fontSize: 13, fontWeight: 'bold', color: '#8C3A18', margin: '0 0 4px' }}>⚠ {t.ajouter.alertePaysTitre.replace('{paysPoint}', paysPoint)}</p>
-                      <p style={{ fontSize: 12, color: '#6B3A22', margin: 0, lineHeight: 1.45 }}>{t.ajouter.alertePaysTexte.replace('{pays}', paysSaisi)}</p>
-                      <button type="button" onClick={chercherDansPaysSaisi} disabled={rechercheEnPays === 'encours'}
-                        style={{ display: 'block', width: '100%', marginTop: 10, background: '#C8431A', color: 'white', border: 'none', borderRadius: 20, padding: '10px 12px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer' }}>
-                        {t.ajouter.chercherEnPays.replace('{lieu}', lieu).replace('{pays}', paysSaisi)}
-                      </button>
-                      <button type="button" onClick={() => setAidePlacement(true)}
-                        style={{ display: 'block', width: '100%', marginTop: 7, background: 'white', color: '#C8431A', border: '1px solid #C8431A', borderRadius: 20, padding: '9px 12px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer' }}>
-                        {t.ajouter.placerALaMain}
-                      </button>
-                      {(aidePlacement || rechercheEnPays === 'introuvable') && (
-                        <p style={{ fontSize: 12, color: '#6B3A22', margin: '8px 0 0' }}>
-                          {rechercheEnPays === 'introuvable' ? t.ajouter.lieuIntrouvableEnPays.replace('{pays}', paysSaisi) : t.ajouter.aidePlacerALaMain}
-                        </p>
-                      )}
-                      <button type="button" onClick={() => setForm(f => ({ ...f, pays: paysDuPoint.nom }))}
-                        style={{ display: 'block', margin: '9px auto 0', background: 'none', border: 'none', color: '#8C5A40', fontSize: 12, textDecoration: 'underline', cursor: 'pointer' }}>
-                        {t.ajouter.lieuBienEn.replace('{paysPoint}', paysPoint)}
-                      </button>
-                    </div>
-                  )
-                })()}
-                {!paysIncoherent && paysDuPoint && codePaysSaisi && (
-                  <p style={{ fontSize: 12, color: '#3A2E26', margin: '8px 0 0' }}>
-                    ✓ {t.ajouter.pointVerifie
-                      .replace('{pays}', nomPaysAffiche(paysDuPoint.code, paysDuPoint.nom))
-                      .replace('{ville}', paysDuPoint.ville ? `, ${paysDuPoint.ville}` : '')}
-                  </p>
-                )}
-                <div style={{ marginTop: 10, display: paysIncoherent ? 'none' : 'block' }}>
-                  {!pinConfirme ? (
-                    <div style={{ display: 'flex', gap: 8 }}>
-                      <button type="button" onClick={() => setPinConfirme(true)} style={{ flex: 2, background: '#2D9E6B', color: 'white', border: 'none', borderRadius: 8, padding: '10px 12px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer' }}>{t.ajouter.confirmerEmplacement}</button>
-                      <button type="button" onClick={() => { setCoordsPin(null); setPinConfirme(false); setRechercheTexte('') }} style={{ flex: 1, background: 'white', color: '#8C5A40', border: '1px solid #E8E0D0', borderRadius: 8, padding: '10px 12px', fontSize: 13, cursor: 'pointer' }}>{t.ajouter.reinitialiser}</button>
-                    </div>
-                  ) : (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span style={{ color: '#2D9E6B', fontSize: 13, fontWeight: 'bold' }}>{t.ajouter.emplacementConfirme}</span>
-                      <button type="button" onClick={() => setPinConfirme(false)} style={{ background: 'none', border: 'none', color: '#8C5A40', fontSize: 12, cursor: 'pointer', textDecoration: 'underline' }}>{t.ajouter.modifier}</button>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
 
-          <div>
-            <button type="button" onClick={() => { setMultiJours(!multiJours); if (multiJours) setForm(f => ({ ...f, date_fin: '' })) }} style={{ display: 'flex', alignItems: 'center', gap: 10, background: multiJours ? 'rgba(200,67,26,0.12)' : 'white', border: multiJours ? '1px solid #C8431A' : '1px solid #E8E0D0', borderRadius: 10, padding: '10px 14px', color: multiJours ? '#1A1410' : '#8C5A40', fontSize: 13, cursor: 'pointer', width: '100%', textAlign: 'left' }}>
-              <span style={{ fontSize: 16 }}>{multiJours ? '✅' : '☐'}</span>
-              <span>{t.ajouter.multiJours}</span>
-            </button>
-          </div>
-
-          <div style={{ display: 'flex', gap: 12 }}>
-            <div style={{ flex: 1 }}>
-              <label style={labelStyle}>{multiJours ? t.ajouter.dateDebut : t.ajouter.date}</label>
-              <input type="date" name="date" value={form.date} onChange={handleChange} onBlur={gererBlurChampObligatoire('date', form.date, t.loyita.formulaire_date)} style={inputStyle} required />
-            </div>
-            {multiJours && (
-              <div style={{ flex: 1 }}>
-                <label style={labelStyle}>{t.ajouter.dateFin}</label>
-                <input type="date" name="date_fin" value={form.date_fin} min={form.date || undefined} onChange={handleChange} onBlur={multiJours ? gererBlurChampObligatoire('date_fin', form.date_fin, t.loyita.formulaire_date_fin) : undefined} style={inputStyle} required={multiJours} />
-              </div>
-            )}
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-            <input
-              type="checkbox"
-              id="toute-journee"
-              checked={touteJournee}
-              onChange={e => {
-                setTouteJournee(e.target.checked)
-                if (e.target.checked) {
-                  setForm(prev => ({ ...prev, heure_debut: '', heure_fin: '' }))
-                }
-              }}
-              style={{ width: 16, height: 16, cursor: 'pointer', accentColor: '#C8431A' }}
-            />
-            <label htmlFor="toute-journee" style={{ fontSize: 14, color: '#1A1410', cursor: 'pointer' }}>
-              {t.ajouter.touteJournee}
-            </label>
-          </div>
-
-          {!touteJournee && (
-          <div style={{ display: 'flex', gap: 12 }}>
-            <div style={{ flex: 1 }}>
-              <label style={labelStyle}>{t.ajouter.heureDebut}</label>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <select
-                  value={form.heure_debut.split(':')[0] || ''}
-                  onChange={e => setForm(prev => ({
-                    ...prev,
-                    heure_debut: e.target.value + ':' + (prev.heure_debut.split(':')[1] || '00'),
-                  }))}
-                  style={inputStyle}
-                >
-                  <option value="">HH</option>
-                  {Array.from({ length: 24 }, (_, i) => (
-                    <option key={i} value={String(i).padStart(2, '0')}>{String(i).padStart(2, '0')}</option>
-                  ))}
-                </select>
-                <span style={{ alignSelf: 'center', color: '#8C5A40' }}>:</span>
-                <select
-                  value={form.heure_debut.split(':')[1] || ''}
-                  onChange={e => setForm(prev => ({
-                    ...prev,
-                    heure_debut: (prev.heure_debut.split(':')[0] || '00') + ':' + e.target.value,
-                  }))}
-                  style={{ ...inputStyle, width: 80 }}
-                >
-                  <option value="">MM</option>
-                  <option value="00">00</option>
-                  <option value="15">15</option>
-                  <option value="30">30</option>
-                  <option value="45">45</option>
-                </select>
-              </div>
-            </div>
-            <div style={{ flex: 1 }}>
-              <label style={labelStyle}>{t.ajouter.heureFin} <span style={{ color: '#8C5A40' }}>{t.ajouter.heureFinOptionnel}</span></label>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <select
-                  value={form.heure_fin.split(':')[0] || ''}
-                  onChange={e => setForm(prev => ({
-                    ...prev,
-                    heure_fin: e.target.value + ':' + (prev.heure_fin.split(':')[1] || '00'),
-                  }))}
-                  style={inputStyle}
-                >
-                  <option value="">HH</option>
-                  {Array.from({ length: 24 }, (_, i) => (
-                    <option key={i} value={String(i).padStart(2, '0')}>{String(i).padStart(2, '0')}</option>
-                  ))}
-                </select>
-                <span style={{ alignSelf: 'center', color: '#8C5A40' }}>:</span>
-                <select
-                  value={form.heure_fin.split(':')[1] || ''}
-                  onChange={e => setForm(prev => ({
-                    ...prev,
-                    heure_fin: (prev.heure_fin.split(':')[0] || '00') + ':' + e.target.value,
-                  }))}
-                  style={{ ...inputStyle, width: 80 }}
-                >
-                  <option value="">MM</option>
-                  <option value="00">00</option>
-                  <option value="15">15</option>
-                  <option value="30">30</option>
-                  <option value="45">45</option>
-                </select>
-              </div>
-            </div>
-          </div>
-          )}
-
-          {/* ── F8 — Récurrence ── */}
-          <div>
-            <button type="button" onClick={() => setEstRecurrent(!estRecurrent)} style={{ display: 'flex', alignItems: 'center', gap: 10, background: estRecurrent ? 'rgba(200,67,26,0.12)' : 'white', border: estRecurrent ? '1px solid #C8431A' : '1px solid #E8E0D0', borderRadius: 10, padding: '10px 14px', color: estRecurrent ? '#1A1410' : '#8C5A40', fontSize: 13, cursor: 'pointer', width: '100%', textAlign: 'left' as const }}>
-              <span style={{ fontSize: 16 }}>{estRecurrent ? '✅' : '☐'}</span>
-              <span>{t.ajouter.recurrence.seRepete}</span>
-            </button>
-
-            {estRecurrent && (
-              <div style={{ background: 'rgba(200,67,26,0.04)', border: '1px solid rgba(200,67,26,0.2)', borderRadius: 12, padding: '16px', marginTop: 8, display: 'flex', flexDirection: 'column', gap: 14 }}>
-                <div>
-                  <label style={labelStyle}>{t.ajouter.recurrence.frequence}</label>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
-                    {[
-                      { key: 'quotidien',    label: t.ajouter.recurrence.quotidien },
-                      { key: 'hebdomadaire', label: t.ajouter.recurrence.hebdomadaire },
-                      { key: 'mensuel',      label: t.ajouter.recurrence.mensuel },
-                      { key: 'annuel',       label: t.ajouter.recurrence.annuel },
-                    ].map(opt => (
-                      <button key={opt.key} type="button" onClick={() => setTypeRecurrence(opt.key as typeof typeRecurrence)} style={{ padding: '7px 14px', borderRadius: 999, fontSize: 12, fontWeight: 'bold', border: 'none', cursor: 'pointer', background: typeRecurrence === opt.key ? '#C8431A' : 'rgba(255,255,255,0.6)', color: typeRecurrence === opt.key ? 'white' : '#8C5A40' }}>{opt.label}</button>
-                    ))}
-                  </div>
-                </div>
-
-                {typeRecurrence === 'hebdomadaire' && (
-                  <div>
-                    <label style={labelStyle}>{t.ajouter.recurrence.joursDeLaSemaine}</label>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
-                      {['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'].map((jour, idx) => {
-                        const actif = joursRecurrence.includes(jour)
-                        const cles = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'] as const
-                        const label = t.ajouter.recurrence[cles[idx]]
-                        return (
-                          <button key={jour} type="button" onClick={() => setJoursRecurrence(prev => actif ? prev.filter(j => j !== jour) : [...prev, jour])} style={{ padding: '6px 12px', borderRadius: 999, fontSize: 12, fontWeight: 'bold', border: actif ? 'none' : '1px solid #E8E0D0', cursor: 'pointer', background: actif ? '#C8431A' : 'white', color: actif ? 'white' : '#8C5A40' }}>{label}</button>
-                        )
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                <div>
-                  <label style={labelStyle}>{t.ajouter.recurrence.finRecurrence}</label>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4, marginBottom: 10 }}>
-                    {[
-                      { key: 'sans_fin',    label: t.ajouter.recurrence.sansFin },
-                      { key: 'date',        label: t.ajouter.recurrence.finDate },
-                      { key: 'occurrences', label: t.ajouter.recurrence.finOccurrences },
-                    ].map(f => (
-                      <button key={f.key} type="button" onClick={() => setFinRecurrenceType(f.key as typeof finRecurrenceType)} style={{ padding: '7px 14px', borderRadius: 999, fontSize: 12, fontWeight: 'bold', border: 'none', cursor: 'pointer', background: finRecurrenceType === f.key ? '#1A1410' : 'rgba(255,255,255,0.6)', color: finRecurrenceType === f.key ? '#F7F2E8' : '#8C5A40' }}>{f.label}</button>
-                    ))}
-                  </div>
-                  {finRecurrenceType === 'date' && (
-                    <input type="date" value={finRecurrenceDate} onChange={e => setFinRecurrenceDate(e.target.value)} style={{ ...inputStyle, marginTop: 4 }} />
-                  )}
-                  {finRecurrenceType === 'occurrences' && (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 4 }}>
-                      <input type="number" min={2} max={52} value={finRecurrenceNb} onChange={e => setFinRecurrenceNb(parseInt(e.target.value))} style={{ ...inputStyle, width: 80 }} />
-                      <span style={{ color: '#8C5A40', fontSize: 13 }}>{t.ajouter.recurrence.occurrences}</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div>
-            <label style={labelStyle}>{t.ajouter.fuseau} <span style={{ color: '#8C5A40', marginLeft: 4 }}>{t.ajouter.aideFuseau}</span></label>
-            <select name="fuseau_organisateur" value={form.fuseau_organisateur} onChange={(e) => { handleChange(e); setFuseauModifieManuellement(true) }} style={inputStyle}>
-              {Object.entries(FUSEAUX_PAR_REGION).map(([region, fuseaux]) => (
-                <optgroup key={region} label={REGIONS[region][langue]}>
-                  {fuseaux.map(f => <option key={f.value} value={f.value}>{f.label[langue]}</option>)}
-                </optgroup>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label style={labelStyle}>{t.ajouter.type}</label>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 4 }}>
-              {EVENT_TYPES.map(type => (
-                <button key={type.id} type="button" onClick={() => setSelectedType(type.id)} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', borderRadius: 10, fontSize: 13, textAlign: 'left', cursor: 'pointer', background: selectedType === type.id ? 'rgba(200,67,26,0.15)' : 'white', border: selectedType === type.id ? '1px solid #C8431A' : '1px solid #E8E0D0', color: selectedType === type.id ? '#1A1410' : '#8C5A40' }}>
-                  <span>{type.icone}</span><span>{(t.ajouter.typesItems as Record<string,string>)[String(type.id)] || type.nom}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label style={labelStyle}>{t.ajouter.themesLabel} <span style={{ color: '#8C5A40' }}>{t.ajouter.themesAide}</span></label>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
-              {themesParents.map(theme => (
-                <button key={theme.id} type="button" onClick={() => toggleTheme(theme.id)} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 999, fontSize: 12, cursor: 'pointer', background: selectedThemes.includes(theme.id) ? 'rgba(200,67,26,0.15)' : 'white', border: selectedThemes.includes(theme.id) ? '1px solid #C8431A' : '1px solid #E8E0D0', color: selectedThemes.includes(theme.id) ? '#1A1410' : '#8C5A40' }}>
-                  <span>{theme.icone}</span><span>{theme.nom}</span>
-                </button>
-              ))}
-            </div>
-            {themesParents
-              .filter(parent => selectedThemes.includes(parent.id) && themesEnfantsParParent(parent.id).length > 0)
-              .map(parent => (
-                <div key={parent.id} style={{ marginTop: 10, paddingLeft: 12, borderLeft: '2px solid #E8E0D0' }}>
-                  <p style={{ color: '#8C5A40', fontSize: 11, marginBottom: 6 }}>{parent.nom} — précise si possible :</p>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                    {themesEnfantsParParent(parent.id).map(enfant => (
-                      <button key={enfant.id} type="button" onClick={() => toggleTheme(enfant.id)} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 10px', borderRadius: 999, fontSize: 11, cursor: 'pointer', background: selectedThemes.includes(enfant.id) ? 'rgba(200,67,26,0.15)' : 'white', border: selectedThemes.includes(enfant.id) ? '1px solid #C8431A' : '1px solid #E8E0D0', color: selectedThemes.includes(enfant.id) ? '#1A1410' : '#8C5A40' }}>
-                        <span>{enfant.icone}</span><span>{enfant.nom}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ))}
-          </div>
-
-          <div style={{ display: 'flex', gap: 12 }}>
-            <div style={{ flex: 1 }}>
-              <label style={labelStyle}>{t.ajouter.acces}</label>
-              <select name="acces" value={form.acces} onChange={handleChange} style={inputStyle}>
-                <option value="public">{t.ajouter.accesPublic}</option>
-                <option value="prive">{t.ajouter.accesPrive}</option>
-              </select>
-            </div>
-            <div style={{ flex: 1 }}>
-              <label style={labelStyle}>{t.ajouter.prix}</label>
-              <select name="prix" value={form.prix} onChange={handleChange} style={inputStyle}>
-                <option value="gratuit">{t.ajouter.prixGratuit}</option>
-                <option value="payant">{t.ajouter.prixPayant}</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label style={labelStyle}>{t.ajouter.description}</label>
-            <textarea name="description" value={form.description} placeholder={t.ajouter.placeholderDescription} onChange={handleChange} rows={4} style={{ ...inputStyle, resize: 'vertical' }} />
-          </div>
-
-          <div>
-            <label style={labelStyle}>{t.ajouter.lien}</label>
-            <input name="lien" value={form.lien} placeholder="https://" onChange={handleChange} style={inputStyle} />
-          </div>
-
-          {/* ── F10 — Section image avec bloc incitatif ── */}
-          <div ref={imageSectionRef}>
-            <label style={labelStyle}>
-              {t.ajouter.photo}
-              <span style={{ color: '#8C5A40', marginLeft: 6 }}>{t.ajouter.photoOptionnel}</span>
-            </label>
-
-            {showImageBloc && !imageConfirmee && !imageBlocIgnore && (
-              <BlocIncitatiImage
-                t={t.ajouter.image as Record<string, string>}
-                titre={form.titre}
-                categorie={categorieNomSelectionnee}
-                theme={themePrincipal}
-                imageDejaSelectionnee={imageConfirmee}
-                onSelectUnsplash={(photo) => {
-                  setImageUnsplash(photo)
-                  setShowImageBloc(false)
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+              <input
+                type="checkbox"
+                id="toute-journee"
+                checked={touteJournee}
+                onChange={e => {
+                  setTouteJournee(e.target.checked)
+                  if (e.target.checked) {
+                    setForm(prev => ({ ...prev, heure_debut: '', heure_fin: '' }))
+                  }
                 }}
-                onOwnImage={() => {
-                  setShowImageBloc(false)
-                  fileInputRef.current?.click()
-                }}
-                onSkip={() => {
-                  setImageBlocIgnore(true)
-                  setShowImageBloc(false)
-                }}
+                style={{ width: 16, height: 16, cursor: 'pointer', accentColor: '#C8431A' }}
               />
-            )}
+              <label htmlFor="toute-journee" style={{ fontSize: 14, color: '#1A1410', cursor: 'pointer' }}>
+                {t.ajouter.touteJournee}
+              </label>
+            </div>
 
-            {imageUnsplash && !image && (
-              <div style={{ position: 'relative', borderRadius: 10, overflow: 'hidden', border: '2px solid #2D9E6B', marginTop: 8 }}>
-                <img src={imageUnsplash.thumb} alt="suggestion" style={{ width: '100%', height: 160, objectFit: 'cover', display: 'block' }} />
-                <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'rgba(0,0,0,0.6)', padding: '8px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: 11 }}>{t.ajouter.photoCredit} {imageUnsplash.author}</p>
-                  <button type="button" onClick={() => { setImageUnsplash(null); setShowImageBloc(true) }} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.7)', fontSize: 11, cursor: 'pointer', textDecoration: 'underline' }}>{t.ajouter.photoChanger}</button>
+            {!touteJournee && (
+            <div style={{ display: 'flex', gap: 12 }}>
+              <div style={{ flex: 1 }}>
+                <label style={labelStyle}>{t.ajouter.heureDebut}</label>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <select
+                    value={form.heure_debut.split(':')[0] || ''}
+                    onChange={e => setForm(prev => ({
+                      ...prev,
+                      heure_debut: e.target.value + ':' + (prev.heure_debut.split(':')[1] || '00'),
+                    }))}
+                    style={inputStyle}
+                  >
+                    <option value="">HH</option>
+                    {Array.from({ length: 24 }, (_, i) => (
+                      <option key={i} value={String(i).padStart(2, '0')}>{String(i).padStart(2, '0')}</option>
+                    ))}
+                  </select>
+                  <span style={{ alignSelf: 'center', color: '#8C5A40' }}>:</span>
+                  <select
+                    value={form.heure_debut.split(':')[1] || ''}
+                    onChange={e => setForm(prev => ({
+                      ...prev,
+                      heure_debut: (prev.heure_debut.split(':')[0] || '00') + ':' + e.target.value,
+                    }))}
+                    style={{ ...inputStyle, width: 80 }}
+                  >
+                    <option value="">MM</option>
+                    <option value="00">00</option>
+                    <option value="15">15</option>
+                    <option value="30">30</option>
+                    <option value="45">45</option>
+                  </select>
                 </div>
               </div>
-            )}
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              onChange={e => {
-                const file = e.target.files?.[0] || null
-                setImage(file)
-                if (file) { setImageUnsplash(null); setShowImageBloc(false) }
-              }}
-              style={{
-                ...inputStyle,
-                cursor: 'pointer',
-                marginTop: 8,
-                display: (showImageBloc && !imageConfirmee && !imageBlocIgnore) ? 'none' : 'block',
-              }}
-            />
-
-            {image && (
-              <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ color: '#2D9E6B', fontSize: 12, fontWeight: 'bold' }}>✓ {image.name}</span>
-                <button type="button" onClick={() => setImage(null)} style={{ background: 'none', border: 'none', color: '#8C5A40', fontSize: 11, cursor: 'pointer', textDecoration: 'underline' }}>{t.ajouter.photoSupprimer}</button>
+              <div style={{ flex: 1 }}>
+                <label style={labelStyle}>{t.ajouter.heureFin} <span style={{ color: '#8C5A40' }}>{t.ajouter.heureFinOptionnel}</span></label>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <select
+                    value={form.heure_fin.split(':')[0] || ''}
+                    onChange={e => setForm(prev => ({
+                      ...prev,
+                      heure_fin: e.target.value + ':' + (prev.heure_fin.split(':')[1] || '00'),
+                    }))}
+                    style={inputStyle}
+                  >
+                    <option value="">HH</option>
+                    {Array.from({ length: 24 }, (_, i) => (
+                      <option key={i} value={String(i).padStart(2, '0')}>{String(i).padStart(2, '0')}</option>
+                    ))}
+                  </select>
+                  <span style={{ alignSelf: 'center', color: '#8C5A40' }}>:</span>
+                  <select
+                    value={form.heure_fin.split(':')[1] || ''}
+                    onChange={e => setForm(prev => ({
+                      ...prev,
+                      heure_fin: (prev.heure_fin.split(':')[0] || '00') + ':' + e.target.value,
+                    }))}
+                    style={{ ...inputStyle, width: 80 }}
+                  >
+                    <option value="">MM</option>
+                    <option value="00">00</option>
+                    <option value="15">15</option>
+                    <option value="30">30</option>
+                    <option value="45">45</option>
+                  </select>
+                </div>
               </div>
-            )}
-            {(apercuImage || imageUnsplash) && (
-              <ChoixPointFocal src={apercuImage || imageUnsplash?.url || ''} x={focusX} y={focusY}
-                onChange={(x, y) => setFocus({ cle: cleImage, x, y })} />
-            )}
-          </div>
-
-          <div>
-            <label style={labelStyle}>{t.ajouter.visibilite}</label>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 4 }}>
-              {VISIBILITES.map(v => (
-                <button key={v.value} type="button" onClick={() => setVisibilite(v.value as 'public' | 'discret' | 'prive')} style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '12px 14px', borderRadius: 12, textAlign: 'left', cursor: 'pointer', background: visibilite === v.value ? v.bg : 'white', border: visibilite === v.value ? `1px solid ${v.border}` : '1px solid #E8E0D0' }}>
-                  <div style={{ width: 18, height: 18, borderRadius: '50%', flexShrink: 0, marginTop: 2, border: visibilite === v.value ? `2px solid ${v.color}` : '2px solid #E8E0D0', background: visibilite === v.value ? v.color : 'transparent' }} />
-                  <div>
-                    <p style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 2 }}>{(t.ajouter.visibilites as Record<string,string>)[v.value + '_label'] || v.label}</p>
-                    <p style={{ color: '#8C5A40', fontSize: 12, lineHeight: 1.5 }}>{(t.ajouter.visibilites as Record<string,string>)[v.value + '_desc'] || v.description}</p>
-                  </div>
-                </button>
-              ))}
             </div>
-            {visibilite === 'discret' && (
-              <div style={{ marginTop: 12 }}>
-                <label style={{ ...labelStyle, color: '#D4A820' }}>{t.ajouter.codeAcces}</label>
-                <input type="text" inputMode="numeric" maxLength={6} value={codeAcces} onChange={e => setCodeAcces(e.target.value.replace(/\D/g, ''))} placeholder={t.ajouter.placeholderCode} style={{ ...inputStyle, border: '1px solid rgba(212,168,32,0.4)', letterSpacing: 8, fontSize: 18 }} />
-                <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 6 }}>{t.ajouter.aideCode}</p>
-              </div>
             )}
-            {visibilite === 'prive' && (
-              <div style={{ marginTop: 12, background: 'rgba(200,67,26,0.08)', border: '1px solid rgba(200,67,26,0.2)', borderRadius: 10, padding: '12px 14px' }}>
-                <p style={{ color: '#C8431A', fontSize: 13, lineHeight: 1.6 }}>{t.ajouter.lienSecret}</p>
-              </div>
-            )}
-          </div>
 
-          {mesOrgs.length > 0 && (
-            <div style={{ marginBottom: 16 }}>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 'bold', color: '#1A1410', marginBottom: 6 }}>
-                {t.ajouter.organisation}
-              </label>
-              <select
-                value={orgSelectionnee}
-                onChange={e => setOrgSelectionnee(e.target.value)}
-                style={{ width: '100%', background: 'white', border: '1px solid #E8E0D0', borderRadius: 10, padding: '10px 12px', fontSize: 14, color: '#1A1410', outline: 'none' }}
-              >
-                <option value="">{t.ajouter.aucuneOrganisation}</option>
-                {mesOrgs.map(org => (
-                  <option key={org.id} value={org.id}>{org.nom}</option>
+            {/* ── F8 — Récurrence ── */}
+            <div>
+              <button type="button" onClick={() => setEstRecurrent(!estRecurrent)} style={{ display: 'flex', alignItems: 'center', gap: 10, background: estRecurrent ? 'rgba(200,67,26,0.12)' : 'white', border: estRecurrent ? '1px solid #C8431A' : '1px solid #E8E0D0', borderRadius: 10, padding: '10px 14px', color: estRecurrent ? '#1A1410' : '#8C5A40', fontSize: 13, cursor: 'pointer', width: '100%', textAlign: 'left' as const }}>
+                <span style={{ fontSize: 16 }}>{estRecurrent ? '✅' : '☐'}</span>
+                <span>{t.ajouter.recurrence.seRepete}</span>
+              </button>
+
+              {estRecurrent && (
+                <div style={{ background: 'rgba(200,67,26,0.04)', border: '1px solid rgba(200,67,26,0.2)', borderRadius: 12, padding: '16px', marginTop: 8, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                  <div>
+                    <label style={labelStyle}>{t.ajouter.recurrence.frequence}</label>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
+                      {[
+                        { key: 'quotidien',    label: t.ajouter.recurrence.quotidien },
+                        { key: 'hebdomadaire', label: t.ajouter.recurrence.hebdomadaire },
+                        { key: 'mensuel',      label: t.ajouter.recurrence.mensuel },
+                        { key: 'annuel',       label: t.ajouter.recurrence.annuel },
+                      ].map(opt => (
+                        <button key={opt.key} type="button" onClick={() => setTypeRecurrence(opt.key as typeof typeRecurrence)} style={{ padding: '7px 14px', borderRadius: 999, fontSize: 12, fontWeight: 'bold', border: 'none', cursor: 'pointer', background: typeRecurrence === opt.key ? '#C8431A' : 'rgba(255,255,255,0.6)', color: typeRecurrence === opt.key ? 'white' : '#8C5A40' }}>{opt.label}</button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {typeRecurrence === 'hebdomadaire' && (
+                    <div>
+                      <label style={labelStyle}>{t.ajouter.recurrence.joursDeLaSemaine}</label>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
+                        {['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'].map((jour, idx) => {
+                          const actif = joursRecurrence.includes(jour)
+                          const cles = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'] as const
+                          const label = t.ajouter.recurrence[cles[idx]]
+                          return (
+                            <button key={jour} type="button" onClick={() => setJoursRecurrence(prev => actif ? prev.filter(j => j !== jour) : [...prev, jour])} style={{ padding: '6px 12px', borderRadius: 999, fontSize: 12, fontWeight: 'bold', border: actif ? 'none' : '1px solid #E8E0D0', cursor: 'pointer', background: actif ? '#C8431A' : 'white', color: actif ? 'white' : '#8C5A40' }}>{label}</button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  <div>
+                    <label style={labelStyle}>{t.ajouter.recurrence.finRecurrence}</label>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4, marginBottom: 10 }}>
+                      {[
+                        { key: 'sans_fin',    label: t.ajouter.recurrence.sansFin },
+                        { key: 'date',        label: t.ajouter.recurrence.finDate },
+                        { key: 'occurrences', label: t.ajouter.recurrence.finOccurrences },
+                      ].map(f => (
+                        <button key={f.key} type="button" onClick={() => setFinRecurrenceType(f.key as typeof finRecurrenceType)} style={{ padding: '7px 14px', borderRadius: 999, fontSize: 12, fontWeight: 'bold', border: 'none', cursor: 'pointer', background: finRecurrenceType === f.key ? '#1A1410' : 'rgba(255,255,255,0.6)', color: finRecurrenceType === f.key ? '#F7F2E8' : '#8C5A40' }}>{f.label}</button>
+                      ))}
+                    </div>
+                    {finRecurrenceType === 'date' && (
+                      <input type="date" value={finRecurrenceDate} onChange={e => setFinRecurrenceDate(e.target.value)} style={{ ...inputStyle, marginTop: 4 }} />
+                    )}
+                    {finRecurrenceType === 'occurrences' && (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 4 }}>
+                        <input type="number" min={2} max={52} value={finRecurrenceNb} onChange={e => setFinRecurrenceNb(parseInt(e.target.value))} style={{ ...inputStyle, width: 80 }} />
+                        <span style={{ color: '#8C5A40', fontSize: 13 }}>{t.ajouter.recurrence.occurrences}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div>
+              <label style={labelStyle}>{t.ajouter.fuseau} <span style={{ color: '#8C5A40', marginLeft: 4 }}>{t.ajouter.aideFuseau}</span></label>
+              <select name="fuseau_organisateur" value={form.fuseau_organisateur} onChange={(e) => { handleChange(e); setFuseauModifieManuellement(true) }} style={inputStyle}>
+                {Object.entries(FUSEAUX_PAR_REGION).map(([region, fuseaux]) => (
+                  <optgroup key={region} label={REGIONS[region][langue]}>
+                    {fuseaux.map(f => <option key={f.value} value={f.value}>{f.label[langue]}</option>)}
+                  </optgroup>
                 ))}
               </select>
-              <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 4 }}>
-                {t.ajouter.aideOrganisation}
-              </p>
             </div>
-          )}
+          </SectionFormulaire>
+
+          <SectionFormulaire id="lieu" icone="lieu" titre={t.ajouter.scanSimple.sectionLieu} statut={filledByScan ? statutsSections.lieu : null}
+            ouvert={sectionsOuvertes.lieu} onBasculer={() => basculerSection('lieu')}
+            libelleRempli={t.ajouter.scanSimple.rempli} libelleAConfirmer={t.ajouter.scanSimple.aConfirmer}>
+            <div style={{ display: 'flex', gap: 12 }}>
+              <div style={{ flex: 1 }}>
+                <label style={labelStyle}>{t.ajouter.ville}</label>
+                <input name="ville" value={form.ville} placeholder={t.ajouter.placeholderVille} onChange={handleChange} onBlur={gererBlurChampObligatoire('ville', form.ville, t.loyita.formulaire_ville)} style={inputStyle} required />
+              </div>
+              <div style={{ flex: 1 }}>
+                <label style={labelStyle}>{t.ajouter.pays}</label>
+                <input name="pays" value={form.pays} placeholder={t.ajouter.placeholderPays} onChange={handleChange} onBlur={gererBlurChampObligatoire('pays', form.pays, t.loyita.formulaire_pays)} style={inputStyle} required />
+              </div>
+            </div>
+
+            <div>
+              <label style={labelStyle}>{t.ajouter.nomLieu}</label>
+              <input name="nom_lieu" value={form.nom_lieu} placeholder={t.ajouter.placeholderNomLieu} onChange={handleChange} onBlur={gererBlurChampObligatoire('nom_lieu', form.nom_lieu, t.loyita.formulaire_nom_lieu)} style={inputStyle} required autoComplete="off" />
+              <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 4 }}>{t.ajouter.aideLieu}</p>
+            </div>
+
+            <div>
+              <label style={labelStyle}>{t.ajouter.adresse} <span style={{ color: '#8C5A40' }}>{t.ajouter.adresseOptionnel}</span></label>
+              <input name="adresse" value={form.adresse} placeholder={t.ajouter.placeholderAdresse} onChange={handleChange} style={inputStyle} />
+              <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 4 }}>{t.ajouter.aideAdresse}</p>
+            </div>
+
+            <div>
+              <label style={labelStyle}>{t.ajouter.localisation}</label>
+              <p style={{ color: '#8C5A40', fontSize: 11, marginBottom: 8 }}>{t.ajouter.aideLocalisation}</p>
+              <div style={{ position: 'relative' }} ref={suggestionsRef}>
+                <input value={rechercheTexte} onChange={handleRechercheChange} onFocus={() => suggestions.length > 0 && setShowSuggestions(true)} placeholder={t.ajouter.placeholderRecherche} style={{ ...inputStyle, border: pinConfirme ? '1px solid #8C5A40' : coordsPin ? '1px solid #D4A820' : '1px solid #E8E0D0' }} autoComplete="off" />
+                {pinConfirme && <span style={{ position: 'absolute', right: 14, top: 14, color: '#8C5A40', fontSize: 16 }}>✓</span>}
+                {showSuggestions && suggestions.length > 0 && (
+                  <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 100, marginTop: 4, background: 'white', border: '1px solid #E8E0D0', borderRadius: 10, overflow: 'hidden', boxShadow: '0 8px 24px rgba(0,0,0,0.12)' }}>
+                    {suggestions.map((s, i) => (
+                      <button key={i} type="button" onClick={() => handleSelectSuggestion(s)} style={{ width: '100%', textAlign: 'left', padding: '10px 14px', background: 'transparent', border: 'none', borderBottom: i < suggestions.length - 1 ? '1px solid #E8E0D0' : 'none', color: '#1A1410', fontSize: 13, cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 2 }}
+                        onMouseEnter={e => (e.currentTarget.style.background = '#F7F2E8')}
+                        onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+                      >
+                        <span style={{ fontWeight: 'bold', fontSize: 13 }}>{s.text || s.place_name.split(',')[0]}</span>
+                        <span style={{ color: '#8C5A40', fontSize: 11 }}>{s.place_name}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              {coordsPin && (
+                <div style={{ marginTop: 12 }}>
+                  <CarteInteractive coords={coordsPin} onCoordsChange={handlePinChange} />
+                  {paysIncoherent && paysDuPoint && (() => {
+                    const paysPoint = nomPaysAffiche(paysDuPoint.code, paysDuPoint.nom)
+                    const paysSaisi = codePaysSaisi ? nomPaysAffiche(codePaysSaisi, form.pays) : form.pays
+                    const lieu = (form.nom_lieu || rechercheTexte.split(',')[0] || form.ville).trim()
+                    return (
+                      <div style={{ background: '#FBEDE4', border: '1px solid #E9B79B', borderRadius: 12, padding: '11px 12px', marginTop: 10 }}>
+                        <p style={{ fontSize: 13, fontWeight: 'bold', color: '#8C3A18', margin: '0 0 4px' }}>⚠ {t.ajouter.alertePaysTitre.replace('{paysPoint}', paysPoint)}</p>
+                        <p style={{ fontSize: 12, color: '#6B3A22', margin: 0, lineHeight: 1.45 }}>{t.ajouter.alertePaysTexte.replace('{pays}', paysSaisi)}</p>
+                        <button type="button" onClick={chercherDansPaysSaisi} disabled={rechercheEnPays === 'encours'}
+                          style={{ display: 'block', width: '100%', marginTop: 10, background: '#C8431A', color: 'white', border: 'none', borderRadius: 20, padding: '10px 12px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer' }}>
+                          {t.ajouter.chercherEnPays.replace('{lieu}', lieu).replace('{pays}', paysSaisi)}
+                        </button>
+                        <button type="button" onClick={() => setAidePlacement(true)}
+                          style={{ display: 'block', width: '100%', marginTop: 7, background: 'white', color: '#C8431A', border: '1px solid #C8431A', borderRadius: 20, padding: '9px 12px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer' }}>
+                          {t.ajouter.placerALaMain}
+                        </button>
+                        {(aidePlacement || rechercheEnPays === 'introuvable') && (
+                          <p style={{ fontSize: 12, color: '#6B3A22', margin: '8px 0 0' }}>
+                            {rechercheEnPays === 'introuvable' ? t.ajouter.lieuIntrouvableEnPays.replace('{pays}', paysSaisi) : t.ajouter.aidePlacerALaMain}
+                          </p>
+                        )}
+                        <button type="button" onClick={() => setForm(f => ({ ...f, pays: paysDuPoint.nom }))}
+                          style={{ display: 'block', margin: '9px auto 0', background: 'none', border: 'none', color: '#8C5A40', fontSize: 12, textDecoration: 'underline', cursor: 'pointer' }}>
+                          {t.ajouter.lieuBienEn.replace('{paysPoint}', paysPoint)}
+                        </button>
+                      </div>
+                    )
+                  })()}
+                  {!paysIncoherent && paysDuPoint && codePaysSaisi && (
+                    <p style={{ fontSize: 12, color: '#3A2E26', margin: '8px 0 0' }}>
+                      ✓ {t.ajouter.pointVerifie
+                        .replace('{pays}', nomPaysAffiche(paysDuPoint.code, paysDuPoint.nom))
+                        .replace('{ville}', paysDuPoint.ville ? `, ${paysDuPoint.ville}` : '')}
+                    </p>
+                  )}
+                  <div style={{ marginTop: 10, display: paysIncoherent ? 'none' : 'block' }}>
+                    {!pinConfirme ? (
+                      <div style={{ display: 'flex', gap: 8 }}>
+                        <button type="button" onClick={() => setPinConfirme(true)} style={{ flex: 2, background: '#8C5A40', color: 'white', border: 'none', borderRadius: 8, padding: '10px 12px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer' }}>{t.ajouter.confirmerEmplacement}</button>
+                        <button type="button" onClick={() => { setCoordsPin(null); setPinConfirme(false); setRechercheTexte('') }} style={{ flex: 1, background: 'white', color: '#8C5A40', border: '1px solid #E8E0D0', borderRadius: 8, padding: '10px 12px', fontSize: 13, cursor: 'pointer' }}>{t.ajouter.reinitialiser}</button>
+                      </div>
+                    ) : (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ color: '#8C5A40', fontSize: 13, fontWeight: 'bold' }}>{t.ajouter.emplacementConfirme}</span>
+                        <button type="button" onClick={() => setPinConfirme(false)} style={{ background: 'none', border: 'none', color: '#8C5A40', fontSize: 12, cursor: 'pointer', textDecoration: 'underline' }}>{t.ajouter.modifier}</button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          </SectionFormulaire>
+
+          <SectionFormulaire id="image" icone="carte" titre={t.ajouter.scanSimple.sectionImage} statut={filledByScan ? statutsSections.image : null}
+            ouvert={sectionsOuvertes.image} onBasculer={() => basculerSection('image')}
+            libelleRempli={t.ajouter.scanSimple.rempli} libelleAConfirmer={t.ajouter.scanSimple.aConfirmer}>
+            <div style={{ display: 'flex', gap: 12 }}>
+              <div style={{ flex: 1 }}>
+                <label style={labelStyle}>{t.ajouter.acces}</label>
+                <select name="acces" value={form.acces} onChange={handleChange} style={inputStyle}>
+                  <option value="public">{t.ajouter.accesPublic}</option>
+                  <option value="prive">{t.ajouter.accesPrive}</option>
+                </select>
+              </div>
+              <div style={{ flex: 1 }}>
+                <label style={labelStyle}>{t.ajouter.prix}</label>
+                <select name="prix" value={form.prix} onChange={handleChange} style={inputStyle}>
+                  <option value="gratuit">{t.ajouter.prixGratuit}</option>
+                  <option value="payant">{t.ajouter.prixPayant}</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label style={labelStyle}>{t.ajouter.description}</label>
+              <textarea name="description" value={form.description} placeholder={t.ajouter.placeholderDescription} onChange={handleChange} rows={4} style={{ ...inputStyle, resize: 'vertical' }} />
+            </div>
+
+            <div>
+              <label style={labelStyle}>{t.ajouter.lien}</label>
+              <input name="lien" value={form.lien} placeholder="https://" onChange={handleChange} style={inputStyle} />
+            </div>
+
+            {/* ── F10 — Section image avec bloc incitatif ── */}
+            <div ref={imageSectionRef}>
+              <label style={labelStyle}>
+                {t.ajouter.photo}
+                <span style={{ color: '#8C5A40', marginLeft: 6 }}>{t.ajouter.photoOptionnel}</span>
+              </label>
+
+              {showImageBloc && !imageConfirmee && !imageBlocIgnore && (
+                <BlocIncitatiImage
+                  t={t.ajouter.image as Record<string, string>}
+                  titre={form.titre}
+                  categorie={categorieNomSelectionnee}
+                  theme={themePrincipal}
+                  imageDejaSelectionnee={imageConfirmee}
+                  onSelectUnsplash={(photo) => {
+                    setImageUnsplash(photo)
+                    setShowImageBloc(false)
+                  }}
+                  onOwnImage={() => {
+                    setShowImageBloc(false)
+                    fileInputRef.current?.click()
+                  }}
+                  onSkip={() => {
+                    setImageBlocIgnore(true)
+                    setShowImageBloc(false)
+                  }}
+                />
+              )}
+
+              {imageUnsplash && !image && (
+                <div style={{ position: 'relative', borderRadius: 10, overflow: 'hidden', border: '2px solid #8C5A40', marginTop: 8 }}>
+                  <img src={imageUnsplash.thumb} alt="suggestion" style={{ width: '100%', height: 160, objectFit: 'cover', display: 'block' }} />
+                  <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'rgba(0,0,0,0.6)', padding: '8px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: 11 }}>{t.ajouter.photoCredit} {imageUnsplash.author}</p>
+                    <button type="button" onClick={() => { setImageUnsplash(null); setShowImageBloc(true) }} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.7)', fontSize: 11, cursor: 'pointer', textDecoration: 'underline' }}>{t.ajouter.photoChanger}</button>
+                  </div>
+                </div>
+              )}
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={e => {
+                  const file = e.target.files?.[0] || null
+                  setImage(file)
+                  if (file) { setImageUnsplash(null); setShowImageBloc(false) }
+                }}
+                style={{
+                  ...inputStyle,
+                  cursor: 'pointer',
+                  marginTop: 8,
+                  display: (showImageBloc && !imageConfirmee && !imageBlocIgnore) ? 'none' : 'block',
+                }}
+              />
+
+              {image && (
+                <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <span style={{ color: '#8C5A40', fontSize: 12, fontWeight: 'bold' }}>✓ {image.name}</span>
+                  <button type="button" onClick={() => setImage(null)} style={{ background: 'none', border: 'none', color: '#8C5A40', fontSize: 11, cursor: 'pointer', textDecoration: 'underline' }}>{t.ajouter.photoSupprimer}</button>
+                </div>
+              )}
+              {(apercuImage || imageUnsplash) && (
+                <ChoixPointFocal src={apercuImage || imageUnsplash?.url || ''} x={focusX} y={focusY}
+                  onChange={(x, y) => setFocus({ cle: cleImage, x, y })} />
+              )}
+            </div>
+          </SectionFormulaire>
+
+          <SectionFormulaire id="visibilite" icone="oeil" titre={t.ajouter.scanSimple.sectionVisibilite} statut={filledByScan ? statutsSections.visibilite : null}
+            ouvert={sectionsOuvertes.visibilite} onBasculer={() => basculerSection('visibilite')}
+            libelleRempli={t.ajouter.scanSimple.rempli} libelleAConfirmer={t.ajouter.scanSimple.aConfirmer}>
+            <div>
+              <label style={labelStyle}>{t.ajouter.visibilite}</label>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 4 }}>
+                {VISIBILITES.map(v => (
+                  <button key={v.value} type="button" onClick={() => setVisibilite(v.value as 'public' | 'discret' | 'prive')} style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '12px 14px', borderRadius: 12, textAlign: 'left', cursor: 'pointer', background: visibilite === v.value ? v.bg : 'white', border: visibilite === v.value ? `1px solid ${v.border}` : '1px solid #E8E0D0' }}>
+                    <div style={{ width: 18, height: 18, borderRadius: '50%', flexShrink: 0, marginTop: 2, border: visibilite === v.value ? `2px solid ${v.color}` : '2px solid #E8E0D0', background: visibilite === v.value ? v.color : 'transparent' }} />
+                    <div>
+                      <p style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 2 }}>{(t.ajouter.visibilites as Record<string,string>)[v.value + '_label'] || v.label}</p>
+                      <p style={{ color: '#8C5A40', fontSize: 12, lineHeight: 1.5 }}>{(t.ajouter.visibilites as Record<string,string>)[v.value + '_desc'] || v.description}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+              {visibilite === 'discret' && (
+                <div style={{ marginTop: 12 }}>
+                  <label style={{ ...labelStyle, color: '#D4A820' }}>{t.ajouter.codeAcces}</label>
+                  <input type="text" inputMode="numeric" maxLength={6} value={codeAcces} onChange={e => setCodeAcces(e.target.value.replace(/\D/g, ''))} placeholder={t.ajouter.placeholderCode} style={{ ...inputStyle, border: '1px solid rgba(212,168,32,0.4)', letterSpacing: 8, fontSize: 18 }} />
+                  <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 6 }}>{t.ajouter.aideCode}</p>
+                </div>
+              )}
+              {visibilite === 'prive' && (
+                <div style={{ marginTop: 12, background: 'rgba(200,67,26,0.08)', border: '1px solid rgba(200,67,26,0.2)', borderRadius: 10, padding: '12px 14px' }}>
+                  <p style={{ color: '#C8431A', fontSize: 13, lineHeight: 1.6 }}>{t.ajouter.lienSecret}</p>
+                </div>
+              )}
+            </div>
+
+            {mesOrgs.length > 0 && (
+              <div style={{ marginBottom: 16 }}>
+                <label style={{ display: 'block', fontSize: 13, fontWeight: 'bold', color: '#1A1410', marginBottom: 6 }}>
+                  {t.ajouter.organisation}
+                </label>
+                <select
+                  value={orgSelectionnee}
+                  onChange={e => setOrgSelectionnee(e.target.value)}
+                  style={{ width: '100%', background: 'white', border: '1px solid #E8E0D0', borderRadius: 10, padding: '10px 12px', fontSize: 14, color: '#1A1410', outline: 'none' }}
+                >
+                  <option value="">{t.ajouter.aucuneOrganisation}</option>
+                  {mesOrgs.map(org => (
+                    <option key={org.id} value={org.id}>{org.nom}</option>
+                  ))}
+                </select>
+                <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 4 }}>
+                  {t.ajouter.aideOrganisation}
+                </p>
+              </div>
+            )}
+          </SectionFormulaire>
+
 
           {scanMultiTotal > 1 && scanMultiIndex < scanMultiTotal - 1 && (
             <button
@@ -2346,7 +2660,8 @@ function AjouterEvenement() {
               {String(t.ajouter.passerEvenement).replace('{a}', String(scanMultiIndex + 2)).replace('{b}', String(scanMultiTotal))}
             </button>
           )}
-          <button type="submit" disabled={loading} style={{ background: loading ? '#8C5A40' : '#C8431A', color: '#F7F2E8', fontWeight: 'bold', padding: '14px', borderRadius: 10, border: 'none', fontSize: 15, cursor: loading ? 'not-allowed' : 'pointer', marginTop: 8 }}>
+          <div style={{ position: 'sticky', bottom: 0, zIndex: 5, margin: '4px -16px 0', padding: '14px 16px calc(14px + env(safe-area-inset-bottom))', background: 'linear-gradient(to bottom, rgba(247,242,232,0), #F7F2E8 35%)' }}>
+          <button type="submit" disabled={loading} style={{ width: '100%', background: loading ? '#8C5A40' : '#C8431A', color: '#F7F2E8', fontWeight: 'bold', padding: '15px', borderRadius: 12, border: 'none', fontSize: 16, cursor: loading ? 'not-allowed' : 'pointer', boxShadow: '0 6px 18px rgba(200,67,26,0.28)' }}>
             {loading
               ? t.ajouter.publication
               : scanMultiTotal > 1 && scanMultiIndex < scanMultiTotal - 1
@@ -2356,8 +2671,10 @@ function AjouterEvenement() {
                   : t.ajouter.publier
             }
           </button>
+          </div>
 
         </form>
+        )}
       </div>
     </main>
   )
