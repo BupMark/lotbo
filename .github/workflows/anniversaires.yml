@@ -1,7 +1,7 @@
 name: Anniversaires quotidiens
 on:
   schedule:
-    - cron: '0 7 * * *'  # chaque jour à 7h UTC
+    - cron: '7 13 * * *'  # chaque jour à 8 h 07 (Port-au-Prince) = 13 h 07 UTC
   workflow_dispatch:
 jobs:
   anniversaires:
