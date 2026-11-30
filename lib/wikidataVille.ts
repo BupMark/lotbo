@@ -147,7 +147,11 @@ function populationRecente(e: Entite): { n: number, annee: number | null } | nul
 
 const sansHtml = (s: string) => s.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
 
-async function imageCommons(fichier: string) {
+export function urlFilePath(fichier: string): string {
+  return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(fichier.replace(/ /g, '_'))}?width=1280`
+}
+
+export async function imageCommons(fichier: string) {
   const url = `https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=1280&titles=${encodeURIComponent('File:' + fichier)}`
   type Info = { thumburl?: string, url?: string, descriptionurl?: string, extmetadata?: Record<string, { value: string }> }
   const data = await json<{ query?: { pages?: Record<string, { imageinfo?: Info[] }> } }>(url)
@@ -165,7 +169,7 @@ async function imageCommons(fichier: string) {
   // Adresse stable recommandée par Commons pour l'affichage hors Wikimedia : Special:FilePath,
   // qui redirige vers une miniature de taille standard (1280). Les miniatures renvoyées par l'API
   // (thumb.wikimedia.org) ne s'affichaient pas sur LOTBO.
-  const stable = `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(fichier.replace(/ /g, '_'))}?width=1280`
+  const stable = urlFilePath(fichier)
   return { url: stable, page: info.descriptionurl ?? null, auteur, licence }
 }
 
@@ -229,4 +233,28 @@ export async function construireFiche(qid: string): Promise<FicheVille | null> {
     image_auteur: image?.auteur ?? null,
     image_licence: image?.licence ?? null,
   }
+}
+
+/** Photo actuelle (P18) de plusieurs éléments Wikidata : qid → adresse Special:FilePath (ou null). */
+export async function photosActuelles(qids: string[]): Promise<Record<string, string | null>> {
+  const resultat: Record<string, string | null> = {}
+  for (let i = 0; i < qids.length; i += 50) {
+    const lot = qids.slice(i, i + 50)
+    const ents = await entites(lot, 'claims')
+    for (const q of lot) {
+      const e = ents[q]
+      if (!e) continue
+      const f = valeurs(e, 'P18')[0]?.mainsnak.datavalue?.value
+      resultat[q] = typeof f === 'string' ? urlFilePath(f) : null
+    }
+  }
+  return resultat
+}
+
+/** Photo Wikidata d'un élément avec ses crédits (null si pas de photo ou licence inconnue). */
+export async function photoWikidata(qid: string) {
+  const e = (await entites([qid], 'claims'))[qid]
+  if (!e) return null
+  const f = valeurs(e, 'P18')[0]?.mainsnak.datavalue?.value
+  return typeof f === 'string' ? imageCommons(f) : null
 }

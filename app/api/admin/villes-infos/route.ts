@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import { verifierAdmin } from '../../../../lib/adminAuth'
 import { nomVersCodePays } from '../../../../lib/normalisation'
 import { trouverVille, construireFiche } from '../../../../lib/wikidataVille'
+import { copierDepuisCommons, estHebergee, supprimerImage } from '../../../../lib/photoVille'
 
 // 29 nov. 2026 — Remplit villes_infos (fiche de ville) depuis Wikidata,
 // Wikipédia et Commons, en commençant par les villes qui ont le plus
@@ -29,7 +30,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ villes: data ?? [] })
   }
   const requete = admin.from('villes_infos')
-    .select('ville, pays, wikidata_id, statut, population, image_url, extraits, maj')
+    .select('ville, pays, wikidata_id, statut, population, image_url, image_source, image_auteur, image_licence, image_page, extraits, maj')
     .order('ville', { ascending: true })
     .limit(2000)
   const { data, error } = vue === 'a-verifier' ? await requete.eq('statut', 'introuvable') : await requete.neq('statut', 'introuvable')
@@ -39,7 +40,9 @@ export async function GET(request: Request) {
   return NextResponse.json({
     villes: (data ?? []).map(v => ({
       ville: v.ville, pays: v.pays, wikidata_id: v.wikidata_id, statut: v.statut, population: v.population,
-      photo: !!v.image_url, langues: Object.keys((v.extraits as Record<string, string> | null) ?? {}), maj: v.maj,
+      photo: !!v.image_url, image_url: v.image_url, image_source: v.image_source,
+      image_hebergee: estHebergee(v.image_url), image_auteur: v.image_auteur, image_licence: v.image_licence, image_page: v.image_page,
+      langues: Object.keys((v.extraits as Record<string, string> | null) ?? {}), maj: v.maj,
     })),
     compteurs: { fiches: fiches ?? 0, aVerifier: aVerifier ?? 0 },
   })
@@ -133,11 +136,34 @@ export async function POST(request: Request) {
       await admin.from('villes_infos').upsert({ ville: c.ville, pays: c.pays, wikidata_id: qid, statut: 'introuvable', maj: new Date().toISOString() }, { onConflict: 'ville,pays' })
     }
     if (!apercu && !suspect) {
+      // Photo : une photo manuelle n'est jamais écrasée ; une photo Commons est copiée
+      // dans le bucket « villes » (si la copie échoue, l'adresse Commons sert en attendant).
+      const { data: existant } = await admin.from('villes_infos')
+        .select('image_url, image_source, image_commons').eq('ville', c.ville).eq('pays', c.pays).maybeSingle()
+      const ex = existant as { image_url: string | null, image_source: string | null, image_commons: string | null } | null
+      const { image_url, image_page, image_auteur, image_licence, ...reste } = fiche
+      let photo: Record<string, string | null> = {}
+      let copie: string | null = null
+      if (ex?.image_source !== 'manuelle') {
+        if (image_url && ex?.image_commons === image_url && estHebergee(ex.image_url)) {
+          photo = { image_page, image_auteur, image_licence }       // même photo, déjà hébergée
+        } else if (image_url) {
+          copie = await copierDepuisCommons(admin, c.ville, c.pays, image_url)
+          photo = { image_url: copie ?? image_url, image_commons: image_url, image_source: 'commons', image_page, image_auteur, image_licence }
+        } else {
+          photo = { image_url: null, image_commons: null, image_source: null, image_page: null, image_auteur: null, image_licence: null }
+        }
+      }
       const { error } = await admin.from('villes_infos').upsert({
-        ville: c.ville, pays: c.pays, ...fiche,
+        ville: c.ville, pays: c.pays, ...reste, ...photo,
         statut: qidForce ? 'verifie' : 'auto', maj: new Date().toISOString(),
       }, { onConflict: 'ville,pays' })
-      if (error) resultats[resultats.length - 1].statut = `erreur: ${error.message}`
+      if (error) {
+        resultats[resultats.length - 1].statut = `erreur: ${error.message}`
+        if (copie) await supprimerImage(admin, copie)
+      } else if ('image_url' in photo && ex?.image_url !== photo.image_url) {
+        await supprimerImage(admin, ex?.image_url)
+      }
     }
   }
   return NextResponse.json({ apercu, traites: cibles.length, resultats })

@@ -7,10 +7,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Icone } from '../../IconesEvenement'
 import { type TextesAdmin, remplir, pluriel } from '../../../lib/textesAdmin'
+import { BandeauPhotos, BadgePhoto, MenuPhoto, ModalePhoto, cleVille, type VillePhoto } from './PhotoVilleAdmin'
 
 export type FiltreVilles = 'fiches' | 'sans-fiche' | 'a-verifier'
 
-interface Fiche {
+interface Fiche extends VillePhoto {
   ville: string
   pays: string
   wikidata_id?: string | null
@@ -39,6 +40,11 @@ export default function VillesAdmin({ filtre, jeton, ta, locale, onCompteurs }: 
   const [enCours, setEnCours] = useState<string | null>(null)
   const [messages, setMessages] = useState<Record<string, { texte: string; ok: boolean }>>({})
   const [rechargement, setRechargement] = useState(0)
+  const tp = tv.photos
+  const [changees, setChangees] = useState<{ ville: string; pays: string }[] | null>(null)
+  const [modale, setModale] = useState<Fiche | null>(null)
+  const ensembleChangees = useMemo(() => new Set((changees ?? []).map(cleVille)), [changees])
+  const recharger = () => setRechargement(n => n + 1)
 
   useEffect(() => {
     let annule = false
@@ -106,6 +112,10 @@ export default function VillesAdmin({ filtre, jeton, ta, locale, onCompteurs }: 
 
   return (
     <div>
+      {filtre === 'fiches' && (
+        <BandeauPhotos jeton={jeton} tp={tp} changees={changees} onChangees={setChangees} onFini={recharger} />
+      )}
+      {modale && <ModalePhoto v={modale} tp={tp} jeton={jeton} onFermer={() => setModale(null)} onFini={() => { setMessages(m => ({ ...m, [cle(modale)]: { texte: tp.ok, ok: true } })); recharger() }} />}
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
         <label style={{ flex: '1 1 240px', display: 'flex', alignItems: 'center', gap: 8, background: 'white', border: '1px solid #E8E0D0', borderRadius: 999, padding: '8px 14px', color: '#8C5A40' }}>
           <Icone nom="recherche" taille={16} />
@@ -124,6 +134,12 @@ export default function VillesAdmin({ filtre, jeton, ta, locale, onCompteurs }: 
           return (
             <div key={cle(v)} style={{ borderTop: i ? '1px solid #F0E8DA' : 'none', padding: '10px 14px', opacity: enCours === cle(v) ? 0.6 : 1 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                {filtre === 'fiches' && (
+                  v.image_url
+                    // eslint-disable-next-line @next/next/no-img-element
+                    ? <img src={v.image_url} alt="" loading="lazy" style={{ width: 56, height: 40, borderRadius: 8, objectFit: 'cover', flex: 'none', background: '#E9E1D2' }} />
+                    : <span style={{ width: 56, height: 40, borderRadius: 8, flex: 'none', background: '#F2EBDD' }} />
+                )}
                 <span style={{ flex: '1 1 200px', minWidth: 0 }}>
                   <a href={`/ville/${encodeURIComponent(v.ville)}`} target="_blank" rel="noreferrer" style={{ fontWeight: 700, color: '#1A1410', textDecoration: 'none' }}>{v.ville}</a>
                   <span style={{ color: '#8C5A40', fontSize: 13 }}> · {v.pays}</span>
@@ -133,10 +149,23 @@ export default function VillesAdmin({ filtre, jeton, ta, locale, onCompteurs }: 
                   {v.wikidata_id && <a href={`https://www.wikidata.org/wiki/${v.wikidata_id}`} target="_blank" rel="noreferrer" style={{ color: '#C8431A' }}>{v.wikidata_id}</a>}
                   {v.evenements !== undefined && <span>{remplir(tv.evenements, { n: Number(v.evenements).toLocaleString(locale) })}</span>}
                   {v.population ? <span>{remplir(tv.habitants, { n: v.population.toLocaleString(locale) })}</span> : null}
-                  {filtre === 'fiches' && <span>{v.photo ? tv.photo : tv.sansPhoto} · {remplir(tv.langues, { n: v.langues?.length ?? 0 })}</span>}
+                  {filtre === 'fiches' && <BadgePhoto v={v} tp={tp} nouvelle={ensembleChangees.has(cle(v))} />}
+                  {filtre === 'fiches' && v.image_url && (v.image_auteur || v.image_licence) && <span>{[v.image_auteur, v.image_licence].filter(Boolean).join(' · ')}</span>}
+                  {filtre === 'fiches' && <span>{v.photo ? '' : `${tv.sansPhoto} · `}{remplir(tv.langues, { n: v.langues?.length ?? 0 })}</span>}
                 </span>
                 <span style={{ display: 'flex', gap: 6 }}>
                   {filtre === 'sans-fiche' && bouton(tv.creer, () => lancer(v), true)}
+                  {filtre === 'fiches' && ensembleChangees.has(cle(v)) && bouton(tp.mettreAJour, async () => {
+                    setEnCours(cle(v))
+                    const r = await fetch('/api/admin/villes-photos', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${jeton}` }, body: JSON.stringify({ action: 'commons', villes: [{ ville: v.ville, pays: v.pays }] }) })
+                      .then(x => x.json()).catch(() => null) as { resultats?: { ok: boolean }[] } | null
+                    setEnCours(null)
+                    const ok = !!r?.resultats?.[0]?.ok
+                    setMessages(m => ({ ...m, [cle(v)]: { texte: ok ? tp.ok : tp.erreurEnvoi, ok } }))
+                    if (ok) { setChangees(c => (c ?? []).filter(x => cleVille(x) !== cle(v))); recharger() }
+                  }, true)}
+                  {filtre === 'fiches' && <MenuPhoto v={v} tp={tp} jeton={jeton} onRemplacer={() => setModale(v)} onFini={recharger}
+                    onMessage={(texte, ok) => setMessages(m => ({ ...m, [cle(v)]: { texte, ok } }))} />}
                   {filtre === 'fiches' && bouton(tv.relancer, () => lancer(v, v.wikidata_id ?? undefined))}
                   {filtre === 'a-verifier' && v.wikidata_id && bouton(remplir(tv.valider, { qid: v.wikidata_id ?? '' }), () => lancer(v, v.wikidata_id ?? undefined), true)}
                   {filtre === 'a-verifier' && bouton(tv.reessayer, () => lancer(v))}
