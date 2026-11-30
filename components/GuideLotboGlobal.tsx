@@ -304,7 +304,9 @@ export default function GuideLotboGlobal() {
           aria-label="Ouvrir le guide LOTBO"
           style={
             etatVideActif && positionCible
-              ? { position: 'fixed', top: positionCible.y - 170, left: positionCible.x - 28, zIndex: 998, width: 56, height: 56, background: 'none', border: 'none', cursor: 'pointer', padding: 0, transition: 'top 0.6s cubic-bezier(0.4, 0, 0.2, 1), left 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }
+              ? positionCible.placement === 'dedans'
+                ? { position: 'fixed', top: positionCible.y - 28, left: positionCible.x - 28, zIndex: 998, width: 56, height: 56, background: 'none', border: 'none', cursor: 'pointer', padding: 0, transition: 'top 0.12s linear, left 0.12s linear' }
+                : { position: 'fixed', top: positionCible.y - 170, left: positionCible.x - 28, zIndex: 998, width: 56, height: 56, background: 'none', border: 'none', cursor: 'pointer', padding: 0, transition: 'top 0.6s cubic-bezier(0.4, 0, 0.2, 1), left 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }
               : { position: 'fixed', bottom: 'calc(76px + env(safe-area-inset-bottom))', right: 20, zIndex: 998, width: 56, height: 56, background: 'none', border: 'none', cursor: 'pointer', padding: 0, transition: 'top 0.6s cubic-bezier(0.4, 0, 0.2, 1), left 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }
           }
         >
@@ -333,7 +335,7 @@ export default function GuideLotboGlobal() {
         </button>
       )}
 
-      {etatVideActif && positionCible && (
+      {etatVideActif && positionCible && positionCible.placement !== 'dedans' && (
         <div style={{
           position: 'fixed',
           top: positionCible.y - 106,

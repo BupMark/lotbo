@@ -460,10 +460,32 @@ export default function Home() {
   const { signalerEtatVide, signalerFinEtatVide } = useLoyitaEtatVide()
 
   useEffect(() => {
-    // Vue liste : l'assistant ne se déplace plus au-dessus de l'état vide (il recouvrait la recherche
-    // du hero, et sa position fixe ne suivait pas le défilement) — le conseil s'affiche dans l'état vide.
+    // Vue liste : l'assistant se pose dans l'état vide (à la place de l'icône), sous la recherche du hero,
+    // et suit le défilement de la liste. Son conseil est affiché dans l'état vide, sous lui.
+    if (mode === 'liste') {
+      const cible = etatVideListeRef.current
+      if (evenementsListeFiltres.length > 0 || !cible) { signalerFinEtatVide(); return }
+      const conteneur = cible.closest('.lotbo-vue-liste')
+      let raf = 0
+      const placer = () => {
+        const r = cible.getBoundingClientRect()
+        const visible = r.top > headerHeight + 8 && r.bottom < window.innerHeight - 8
+        if (visible) signalerEtatVide({ x: r.left + r.width / 2, y: r.top + r.height / 2, placement: 'dedans' }, t.loyita.etat_vide_recherche)
+        else signalerFinEtatVide()
+      }
+      const surDefilement = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(placer) }
+      placer()
+      conteneur?.addEventListener('scroll', surDefilement, { passive: true })
+      window.addEventListener('resize', surDefilement)
+      return () => {
+        cancelAnimationFrame(raf)
+        conteneur?.removeEventListener('scroll', surDefilement)
+        window.removeEventListener('resize', surDefilement)
+        signalerFinEtatVide()
+      }
+    }
     const refActive = etatVideCarteRef
-    const estVide = mode === 'carte' && evenementsFiltres.length === 0
+    const estVide = evenementsFiltres.length === 0
     if (estVide && refActive.current) {
       const rect = refActive.current.getBoundingClientRect()
       signalerEtatVide({ x: rect.left + rect.width / 2, y: rect.top }, t.loyita.etat_vide_recherche)
@@ -471,7 +493,7 @@ export default function Home() {
       signalerFinEtatVide()
     }
     return () => { signalerFinEtatVide() }
-  }, [mode, evenementsListeFiltres.length, evenementsFiltres.length, signalerEtatVide, signalerFinEtatVide])
+  }, [mode, evenementsListeFiltres.length, evenementsFiltres.length, headerHeight, signalerEtatVide, signalerFinEtatVide])
 
   const preClusterParLieu = (events: typeof evenementsFiltres): GeoJSON.Feature[] => {
     // Événements récurrents — ne garder que la prochaine occurrence par série (parent_id)
@@ -1760,12 +1782,16 @@ export default function Home() {
           )}
 
           {evenementsListeFiltres.length === 0 && (
-            <div ref={etatVideListeRef} style={{ textAlign: 'center', padding: '40px 16px 24px' }}>
-              <div style={{ fontSize: 40, marginBottom: 12 }}>🔍</div>
+            <div style={{ textAlign: 'center', padding: '32px 16px 24px' }}>
+              {/* Emplacement où l'assistant vient se poser */}
+              <div ref={etatVideListeRef} aria-hidden="true" style={{ width: 64, height: 64, margin: '0 auto 6px' }} />
+              <div style={{ position: 'relative', display: 'inline-block', maxWidth: 360, background: '#1A1410', color: '#F7F2E8', fontSize: 13, fontWeight: 600, lineHeight: 1.5, borderRadius: 14, padding: '10px 14px', marginBottom: 18, animation: 'lotboConseilApparait .35s ease-out .25s both' }}>
+                <span aria-hidden="true" style={{ position: 'absolute', top: -6, left: '50%', marginLeft: -6, width: 12, height: 12, background: '#1A1410', transform: 'rotate(45deg)', borderRadius: 2 }} />
+                {t.loyita.etat_vide_recherche}
+              </div>
+              <style>{`@keyframes lotboConseilApparait { from { opacity: 0; transform: translateY(-4px) scale(.97) } to { opacity: 1; transform: none } } @media (prefers-reduced-motion: reduce) { [style*="lotboConseilApparait"] { animation: none !important } }`}</style>
               <p style={{ color: '#1A1410', fontWeight: 'bold', fontSize: 16, marginBottom: 8 }}>{t.carte.aucunResultat}</p>
               <p style={{ color: '#8C5A40', fontSize: 13, marginBottom: 14, lineHeight: 1.6 }}>{t.carte.aucunResultatDesc}</p>
-              <p style={{ display: 'inline-block', maxWidth: 360, background: '#1A1410', color: '#F7F2E8', fontSize: 13, lineHeight: 1.5, borderRadius: 14, padding: '10px 14px', margin: '0 auto 20px' }}>{t.loyita.etat_vide_recherche}</p>
-              <br />
               <button onClick={() => { setRecherche(''); setCategorie('Toutes'); setAcces('tous'); setPrix('tous'); setDateDebut(''); setDateFin('') }} style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 999, padding: '10px 24px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer', marginBottom: 24 }}>
                 {t.carte.reinitialiser}
               </button>

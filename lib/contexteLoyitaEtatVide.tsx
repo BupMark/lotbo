@@ -4,6 +4,9 @@ import { createContext, useContext, useState, useCallback, ReactNode } from 'rea
 interface PositionCible {
   x: number
   y: number
+  // 'dessus' (défaut) : l'assistant se pose au-dessus de la cible, avec sa bulle.
+  // 'dedans' : l'assistant se pose centré sur la cible ; le conseil est affiché par la page elle-même.
+  placement?: 'dessus' | 'dedans'
 }
 
 interface LoyitaEtatVideContextType {
