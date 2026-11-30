@@ -1152,6 +1152,20 @@ export default function Admin() {
     setModalRejet(null)
   }
 
+  // Passer un événement hors ligne (ou le remettre en ligne) sans le supprimer
+  const basculerHorsLigne = async (ev: Evenement) => {
+    const versHorsLigne = ev.statut !== 'hors_ligne'
+    if (versHorsLigne && !confirm(`Passer « ${ev.titre} » hors ligne ? Il ne sera plus visible sur LOTBO.`)) return
+    const statut = versHorsLigne ? 'hors_ligne' : 'approuve'
+    const { error } = await supabase.from('evenements').update({ statut }).eq('id', ev.id)
+    if (error) { alert("Le changement n'a pas pu être enregistré."); return }
+    setEvenements(prev => prev.map(e => e.id === ev.id ? { ...e, statut } : e))
+    setCountHorsLigne(c => Math.max(0, c + (versHorsLigne ? 1 : -1)))
+    if (ev.statut === 'approuve') setCountApprouves(c => Math.max(0, c - 1))
+    if (!versHorsLigne) setCountApprouves(c => c + 1)
+    if (ev.statut === 'en_attente') setCountEnAttente(c => Math.max(0, c - 1))
+  }
+
   const supprimer = async (id: string) => {
     if (!confirm('Supprimer cet événement ?')) return
     await supabase.from('evenements').delete().eq('id', id)
@@ -1466,6 +1480,7 @@ export default function Admin() {
             approuver={approuver}
             rejeter={ev => ouvrirModalRejet(ev as Evenement)}
             supprimer={supprimer}
+            basculerHorsLigne={ev => basculerHorsLigne(ev as Evenement)}
             basculerUne={toggleMisEnAvant}
             uneEnCours={misEnAvantToggling}
             renduUne={ev => (

@@ -66,6 +66,7 @@ export default function EvenementsAdmin(props: {
   approuver: (id: string) => void
   rejeter: (ev: EvenementVue) => void
   supprimer: (id: string) => void
+  basculerHorsLigne: (ev: EvenementVue) => void
   basculerUne: (id: string, actuel: boolean) => void
   uneEnCours: Record<string, boolean>
   renduUne: (ev: EvenementVue) => React.ReactNode   // formulaire « À la une » (ville, date), gardé dans AdminApp
@@ -173,6 +174,9 @@ export default function EvenementsAdmin(props: {
                         <span style={{ position: 'absolute', left: 0, top: 'calc(100% + 4px)', zIndex: 5, minWidth: 210, background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, boxShadow: '0 10px 28px rgba(0,0,0,.14)', padding: 4, display: 'block' }}>
                           <button type="button" style={itemMenu} disabled={!!props.uneEnCours[ev.id]} onClick={() => { setMenu(null); props.basculerUne(ev.id, !!ev.mis_en_avant) }}>
                             <Icone nom="favori" taille={15} />{ev.mis_en_avant ? 'Retirer de la une' : 'Mettre à la une'}
+                          </button>
+                          <button type="button" style={itemMenu} onClick={() => { setMenu(null); props.basculerHorsLigne(ev) }}>
+                            <Icone nom={ev.statut === 'hors_ligne' ? 'coche' : 'deconnexion'} taille={15} />{ev.statut === 'hors_ligne' ? 'Remettre en ligne' : 'Passer hors ligne'}
                           </button>
                           <button type="button" style={{ ...itemMenu, color: '#C8431A' }} onClick={() => { setMenu(null); props.supprimer(ev.id) }}>
                             <Icone nom="signaler" taille={15} />Supprimer
