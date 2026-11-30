@@ -922,6 +922,45 @@
           "label": "Kontribitè Wiki",
           "desc": "Evènman Wikimedia sou LOTBO"
         }
+      },
+      "vitrine": {
+        "monClassement": "Klasman mwen",
+        "voir": "Gade",
+        "plusQue": "Se {n} pwen ki rete pou w pase nimewo {r}",
+        "enTete": "Ou anlè nèt nan klasman an !",
+        "sCrees": [
+          "evènman ou kreye",
+          "evènman ou kreye"
+        ],
+        "sApprouves": [
+          "apwouve",
+          "apwouve"
+        ],
+        "sContrib": [
+          "kontribisyon",
+          "kontribisyon"
+        ],
+        "sPays": [
+          "peyi ou kouvri",
+          "peyi ou kouvri"
+        ],
+        "collection": "Badj",
+        "obtenus": "{n} sou {total}",
+        "ongletContrib": "Kontribitè",
+        "ongletOrga": "Òganizatè",
+        "aideCollection": "Peze yon badj ou genyen pou w kreye kat pou pataje.",
+        "tousObtenus": "Ou genyen tout badj yo. Bravo !",
+        "ancienneteTitre": "Ansyènte · {n} mwa sou LOTBO",
+        "prochainPalier": "Pwochen etap : {palier}, nan {n} mwa.",
+        "prochainPalier1": "Pwochen etap : {palier}, mwa pwochen.",
+        "tousPaliers": "Ou rive nan tout etap yo.",
+        "anniv": "Kat anivèsè w ap tann ou.",
+        "p1": "1 mwa",
+        "p3": "3 mwa",
+        "p6": "6 mwa",
+        "p12": "1 an",
+        "p24": "2 an",
+        "p60": "5 an"
       }
     },
     "liste": {

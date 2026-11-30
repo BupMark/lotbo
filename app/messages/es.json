@@ -922,6 +922,45 @@
           "label": "Colaborador Wiki",
           "desc": "Evento Wikimedia en LOTBO"
         }
+      },
+      "vitrine": {
+        "monClassement": "Mi clasificación",
+        "voir": "Ver",
+        "plusQue": "Solo {n} pts para pasar al n.º {r}",
+        "enTete": "¡Estás en cabeza de la clasificación!",
+        "sCrees": [
+          "evento creado",
+          "eventos creados"
+        ],
+        "sApprouves": [
+          "aprobado",
+          "aprobados"
+        ],
+        "sContrib": [
+          "contribución",
+          "contribuciones"
+        ],
+        "sPays": [
+          "país cubierto",
+          "países cubiertos"
+        ],
+        "collection": "Insignias",
+        "obtenus": "{n} de {total}",
+        "ongletContrib": "Colaborador",
+        "ongletOrga": "Organizador",
+        "aideCollection": "Toca una insignia obtenida para crear su tarjeta.",
+        "tousObtenus": "Todas las insignias obtenidas. ¡Bravo!",
+        "ancienneteTitre": "Antigüedad · {n} meses en LOTBO",
+        "prochainPalier": "Próxima etapa: {palier}, dentro de {n} meses.",
+        "prochainPalier1": "Próxima etapa: {palier}, el mes que viene.",
+        "tousPaliers": "Todas las etapas alcanzadas.",
+        "anniv": "Tu tarjeta de aniversario te esperará.",
+        "p1": "1 mes",
+        "p3": "3 meses",
+        "p6": "6 meses",
+        "p12": "1 año",
+        "p24": "2 años",
+        "p60": "5 años"
       }
     },
     "liste": {

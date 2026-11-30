@@ -922,6 +922,45 @@
           "label": "Contributeur Wiki",
           "desc": "Événement Wikimedia sur LOTBO"
         }
+      },
+      "vitrine": {
+        "monClassement": "Mon classement",
+        "voir": "Voir",
+        "plusQue": "Plus que {n} pts pour passer n° {r}",
+        "enTete": "Tu es en tête du classement !",
+        "sCrees": [
+          "événement créé",
+          "événements créés"
+        ],
+        "sApprouves": [
+          "approuvé",
+          "approuvés"
+        ],
+        "sContrib": [
+          "contribution",
+          "contributions"
+        ],
+        "sPays": [
+          "pays couvert",
+          "pays couverts"
+        ],
+        "collection": "Badges",
+        "obtenus": "{n} sur {total}",
+        "ongletContrib": "Contributeur",
+        "ongletOrga": "Organisateur",
+        "aideCollection": "Touche un badge obtenu pour créer sa carte à partager.",
+        "tousObtenus": "Tous les badges sont obtenus. Bravo !",
+        "ancienneteTitre": "Ancienneté · {n} mois sur LOTBO",
+        "prochainPalier": "Prochain palier : {palier}, dans {n} mois.",
+        "prochainPalier1": "Prochain palier : {palier}, le mois prochain.",
+        "tousPaliers": "Tous les paliers sont atteints.",
+        "anniv": "Ta carte d'anniversaire t'attendra.",
+        "p1": "1 mois",
+        "p3": "3 mois",
+        "p6": "6 mois",
+        "p12": "1 an",
+        "p24": "2 ans",
+        "p60": "5 ans"
       }
     },
     "liste": {

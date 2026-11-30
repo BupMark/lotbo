@@ -922,6 +922,45 @@
           "label": "Colaborador Wiki",
           "desc": "Evento Wikimedia no LOTBO"
         }
+      },
+      "vitrine": {
+        "monClassement": "Meu ranking",
+        "voir": "Ver",
+        "plusQue": "Só faltam {n} pts para passar ao nº {r}",
+        "enTete": "Você está no topo do ranking!",
+        "sCrees": [
+          "evento criado",
+          "eventos criados"
+        ],
+        "sApprouves": [
+          "aprovado",
+          "aprovados"
+        ],
+        "sContrib": [
+          "contribuição",
+          "contribuições"
+        ],
+        "sPays": [
+          "país coberto",
+          "países cobertos"
+        ],
+        "collection": "Selos",
+        "obtenus": "{n} de {total}",
+        "ongletContrib": "Colaborador",
+        "ongletOrga": "Organizador",
+        "aideCollection": "Toque em um selo conquistado para criar seu cartão.",
+        "tousObtenus": "Todos os selos conquistados. Parabéns!",
+        "ancienneteTitre": "Tempo de casa · {n} meses na LOTBO",
+        "prochainPalier": "Próxima etapa: {palier}, em {n} meses.",
+        "prochainPalier1": "Próxima etapa: {palier}, no mês que vem.",
+        "tousPaliers": "Todas as etapas alcançadas.",
+        "anniv": "Seu cartão de aniversário vai esperar por você.",
+        "p1": "1 mês",
+        "p3": "3 meses",
+        "p6": "6 meses",
+        "p12": "1 ano",
+        "p24": "2 anos",
+        "p60": "5 anos"
       }
     },
     "liste": {

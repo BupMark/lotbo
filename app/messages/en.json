@@ -922,6 +922,45 @@
           "label": "Wiki Contributor",
           "desc": "Wikimedia event on LOTBO"
         }
+      },
+      "vitrine": {
+        "monClassement": "My ranking",
+        "voir": "See",
+        "plusQue": "Only {n} pts to reach no. {r}",
+        "enTete": "You're at the top of the ranking!",
+        "sCrees": [
+          "event created",
+          "events created"
+        ],
+        "sApprouves": [
+          "approved",
+          "approved"
+        ],
+        "sContrib": [
+          "contribution",
+          "contributions"
+        ],
+        "sPays": [
+          "country covered",
+          "countries covered"
+        ],
+        "collection": "Badges",
+        "obtenus": "{n} of {total}",
+        "ongletContrib": "Contributor",
+        "ongletOrga": "Organizer",
+        "aideCollection": "Tap an earned badge to create its share card.",
+        "tousObtenus": "All badges earned. Well done!",
+        "ancienneteTitre": "Seniority · {n} months on LOTBO",
+        "prochainPalier": "Next milestone: {palier}, in {n} months.",
+        "prochainPalier1": "Next milestone: {palier}, next month.",
+        "tousPaliers": "All milestones reached.",
+        "anniv": "Your anniversary card will be waiting.",
+        "p1": "1 month",
+        "p3": "3 months",
+        "p6": "6 months",
+        "p12": "1 year",
+        "p24": "2 years",
+        "p60": "5 years"
       }
     },
     "liste": {

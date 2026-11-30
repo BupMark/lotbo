@@ -36,9 +36,10 @@ interface EvMien {
   image_focus_y?: number | null
   soumis_en_tant_que?: string | null
 }
-import BadgeProgression from '../../components/BadgeProgression'
 import { BADGES_CONTRIBUTEUR, BADGES_ORGANISATEUR } from '../../lib/badges'
 import RechercheVilleSuivre from '../../components/RechercheVilleSuivre'
+import Icone3D, { type NomIcone3D } from '../../components/Icone3D'
+import CollectionBadges from '../../components/CollectionBadges'
 
 // ── Système de badges ─────────────────────────────────────────────────────────
 const PALIERS_ANCIENNETE = [
@@ -82,6 +83,8 @@ function ProfilInner() {
   const [onglet, setOnglet]         = useState<'evenements' | 'badges' | 'favoris' | 'parametres'>(tabParam === 'favoris' || tabParam === 'badges' || tabParam === 'parametres' ? tabParam : 'evenements')
   const [favorisEvs, setFavorisEvs] = useState<any[]>([])
   const [rangGlobal, setRangGlobal] = useState<number | null>(null)
+  const [ecartRang, setEcartRang] = useState<{ points: number; rang: number } | null>(null)
+  const [ongletBadges, setOngletBadges] = useState<'contributeur' | 'organisateur'>('contributeur')
   const [pointsReel, setPointsReel] = useState<number>(0)
   const [nbFilleuls, setNbFilleuls] = useState<number>(0)
   const [pointsReferral, setPointsReferral] = useState<number>(0)
@@ -192,6 +195,10 @@ function ProfilInner() {
       const membres = classementJson.membres || []
       const posIdx = membres.findIndex((m: { id: string }) => m.id === data.session.user.id)
       setRangGlobal(posIdx !== -1 ? posIdx + 1 : membres.length + 1)
+      // Écart avec le rang juste au-dessus (onglet Badges)
+      const rangMoi = posIdx !== -1 ? posIdx : membres.filter((m: { points_total: number }) => m.points_total > pointsReel).length
+      const devant = rangMoi > 0 ? membres[rangMoi - 1] as { points_total: number } | undefined : undefined
+      setEcartRang(devant ? { points: Math.max(1, devant.points_total - pointsReel + 1), rang: rangMoi } : null)
 
       setProfile({
         ...prof,
@@ -837,120 +844,133 @@ function ProfilInner() {
             )}
 
             {/* ── Onglet Badges & Stats ── */}
-            {onglet === 'badges' && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            {onglet === 'badges' && (() => {
+              const tv = t.profil.badges.vitrine
+              const nbF = (n: number) => n.toLocaleString(langue === 'en' ? 'en-GB' : langue === 'es' ? 'es-ES' : langue === 'pt' ? 'pt-BR' : 'fr-FR')
+              const acc = (n: number, f: string[]) => `${n > 1 ? f[1] : f[0]}`
+              const chiffres: { icone: NomIcone3D; val: number; label: string }[] = [
+                { icone: 'calendrier', val: nbTotal, label: acc(nbTotal, tv.sCrees) },
+                { icone: 'etoile', val: nbApprouves, label: acc(nbApprouves, tv.sApprouves) },
+                { icone: 'scan', val: nbContrib, label: acc(nbContrib, tv.sContrib) },
+                { icone: 'lieu', val: paysCouverts, label: acc(paysCouverts, tv.sPays) },
+              ]
+              const estContrib = ongletBadges === 'contributeur'
+              const listeBadges = estContrib ? badgesContributeurTraduits : badgesOrganisateurTraduits
+              const nbBadges = estContrib ? nbContrib : nbApprouves
+              const nbObtenus = listeBadges.filter(b => nbBadges >= b.seuil).length
+              const LIB_PALIERS: Record<number, string> = { 1: tv.p1, 3: tv.p3, 6: tv.p6, 12: tv.p12, 24: tv.p24, 60: tv.p60 }
+              const idxAtteint = PALIERS_ANCIENNETE.filter(p => moisAnciennete >= p.mois).length - 1
+              const suivant = PALIERS_ANCIENNETE[idxAtteint + 1] ?? null
+              const precedentMois = idxAtteint >= 0 ? PALIERS_ANCIENNETE[idxAtteint].mois : 0
+              const avance = suivant ? (idxAtteint + Math.min(1, (moisAnciennete - precedentMois) / (suivant.mois - precedentMois))) / (PALIERS_ANCIENNETE.length - 1) : 1
+              const titreCarte: React.CSSProperties = { color: '#1A1410', fontSize: 15, fontWeight: 'bold', margin: 0 }
+              return (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                <style>{`.pb-haut{display:grid;grid-template-columns:1fr;gap:12px}@media (min-width:900px){.pb-haut{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}.pb-bas{display:grid;grid-template-columns:1fr;gap:16px}@media (min-width:900px){.pb-bas{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}}`}</style>
 
-                {/* Stats détaillées */}
-                <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: 20 }}>
-                  <h3 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 16 }}>📊 Statistiques</h3>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                    {[
-                      { emoji: '📅', label: 'Événements créés', val: nbTotal },
-                      { emoji: '✅', label: 'Approuvés', val: nbApprouves },
-                      { emoji: '⭐', label: 'Contributions repérées', val: nbContrib },
-                      { emoji: '🌍', label: 'Pays couverts', val: paysCouverts },
-                    ].map(s => (
-                      <div key={s.label} style={{ background: 'rgba(255,255,255,0.04)', borderRadius: 10, padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 12 }}>
-                        <span style={{ fontSize: 22 }}>{s.emoji}</span>
-                        <div>
-                          <p style={{ color: '#1A1410', fontSize: 20, fontWeight: 'bold' }}>{s.val}</p>
-                          <p style={{ color: '#8C5A40', fontSize: 11 }}>{s.label}</p>
+                <div className="pb-haut">
+                  {/* Mon classement */}
+                  <a href="/classement" className="l-carte-celeb" style={{ display: 'flex', gap: 14, alignItems: 'center', padding: 16, textDecoration: 'none' }}>
+                    <Icone3D nom="trophee" taille={54} />
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <p style={{ margin: 0, fontSize: 11, letterSpacing: '.06em', opacity: 0.85, textTransform: 'uppercase' }}>{tv.monClassement}</p>
+                      <p style={{ margin: '2px 0', fontSize: 26, fontWeight: 'bold', lineHeight: 1.1 }}>
+                        {rangGlobal !== null ? `n° ${nbF(rangGlobal)}` : '—'} <span style={{ fontSize: 14, fontWeight: 400, opacity: 0.85 }}>· {nbF(pointsReel ?? profile?.points_total ?? 0)} pts</span>
+                      </p>
+                      <p style={{ margin: 0, fontSize: 12, opacity: 0.9 }}>
+                        {rangGlobal === 1 ? tv.enTete : ecartRang ? tv.plusQue.replace('{n}', nbF(ecartRang.points)).replace('{r}', nbF(ecartRang.rang)) : ''}
+                      </p>
+                    </div>
+                    <span style={{ background: '#F7F2E8', color: '#C8431A', borderRadius: 999, padding: '7px 12px', fontSize: 12, fontWeight: 'bold', flex: 'none' }}>{tv.voir} →</span>
+                  </a>
+                  {/* Chiffres */}
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                    {chiffres.map(c => (
+                      <div key={c.icone} className="l-carte" style={{ padding: '10px 12px', display: 'flex', gap: 10, alignItems: 'center' }}>
+                        <Icone3D nom={c.icone} taille={32} />
+                        <div style={{ minWidth: 0 }}>
+                          <p style={{ margin: 0, fontSize: 20, fontWeight: 'bold', color: '#1A1410', lineHeight: 1.1 }}>{nbF(c.val)}</p>
+                          <p style={{ margin: 0, fontSize: 12, color: '#8C5A40' }}>{c.label}</p>
                         </div>
                       </div>
                     ))}
                   </div>
                 </div>
 
-                <BadgeProgression
-                  nbContrib={nbContrib}
-                  nbApprouves={nbApprouves}
-                  badgesContributeur={badgesContributeurTraduits}
-                  badgesOrganisateur={badgesOrganisateurTraduits}
-                  titreContributeur={() => t.profil.badges.titreEngage}
-                  titreOrganisateur={() => t.profil.badges.titreOrganisateur}
-                  labelProchainBadge={t.profil.badges.prochainBadge}
-                  texteRestantContributeur={(n) => n > 1 ? t.profil.badges.encoreContributionsPluriel.replace('{n}', String(n)) : t.profil.badges.encoreContributions.replace('{n}', String(n))}
-                  texteRestantOrganisateur={(n) => n > 1 ? t.profil.badges.encoreEvenementsPluriel.replace('{n}', String(n)) : t.profil.badges.encoreEvenements.replace('{n}', String(n))}
-                  onCustomizeContributeur={(b) => setBadgeSelectionne({ id: b.id, emoji: b.emoji, label: b.label, desc: b.desc ?? '' })}
-                />
-
-                {/* Badges spéciaux */}
-                {(hasPioneerScan || hasWikiBadge) && (
-                  <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: 20 }}>
-                    <h3 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 16 }}>{t.profil.badges.titreSpeciaux}</h3>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-                      {hasPioneerScan && (() => {
-                        const b = { id: 'pioneer_scan', emoji: '📸', label: t.profil.badges.speciaux.pioneerScan.label, desc: t.profil.badges.speciaux.pioneerScan.desc }
-                        return (
-                          <div key="pioneer_scan" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, padding: '12px 16px', borderRadius: 12, minWidth: 80, background: 'rgba(212,168,32,0.12)', border: '1px solid rgba(212,168,32,0.4)' }}>
-                            <span style={{ fontSize: 28 }}>{b.emoji}</span>
-                            <p style={{ color: '#D4A820', fontSize: 11, fontWeight: 'bold', textAlign: 'center' }}>{b.label}</p>
-                            <p style={{ color: '#8C5A40', fontSize: 10, textAlign: 'center' }}>{b.desc}</p>
-                            <button onClick={() => setBadgeSelectionne(b)} style={{ background: 'rgba(200,67,26,0.12)', border: 'none', borderRadius: 6, padding: '3px 8px', color: '#C8431A', fontSize: 10, cursor: 'pointer', fontWeight: 'bold', marginTop: 2 }}>🎨</button>
-                          </div>
-                        )
-                      })()}
-                      {hasWikiBadge && (() => {
-                        const b = { id: 'contributeur_wikimedia', emoji: '🌐', label: t.profil.badges.speciaux.wikiContrib.label, desc: t.profil.badges.speciaux.wikiContrib.desc }
-                        return (
-                          <div key="contributeur_wikimedia" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, padding: '12px 16px', borderRadius: 12, minWidth: 80, background: 'rgba(140,90,64,0.12)', border: '1px solid rgba(140,90,64,0.4)' }}>
-                            <span style={{ fontSize: 28 }}>{b.emoji}</span>
-                            <p style={{ color: '#5C4A3E', fontSize: 11, fontWeight: 'bold', textAlign: 'center' }}>{b.label}</p>
-                            <p style={{ color: '#8C5A40', fontSize: 10, textAlign: 'center' }}>{b.desc}</p>
-                            <button onClick={() => setBadgeSelectionne(b)} style={{ background: 'rgba(140,90,64,0.12)', border: 'none', borderRadius: 6, padding: '3px 8px', color: '#5C4A3E', fontSize: 10, cursor: 'pointer', fontWeight: 'bold', marginTop: 2 }}>🎨</button>
-                          </div>
-                        )
-                      })()}
+                {/* Collection */}
+                <div className="l-carte" style={{ padding: 16 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 14 }}>
+                    <p style={titreCarte}>{tv.collection} <span style={{ color: '#8C5A40', fontWeight: 400, fontSize: 13 }}>· {tv.obtenus.replace('{n}', String(nbObtenus)).replace('{total}', String(listeBadges.length))}</span></p>
+                    <div role="tablist" style={{ display: 'flex', gap: 6, marginLeft: 'auto' }}>
+                      {(['contributeur', 'organisateur'] as const).map(o => (
+                        <button key={o} type="button" role="tab" aria-selected={ongletBadges === o} onClick={() => setOngletBadges(o)}
+                          className={ongletBadges === o ? 'l-pastille on' : 'l-pastille'} style={{ paddingLeft: 13 }}>
+                          {o === 'contributeur' ? tv.ongletContrib : tv.ongletOrga}
+                        </button>
+                      ))}
                     </div>
                   </div>
-                )}
-
-                {/* 🗓️ Ancienneté */}
-                <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: 20 }}>
-                  <h3 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 4 }}>🗓️ Ancienneté</h3>
-                  <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 16 }}>{moisAnciennete} mois sur LOTBO</p>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-                    {PALIERS_ANCIENNETE.map(p => {
-                      const obtenu = moisAnciennete >= p.mois
-                      return (
-                        <div key={p.mois} style={{
-                          display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
-                          padding: '12px 16px', borderRadius: 12, minWidth: 80,
-                          background: obtenu ? 'rgba(200,67,26,0.12)' : 'rgba(26,20,16,0.03)',
-                          border: obtenu ? '1px solid rgba(200,67,26,0.4)' : '1px solid #E8E0D0',
-                          opacity: obtenu ? 1 : 0.4,
-                        }}>
-                          <span style={{ fontSize: 28 }}>{p.badge}</span>
-                          <p style={{ color: obtenu ? '#C8431A' : '#8C5A40', fontSize: 11, fontWeight: 'bold', textAlign: 'center' }}>{t.profil.badges.anciennete[p.id as keyof typeof t.profil.badges.anciennete]?.label ?? p.id}</p>
-                          {obtenu && <p style={{ color: '#8C5A40', fontSize: 10, textAlign: 'center' }}>{t.profil.badges.anciennete[p.id as keyof typeof t.profil.badges.anciennete]?.message ?? ''}</p>}
-                        </div>
-                      )
-                    })}
-                  </div>
+                  <CollectionBadges
+                    badges={listeBadges}
+                    nb={nbBadges}
+                    labelProchain={t.profil.badges.prochainBadge}
+                    texteRestant={estContrib
+                      ? (n) => n > 1 ? t.profil.badges.encoreContributionsPluriel.replace('{n}', String(n)) : t.profil.badges.encoreContributions.replace('{n}', String(n))
+                      : (n) => n > 1 ? t.profil.badges.encoreEvenementsPluriel.replace('{n}', String(n)) : t.profil.badges.encoreEvenements.replace('{n}', String(n))}
+                    onChoisir={(b) => setBadgeSelectionne({ id: b.id, emoji: b.emoji, label: b.label, desc: b.desc ?? '' })}
+                    textes={{ aide: tv.aideCollection, tousObtenus: tv.tousObtenus }}
+                  />
                 </div>
 
-                {/* ── GM12 — Mon classement global ── */}
-                <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: 20 }}>
-                  <h3 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 16 }}>🏆 Mon classement</h3>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '14px 16px', background: 'rgba(200,67,26,0.06)', borderRadius: 12, border: '1px solid rgba(200,67,26,0.15)' }}>
-                    <span style={{ fontSize: 32, fontWeight: 'bold', color: '#C8431A', minWidth: 56, textAlign: 'center' }}>
-                      {rangGlobal !== null ? `#${rangGlobal}` : '—'}
-                    </span>
-                    <div style={{ flex: 1 }}>
-                      <p style={{ fontWeight: 'bold', fontSize: 14, color: '#1A1410' }}>Classement global LOTBO</p>
-                      <p style={{ color: '#8C5A40', fontSize: 12, marginTop: 2 }}>
-                        {pointsReel ?? profile?.points_total ?? 0} pts
-                      </p>
+                <div className="pb-bas">
+                  {/* Badges spéciaux */}
+                  {(hasPioneerScan || hasWikiBadge) && (
+                    <div className="l-carte" style={{ padding: 16 }}>
+                      <p style={{ ...titreCarte, marginBottom: 12 }}>{t.profil.badges.titreSpeciaux}</p>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14 }}>
+                        {[
+                          hasPioneerScan && { id: 'pioneer_scan', emoji: '📸', label: t.profil.badges.speciaux.pioneerScan.label, desc: t.profil.badges.speciaux.pioneerScan.desc, fond: 'radial-gradient(circle at 30% 25%,#FFF3C4,#E9C85A 50%,#B8901C)' },
+                          hasWikiBadge && { id: 'contributeur_wikimedia', emoji: '🌐', label: t.profil.badges.speciaux.wikiContrib.label, desc: t.profil.badges.speciaux.wikiContrib.desc, fond: 'radial-gradient(circle at 30% 25%,#F3E9DF,#B89A84 50%,#8C5A40)' },
+                        ].filter((b): b is { id: string; emoji: string; label: string; desc: string; fond: string } => !!b).map(b => (
+                          <button key={b.id} type="button" onClick={() => setBadgeSelectionne({ id: b.id, emoji: b.emoji, label: b.label, desc: b.desc })} title={b.desc}
+                            style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, width: 96, background: 'none', border: 'none', padding: 0, cursor: 'pointer', font: 'inherit' }}>
+                            <span style={{ width: 62, height: 62, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, background: b.fond, boxShadow: 'inset 0 2px 0 rgba(255,255,255,.5), 0 6px 14px rgba(26,20,16,.2)' }}>{b.emoji}</span>
+                            <span style={{ fontSize: 12, fontWeight: 'bold', color: '#1A1410', textAlign: 'center', lineHeight: 1.25 }}>{b.label}</span>
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                    <span style={{ fontSize: 22 }}>🌍</span>
-                  </div>
-                  <a href="/classement" style={{ display: 'block', textAlign: 'center', marginTop: 16, background: '#C8431A', color: 'white', borderRadius: 10, padding: '11px', fontSize: 13, fontWeight: 'bold', textDecoration: 'none' }}>
-                    Voir le classement complet →
-                  </a>
-                </div>
+                  )}
 
+                  {/* Ancienneté */}
+                  <div className="l-carte" style={{ padding: 16, gridColumn: hasPioneerScan || hasWikiBadge ? undefined : '1 / -1' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
+                      <Icone3D nom="gateau" taille={30} />
+                      <p style={titreCarte}>{tv.ancienneteTitre.replace('{n}', String(moisAnciennete))}</p>
+                    </div>
+                    <div style={{ position: 'relative', margin: '0 10px', height: 46 }}>
+                      <div style={{ position: 'absolute', left: 0, right: 0, top: 9, height: 4, borderRadius: 4, background: '#EADCCB' }} />
+                      <div style={{ position: 'absolute', left: 0, width: `${Math.max(0, avance) * 100}%`, top: 9, height: 4, borderRadius: 4, background: 'linear-gradient(90deg,#E8865F,#C8431A)' }} />
+                      {PALIERS_ANCIENNETE.map((pl, i) => {
+                        const ok = moisAnciennete >= pl.mois
+                        return (
+                          <span key={pl.id} style={{ position: 'absolute', left: `${(i / (PALIERS_ANCIENNETE.length - 1)) * 100}%`, transform: 'translateX(-50%)', top: 0, textAlign: 'center', fontSize: 11, color: ok ? '#1A1410' : '#8C7A6A', fontWeight: ok ? 700 : 400, whiteSpace: 'nowrap' }}>
+                            <i style={{ display: 'block', width: 22, height: 22, borderRadius: '50%', margin: '0 auto 3px', background: ok ? '#C8431A' : '#EADCCB', border: '3px solid #F7F2E8', boxSizing: 'border-box', boxShadow: ok ? '0 2px 6px rgba(200,67,26,.35)' : 'none' }} />
+                            {LIB_PALIERS[pl.mois]}
+                          </span>
+                        )
+                      })}
+                    </div>
+                    <p style={{ fontSize: 13, color: '#5C4A3E', margin: '10px 0 0' }}>
+                      {suivant
+                        ? `${(suivant.mois - moisAnciennete <= 1 ? tv.prochainPalier1 : tv.prochainPalier).replace('{palier}', LIB_PALIERS[suivant.mois]).replace('{n}', String(suivant.mois - moisAnciennete))} ${tv.anniv}`
+                        : tv.tousPaliers}
+                    </p>
+                  </div>
+                </div>
               </div>
-            )}
+              )
+            })()}
 
             {/* ── Onglet Favoris ── */}
             {/* ── Onglet Paramètres ── */}
