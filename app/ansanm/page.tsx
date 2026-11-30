@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import CarteAnnonceAnsanm, { type ApercuEvenementAnnonce } from '../../components/CarteAnnonceAnsanm'
 import CompteurAnime from '../../components/CompteurAnime'
 import CarteFilAnsanm, { type PersonneFil } from '../../components/CarteFilAnsanm'
@@ -60,6 +60,20 @@ const STYLE_PAR_TYPE: Record<string, { icone: string; couleur: string }> = {
 
 export default function AnsanmPage() {
   const [isDesktop, setIsDesktop] = useState(false)
+  // Colonne latérale (ordinateur) : défile avec la page puis se fixe quand sa fin atteint
+  // le bas de l'écran ; le fil continue de défiler (30 nov. 2026)
+  const colonneRef = useRef<HTMLDivElement>(null)
+  const [hautColonne, setHautColonne] = useState(24)
+  useEffect(() => {
+    const el = colonneRef.current
+    if (!el || !isDesktop) return
+    const calculer = () => setHautColonne(Math.min(24, window.innerHeight - el.offsetHeight - 24))
+    calculer()
+    const obs = new ResizeObserver(calculer)
+    obs.observe(el)
+    window.addEventListener('resize', calculer)
+    return () => { obs.disconnect(); window.removeEventListener('resize', calculer) }
+  }, [isDesktop])
   const { langue } = useLangue()
   const t = getTraductions(langue)
 
@@ -400,7 +414,7 @@ export default function AnsanmPage() {
         }}>
 
           {/* ── COLONNE GAUCHE — Contexte + Aujourd'hui + Ville ── */}
-          <div style={{ minWidth: 0 }}>
+          <div ref={colonneRef} style={{ minWidth: 0, position: isDesktop ? 'sticky' : 'static', top: isDesktop ? hautColonne : 'auto' }}>
 
             {/* Contexte dynamique */}
             {contexteActif && (
@@ -581,6 +595,8 @@ export default function AnsanmPage() {
 
                 {!isDesktop && progressionEtClassement}
 
+                {userId && <VillesSuiviesAnsanm userId={userId} />}
+
                 {/* Bloc 3 — Enquêteurs actifs */}
                 {enqueteursActifs.length > 0 && (
                   <div id="ansanm-enqueteurs" style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 14, marginTop: 16 }}>
@@ -607,8 +623,6 @@ export default function AnsanmPage() {
                     <a href='https://app.lotbo.app/enqueteur/consentement' style={{ display: 'block', textAlign: 'center', border: '1px solid #C8431A', color: '#C8431A', borderRadius: 18, padding: '8px', fontSize: 13, fontWeight: 'bold', textDecoration: 'none', marginTop: 10 }}>{t.ansanm.devenirEnqueteur}</a>
                   </div>
                 )}
-
-                {userId && <VillesSuiviesAnsanm userId={userId} />}
 
                 {/* Fil d'activité communautaire */}
                 <div id="ansanm-fil" style={carte}>
