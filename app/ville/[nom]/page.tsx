@@ -485,7 +485,7 @@ export default function FicheVillePage() {
               )}
               <h2 className="vp-h">{remplacer(t.aVenirA, nomAffiche)}</h2>
               {aVenir.length === 0 ? (
-                <div className="l-carte" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px' }}>
+                <div className="l-carte l-vagues" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', overflow: 'hidden' }}>
                   <Icone3D nom="calendrier" taille={44} anime />
                   <p className="vp-vide" style={{ margin: 0, fontSize: 14 }}>{remplacer(t.aucunAVenir, nomAffiche)}</p>
                 </div>

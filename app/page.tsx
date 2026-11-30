@@ -1952,7 +1952,7 @@ export default function Home() {
         <div className="lotbo-carte-inner">
           <div ref={mapContainer} style={{ position: 'absolute', inset: 0 }} />
           {mode === 'carte' && evenementsFiltres.length === 0 && evenements.length > 0 && (
-            <div ref={etatVideCarteRef} style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: 10, background: 'white', borderRadius: 16, padding: '24px 20px', boxShadow: '0 8px 32px rgba(26,20,16,0.18)', textAlign: 'center', maxWidth: 280, width: 'calc(100% - 40px)' }}>
+            <div ref={etatVideCarteRef} className="l-vagues" style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: 10, borderRadius: 16, padding: '24px 20px', boxShadow: '0 8px 32px rgba(26,20,16,0.18)', textAlign: 'center', maxWidth: 280, width: 'calc(100% - 40px)' }}>
               <button onClick={() => { setCategorie('Toutes'); setAcces('tous'); setPrix('tous'); setDateDebut(''); setDateFin('') }} style={{ position: 'absolute', top: 10, right: 12, background: 'none', border: 'none', cursor: 'pointer', color: '#8C5A40', fontSize: 18, lineHeight: 1, padding: '2px 6px' }}>✕</button>
               <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 8 }}><Icone3D nom="recherche" taille={56} anime /></div>
               <p style={{ color: '#1A1410', fontWeight: 'bold', fontSize: 15, marginBottom: 6 }}>{t.carte.aucunResultat}</p>

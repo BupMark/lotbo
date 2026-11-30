@@ -347,7 +347,7 @@ export default function Login() {
   // ── Écran post-inscription ─────────────────────────────────────────────────
   if (emailEnvoye) {
     return (
-      <main style={{ minHeight: '100dvh', background: '#F7F2E8', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 16px' }}>
+      <main className="l-vagues-anime" style={{ minHeight: '100dvh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 16px' }}>
         <div style={{ width: '100%', maxWidth: 400, textAlign: 'center' }}>
           <a href="/" style={{ textDecoration: 'none' }}>
             <div style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 36, fontWeight: 'bold', marginBottom: 32 }}>
@@ -396,6 +396,10 @@ export default function Login() {
       <style>{`
         .lg-visuel{display:none}
         .lg-droite{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+        @media (max-width:1023px){
+          .lg-droite{background:#F7F2E8 url(/fond-vagues-anime.svg) center / cover no-repeat}
+          .lg-carte{background:rgba(255,255,255,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:24px 20px;box-shadow:0 12px 32px rgba(26,20,16,.1)}
+        }
         @media (min-width:1024px){
           .lg-page{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
           .lg-visuel{display:block;position:sticky;top:0;height:100dvh;overflow:hidden;background:#C98A5A}

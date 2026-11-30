@@ -348,3 +348,10 @@ body {
   .l-pop { animation: none; }
   .l-btn, .l-btn-clair, .l-btn-nuit, .l-pastille { transition: none; }
 }
+
+/* ══════════════════════════════════════
+   Fond vagues LOTBO (30 nov. 2026) — chargement, login mobile, états vides
+   .l-vagues (fixe) · .l-vagues-anime (ondulation lente, coupée si moins d'animations)
+══════════════════════════════════════ */
+.l-vagues { background: #F7F2E8 url(/fond-vagues.svg) center / cover no-repeat; }
+.l-vagues-anime { background: #F7F2E8 url(/fond-vagues-anime.svg) center / cover no-repeat; }

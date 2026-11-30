@@ -2,16 +2,19 @@
 
 import { useEffect, useState } from 'react'
 
+// Écran de chargement : fond vagues LOTBO, le L se trace (barre verticale puis horizontale),
+// le point bicolore du logomark apparaît en haut à droite et pulse, puis « lotbo ».
 export default function Preloader() {
   const [visible, setVisible] = useState(true)
   const [fading, setFading]   = useState(false)
 
   useEffect(() => {
+    let fin: ReturnType<typeof setTimeout> | undefined
     const timer = setTimeout(() => {
       setFading(true)
-      setTimeout(() => setVisible(false), 500)
+      fin = setTimeout(() => setVisible(false), 500)
     }, 1500)
-    return () => clearTimeout(timer)
+    return () => { clearTimeout(timer); if (fin) clearTimeout(fin) }
   }, [])
 
   if (!visible) return null
@@ -19,65 +22,47 @@ export default function Preloader() {
   return (
     <>
       <style>{`
-        @keyframes lotbo-dot-glow {
-          0%, 100% {
-            opacity: 1;
-            box-shadow: 0 0 8px 4px rgba(200,67,26,0.6), 0 0 16px 6px rgba(200,67,26,0.25);
-          }
-          50% {
-            opacity: 0.4;
-            box-shadow: 0 0 3px 1px rgba(200,67,26,0.2);
-          }
+        .pl-L{position:relative;width:38px;height:50px}
+        .pl-bv,.pl-bh{position:absolute;left:0;bottom:0;background:#1A1410;border-radius:2px}
+        .pl-bv{width:13px;height:50px;transform-origin:bottom;transform:scaleY(0);animation:pl-bv .35s cubic-bezier(.3,.7,.3,1) forwards}
+        .pl-bh{width:37px;height:13px;transform-origin:left;transform:scaleX(0);animation:pl-bh .3s cubic-bezier(.3,.7,.3,1) .35s forwards}
+        .pl-pt{position:absolute;top:-3px;right:-9px;width:15px;height:15px;border-radius:50%;
+          background:radial-gradient(circle,#F2B233 0 38%,#D9481A 41% 100%);transform:scale(0);
+          animation:pl-pt-in .3s ease-out .62s forwards, pl-pt-pulse 1.1s ease-out .95s infinite}
+        .pl-mot{margin:0;font-family:var(--font-playfair),Georgia,serif;font-style:italic;font-weight:700;font-size:26px;
+          letter-spacing:.03em;user-select:none;opacity:0;animation:pl-mot .35s ease-out .8s forwards}
+        @keyframes pl-bv{to{transform:scaleY(1)}}
+        @keyframes pl-bh{to{transform:scaleX(1)}}
+        @keyframes pl-pt-in{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+        @keyframes pl-pt-pulse{0%{box-shadow:0 0 0 0 rgba(217,72,26,.5)}100%{box-shadow:0 0 0 10px rgba(217,72,26,0)}}
+        @keyframes pl-mot{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+        @media (prefers-reduced-motion:reduce){
+          .pl-bv,.pl-bh,.pl-pt,.pl-mot{animation:none;transform:none;opacity:1}
         }
       `}</style>
       <div
         aria-hidden="true"
+        className="l-vagues"
         style={{
           position:       'fixed',
           inset:          0,
-          background:     '#F7F2E8',
           zIndex:         9999,
           display:        'flex',
           flexDirection:  'column',
           alignItems:     'center',
           justifyContent: 'center',
-          gap:            20,
+          gap:            16,
           opacity:        fading ? 0 : 1,
           transition:     'opacity 0.5s ease',
           pointerEvents:  fading ? 'none' : 'auto',
         }}
       >
-        {/* ── L.jpg + point orange ── */}
-        <div style={{ position: 'relative', display: 'inline-block' }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/L.png"
-            alt=""
-            style={{ width: 48, height: 'auto', display: 'block' }}
-          />
-          {/* Point orange — haut à droite du L */}
-          <div style={{
-            position:     'absolute',
-            top:          2,
-            right:        -4,
-            width:        14,
-            height:       14,
-            borderRadius: '50%',
-            background:   '#C8431A',
-            animation:    'lotbo-dot-glow 1.5s ease-in-out infinite',
-          }} />
+        <div className="pl-L">
+          <div className="pl-bv" />
+          <div className="pl-bh" />
+          <div className="pl-pt" />
         </div>
-
-        {/* Texte "lotbo" */}
-        <p style={{
-          margin:        0,
-          fontFamily:    'var(--font-playfair), Georgia, serif',
-          fontStyle:     'italic',
-          fontWeight:    700,
-          fontSize:      26,
-          letterSpacing: '0.03em',
-          userSelect:    'none',
-        }}>
+        <p className="pl-mot">
           <span style={{ color: '#1A1410' }}>lot</span>
           <span style={{ color: '#C8431A' }}>bo</span>
         </p>

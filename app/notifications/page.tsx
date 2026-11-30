@@ -144,7 +144,7 @@ export default function NotificationsPage() {
           <div style={{ color: '#8C5A40', fontSize: 13 }}>Chargement…</div>
         </div>
       ) : notifs.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '64px 24px' }}>
+        <div className="l-vagues" style={{ textAlign: 'center', padding: '56px 24px', margin: '24px 16px', borderRadius: 20, overflow: 'hidden', boxShadow: '0 6px 20px rgba(26,20,16,.08)' }}>
           <p style={{ fontSize: 40, marginBottom: 16 }}>🔔</p>
           <p style={{ fontWeight: 'bold', fontSize: 16, color: '#1A1410', marginBottom: 8 }}>Aucune notification</p>
           <p style={{ color: '#8C5A40', fontSize: 13, lineHeight: 1.6 }}>
