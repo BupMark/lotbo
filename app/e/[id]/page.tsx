@@ -1,6 +1,6 @@
 import { permanentRedirect } from 'next/navigation'
 import { createClient } from '@supabase/supabase-js'
-import { cheminEvenement, idDepuisSegment } from '../../../lib/lienEvenement'
+import { cheminEvenement, uuidDansSegment } from '../../../lib/lienEvenement'
 
 // Ancien lien court de partage /e/<id> : redirection serveur (308) vers la page lisible.
 // Les robots de partage suivent la redirection et lisent les bonnes métadonnées.
@@ -10,10 +10,11 @@ export default async function LienCourtEvenement(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id: segment } = await params
-  const id = idDepuisSegment(segment)
+  const id = uuidDansSegment(segment)
+  if (!id) permanentRedirect('/')
 
   let titre: string | null = null
-  if (/^[0-9a-f-]{36}$/i.test(id)) {
+  {
     const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!

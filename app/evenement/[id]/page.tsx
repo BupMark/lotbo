@@ -2,7 +2,19 @@ import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { createClient } from '@supabase/supabase-js'
 import EvenementClient from './EvenementClient'
-import { idDepuisSegment, urlEvenement } from '../../../lib/lienEvenement'
+import { cache } from 'react'
+import { estUuid, resoudreIdEvenement, urlEvenement } from '../../../lib/lienEvenement'
+
+// Client serveur : clé service si disponible (voit aussi les doublons fusionnés), sinon anonyme
+function clientServeur() {
+  const cle = process.env.SUPABASE_SERVICE_ROLE_KEY
+  return cle
+    ? createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, cle, { auth: { autoRefreshToken: false, persistSession: false } })
+    : createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!)
+}
+
+// Une seule résolution par requête (partagée entre generateMetadata et la page)
+const idDepuisUrl = cache(async (segment: string) => resoudreIdEvenement(clientServeur(), segment))
 
 // ── OG image : priorité absolue à la photo du contributeur/organisateur.
 // Si absente, on ne force AUCUNE image ici — Next.js bascule automatiquement
@@ -34,7 +46,8 @@ export async function generateMetadata(
   { params }: { params: Promise<{ id: string }> }
 ): Promise<Metadata> {
   const { id: segment } = await params
-  const id = idDepuisSegment(segment)
+  const id = await idDepuisUrl(segment)
+  if (!id) return { title: { absolute: 'Événement introuvable · Lotbo' }, robots: { index: false } }
 
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -108,18 +121,14 @@ export async function generateMetadata(
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
-  // Doublon fusionné (Admin › Doublons) : l'ancienne adresse mène à l'événement gardé
   const { id: segment } = await params
-  const id = idDepuisSegment(segment)
-  if (/^[0-9a-f-]{36}$/i.test(id) && process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    const serveur = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY,
-      { auth: { autoRefreshToken: false, persistSession: false } }
-    )
-    const { data } = await serveur.from('evenements').select('fusionne_dans').eq('id', id).maybeSingle()
+  const id = await idDepuisUrl(segment)
+
+  // Doublon fusionné (Admin › Doublons) : l'ancienne adresse mène à l'événement gardé
+  if (id && estUuid(id) && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    const { data } = await clientServeur().from('evenements').select('fusionne_dans').eq('id', id).maybeSingle()
     const cible = (data as { fusionne_dans: string | null } | null)?.fusionne_dans
     if (cible && cible !== id) redirect(`/evenement/${cible}`)
   }
-  return <EvenementClient />
+  return <EvenementClient idResolu={id ?? ''} />
 }

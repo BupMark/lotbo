@@ -4,7 +4,7 @@ import { useEffect, useState, useRef } from 'react'
 import ChoixPointFocal from '../../../../components/ChoixPointFocal'
 import { useParams, useRouter } from 'next/navigation'
 import { supabase } from '../../../../lib/supabase'
-import { idDepuisSegment } from '../../../../lib/lienEvenement'
+import { uuidDansSegment } from '../../../../lib/lienEvenement'
 import CarteInteractive, { Coords } from '../../../components/CarteInteractive'
 
 interface Suggestion {
@@ -45,7 +45,7 @@ interface EvenementEdit {
 export default function ModifierEvenement() {
   const params = useParams()
   const router = useRouter()
-  const id = idDepuisSegment(params.id)
+  const id = uuidDansSegment(params.id) ?? ''
 
   const [ev, setEv]                 = useState<EvenementEdit | null>(null)
   const [userId, setUserId]         = useState<string | null>(null)

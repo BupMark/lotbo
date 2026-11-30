@@ -13,7 +13,7 @@ import ModalCoOrganisateurs from '../../../components/ModalCoOrganisateurs'
 import ModalStatistiques from '../../../components/ModalStatistiques'
 import { Icone, LogoReseau } from '../../../components/IconesEvenement'
 import { celebrerPremiereFois, toastAmbiantLoyita } from '../../../lib/celebrerAction'
-import { idDepuisSegment, urlEvenement as lienEvenement } from '../../../lib/lienEvenement'
+import { uuidDansSegment, urlEvenement as lienEvenement } from '../../../lib/lienEvenement'
 
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -514,9 +514,9 @@ function CommentairesList({
 }
 
 // ── Page principale ───────────────────────────────────────────────────────────
-function EvenementPageInner() {
+function EvenementPageInner({ idResolu }: { idResolu?: string }) {
   const { id: segmentUrl } = useParams()
-  const id = idDepuisSegment(segmentUrl)
+  const id = idResolu || uuidDansSegment(segmentUrl) || ''
   const router   = useRouter()
   const searchParams = useSearchParams()
   const { langue } = useLangue()
@@ -1853,10 +1853,10 @@ function LieuAvecVille({ lieu, ville }: { lieu: string | null | undefined; ville
   return <>{lieu}, {lien(ville)}</>
 }
 
-export default function EvenementPage() {
+export default function EvenementPage({ idResolu }: { idResolu?: string }) {
   return (
     <Suspense fallback={null}>
-      <EvenementPageInner />
+      <EvenementPageInner idResolu={idResolu} />
     </Suspense>
   )
 }

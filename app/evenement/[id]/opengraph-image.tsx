@@ -1,5 +1,6 @@
 import { ImageResponse } from 'next/og'
-import { idDepuisSegment } from '../../../lib/lienEvenement'
+import { createClient } from '@supabase/supabase-js'
+import { resoudreIdEvenement } from '../../../lib/lienEvenement'
 
 export const runtime = 'nodejs'
 export const alt = 'Lotbo — Événement'
@@ -8,7 +9,9 @@ export const contentType = 'image/png'
 
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
     const { id: segment } = await params
-    const id = idDepuisSegment(segment)
+    const id = process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+      ? await resoudreIdEvenement(createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY), segment).catch(() => null)
+      : null
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
     const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   
