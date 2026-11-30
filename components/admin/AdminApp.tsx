@@ -11,6 +11,7 @@ import AccueilAdmin, { type LigneATraiter, type LigneFait, type Activite } from 
 import { type OngletAdmin, type CleCompteur, resoudreChemin, rubriquesPourRole } from './vuesAdmin'
 import OrganisationsAdmin, { type FiltreOrganisations } from './vues/OrganisationsAdmin'
 import VillesAdmin, { type FiltreVilles } from './vues/VillesAdmin'
+import DoublonsAdmin from './vues/DoublonsAdmin'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -381,6 +382,8 @@ export default function Admin() {
   const [instantOuverture]                  = useState(() => Date.now())
   const [compteursOrg, setCompteursOrg]     = useState<Record<FiltreOrganisations, number> | null>(null)
   const recevoirCompteursOrg = useCallback((c: Record<FiltreOrganisations, number>) => setCompteursOrg(c), [])
+  const [compteurDoublons, setCompteurDoublons] = useState<number | undefined>(undefined)
+  const recevoirCompteurDoublons = useCallback((n: number) => setCompteurDoublons(n), [])
   const [compteursVilles, setCompteursVilles] = useState<Partial<Record<'fiches' | 'aVerifier' | 'sansFiche', number>>>({})
   const recevoirCompteursVilles = useCallback((c: Partial<Record<'fiches' | 'aVerifier' | 'sansFiche', number>>) => setCompteursVilles(p => ({ ...p, ...c })), [])
 
@@ -1298,6 +1301,7 @@ export default function Admin() {
     revisionGeo: entreesRevisionGeo.length, propositions: propositions.length,
     signalements: enAttenteSig, reclamations: enAttenteRecl, reclamationsOrg: enAttenteReclOrg,
     membres: countMembres, candidatures: candidatures.length, sources: statsImport.length,
+    doublons: compteurDoublons,
     villesFiches: compteursVilles.fiches, villesSansFiche: compteursVilles.sansFiche, villesAVerifier: compteursVilles.aVerifier,
     ...(compteursOrg ? { orgToutes: compteursOrg.toutes, orgVerifiees: compteursOrg.verifiees, orgSansProprietaire: compteursOrg['sans-proprietaire'], orgSuspendues: compteursOrg.suspendues } : {}),
   }
@@ -1406,6 +1410,10 @@ export default function Admin() {
         )}
 
         {/* ── Organisations ─────────────────────────────────────────────── */}
+        {onglet === 'doublons' && accessToken && (
+          <DoublonsAdmin jeton={accessToken} onCompteur={recevoirCompteurDoublons} />
+        )}
+
         {onglet === 'villes' && accessToken && (
           <VillesAdmin key={vueResolue.vue?.filtre} filtre={(vueResolue.vue?.filtre ?? 'fiches') as FiltreVilles} jeton={accessToken} onCompteurs={recevoirCompteursVilles} />
         )}

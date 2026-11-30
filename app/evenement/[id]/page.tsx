@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { redirect } from 'next/navigation'
 import { createClient } from '@supabase/supabase-js'
 import EvenementClient from './EvenementClient'
 
@@ -68,5 +69,17 @@ export async function generateMetadata(
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  // Doublon fusionné (Admin › Doublons) : l'ancienne adresse mène à l'événement gardé
+  const { id } = await params
+  if (/^[0-9a-f-]{36}$/i.test(id) && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    const serveur = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.SUPABASE_SERVICE_ROLE_KEY,
+      { auth: { autoRefreshToken: false, persistSession: false } }
+    )
+    const { data } = await serveur.from('evenements').select('fusionne_dans').eq('id', id).maybeSingle()
+    const cible = (data as { fusionne_dans: string | null } | null)?.fusionne_dans
+    if (cible && cible !== id) redirect(`/evenement/${cible}`)
+  }
   return <EvenementClient />
 }
