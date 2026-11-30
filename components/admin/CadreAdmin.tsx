@@ -16,7 +16,7 @@ const CSS = `
 .adm { min-height: 100dvh; background: #F7F2E8; color: #1A1410; }
 .adm-rail { position: fixed; top: 0; bottom: 0; left: 0; z-index: 60; width: 56px; background: #1A1410; display: flex; flex-direction: column; overflow: hidden; transition: width .18s ease, box-shadow .18s ease; }
 .adm-rail:hover, .adm-rail:focus-within { width: 212px; box-shadow: 8px 0 24px rgba(0,0,0,.25); }
-.adm-logo { height: 52px; flex: none; display: flex; align-items: center; padding: 0 18px; font-family: serif; font-style: italic; font-weight: bold; font-size: 19px; white-space: nowrap; text-decoration: none; }
+.adm-logo { height: 56px; flex: none; display: flex; align-items: center; padding: 0 18px; white-space: nowrap; text-decoration: none; }
 .adm-it { display: flex; align-items: center; gap: 14px; height: 42px; padding: 0 18px; color: #C9B79F; font-size: 13px; font-weight: 600; white-space: nowrap; background: none; border: none; width: 100%; text-align: left; cursor: pointer; text-decoration: none; position: relative; }
 .adm-it:hover { color: #F7F2E8; background: rgba(255,255,255,.05); }
 .adm-it.on { color: #F7F2E8; background: rgba(200,67,26,.25); box-shadow: inset 3px 0 #C8431A; }
@@ -48,6 +48,8 @@ const CSS = `
 .adm-ariane strong { color: #1A1410; }
 .adm-bas { display: none; }
 .adm-liste-mobile { display: none; }
+.adm-profil-mobile { position: fixed; inset: 0; z-index: 55; background: rgba(26,20,16,.45); display: flex; flex-direction: column; justify-content: flex-end; }
+@media (min-width: 768px) { .adm-profil-mobile { display: none; } }
 
 /* Tablette : noms sous les icônes, pas de survol */
 @media (max-width: 1023px) {
@@ -56,6 +58,7 @@ const CSS = `
   .adm-lb { opacity: 1; }
   .adm-pt { left: 48px; top: 8px; }
   .adm-logo { justify-content: center; padding: 0; }
+  .adm-logo img { margin-left: 0 !important; }
   .adm-logo .adm-lb { display: none; }
   .adm-droite { margin-left: 84px; }
   .adm-profil-it .adm-lb { display: none; }
@@ -96,6 +99,7 @@ export default function CadreAdmin({ rubriques, rubrique, vue, estRacine, compte
   const [choixOuvert, setChoixOuvert] = useState(false)
   const champRef = useRef<HTMLInputElement>(null)
   const [profilOuvert, setProfilOuvert] = useState(false)
+  const [profilMobileOuvert, setProfilMobileOuvert] = useState(false)
 
   // Ctrl K / ⌘ K : aller à la recherche
   useEffect(() => {
@@ -144,9 +148,15 @@ export default function CadreAdmin({ rubriques, rubrique, vue, estRacine, compte
 
       {/* Niveau 1 — rail */}
       <nav className="adm-rail" aria-label="Rubriques de l'admin" onMouseLeave={() => setProfilOuvert(false)}>
-        <Link href="/admin" className="adm-logo" onClick={e => { e.preventDefault(); onNaviguer('/admin') }}>
-          <span style={{ color: '#F7F2E8' }}>l</span><span style={{ color: '#C8431A' }}>b</span>
-          <span className="adm-lb" style={{ color: '#C9B79F', fontSize: 13, fontStyle: 'normal', fontFamily: 'inherit', marginLeft: 8 }}>LOTBO · admin</span>
+        <Link href="/admin" className="adm-logo" aria-label="LOTBO admin" onClick={e => { e.preventDefault(); onNaviguer('/admin') }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/Logomark.png" alt="" width={28} height={28} style={{ borderRadius: 7, flex: 'none', marginLeft: -4 }} />
+          <span className="adm-lb" style={{ marginLeft: 12, display: 'inline-flex', alignItems: 'baseline', gap: 10 }}>
+            <span style={{ fontFamily: 'serif', fontStyle: 'italic', fontWeight: 'bold', fontSize: 22 }}>
+              <span style={{ color: '#F7F2E8' }}>lot</span><span style={{ color: '#C8431A' }}>bo</span>
+            </span>
+            <span style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 14, color: '#C9B79F', fontWeight: 'normal' }}>admin</span>
+          </span>
         </Link>
         {rubriques.map(r => (
           <a key={r.id || 'accueil'} href={cheminDe(r)} className={`adm-it${r.id === rubrique.id ? ' on' : ''}`} aria-current={r.id === rubrique.id ? 'page' : undefined}
@@ -236,7 +246,29 @@ export default function CadreAdmin({ rubriques, rubrique, vue, estRacine, compte
             {r.libelleCourt}
           </button>
         ))}
+        <button type="button" className={profilMobileOuvert ? 'on' : undefined} aria-expanded={profilMobileOuvert} onClick={() => setProfilMobileOuvert(o => !o)}>
+          <span style={{ width: 22, height: 22, borderRadius: '50%', background: '#C8431A', color: 'white', display: 'grid', placeItems: 'center', fontSize: 9, fontWeight: 700 }}>{initiales}</span>
+          Profil
+        </button>
       </nav>
+      {profilMobileOuvert && (
+        <div className="adm-profil-mobile" onClick={() => setProfilMobileOuvert(false)}>
+          <div onClick={e => e.stopPropagation()} style={{ background: '#F7F2E8', borderRadius: '18px 18px 0 0', padding: '14px 14px calc(78px + env(safe-area-inset-bottom))' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '4px 4px 12px', borderBottom: '1px solid #E8E0D0' }}>
+              <span style={{ width: 40, height: 40, borderRadius: '50%', background: '#C8431A', color: 'white', display: 'grid', placeItems: 'center', fontSize: 14, fontWeight: 700 }}>{initiales}</span>
+              <span style={{ minWidth: 0 }}>
+                <span style={{ display: 'block', fontWeight: 800, color: '#1A1410' }}>{prenom || 'Admin'}</span>
+                <span style={{ display: 'block', fontSize: 12, color: '#8C5A40', overflow: 'hidden', textOverflow: 'ellipsis' }}>{email}</span>
+              </span>
+            </div>
+            <Link href="/profil" className="adm-sv" style={{ padding: '13px 8px', fontSize: 15 }}><span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}><Icone nom="organisateur" taille={18} />Mon profil</span></Link>
+            <Link href="/" className="adm-sv" style={{ padding: '13px 8px', fontSize: 15 }}><span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}><Icone nom="retour" taille={18} />Retour au site</span></Link>
+            <button type="button" className="adm-sv" style={{ padding: '13px 8px', fontSize: 15 }} onClick={async () => { await supabase.auth.signOut(); window.location.href = '/' }}>
+              <span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}><Icone nom="deconnexion" taille={18} />Déconnexion</span>
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
