@@ -36,7 +36,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: true, envoyes: 0, raison: 'Aucun admin trouvé' })
     }
 
-    const adminIds = admins.map(a => a.id)
+    // Paramètres admin › Alertes : on respecte ceux qui ont coupé ce push (activé par défaut)
+    const { data: prefs } = await supabase.from('preferences_admin').select('user_id, preferences').in('user_id', admins.map(a => a.id))
+    const coupes = new Set((prefs ?? [])
+      .filter(p => (p.preferences as { pushEnAttente?: unknown } | null)?.pushEnAttente === false)
+      .map(p => p.user_id as string))
+    const adminIds = admins.map(a => a.id).filter(id => !coupes.has(id))
+    if (adminIds.length === 0) {
+      return NextResponse.json({ success: true, envoyes: 0, raison: 'Push coupé par tous les admins' })
+    }
 
     const { data: subscriptions } = await supabase
       .from('push_subscriptions')

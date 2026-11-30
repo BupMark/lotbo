@@ -130,11 +130,11 @@ export default function ParametresAdmin({ userId, preferences, rubriques, onEnre
             </div>
           </section>
 
-          <section style={{ ...carte, opacity: 0.6 }}>
-            {titre('signaler', 'Alertes', true)}
-            <div style={{ ...ligne, borderTop: 'none' }}><span>E-mail si un scraper échoue</span>{interrupteur(false, undefined, true)}</div>
-            <div style={ligne}><span>Résumé « À traiter » chaque matin{aide('E-mail à 7 h, heure de Port-au-Prince')}</span>{interrupteur(false, undefined, true)}</div>
-            <div style={ligne}><span>Notification push : nouvel événement en attente</span>{interrupteur(false, undefined, true)}</div>
+          <section style={carte}>
+            {titre('signaler', 'Alertes')}
+            <div style={{ ...ligne, borderTop: 'none' }}><span>E-mail si un scraper échoue{aide('Vérifié toutes les heures')}</span>{interrupteur(p.alerteScraperEmail, () => maj('alerteScraperEmail', !p.alerteScraperEmail))}</div>
+            <div style={ligne}><span>Résumé « À traiter » chaque matin{aide('E-mail à 7 h, heure de Port-au-Prince')}</span>{interrupteur(p.resumeMatin, () => maj('resumeMatin', !p.resumeMatin))}</div>
+            <div style={ligne}><span>Notification push : nouvel événement en attente{aide('Sur les appareils où tu as accepté les notifications')}</span>{interrupteur(p.pushEnAttente, () => maj('pushEnAttente', !p.pushEnAttente))}</div>
           </section>
         </div>
       </div>

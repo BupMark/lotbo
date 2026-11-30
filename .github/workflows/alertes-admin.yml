@@ -1,0 +1,31 @@
+name: Alertes admin (scrapers en échec, résumé du matin)
+
+# Paramètres admin › Alertes (30 nov. 2026)
+# - toutes les heures : e-mail aux admins qui l'ont demandé si un scraper a échoué
+# - 12 h UTC (7 h à Port-au-Prince) : résumé « À traiter »
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+    - cron: '0 12 * * *'
+  workflow_dispatch:
+    inputs:
+      type:
+        description: 'scrapers ou resume'
+        type: choice
+        options: [scrapers, resume]
+        default: resume
+
+jobs:
+  alertes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Envoyer les alertes
+        run: |
+          set -o pipefail
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then TYPE="${{ inputs.type }}";
+          elif [ "${{ github.event.schedule }}" = "0 12 * * *" ]; then TYPE=resume;
+          else TYPE=scrapers; fi
+          curl -f -s -X POST "https://app.lotbo.app/api/cron/alertes-admin?type=$TYPE" \
+            -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
+            -H "Content-Type: application/json" | head -c 500
