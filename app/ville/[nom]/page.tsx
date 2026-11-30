@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation'
 import { supabase } from '../../../lib/supabase'
 import SuivreVilleBouton from '../../../components/SuivreVilleBouton'
 import { normaliserVille } from '../../../lib/normalisation'
+import { nomVilleAffiche } from '../../../lib/nomsVilles'
 import { getEventImage } from '../../../lib/fallbackImages'
 import { useLangue } from '../../../lib/useLangue'
 import { getTraductions, type Langue } from '../../../lib/i18n'
@@ -195,6 +196,7 @@ export default function FicheVillePage() {
   const ville = normaliserVille(decodeURIComponent(String(params.nom || '')))
   const { langue } = useLangue()
   const t = getTraductions(langue).villePage as TextesVille
+  const nomAffiche = nomVilleAffiche(ville, langue)
 
   const [aVenir, setAVenir] = useState<EvenementCarte[]>([])
   const [points, setPoints] = useState<PointVille[]>([])
@@ -393,7 +395,7 @@ export default function FicheVillePage() {
       } : undefined}>
         <div className="vp-hero-in">
           {pays && <p className="vp-kick">{pays}</p>}
-          <h1 className="vp-nom">{ville}</h1>
+          <h1 className="vp-nom">{nomAffiche}</h1>
           {description && <p className="vp-desc">{description.texte}</p>}
           <SuivreVilleBouton ville={ville} pays={pays} variante="pilule"
             libelles={{ suivre: t.suivre, suivie: t.suivie }} />
@@ -415,7 +417,7 @@ export default function FicheVillePage() {
             <section className="vp-n1">
               <span className="vp-n1-ic">🏆</span>
               <div style={{ minWidth: 0, flex: 1 }}>
-                <p className="vp-n1-t">{remplacer(t.numeroUn, ville)}</p>
+                <p className="vp-n1-t">{remplacer(t.numeroUn, nomAffiche)}</p>
                 <p className="vp-n1-s">
                   {numeroUn.depuis ? t.depuisLe.replace('{date}', dateLongue(numeroUn.depuis.slice(0, 10), langue, t)) : ''}
                   {' · '}
@@ -451,7 +453,7 @@ export default function FicheVillePage() {
 
               {extrait ? (
                 <section className="vp-boite" lang={extrait.langue}>
-                  <h2 className="vp-dtitre">{remplacer(t.decouvrir, ville)}</h2>
+                  <h2 className="vp-dtitre">{remplacer(t.decouvrir, nomAffiche)}</h2>
                   <p className={texteOuvert ? 'vp-extrait' : 'vp-extrait replie'}>{extrait.texte}</p>
                   <div className="vp-liens">
                     <button type="button" className="vp-lien vp-plier" onClick={() => setTexteOuvert(o => !o)} aria-expanded={texteOuvert}>
@@ -477,9 +479,9 @@ export default function FicheVillePage() {
                   </div>
                 </section>
               )}
-              <h2 className="vp-h">{remplacer(t.aVenirA, ville)}</h2>
+              <h2 className="vp-h">{remplacer(t.aVenirA, nomAffiche)}</h2>
               {aVenir.length === 0 ? (
-                <p className="vp-vide">{remplacer(t.aucunAVenir, ville)}</p>
+                <p className="vp-vide">{remplacer(t.aucunAVenir, nomAffiche)}</p>
               ) : (
                 <>
                   <div className="vp-liste">

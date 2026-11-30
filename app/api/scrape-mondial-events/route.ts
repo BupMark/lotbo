@@ -17,7 +17,7 @@ const VILLES_HOTES = [
   { ville: 'Houston',       pays: 'USA',     slug: 'houston--tx' },
   { ville: 'Toronto',       pays: 'Canada',  slug: 'canada--on--toronto' },
   { ville: 'Vancouver',     pays: 'Canada',  slug: 'canada--bc--vancouver' },
-  { ville: 'Mexico City',   pays: 'Mexique', slug: 'mexico--mexico-city' },
+  { ville: 'Ciudad de México', pays: 'Mexique', slug: 'mexico--mexico-city' },
   { ville: 'Guadalajara',   pays: 'Mexique', slug: 'mexico--guadalajara' },
   { ville: 'Monterrey',     pays: 'Mexique', slug: 'mexico--monterrey' },
 ]

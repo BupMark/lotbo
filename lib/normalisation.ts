@@ -58,7 +58,7 @@ const VILLE_CANON: Record<string, string> = {
   rivierepilote: 'Rivière-Pilote', portmargot: 'Port-Margot', portauciel: 'Port-au-Ciel',
   tlajomulcodezuniga: 'Tlajomulco de Zúñiga', staugustine: 'St. Augustine',
   cocavan: 'Co. Cavan', legrosmorne: 'Le Gros-Morne', villaortuzar: 'Villa Ortúzar',
-  adzope: 'Adzopé', azove: 'Azovè', ciudaddemexico: 'Ciudad de México',
+  adzope: 'Adzopé', azove: 'Azovè', ciudaddemexico: 'Ciudad de México', mexicocity: 'Ciudad de México',
   newyorkcity: 'New York', sepangdistrict: 'Sepang', villeneuvedascq: "Villeneuve-d'Ascq",
 }
 
