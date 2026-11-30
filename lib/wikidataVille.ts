@@ -162,7 +162,11 @@ async function imageCommons(fichier: string) {
   const licence = info.extmetadata?.LicenseShortName?.value ?? null
   // Sans licence connue, on n'affiche pas la photo
   if (!licence) return null
-  return { url: info.thumburl ?? info.url ?? null, page: info.descriptionurl ?? null, auteur, licence }
+  // Adresse stable recommandée par Commons pour l'affichage hors Wikimedia : Special:FilePath,
+  // qui redirige vers une miniature de taille standard (1280). Les miniatures renvoyées par l'API
+  // (thumb.wikimedia.org) ne s'affichaient pas sur LOTBO.
+  const stable = `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(fichier.replace(/ /g, '_'))}?width=1280`
+  return { url: stable, page: info.descriptionurl ?? null, auteur, licence }
 }
 
 async function resume(langue: LangueWiki, titre: string): Promise<string | null> {
