@@ -13,6 +13,7 @@ import PodiumTop3 from '../../components/PodiumTop3'
 import MenuLateralAnsanm from '../../components/MenuLateralAnsanm'
 import { BADGES_CONTRIBUTEUR, BADGES_ORGANISATEUR } from '../../lib/badges'
 import VillesSuiviesAnsanm from '../../components/VillesSuiviesAnsanm'
+import { normaliserVille } from '../../lib/normalisation'
 
 interface StatsGlobales {
   total: number
@@ -218,13 +219,16 @@ export default function AnsanmPage() {
     let annule = false
     Promise.all([
       ids.length ? supabase.from('evenements').select('id, image_url, categorie, image_focus_x, image_focus_y').in('id', ids).limit(200) : Promise.resolve({ data: [] }),
-      villes.length ? supabase.from('villes_infos').select('ville, image_url').in('ville', villes).not('image_url', 'is', null).limit(200) : Promise.resolve({ data: [] }),
+      // Le fil garde le nom saisi à l'approbation ; la fiche porte le nom normalisé → on cherche les deux
+      villes.length ? supabase.from('villes_infos').select('ville, image_url').in('ville', Array.from(new Set(villes.flatMap(v => [v, normaliserVille(v)])))).not('image_url', 'is', null).limit(400) : Promise.resolve({ data: [] }),
     ]).then(([evs, vis]) => {
       if (annule) return
       const carteEv: Record<string, ApercuEvenementAnnonce> = {}
       for (const e of (evs.data || []) as ApercuEvenementAnnonce[]) carteEv[e.id] = e
       const carteVi: Record<string, string> = {}
-      for (const v of (vis.data || []) as { ville: string, image_url: string }[]) carteVi[v.ville] = v.image_url
+      const parNom: Record<string, string> = {}
+      for (const v of (vis.data || []) as { ville: string, image_url: string }[]) parNom[v.ville] = v.image_url
+      for (const v of villes) { const img = parNom[v] ?? parNom[normaliserVille(v)]; if (img) carteVi[v] = img }
       setApercusEv(carteEv)
       setPhotosVilles(carteVi)
     })

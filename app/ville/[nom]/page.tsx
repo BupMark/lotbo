@@ -295,13 +295,13 @@ export default function FicheVillePage() {
   return (
     <div style={{ minHeight: '100vh', background: '#F7F2E8', paddingBottom: 80 }}>
       <style>{`
-        .vp-wrap{max-width:1100px;margin:0 auto;padding:0 12px}
+        .vp-wrap{padding:0 12px}
         .vp-hero{background:#1A1410;color:#F7F2E8}
-        .vp-hero-in{max-width:1100px;margin:0 auto;padding:22px 12px 16px}
+        .vp-hero-in{padding:22px 12px 16px}
         .vp-kick{font-size:12px;letter-spacing:.08em;color:#E8B49A;margin:0;text-transform:uppercase}
         .vp-nom{font-size:26px;font-weight:bold;margin:4px 0 10px;line-height:1.15}
         .vp-desc{font-size:14px;color:#F1E6D6;margin:0 0 14px;max-width:560px}
-        .vp-credit{max-width:1100px;margin:0 auto;padding:0 16px 8px;font-size:11px;color:#D9C9B0}
+        .vp-credit{padding:0 12px 8px;font-size:11px;color:#D9C9B0}
         .vp-credit a{color:#F1E6D6}
         .vp-layout{display:block;margin-top:14px}
         .vp-aside{display:flex;flex-direction:column;gap:12px}
@@ -360,9 +360,11 @@ export default function FicheVillePage() {
         @media (min-width:900px){.vp-n1-passe{margin-top:0;margin-bottom:16px}}
         @keyframes vp-n1{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
         @media (prefers-reduced-motion:reduce){.vp-n1{animation:none}}
+        /* Mêmes marges que la liste des événements : 12 px · 32 px (≥ 768) · 48 px (≥ 1280) */
+        @media (min-width:768px){.vp-wrap{padding:0 32px}.vp-hero-in{padding-left:32px;padding-right:32px}.vp-credit{padding:0 32px 8px}}
         @media (min-width:900px){
           .vp-nom{font-size:40px}
-          .vp-hero-in{padding:44px 16px 26px}
+          .vp-hero-in{padding:44px 32px 26px}
           .vp-layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:24px;align-items:start;margin-top:20px}
           .vp-aside{position:sticky;top:16px;background:#1A1410;border-radius:16px;padding:14px}
           .vp-aside .vp-boite{background:#2A211B;border-color:#3A2E26}
@@ -387,6 +389,7 @@ export default function FicheVillePage() {
           .vp-cache-mobile{display:block}
           .vp-plus-mobile{display:none}
         }
+              @media (min-width:1280px){.vp-wrap{padding:0 48px}.vp-hero-in{padding-left:48px;padding-right:48px}.vp-credit{padding:0 48px 8px}.vp-liste{grid-template-columns:repeat(4,minmax(0,1fr))}}
       `}</style>
 
       <div className="vp-hero" style={fiche?.image_url ? {
