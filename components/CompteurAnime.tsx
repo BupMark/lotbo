@@ -25,5 +25,5 @@ export default function CompteurAnime({ valeur, locale = 'fr-FR', duree = 1400 }
     return () => cancelAnimationFrame(id)
   }, [valeur, duree])
 
-  return <span style={{ fontVariantNumeric: 'tabular-nums' }}>{affiche.toLocaleString(locale)}</span>
+  return <span style={{ fontVariantNumeric: 'tabular-nums' }}>{affiche.toLocaleString(locale).replace(/\u202f/g, '\u00a0')}</span>
 }
