@@ -460,8 +460,10 @@ export default function Home() {
   const { signalerEtatVide, signalerFinEtatVide } = useLoyitaEtatVide()
 
   useEffect(() => {
-    const refActive = mode === 'liste' ? etatVideListeRef : etatVideCarteRef
-    const estVide = mode === 'liste' ? evenementsListeFiltres.length === 0 : evenementsFiltres.length === 0
+    // Vue liste : l'assistant ne se déplace plus au-dessus de l'état vide (il recouvrait la recherche
+    // du hero, et sa position fixe ne suivait pas le défilement) — le conseil s'affiche dans l'état vide.
+    const refActive = etatVideCarteRef
+    const estVide = mode === 'carte' && evenementsFiltres.length === 0
     if (estVide && refActive.current) {
       const rect = refActive.current.getBoundingClientRect()
       signalerEtatVide({ x: rect.left + rect.width / 2, y: rect.top }, t.loyita.etat_vide_recherche)
@@ -1761,8 +1763,10 @@ export default function Home() {
             <div ref={etatVideListeRef} style={{ textAlign: 'center', padding: '40px 16px 24px' }}>
               <div style={{ fontSize: 40, marginBottom: 12 }}>🔍</div>
               <p style={{ color: '#1A1410', fontWeight: 'bold', fontSize: 16, marginBottom: 8 }}>{t.carte.aucunResultat}</p>
-              <p style={{ color: '#8C5A40', fontSize: 13, marginBottom: 24, lineHeight: 1.6 }}>{t.carte.aucunResultatDesc}</p>
-              <button onClick={() => { setCategorie('Toutes'); setAcces('tous'); setPrix('tous'); setDateDebut(''); setDateFin('') }} style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 999, padding: '10px 24px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer', marginBottom: 24 }}>
+              <p style={{ color: '#8C5A40', fontSize: 13, marginBottom: 14, lineHeight: 1.6 }}>{t.carte.aucunResultatDesc}</p>
+              <p style={{ display: 'inline-block', maxWidth: 360, background: '#1A1410', color: '#F7F2E8', fontSize: 13, lineHeight: 1.5, borderRadius: 14, padding: '10px 14px', margin: '0 auto 20px' }}>{t.loyita.etat_vide_recherche}</p>
+              <br />
+              <button onClick={() => { setRecherche(''); setCategorie('Toutes'); setAcces('tous'); setPrix('tous'); setDateDebut(''); setDateFin('') }} style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 999, padding: '10px 24px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer', marginBottom: 24 }}>
                 {t.carte.reinitialiser}
               </button>
               {evenements.length > 0 && (
