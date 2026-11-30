@@ -409,7 +409,9 @@ function ProfilInner() {
 
   return (
     <main style={{ minHeight: '100dvh', background: '#F7F2E8', color: '#1A1410' }}>
-      <div style={{ maxWidth: isDesktop ? 1100 : 680, margin: '0 auto', padding: isDesktop ? '32px 32px 64px' : '32px 16px 64px' }}>
+      {/* Même largeur que la vue liste des événements : pleine largeur, marges 32 px puis 48 px dès 1280 px */}
+      <style>{`@media (min-width: 1280px) { .profil-conteneur { padding-left: 48px !important; padding-right: 48px !important; } }`}</style>
+      <div className="profil-conteneur" style={{ maxWidth: isDesktop ? 'none' : 680, margin: '0 auto', padding: isDesktop ? '32px 32px 64px' : '32px 16px 64px' }}>
 
         {/* Header (29 nov. 2026) : icônes sur mobile, plus de libellés qui passent à la ligne */}
         <div style={{ display: 'flex', alignItems: 'center', gap: isDesktop ? 10 : 6, marginBottom: isDesktop ? 32 : 18 }}>
