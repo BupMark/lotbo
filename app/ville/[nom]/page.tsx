@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { supabase } from '../../../lib/supabase'
 import SuivreVilleBouton from '../../../components/SuivreVilleBouton'
+import Icone3D from '../../../components/Icone3D'
 import { normaliserVille } from '../../../lib/normalisation'
 import { nomVilleAffiche } from '../../../lib/nomsVilles'
 import { getEventImage } from '../../../lib/fallbackImages'
@@ -366,7 +367,7 @@ export default function FicheVillePage() {
           .vp-nom{font-size:40px}
           .vp-hero-in{padding:44px 32px 26px}
           .vp-layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:24px;align-items:start;margin-top:20px}
-          .vp-aside{position:sticky;top:16px;background:#1A1410;border-radius:16px;padding:14px}
+          .vp-aside{position:sticky;top:16px;background:linear-gradient(160deg,#2C1E16 0%,#1A1410 100%);border-radius:18px;padding:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 30px rgba(26,20,16,.28)}
           .vp-aside .vp-boite{background:#2A211B;border-color:#3A2E26}
           .vp-aside .vp-chiffre b,.vp-aside .vp-dtitre{color:#F7F2E8}
           .vp-aside .vp-chiffre span,.vp-aside .vp-source{color:#C9B79F}
@@ -484,7 +485,10 @@ export default function FicheVillePage() {
               )}
               <h2 className="vp-h">{remplacer(t.aVenirA, nomAffiche)}</h2>
               {aVenir.length === 0 ? (
-                <p className="vp-vide">{remplacer(t.aucunAVenir, nomAffiche)}</p>
+                <div className="l-carte" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px' }}>
+                  <Icone3D nom="calendrier" taille={44} anime />
+                  <p className="vp-vide" style={{ margin: 0, fontSize: 14 }}>{remplacer(t.aucunAVenir, nomAffiche)}</p>
+                </div>
               ) : (
                 <>
                   <div className="vp-liste">

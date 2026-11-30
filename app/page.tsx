@@ -9,6 +9,7 @@ import 'mapbox-gl/dist/mapbox-gl.css'
 import './popup.css'
 import { supabase } from '../lib/supabase'
 import { urlEvenement } from '../lib/lienEvenement'
+import Icone3D, { icone3DCategorie } from '../components/Icone3D'
 import { langues, type Langue, getTraductions } from '../lib/i18n'
 import { getEventImage, FALLBACK_IMAGES } from '../lib/fallbackImages'
 import NotifCloche from '../components/NotifCloche'
@@ -1192,8 +1193,9 @@ export default function Home() {
         .lv-cats { display: flex; gap: 6px; margin: 20px auto 0; max-width: 760px; overflow-x: auto; scrollbar-width: none; justify-content: flex-start; padding-bottom: 2px; }
         .lv-cats::-webkit-scrollbar { display: none; }
         .lv-cats button { flex: none; width: 74px; display: flex; flex-direction: column; align-items: center; gap: 5px; background: none; border: none; cursor: pointer; color: #E8DCCB; font-size: 11px; }
-        .lv-cats i { width: 46px; height: 46px; border-radius: 16px; background: rgba(247,242,232,.14); color: #F7F2E8; display: flex; align-items: center; justify-content: center; }
-        .lv-cats button.on i { background: #C8431A; }
+        .lv-cats i { width: 52px; height: 52px; border-radius: 18px; background: linear-gradient(180deg, rgba(247,242,232,.22), rgba(247,242,232,.08)); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 4px 10px rgba(0,0,0,.18); color: #F7F2E8; display: flex; align-items: center; justify-content: center; transition: transform .15s ease; }
+        .lv-cats button:hover i { transform: translateY(-2px); }
+        .lv-cats button.on i { background: linear-gradient(180deg, #E0602F, #C8431A); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 6px 14px rgba(200,67,26,.45); }
         .lv-cats button.on span { color: #fff; font-weight: bold; }
         .lv-chips { display: flex; gap: 8px; margin-top: 14px; overflow-x: auto; scrollbar-width: none; justify-content: flex-start; }
         .lv-chips::-webkit-scrollbar { display: none; }
@@ -1216,7 +1218,7 @@ export default function Home() {
         @media (min-width: 1024px) {
           .lv-corps { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
           .lv-une-haut { display: none; }
-          .lv-une { display: block; position: sticky; top: 12px; background: #1A1410; color: #F7F2E8; border-radius: 18px; padding: 14px; }
+          .lv-une { display: block; position: sticky; top: 12px; background: linear-gradient(160deg, #2C1E16 0%, #1A1410 100%); color: #F7F2E8; border-radius: 18px; padding: 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 12px 30px rgba(26,20,16,.28); }
           .lv-une-t { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: bold; color: #1A1410; background: #F7F2E8; border-radius: 12px; padding: 6px 12px; margin: 0 0 10px; box-shadow: 0 4px 14px rgba(232,134,95,.35); }
           .lv-une-l { display: flex; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid #3A2E26; text-decoration: none; color: inherit; }
           .lv-une-l:first-of-type { border-top: none; }
@@ -1702,7 +1704,7 @@ export default function Home() {
               <div className="lv-cats">
                 {CATEGORIES.map(cat => (
                   <button key={cat} type="button" className={categorie === cat ? 'on' : undefined} onClick={() => setCategorie(cat)}>
-                    <i><Icone nom={ICONE_CATEGORIE[cat] ?? 'autre'} taille={20} /></i>
+                    <i>{cat === 'Toutes' ? <Icone nom="tout" taille={22} /> : <Icone3D nom={icone3DCategorie(cat)} taille={34} />}</i>
                     <span>{cat === 'Toutes' ? t.carte.tous : cat}</span>
                   </button>
                 ))}
@@ -1813,7 +1815,7 @@ export default function Home() {
               <style>{`@keyframes lotboConseilApparait { from { opacity: 0; transform: translateY(-4px) scale(.97) } to { opacity: 1; transform: none } } @media (prefers-reduced-motion: reduce) { [style*="lotboConseilApparait"] { animation: none !important } }`}</style>
               <p style={{ color: '#1A1410', fontWeight: 'bold', fontSize: 16, marginBottom: 8 }}>{t.carte.aucunResultat}</p>
               <p style={{ color: '#8C5A40', fontSize: 13, marginBottom: 14, lineHeight: 1.6 }}>{t.carte.aucunResultatDesc}</p>
-              <button onClick={() => { setRecherche(''); setCategorie('Toutes'); setAcces('tous'); setPrix('tous'); setDateDebut(''); setDateFin('') }} style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 999, padding: '10px 24px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer', marginBottom: 24 }}>
+              <button onClick={() => { setRecherche(''); setCategorie('Toutes'); setAcces('tous'); setPrix('tous'); setDateDebut(''); setDateFin('') }} className="l-btn" style={{ padding: '10px 22px', fontSize: 13 }}>
                 {t.carte.reinitialiser}
               </button>
               {evenements.length > 0 && (
@@ -1938,10 +1940,10 @@ export default function Home() {
           {mode === 'carte' && evenementsFiltres.length === 0 && evenements.length > 0 && (
             <div ref={etatVideCarteRef} style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: 10, background: 'white', borderRadius: 16, padding: '24px 20px', boxShadow: '0 8px 32px rgba(26,20,16,0.18)', textAlign: 'center', maxWidth: 280, width: 'calc(100% - 40px)' }}>
               <button onClick={() => { setCategorie('Toutes'); setAcces('tous'); setPrix('tous'); setDateDebut(''); setDateFin('') }} style={{ position: 'absolute', top: 10, right: 12, background: 'none', border: 'none', cursor: 'pointer', color: '#8C5A40', fontSize: 18, lineHeight: 1, padding: '2px 6px' }}>✕</button>
-              <div style={{ fontSize: 32, marginBottom: 10 }}>🔍</div>
+              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 8 }}><Icone3D nom="recherche" taille={56} anime /></div>
               <p style={{ color: '#1A1410', fontWeight: 'bold', fontSize: 15, marginBottom: 6 }}>{t.carte.aucunResultat}</p>
               <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 16, lineHeight: 1.6 }}>{t.carte.aucunResultatDesc}</p>
-              <button onClick={() => { setCategorie('Toutes'); setAcces('tous'); setPrix('tous'); setDateDebut(''); setDateFin('') }} style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 999, padding: '9px 20px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer' }}>{t.carte.reinitialiser}</button>
+              <button onClick={() => { setCategorie('Toutes'); setAcces('tous'); setPrix('tous'); setDateDebut(''); setDateFin('') }} className="l-btn" style={{ padding: '10px 22px', fontSize: 13 }}>{t.carte.reinitialiser}</button>
             </div>
           )}
         </div>

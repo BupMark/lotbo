@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
 import { Icone, LogoReseau } from '../../../components/IconesEvenement'
+import Icone3D from '../../../components/Icone3D'
 import { getEventImage } from '../../../lib/fallbackImages'
 import { cheminEvenement } from '../../../lib/lienEvenement'
 import { supabase } from '../../../lib/supabase'
@@ -375,7 +376,7 @@ export default function PageOrganisation() {
   }
 
   const bouton: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 6, borderRadius: 999, padding: '8px 14px', fontSize: 13, fontWeight: 700, textDecoration: 'none', cursor: 'pointer', border: '1px solid #D9C9B0', background: '#fff', color: '#1A1410', whiteSpace: 'nowrap' }
-  const boutonPlein: React.CSSProperties = { ...bouton, border: '1px solid #C8431A', background: '#C8431A', color: '#fff' }
+  const boutonPlein: React.CSSProperties = { ...bouton, border: 'none', background: 'linear-gradient(180deg, #E0602F 0%, #C8431A 60%, #B83B16 100%)', color: '#fff', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.35), 0 2px 0 #8C3A18, 0 6px 14px rgba(200,67,26,.28)' }
   const lienDiscret: React.CSSProperties = { background: 'none', border: 'none', color: '#C9B79F', fontSize: 12, cursor: 'pointer', padding: 0, textDecoration: 'underline' }
 
   return (
@@ -485,7 +486,7 @@ export default function PageOrganisation() {
 
         <div className="ov-corps" style={{ marginTop: 18 }}>
           {/* Colonne latérale */}
-          <aside className="ov-aside" style={{ background: '#1A1410', color: '#E8DCCB', borderRadius: 16, padding: 16 }}>
+          <aside className="ov-aside l-carte-sombre" style={{ padding: 16 }}>
             {org.description && (
               <>
                 <p style={{ margin: '0 0 6px', color: '#F7F2E8', fontWeight: 700, fontSize: 14 }}>{tv.v_aPropos}</p>
@@ -534,7 +535,8 @@ export default function PageOrganisation() {
             {passesOuvert && passesLoading ? (
               <p style={{ color: '#8C5A40', fontSize: 14 }}>{tv.v_chargement}</p>
             ) : listeAffichee.length === 0 ? (
-              <div style={{ background: '#fff', border: '1px solid #E8E0D0', borderRadius: 14, padding: '32px 16px', textAlign: 'center', color: '#8C5A40', fontSize: 14 }}>
+              <div className="l-carte" style={{ padding: '28px 16px', textAlign: 'center', color: '#8C5A40', fontSize: 14 }}>
+                <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 8 }}><Icone3D nom="calendrier" taille={56} anime /></div>
                 {passesOuvert ? tv.v_aucunPasse : tv.aucun_evenement}
               </div>
             ) : (

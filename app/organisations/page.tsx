@@ -14,6 +14,7 @@ import { useLangue } from '../../lib/useLangue'
 import { getTraductions } from '../../lib/i18n'
 import { cssUrl } from '../../lib/cssUrl'
 import { Icone } from '../../components/IconesEvenement'
+import Icone3D from '../../components/Icone3D'
 import type fr from '../messages/fr.json'
 
 interface OrgListe {
@@ -140,18 +141,14 @@ export default function PageOrganisations() {
   const totalAVenir = orgs.reduce((s, o) => s + o.nbEvenements, 0)
   const totalAbonnes = orgs.reduce((s, o) => s + o.nbFollowers, 0)
 
-  const pastille = (actif: boolean): React.CSSProperties => ({
-    flex: 'none', borderRadius: 999, padding: '6px 13px', fontSize: 13, cursor: 'pointer', whiteSpace: 'nowrap',
-    border: actif ? '1px solid #1A1410' : '1px solid #D9C9B0', background: actif ? '#1A1410' : 'transparent', color: actif ? '#F7F2E8' : '#1A1410',
-  })
 
   return (
     <main style={{ minHeight: '100dvh', background: '#F7F2E8', color: '#1A1410', paddingBottom: 96 }}>
       <style>{`
         .og-pad{padding-left:12px;padding-right:12px}
         .og-grille{display:grid;grid-template-columns:1fr;gap:12px}
-        .og-carte{background:#fff;border:1px solid #E8E0D0;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .15s,transform .15s}
-        .og-carte:hover{box-shadow:0 8px 22px rgba(26,20,16,.10);transform:translateY(-1px)}
+        .og-carte{overflow:hidden;display:flex;flex-direction:column;transition:transform .15s}
+        .og-carte:hover{transform:translateY(-2px)}
         .og-filtres{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
         .og-filtres::-webkit-scrollbar{display:none}
         @media (min-width:640px){.og-grille{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -171,7 +168,7 @@ export default function PageOrganisations() {
               <input value={q} onChange={e => setQ(e.target.value)} placeholder={t.rechercher} aria-label={t.rechercher}
                 style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'transparent', fontSize: 15, color: '#1A1410' }} />
             </label>
-            <Link href="/organisation/creer" style={{ background: '#C8431A', color: '#fff', borderRadius: 999, padding: '10px 18px', fontSize: 14, fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}>+ {t.creer}</Link>
+            <Link href="/organisation/creer" className="l-btn" style={{ padding: '10px 18px' }}>+ {t.creer}</Link>
           </div>
           {!loading && (
             <div style={{ display: 'flex', gap: 28, marginTop: 16, flexWrap: 'wrap' }}>
@@ -189,10 +186,10 @@ export default function PageOrganisations() {
       <div className="og-pad" style={{ paddingTop: 16 }}>
         {/* Filtres et tri */}
         <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 14, flexWrap: 'wrap' }}>
-          <div className="og-filtres" style={{ flex: '1 1 260px', minWidth: 0 }}>
-            <button type="button" style={pastille(filtre === 'toutes')} onClick={() => setFiltre('toutes')}>{t.toutes}</button>
-            <button type="button" style={pastille(filtre === 'verifiees')} onClick={() => setFiltre('verifiees')}>{t.verifiees}</button>
-            {pays.map(p => <button key={p} type="button" style={pastille(filtre === `pays:${p}`)} onClick={() => setFiltre(`pays:${p}`)}>{p}</button>)}
+          <div className="og-filtres" style={{ flex: '1 1 260px', minWidth: 0, padding: '4px 2px 8px' }}>
+            <button type="button" className={filtre === 'toutes' ? 'l-pastille on' : 'l-pastille'} style={{ paddingLeft: 13 }} onClick={() => setFiltre('toutes')}>{t.toutes}</button>
+            <button type="button" className={filtre === 'verifiees' ? 'l-pastille on' : 'l-pastille'} style={{ paddingLeft: 13 }} onClick={() => setFiltre('verifiees')}>{t.verifiees}</button>
+            {pays.map(p => <button key={p} type="button" className={filtre === `pays:${p}` ? 'l-pastille on' : 'l-pastille'} style={{ paddingLeft: 13 }} onClick={() => setFiltre(`pays:${p}`)}>{p}</button>)}
           </div>
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#8C5A40' }}>
             {t.trier}
@@ -208,7 +205,8 @@ export default function PageOrganisations() {
         {loading ? (
           <p style={{ color: '#8C5A40', fontSize: 14 }}>{t.chargement}</p>
         ) : visibles.length === 0 ? (
-          <div style={{ background: '#fff', border: '1px solid #E8E0D0', borderRadius: 14, padding: '40px 20px', textAlign: 'center', color: '#8C5A40', fontSize: 15 }}>
+          <div className="l-carte" style={{ padding: '32px 20px', textAlign: 'center', color: '#8C5A40', fontSize: 15 }}>
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 8 }}><Icone3D nom={orgs.length === 0 ? 'organisation' : 'recherche'} taille={56} anime /></div>
             {orgs.length === 0 ? t.aucune : t.aucunResultat}
           </div>
         ) : (
@@ -217,7 +215,7 @@ export default function PageOrganisations() {
               const estOwner = userId === org.owner_id
               const suivi = suivisIds.has(org.id)
               return (
-                <article key={org.id} className="og-carte">
+                <article key={org.id} className="og-carte l-carte">
                   <Link href={`/organisation/${org.slug}`} style={{ textDecoration: 'none', color: 'inherit', flex: 1, display: 'flex', flexDirection: 'column' }}>
                     <div style={{ height: 84, background: org.cover_url ? `#8C6A55 ${cssUrl(org.cover_url)} center/cover no-repeat` : 'linear-gradient(135deg, #C8431A 0%, #8C3A18 55%, #1A1410 100%)' }} />
                     <div style={{ padding: '0 14px', flex: 1 }}>
@@ -240,7 +238,7 @@ export default function PageOrganisations() {
                   <div style={{ display: 'flex', gap: 6, padding: '12px 14px 14px' }}>
                     {!estOwner && (
                       <button type="button" onClick={() => toggleSuivi(org)} disabled={suiviLoading === org.id}
-                        style={{ flex: 1, borderRadius: 999, padding: '8px 12px', fontSize: 13, fontWeight: 700, cursor: 'pointer', opacity: suiviLoading === org.id ? 0.6 : 1, border: '1px solid #C8431A', background: suivi ? '#fff' : '#C8431A', color: suivi ? '#C8431A' : '#fff' }}>
+                        className={suivi ? 'l-btn-clair' : 'l-btn'} style={{ flex: 1, padding: '8px 12px', fontSize: 13, opacity: suiviLoading === org.id ? 0.6 : 1, ...(suivi ? { color: '#C8431A' } : {}) }}>
                         {suivi ? to.suivi : to.suivre}
                       </button>
                     )}

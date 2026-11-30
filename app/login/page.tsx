@@ -390,9 +390,29 @@ export default function Login() {
   }
 
   // ── Formulaire principal ───────────────────────────────────────────────────
+  // Ordinateur (≥ 1024 px, kit visuel du 30 nov. 2026) : Tilala en plein cadre à gauche, formulaire à droite
   return (
-    <main style={{ minHeight: '100dvh', background: '#F7F2E8', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 16px' }}>
-      <div style={{ width: '100%', maxWidth: 400 }}>
+    <main className="lg-page" style={{ minHeight: '100dvh', background: '#F7F2E8' }}>
+      <style>{`
+        .lg-visuel{display:none}
+        .lg-droite{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+        @media (min-width:1024px){
+          .lg-page{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+          .lg-visuel{display:block;position:sticky;top:0;height:100dvh;overflow:hidden;background:#C98A5A}
+          .lg-visuel img{width:100%;height:100%;object-fit:cover;object-position:50% 35%;display:block}
+          .lg-carte{background:linear-gradient(160deg,#FFFFFF 0%,#FBF4EA 100%);border:1px solid #EFE3D2;border-radius:22px;padding:28px 26px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 14px 36px rgba(26,20,16,.12),0 2px 6px rgba(26,20,16,.05)}
+        }
+      `}</style>
+      <aside className="lg-visuel" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/tilala-connexion.webp" alt="" />
+        <div style={{ position: 'absolute', left: 24, right: 24, bottom: 28, maxWidth: 440, background: 'rgba(26,20,16,.58)', backdropFilter: 'blur(6px)', color: '#F7F2E8', borderRadius: 18, padding: '16px 20px' }}>
+          <p style={{ margin: 0, fontSize: 22, fontWeight: 700, lineHeight: 1.25 }}>Tous les événements, un seul endroit.</p>
+          <p style={{ margin: '6px 0 0', fontSize: 14, color: '#E8DCCB' }}>Concerts, fêtes, marchés, sport : près de toi, partout.</p>
+        </div>
+      </aside>
+      <div className="lg-droite">
+      <div className="lg-carte" style={{ width: '100%', maxWidth: 420 }}>
 
         {/* Logo */}
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
@@ -614,20 +634,16 @@ export default function Login() {
 
           {/* ── Bouton principal ── */}
           {mode === 'connexion' ? (
-            <button type="button" onClick={handleLogin} disabled={loading}
-              style={{ background: loading ? '#8C5A40' : '#C8431A', color: 'white', fontWeight: 'bold', padding: '14px', borderRadius: 10, border: 'none', fontSize: 15, cursor: loading ? 'not-allowed' : 'pointer', marginTop: 4 }}>
+            <button type="button" onClick={handleLogin} disabled={loading} className="l-btn"
+              style={{ padding: '14px', borderRadius: 12, fontSize: 15, marginTop: 4, width: '100%' }}>
               {loading ? 'Connexion...' : 'Se connecter →'}
             </button>
           ) : (
             <button
               onClick={handleSignup}
               disabled={loading || !formulaireValide}
-              style={{
-                background: loading ? '#8C5A40' : !formulaireValide ? '#E8E0D0' : '#C8431A',
-                color: !formulaireValide ? '#8C5A40' : 'white',
-                fontWeight: 'bold', padding: '14px', borderRadius: 10, border: 'none',
-                fontSize: 15, cursor: loading || !formulaireValide ? 'not-allowed' : 'pointer', marginTop: 4,
-              }}>
+              className="l-btn"
+              style={{ padding: '14px', borderRadius: 12, fontSize: 15, marginTop: 4, width: '100%' }}>
               {loading ? 'Création du compte...' : 'Créer mon compte →'}
             </button>
           )}
@@ -655,6 +671,7 @@ export default function Login() {
           </a>
 
         </form>
+      </div>
       </div>
     </main>
   )
