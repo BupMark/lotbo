@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { verifierDoublon } from '../../../lib/deduplication'
-import { normaliserPays } from '../../../lib/normalisation'
+import { normaliserPays, aliasVille } from '../../../lib/normalisation'
 import { verifierAdmin } from '../../../lib/adminAuth'
 
 const CLASSIFICATIONS = [
@@ -116,7 +116,7 @@ export async function GET(request: Request) {
           lieu,
           // Phase 2 (29 nov.) : ville et pays n'étaient jamais enregistrés →
           // 23 490 événements absents des compteurs, du classement et du suivi de villes
-          ville:       ville || null,
+          ville:       ville ? aliasVille(ville) : null,
           pays:        pays || null,
           date,
           date_debut:  date,

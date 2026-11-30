@@ -11,6 +11,7 @@ const VILLE_MAP: Record<string, string> = {
   'okap':           'Cap-Haïtien',
   'les cayes':      'Les Cayes',
   'cayes':          'Les Cayes',
+  'brussels':       'Bruxelles',
   'port-au-prince': 'Port-au-Prince',
   'pap':            'Port-au-Prince',
   'trou-du-nord':   'Trou-du-Nord',
@@ -244,4 +245,41 @@ export function nomVersCodePays(nom: string): string | null {
     // Intl indisponible
   }
   return null
+}
+
+// ── Quartiers enregistrés comme villes (30 nov. 2026) ────────────────────────
+// Eventbrite renvoie souvent le quartier (Palermo, Botafogo, Ixelles…) au lieu de la ville.
+// Clé : nom du pays tel qu'enregistré (FR) → quartier sans accents ni espaces → ville.
+const QUARTIERS: Record<string, { ville: string; quartiers: string[] }[]> = {
+  'Brésil': [
+    { ville: 'Rio de Janeiro', quartiers: ['botafogo', 'leblon', 'jardimbotanico', 'copacabana', 'ipanema', 'lapa', 'flamengo', 'laranjeiras', 'gavea', 'barradatijuca', 'tijuca', 'santateresa', 'urca', 'humaita', 'catete', 'gloria'] },
+    { ville: 'São Paulo', quartiers: ['pinheiros', 'jardimpaulista', 'republica', 'vilamadalena', 'belavista', 'consolacao', 'moema', 'itaimbibi', 'liberdade', 'vilamariana', 'jardins', 'perdizes', 'brooklin', 'santacecilia', 'higienopolis'] },
+  ],
+  'Argentine': [
+    { ville: 'Buenos Aires', quartiers: ['palermo', 'villacrespo', 'retiro', 'sannicolas', 'recoleta', 'santelmo', 'belgrano', 'almagro', 'balvanera', 'montserrat', 'monserrat', 'colegiales', 'chacarita', 'nunez', 'caballito', 'puertomadero', 'laboca', 'villaurquiza', 'ach'] },
+  ],
+  'Mexique': [
+    { ville: 'Ciudad de México', quartiers: ['cuauhtemoc', 'xochimilco', 'coyoacan', 'miguelhidalgo', 'benitojuarez', 'romanorte', 'condesa', 'polanco', 'tlalpan', 'azcapotzalco', 'iztapalapa', 'alvaroobregon'] },
+  ],
+  'Belgique': [
+    { ville: 'Bruxelles', quartiers: ['ixelles', 'etterbeek', 'saintgilles', 'schaerbeek', 'uccle', 'anderlecht', 'jette', 'forest', 'auderghem', 'evere', 'koekelberg', 'molenbeeksaintjean', 'sainttossenoode', 'woluwesaintlambert', 'woluwesaintpierre', 'brussels', 'brussel', 'bruxellesville'] },
+  ],
+  'Pérou': [
+    { ville: 'Lima', quartiers: ['sanisidro', 'miraflores', 'barranco', 'surco', 'santiagodesurco', 'lince', 'jesusmaria'] },
+  ],
+}
+
+/** Ville principale si `ville` est un quartier connu du pays donné ; sinon `ville` inchangée. */
+export function villeDepuisQuartier(ville: string, pays: string | null | undefined): string {
+  const cle = strip(ville).replace(/[^a-z0-9]/g, '')
+  for (const { ville: principale, quartiers } of QUARTIERS[pays ?? ''] ?? []) {
+    if (quartiers.includes(cle)) return principale
+  }
+  return ville
+}
+
+/** Alias connu (sans recapitaliser) : « Brussels » → « Bruxelles » ; sinon `ville` inchangée. */
+export function aliasVille(ville: string): string {
+  const s = strip(ville)
+  return VILLE_MAP[s] ?? VILLE_CANON[s.replace(/[^a-z0-9]/g, '')] ?? ville
 }

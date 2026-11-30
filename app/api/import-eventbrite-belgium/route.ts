@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { verifierDoublon, estSourceBloquee } from '../../../lib/deduplication'
 import { verifierAdmin } from '../../../lib/adminAuth'
+import { normaliserVille, villeDepuisQuartier } from '../../../lib/normalisation'
 
 const CATEGORIE_MAP: Record<string, string> = {
   'music':              'Concert / Spectacle',
@@ -224,7 +225,7 @@ export async function GET(request: Request) {
         const { error } = await supabase.from('evenements').insert([{
           titre:       ev.name,
           lieu:        ev.venue_name || ev.city || 'Bruxelles',
-          ville:       ev.city       || 'Bruxelles',
+          ville:       ev.city ? villeDepuisQuartier(normaliserVille(ev.city), 'Belgique') : 'Bruxelles',
           pays:        'Belgique',
           date:        ev.start_date,
           date_debut:  ev.start_date,

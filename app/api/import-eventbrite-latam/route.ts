@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { verifierDoublon, estSourceBloquee } from '../../../lib/deduplication'
-import { normaliserVille } from '../../../lib/normalisation'
+import { normaliserVille, villeDepuisQuartier } from '../../../lib/normalisation'
 
 const CATEGORIE_MAP: Record<string, string> = {
   'music':              'Concert / Spectacle',
@@ -262,7 +262,9 @@ export async function GET(request: Request) {
           ? (CATEGORIE_MAP[ev.category] ?? 'Célébration communautaire')
           : 'Célébration communautaire'
 
-        const ville = ev.city ? normaliserVille(ev.city) : zone.villeFallback
+        // Eventbrite renvoie souvent le quartier (Palermo, Botafogo…) ou « Centro » : on garde la ville
+        const brute = ev.city ? villeDepuisQuartier(normaliserVille(ev.city), zone.paysFallback) : zone.villeFallback
+        const ville = brute === 'Centro' ? zone.villeFallback : brute
 
         const { error } = await supabase.from('evenements').insert([{
           titre:       ev.name,
