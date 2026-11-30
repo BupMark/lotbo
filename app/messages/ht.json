@@ -1657,10 +1657,10 @@
       "triNomZa": "Non Z → A",
       "triInscriptionRecente": "Enskripsyon : pi resan",
       "triInscriptionAncienne": "Enskripsyon : pi ansyen",
-      "triDerniereRecente": "Dènye koneksyon : pi resan",
-      "triDerniereAncienne": "Dènye koneksyon : pi ansyen",
+      "triDerniereRecente": "Koneksyon : pi resan",
+      "triDerniereAncienne": "Koneksyon : pi ansyen",
       "triRole": "Wòl",
-      "triEvenements": "Evènman yo voye",
+      "triEvenements": "Evènman",
       "triStatut": "Estati (sispann yo anvan)",
       "trierPar": "Klase pa {col}"
     },
