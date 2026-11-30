@@ -581,33 +581,33 @@ function ProfilInner() {
 
               {/* Bouton Créer une organisation — visible si organisateur ou nbOrga > 0 */}
               {(rolesActifs.includes('organisateur') || nbOrga > 0) && (
-                <div style={{ marginTop: 12 }}>
+                <div style={{ margin: '12px 0 14px' }}>
                   <a
                     href="/organisation/creer"
                     style={{
-                      display: 'inline-flex', alignItems: 'center', gap: 8,
-                      background: 'rgba(200,67,26,0.08)', color: '#C8431A',
-                      border: '1px solid rgba(200,67,26,0.25)', borderRadius: 999,
+                      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+                      background: 'transparent', color: '#C8431A',
+                      border: '1px solid #C8431A', borderRadius: 999,
                       padding: '8px 16px', fontSize: 13, fontWeight: 'bold',
                       textDecoration: 'none',
                     }}
                   >
-                    {t.profil.organisation.creer}
+                    <Icone nom="culture" taille={16} />{sansEmoji(t.profil.organisation.creer)}
                   </a>
                 </div>
               )}
 
               {/* Stats */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 6, marginTop: 12 }}>
                 {[
                   { val: nbTotal, label: t.profil.stats.total, color: '#1A1410', bg: 'rgba(26,20,16,0.04)' },
                   { val: nbApprouves, label: t.profil.stats.approuves, color: '#C8431A', bg: 'rgba(200,67,26,0.08)' },
                   { val: nbEnAttente, label: t.profil.stats.enAttente, color: '#D4A820', bg: 'rgba(212,168,32,0.08)' },
                   { val: paysCouverts, label: t.profil.stats.pays, color: '#5C4A3E', bg: 'rgba(140,90,64,0.08)' },
                 ].map(s => (
-                  <div key={s.label} style={{ background: s.bg, borderRadius: 10, padding: '12px 8px', textAlign: 'center' }}>
-                    <p style={{ fontSize: 20, fontWeight: 'bold', color: s.color }}><CompteurAnime valeur={s.val} /></p>
-                    <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 2 }}>{s.label}</p>
+                  <div key={s.label} style={{ background: s.bg, borderRadius: 10, padding: '10px 4px', textAlign: 'center', minWidth: 0 }}>
+                    <p style={{ fontSize: 19, fontWeight: 'bold', color: s.color, margin: 0 }}><CompteurAnime valeur={s.val} /></p>
+                    <p style={{ color: '#8C5A40', fontSize: 10, marginTop: 2, lineHeight: 1.25, overflowWrap: 'anywhere' }}>{s.label}</p>
                   </div>
                 ))}
               </div>
@@ -755,12 +755,13 @@ function ProfilInner() {
                     return new Intl.DateTimeFormat(loc, { weekday: 'short', day: 'numeric', month: 'short', year: m[1] === aujourdhui.slice(0, 4) ? undefined : 'numeric' })
                       .format(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])))
                   }
-                  const selStyle: React.CSSProperties = { background: 'white', border: '1px solid #E0D5C4', borderRadius: 999, padding: '7px 10px', fontSize: 12, color: '#5C4A3E', cursor: 'pointer', maxWidth: '100%' }
+                  const fleche = (c: string) => `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='${encodeURIComponent(c)}' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6l6-6'/%3E%3C/svg%3E")`
+                  const selStyle: React.CSSProperties = { appearance: 'none', WebkitAppearance: 'none', background: `white ${fleche('#8C5A40')} no-repeat right 14px center`, border: '1px solid #E0D5C4', borderRadius: 999, padding: '7px 36px 7px 14px', fontSize: 12, color: '#5C4A3E', cursor: 'pointer', maxWidth: '100%' }
                   const pbStyle = (actif: boolean): React.CSSProperties => ({ background: 'white', border: '1px solid #E0D5C4', borderRadius: 999, padding: '7px 13px', fontSize: 12, color: actif ? '#5C4A3E' : '#C9B79F', cursor: actif ? 'pointer' : 'default' })
                   return (
                     <>
                       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 6 }}>
-                        <select value={triEv} onChange={e => { setTriEv(e.target.value as typeof triEv); setPageEv(0) }} aria-label={te.tri} style={{ ...selStyle, background: '#1A1410', color: '#F7F2E8', borderColor: '#1A1410' }}>
+                        <select value={triEv} onChange={e => { setTriEv(e.target.value as typeof triEv); setPageEv(0) }} aria-label={te.tri} style={{ ...selStyle, background: `#1A1410 ${fleche('#F7F2E8')} no-repeat right 14px center`, color: '#F7F2E8', borderColor: '#1A1410' }}>
                           <option value="recents">{te.recents}</option>
                           <option value="anciens">{te.anciens}</option>
                           <option value="aVenir">{te.aVenir}</option>
