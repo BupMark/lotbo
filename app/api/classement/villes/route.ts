@@ -1,0 +1,41 @@
+import { NextResponse } from 'next/server'
+import { createClient } from '@supabase/supabase-js'
+
+// GET /api/classement/villes — villes classées par nombre d'événements à venir (30 nov. 2026)
+// Réponse mise en cache une heure. Photo : fiche villes_infos (bucket « villes »).
+
+export const revalidate = 3600
+
+export async function GET() {
+  const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    { auth: { autoRefreshToken: false, persistSession: false } })
+  const aujourdhui = new Date().toISOString().slice(0, 10)
+
+  const compte = new Map<string, { ville: string; pays: string | null; n: number }>()
+  for (let debut = 0; debut < 50000; debut += 1000) {
+    const { data, error } = await admin.from('evenements').select('ville, pays')
+      .eq('statut', 'approuve').gte('date_debut', aujourdhui).not('ville', 'is', null)
+      .range(debut, debut + 999)
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    const lot = (data ?? []) as { ville: string; pays: string | null }[]
+    for (const e of lot) {
+      const v = e.ville.trim()
+      if (!v) continue
+      const c = compte.get(v) ?? { ville: v, pays: e.pays, n: 0 }
+      c.n++
+      compte.set(v, c)
+    }
+    if (lot.length < 1000) break
+  }
+
+  const villes = [...compte.values()].sort((a, b) => b.n - a.n)
+  const top = villes.slice(0, 50)
+  const { data: fiches } = await admin.from('villes_infos').select('ville, image_url')
+    .in('ville', top.map(v => v.ville)).not('image_url', 'is', null).limit(200)
+  const photos = new Map(((fiches ?? []) as { ville: string; image_url: string }[]).map(f => [f.ville, f.image_url]))
+
+  return NextResponse.json({
+    total: villes.length,
+    villes: top.map(v => ({ ville: v.ville, pays: v.pays, evenements: v.n, photo: photos.get(v.ville) ?? null })),
+  }, { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=600' } })
+}

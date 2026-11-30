@@ -4,6 +4,7 @@
 export type NomIcone3D =
   | 'festival' | 'musique' | 'art' | 'sport' | 'gastronomie' | 'culture' | 'conference' | 'autre'
   | 'recherche' | 'calendrier' | 'scan' | 'fete' | 'trophee' | 'gateau' | 'etoile' | 'serai-la' | 'lieu' | 'organisation'
+  | 'couronne' | 'cadenas'
 
 const CATEGORIES: Record<string, NomIcone3D> = {
   festival: 'festival', musique: 'musique', art: 'art', sport: 'sport', gastronomie: 'gastronomie',

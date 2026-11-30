@@ -1076,7 +1076,30 @@
     "classementComplet": "Klasman konplè",
     "membreParDefaut": "Manm LOTBO",
     "toi": "← Ou",
-    "pts": "pwen"
+    "pts": "pwen",
+    "titreAnsanm": "Klasman Ansanm",
+    "sousTitre2": "Chak kontribisyon fè kat evènman yo grandi.",
+    "ongletMembres": "Manm",
+    "ongletVilles": "Vil",
+    "nbMembres": [
+      "manm",
+      "manm"
+    ],
+    "nbPoints": "pwen",
+    "nbVilles": [
+      "vil",
+      "vil"
+    ],
+    "plusQue": "Se {n} pwen ki rete pou w pase nimewo {r}",
+    "premierPlace": "Ou anlè nèt nan klasman an !",
+    "avenir": [
+      "evènman k ap vini",
+      "evènman k ap vini"
+    ],
+    "aucuneVille": "Poko gen vil ki gen evènman k ap vini.",
+    "villesSousTitre": "Vil ki gen plis evènman k ap vini sou LOTBO.",
+    "connecte": "Konekte w pou w wè plas ou ak distans ou ak plas ki anwo w la.",
+    "seConnecter": "Konekte"
   },
   "loyita": {
     "celebration_inscription": "Byenveni sou LOTBO! Nou kontan wè w.",

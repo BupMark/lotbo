@@ -1076,7 +1076,30 @@
     "classementComplet": "Classificação completa",
     "membreParDefaut": "Membro LOTBO",
     "toi": "← Você",
-    "pts": "pts"
+    "pts": "pts",
+    "titreAnsanm": "Ranking Ansanm",
+    "sousTitre2": "Cada contribuição faz o mapa de eventos crescer.",
+    "ongletMembres": "Membros",
+    "ongletVilles": "Cidades",
+    "nbMembres": [
+      "membro",
+      "membros"
+    ],
+    "nbPoints": "pontos",
+    "nbVilles": [
+      "cidade",
+      "cidades"
+    ],
+    "plusQue": "Só faltam {n} pts para passar ao nº {r}",
+    "premierPlace": "Você está no topo do ranking!",
+    "avenir": [
+      "evento por vir",
+      "eventos por vir"
+    ],
+    "aucuneVille": "Ainda não há cidades com eventos por vir.",
+    "villesSousTitre": "As cidades com mais eventos por vir na LOTBO.",
+    "connecte": "Entre para ver sua posição e a distância até o próximo lugar.",
+    "seConnecter": "Entrar"
   },
   "loyita": {
     "celebration_inscription": "Bem-vindo ao LOTBO! Que bom te ver aqui.",
