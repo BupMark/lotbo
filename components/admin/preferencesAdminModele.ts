@@ -14,6 +14,7 @@ export interface PreferencesAdmin {
   alerteScraperEmail: boolean  // e-mail si un scraper échoue
   resumeMatin: boolean         // e-mail « À traiter » chaque matin (7 h, Port-au-Prince)
   pushEnAttente: boolean       // push : nouvel événement en attente
+  langueAdmin: '' | 'fr' | 'en' | 'es' | 'pt' | 'ht'  // '' = comme le site
 }
 
 export const COULEURS_RAIL = [
@@ -40,6 +41,7 @@ export const PREFERENCES_DEFAUT: PreferencesAdmin = {
   alerteScraperEmail: false,
   resumeMatin: false,
   pushEnAttente: true,
+  langueAdmin: '',
 }
 
 /** Garde uniquement les valeurs connues et valides (le JSON vient de la base). */
@@ -60,6 +62,7 @@ export function nettoyerPreferences(brut: unknown): PreferencesAdmin {
     alerteScraperEmail: typeof p.alerteScraperEmail === 'boolean' ? p.alerteScraperEmail : d.alerteScraperEmail,
     resumeMatin: typeof p.resumeMatin === 'boolean' ? p.resumeMatin : d.resumeMatin,
     pushEnAttente: typeof p.pushEnAttente === 'boolean' ? p.pushEnAttente : d.pushEnAttente,
+    langueAdmin: dans(p.langueAdmin, ['', 'fr', 'en', 'es', 'pt', 'ht'] as const, d.langueAdmin),
   }
 }
 

@@ -1116,5 +1116,189 @@
   "listeAccueil": {
     "filtres": "Filtros",
     "toutesDates": "Todas las fechas"
+  },
+  "admin": {
+    "nav": {
+      "rubriques": {
+        "accueil": "Inicio",
+        "evenements": "Eventos",
+        "moderation": "Moderación",
+        "membres": "Miembros",
+        "organisations": "Organizaciones",
+        "villes": "Ciudades",
+        "import": "Importación y scrapers",
+        "parametres": "Ajustes de admin"
+      },
+      "rubriquesCourt": {
+        "accueil": "Inicio",
+        "evenements": "Eventos",
+        "moderation": "Moderación",
+        "membres": "Miembros",
+        "organisations": "Orgs",
+        "villes": "Ciudades",
+        "import": "Importar",
+        "parametres": "Ajustes"
+      },
+      "vues": {
+        "evenements/en-attente": "Pendientes",
+        "evenements/approuves": "Próximos",
+        "evenements/en-cours": "En curso",
+        "evenements/archives": "Archivados",
+        "evenements/rejetes": "Rechazados",
+        "evenements/hors-ligne": "Fuera de línea",
+        "evenements/tous": "Todos",
+        "evenements/revision-geo": "Revisión de ubicación",
+        "evenements/propositions": "Sugerencias de cambio",
+        "evenements/doublons": "Duplicados",
+        "moderation/signalements": "Reportes",
+        "moderation/reclamations": "Reclamos de eventos",
+        "moderation/reclamations-organisations": "Reclamos de organizaciones",
+        "membres/utilisateurs": "Usuarios",
+        "membres/candidatures": "Candidaturas de encuestadores",
+        "organisations/toutes": "Todas",
+        "organisations/verifiees": "Verificadas",
+        "organisations/sans-proprietaire": "Sin propietario",
+        "organisations/suspendues": "Suspendidas",
+        "organisations/reclamations": "Reclamos",
+        "villes/fiches": "Fichas",
+        "villes/sans-fiche": "Sin ficha",
+        "villes/a-verifier": "Por revisar",
+        "import/etat": "Estado de los scrapers",
+        "import/sources": "Fuentes e importación",
+        "parametres/preferences": "Preferencias"
+      },
+      "groupes": {
+        "Qualité": "Calidad",
+        "Propriété": "Propiedad"
+      }
+    },
+    "cadre": {
+      "rechercher": "Buscar un evento, un miembro, una ciudad…",
+      "rechercherAria": "Buscar en el admin",
+      "chercherEvenements": "Eventos: «{q}»",
+      "chercherMembres": "Miembros: «{q}»",
+      "pageVille": "Página de la ciudad «{q}»",
+      "monProfil": "Mi perfil",
+      "parametres": "Ajustes de admin",
+      "retourSite": "Volver al sitio",
+      "deconnexion": "Cerrar sesión",
+      "plus": "Más",
+      "rubriquesAria": "Secciones del admin",
+      "vuesAria": "{rubrique}: vistas"
+    },
+    "accueil": {
+      "bonjour": "Hola",
+      "bonjourNom": "Hola, {prenom}",
+      "aTraiter": "Por hacer",
+      "aujourdhui": "Hoy",
+      "enRetard": "Atrasado",
+      "fait": "Hecho",
+      "voir": "Ver ›",
+      "videJour": "Nada pendiente por ahora.",
+      "videRetard": "Nada atrasado: todo se atendió en menos de {delai}.",
+      "videFait": "Nada atendido hoy todavía.",
+      "uneSemaine": "una semana",
+      "derniereActivite": "Actividad reciente",
+      "aucuneActivite": "Sin actividad reciente.",
+      "instant": "ahora mismo",
+      "ilYaMin": "hace {n} min",
+      "ilYaH": "hace {n} h",
+      "ilYaJ": "hace {n} d",
+      "lignes": {
+        "evenements": [
+          "evento pendiente",
+          "eventos pendientes"
+        ],
+        "signalements": [
+          "reporte",
+          "reportes"
+        ],
+        "reclamations": [
+          "reclamo de evento",
+          "reclamos de eventos"
+        ],
+        "reclamationsOrg": [
+          "reclamo de organización",
+          "reclamos de organizaciones"
+        ],
+        "candidatures": [
+          "candidatura de encuestador",
+          "candidaturas de encuestadores"
+        ],
+        "revisionGeo": [
+          "evento por ubicar en el mapa",
+          "eventos por ubicar en el mapa"
+        ],
+        "propositions": [
+          "sugerencia de cambio",
+          "sugerencias de cambio"
+        ],
+        "signalementsFaits": [
+          "reporte atendido",
+          "reportes atendidos"
+        ],
+        "reclamationsFaites": [
+          "reclamo de evento atendido",
+          "reclamos de eventos atendidos"
+        ],
+        "reclamationsOrgFaites": [
+          "reclamo de organización atendido",
+          "reclamos de organizaciones atendidos"
+        ]
+      },
+      "stats": {
+        "total": "Total",
+        "enAttente": "Pendientes",
+        "approuves": "Aprobados",
+        "rejetes": "Rechazados",
+        "membres": "Miembros",
+        "villes": "Ciudades",
+        "pays": "Países",
+        "regions": "Regiones",
+        "actualiser": "Actualizar estadísticas"
+      },
+      "joursLongs": [],
+      "moisLongs": []
+    },
+    "parametres": {
+      "titre": "Ajustes de admin",
+      "intro": "Estos ajustes solo te afectan a ti. Los demás admins conservan los suyos.",
+      "apparence": "Apariencia",
+      "couleurRail": "Color de la barra lateral",
+      "couleurRailAide": "El fondo de las páginas sigue en crema",
+      "couleurAccent": "Color de acento",
+      "couleurAccentAide": "Elemento activo, contadores del submenú",
+      "densite": "Densidad de las listas",
+      "confortable": "Cómoda",
+      "compacte": "Compacta",
+      "railDeplie": "Barra lateral siempre abierta",
+      "railDeplieAide": "En computadora, sin esperar al pasar el ratón",
+      "langue": "Idioma",
+      "langueAdmin": "Idioma del admin",
+      "langueAdminAide": "Por defecto: el idioma que usas en LOTBO",
+      "langueSite": "Como el sitio",
+      "accueilListes": "Inicio y listas",
+      "pageOuverture": "Página de inicio",
+      "pageOuvertureAide": "Al abrir /admin",
+      "enRetardApres": "«Atrasado» después de",
+      "uneSemaine": "1 semana",
+      "lignesParPage": "Filas por página",
+      "lignesParPageAide": "Organizaciones y listas nuevas",
+      "barreBas": "Barra inferior en el teléfono",
+      "barreBasAide": "Elige 4 secciones ({n}/4); las demás van a «Más»",
+      "alertes": "Alertas",
+      "alerteScraper": "Correo si un scraper falla",
+      "alerteScraperAide": "Se revisa cada hora",
+      "resumeMatin": "Resumen «Por hacer» cada mañana",
+      "resumeMatinAide": "Correo a las 7 h, hora de Puerto Príncipe",
+      "pushAttente": "Notificación push: nuevo evento pendiente",
+      "pushAttenteAide": "En los dispositivos donde aceptaste las notificaciones",
+      "enregistre": "Guardado.",
+      "erreurBarre": "Elige exactamente 4 secciones para la barra inferior.",
+      "erreurEnregistrement": "No se pudo guardar.",
+      "reinitialiser": "Restablecer",
+      "enregistrer": "Guardar",
+      "enregistrement": "Guardando…"
+    }
   }
 }

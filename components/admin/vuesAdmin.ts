@@ -2,6 +2,8 @@
 // Niveau 1 : rubriques (rail) · niveau 2 : vues de la rubrique (sous-menu) · niveau 3 : contenu.
 // Chaque vue a son adresse : /admin/<rubrique>/<vue>.
 
+import type { TextesAdmin } from '../../lib/textesAdmin'
+
 export type OngletAdmin = 'accueil' | 'evenements' | 'signalements' | 'import' | 'utilisateurs' | 'reclamations'
   | 'reclamations_org' | 'candidatures' | 'propositions' | 'revision_geo' | 'organisations' | 'villes' | 'doublons' | 'scrapers' | 'parametres'
 export type StatutVue = 'en_attente' | 'approuve' | 'en_cours' | 'archive' | 'rejete' | 'hors_ligne' | 'tous'
@@ -110,4 +112,17 @@ export function resoudreChemin(chemin: string, role: string | null): { rubrique:
 export function cheminDe(rubrique: RubriqueAdmin, vue?: VueAdmin): string {
   if (!rubrique.id) return '/admin'
   return vue ? `/admin/${rubrique.id}/${vue.slug}` : `/admin/${rubrique.id}`
+}
+
+/** Libellés traduits (section « admin.nav » des fichiers de langue), libellé français en secours */
+export function libelleRubrique(r: RubriqueAdmin, ta: TextesAdmin, court = false): string {
+  const cle = (r.id || 'accueil') as keyof TextesAdmin['nav']['rubriques']
+  return (court ? ta.nav.rubriquesCourt[cle] : ta.nav.rubriques[cle]) ?? (court ? r.libelleCourt : r.libelle)
+}
+export function libelleVue(r: RubriqueAdmin, v: VueAdmin, ta: TextesAdmin): string {
+  const vues = ta.nav.vues as Record<string, string>
+  return vues[`${r.id}/${v.slug}`] ?? v.libelle
+}
+export function libelleGroupe(g: string, ta: TextesAdmin): string {
+  return (ta.nav.groupes as Record<string, string>)[g] ?? g
 }

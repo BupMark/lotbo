@@ -8,7 +8,8 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Icone } from '../IconesEvenement'
 import { supabase } from '../../lib/supabase'
-import { type CleCompteur, type RubriqueAdmin, type VueAdmin, cheminDe } from './vuesAdmin'
+import { type CleCompteur, type RubriqueAdmin, type VueAdmin, cheminDe, libelleRubrique, libelleVue, libelleGroupe } from './vuesAdmin'
+import { type TextesAdmin, remplir } from '../../lib/textesAdmin'
 import type { PreferencesAdmin } from './preferencesAdmin'
 
 export type TypeRecherche = 'evenements' | 'membres' | 'ville'
@@ -92,7 +93,9 @@ const CSS = `
 @media (prefers-reduced-motion: reduce) { .adm-rail, .adm-lb { transition: none; } }
 `
 
-export default function CadreAdmin({ rubriques: toutesRubriques, rubrique, vue, estRacine, compteurs, aTraiterParRubrique, prenom, email, preferences, onNaviguer, onRecherche, children }: {
+export default function CadreAdmin({ rubriques: toutesRubriques, rubrique, vue, estRacine, compteurs, aTraiterParRubrique, prenom, email, preferences, ta, locale, onNaviguer, onRecherche, children }: {
+  ta: TextesAdmin
+  locale: string
   rubriques: RubriqueAdmin[]
   preferences: PreferencesAdmin
   rubrique: RubriqueAdmin
@@ -139,16 +142,16 @@ export default function CadreAdmin({ rubriques: toutesRubriques, rubrique, vue, 
 
   const sousMenu = (classeVue: string) => (
     <>
-      <p className="adm-sous-t">{rubrique.libelle}</p>
+      <p className="adm-sous-t">{libelleRubrique(rubrique, ta)}</p>
       {rubrique.vues.map(v => {
         const n = compte(v)
         return (
           <div key={v.slug}>
-            {v.groupe && <p className="adm-sous-g">{v.groupe}</p>}
+            {v.groupe && <p className="adm-sous-g">{libelleGroupe(v.groupe, ta)}</p>}
             <a href={cheminDe(rubrique, v)} className={`${classeVue}${vue?.slug === v.slug && !estRacine ? ' on' : ''}`}
               onClick={e => { e.preventDefault(); onNaviguer(cheminDe(rubrique, v)) }}>
-              <span>{v.libelle}</span>
-              {n !== undefined && n > 0 && <b>{n.toLocaleString('fr-FR')}</b>}
+              <span>{libelleVue(rubrique, v, ta)}</span>
+              {n !== undefined && n > 0 && <b>{n.toLocaleString(locale)}</b>}
             </a>
           </div>
         )
@@ -162,7 +165,7 @@ export default function CadreAdmin({ rubriques: toutesRubriques, rubrique, vue, 
       <style>{CSS}</style>
 
       {/* Niveau 1 — rail */}
-      <nav className="adm-rail" aria-label="Rubriques de l'admin" onMouseLeave={() => setProfilOuvert(false)}>
+      <nav className="adm-rail" aria-label={ta.cadre.rubriquesAria} onMouseLeave={() => setProfilOuvert(false)}>
         <Link href="/admin" className="adm-logo" aria-label="LOTBO admin" onClick={e => { e.preventDefault(); onNaviguer('/admin') }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/Logomark.png" alt="" width={28} height={28} style={{ borderRadius: 7, flex: 'none', marginLeft: -4 }} />
@@ -178,16 +181,17 @@ export default function CadreAdmin({ rubriques: toutesRubriques, rubrique, vue, 
             onClick={e => { e.preventDefault(); onNaviguer(cheminDe(r)) }}>
             <Icone nom={r.icone} taille={20} />
             {aTraiterParRubrique[r.id] && <span className="adm-pt" aria-hidden="true" />}
-            <span className="adm-lb">{r.libelle}</span>
+            <span className="adm-lb">{libelleRubrique(r, ta)}</span>
           </a>
         ))}
         <div style={{ flex: 1 }} />
         {profilOuvert && (
           <div className="adm-profil-menu">
-            <a href="/profil" className="adm-it" style={{ height: 36 }}><Icone nom="organisateur" taille={17} /><span className="adm-lb">Mon profil</span></a>
-            <Link href="/" className="adm-it" style={{ height: 36 }}><Icone nom="retour" taille={17} /><span className="adm-lb">Retour au site</span></Link>
+            <a href="/profil" className="adm-it" style={{ height: 36 }}><Icone nom="organisateur" taille={17} /><span className="adm-lb">{ta.cadre.monProfil}</span></a>
+            <a href="/admin/parametres/preferences" className="adm-it" style={{ height: 36 }} onClick={e => { e.preventDefault(); setProfilOuvert(false); onNaviguer('/admin/parametres/preferences') }}><Icone nom="gerer" taille={17} /><span className="adm-lb">{ta.cadre.parametres}</span></a>
+            <Link href="/" className="adm-it" style={{ height: 36 }}><Icone nom="retour" taille={17} /><span className="adm-lb">{ta.cadre.retourSite}</span></Link>
             <button type="button" className="adm-it" style={{ height: 36 }} onClick={async () => { await supabase.auth.signOut(); window.location.href = '/' }}>
-              <Icone nom="deconnexion" taille={17} /><span className="adm-lb">Déconnexion</span>
+              <Icone nom="deconnexion" taille={17} /><span className="adm-lb">{ta.cadre.deconnexion}</span>
             </button>
           </div>
         )}
@@ -207,8 +211,8 @@ export default function CadreAdmin({ rubriques: toutesRubriques, rubrique, vue, 
           <form className="adm-recherche" role="search" onSubmit={e => { e.preventDefault(); lancer('evenements') }}>
             <label>
               <Icone nom="recherche" taille={17} />
-              <input ref={champRef} type="search" value={q} placeholder="Rechercher un événement, un membre, une ville…"
-                aria-label="Rechercher dans l'admin"
+              <input ref={champRef} type="search" value={q} placeholder={ta.cadre.rechercher}
+                aria-label={ta.cadre.rechercherAria}
                 onChange={e => { setQ(e.target.value); setChoixOuvert(e.target.value.trim().length > 0) }}
                 onFocus={() => setChoixOuvert(q.trim().length > 0)}
                 onBlur={() => setTimeout(() => setChoixOuvert(false), 150)} />
@@ -216,9 +220,9 @@ export default function CadreAdmin({ rubriques: toutesRubriques, rubrique, vue, 
             </label>
             {choixOuvert && (
               <div className="adm-choix" role="listbox">
-                <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => lancer('evenements')}><Icone nom="date" taille={16} />Événements : « {q.trim()} »</button>
-                <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => lancer('membres')}><Icone nom="equipe" taille={16} />Membres : « {q.trim()} »</button>
-                <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => lancer('ville')}><Icone nom="lieu" taille={16} />Page de la ville « {q.trim()} »</button>
+                <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => lancer('evenements')}><Icone nom="date" taille={16} />{remplir(ta.cadre.chercherEvenements, { q: q.trim() })}</button>
+                <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => lancer('membres')}><Icone nom="equipe" taille={16} />{remplir(ta.cadre.chercherMembres, { q: q.trim() })}</button>
+                <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => lancer('ville')}><Icone nom="lieu" taille={16} />{remplir(ta.cadre.pageVille, { q: q.trim() })}</button>
               </div>
             )}
           </form>
@@ -226,13 +230,13 @@ export default function CadreAdmin({ rubriques: toutesRubriques, rubrique, vue, 
 
         <div className="adm-corps">
           {/* Niveau 2 — sous-menu */}
-          {rubrique.vues.length > 0 && <aside className="adm-sous" aria-label={`${rubrique.libelle} : vues`}>{sousMenu('adm-sv')}</aside>}
+          {rubrique.vues.length > 0 && <aside className="adm-sous" aria-label={remplir(ta.cadre.vuesAria, { rubrique: libelleRubrique(rubrique, ta) })}>{sousMenu('adm-sv')}</aside>}
 
           {/* Niveau 3 — contenu */}
           <main className="adm-contenu">
             {rubrique.vues.length > 0 && (
               <div className="adm-liste-mobile">
-                <p style={{ fontSize: 20, fontWeight: 800, margin: '4px 4px 12px' }}>{rubrique.libelle}</p>
+                <p style={{ fontSize: 20, fontWeight: 800, margin: '4px 4px 12px' }}>{libelleRubrique(rubrique, ta)}</p>
                 <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 14, padding: 6 }}>{sousMenu('adm-sv')}</div>
               </div>
             )}
@@ -240,10 +244,10 @@ export default function CadreAdmin({ rubriques: toutesRubriques, rubrique, vue, 
               {vue && (
                 <p className="adm-ariane">
                   <a href={cheminDe(rubrique)} onClick={e => { e.preventDefault(); onNaviguer(cheminDe(rubrique)) }} style={{ color: '#8C5A40', textDecoration: 'none' }}>
-                    <span className="adm-ariane-retour" aria-hidden="true">‹ </span>{rubrique.libelle}
+                    <span className="adm-ariane-retour" aria-hidden="true">‹ </span>{libelleRubrique(rubrique, ta)}
                   </a>
                   <span aria-hidden="true">›</span>
-                  <strong>{vue.libelle}</strong>
+                  <strong>{libelleVue(rubrique, vue, ta)}</strong>
                 </p>
               )}
               {children}
@@ -253,18 +257,18 @@ export default function CadreAdmin({ rubriques: toutesRubriques, rubrique, vue, 
       </div>
 
       {/* Téléphone — barre du bas */}
-      <nav className="adm-bas" aria-label="Rubriques de l'admin">
+      <nav className="adm-bas" aria-label={ta.cadre.rubriquesAria}>
         {rubriquesBas.map(r => (
           <button key={r.id || 'accueil'} type="button" className={r.id === rubrique.id && !profilMobileOuvert ? 'on' : undefined} onClick={() => { setProfilMobileOuvert(false); onNaviguer(cheminDe(r)) }}>
             <Icone nom={r.icone} taille={20} />
             {aTraiterParRubrique[r.id] && <span className="adm-pt" aria-hidden="true" />}
-            {r.libelleCourt}
+            {libelleRubrique(r, ta, true)}
           </button>
         ))}
         <button type="button" className={profilMobileOuvert || (rubriquesPlus.some(r => r.id === rubrique.id) || rubrique.cachee) ? 'on' : undefined} aria-expanded={profilMobileOuvert} onClick={() => setProfilMobileOuvert(o => !o)}>
           <span style={{ width: 22, height: 22, borderRadius: '50%', background: '#C8431A', color: 'white', display: 'grid', placeItems: 'center', fontSize: 9, fontWeight: 700 }}>{initiales}</span>
           {rubriquesPlus.some(r => aTraiterParRubrique[r.id]) && <span className="adm-pt" aria-hidden="true" />}
-          Plus
+          {ta.cadre.plus}
         </button>
       </nav>
       {profilMobileOuvert && (
@@ -272,7 +276,7 @@ export default function CadreAdmin({ rubriques: toutesRubriques, rubrique, vue, 
           <div onClick={e => e.stopPropagation()} style={{ background: '#F7F2E8', borderRadius: '18px 18px 0 0', padding: '14px 14px calc(78px + env(safe-area-inset-bottom))', maxHeight: '85dvh', overflowY: 'auto' }}>
             {rubriquesPlus.map(r => (
               <button key={r.id} type="button" className={`adm-sv${r.id === rubrique.id ? ' on' : ''}`} style={{ padding: '13px 8px', fontSize: 15 }} onClick={() => { setProfilMobileOuvert(false); onNaviguer(cheminDe(r)) }}>
-                <span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}><Icone nom={r.icone} taille={18} />{r.libelle}</span>
+                <span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}><Icone nom={r.icone} taille={18} />{libelleRubrique(r, ta)}</span>
               </button>
             ))}
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 4px 12px', margin: '8px 0 0', borderTop: '1px solid #E8E0D0', borderBottom: '1px solid #E8E0D0' }}>
@@ -283,12 +287,12 @@ export default function CadreAdmin({ rubriques: toutesRubriques, rubrique, vue, 
               </span>
             </div>
             <button type="button" className="adm-sv" style={{ padding: '13px 8px', fontSize: 15 }} onClick={() => { setProfilMobileOuvert(false); onNaviguer('/admin/parametres/preferences') }}>
-              <span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}><Icone nom="gerer" taille={18} />Paramètres admin</span>
+              <span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}><Icone nom="gerer" taille={18} />{ta.cadre.parametres}</span>
             </button>
-            <Link href="/profil" className="adm-sv" style={{ padding: '13px 8px', fontSize: 15 }}><span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}><Icone nom="organisateur" taille={18} />Mon profil</span></Link>
-            <Link href="/" className="adm-sv" style={{ padding: '13px 8px', fontSize: 15 }}><span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}><Icone nom="retour" taille={18} />Retour au site</span></Link>
+            <Link href="/profil" className="adm-sv" style={{ padding: '13px 8px', fontSize: 15 }}><span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}><Icone nom="organisateur" taille={18} />{ta.cadre.monProfil}</span></Link>
+            <Link href="/" className="adm-sv" style={{ padding: '13px 8px', fontSize: 15 }}><span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}><Icone nom="retour" taille={18} />{ta.cadre.retourSite}</span></Link>
             <button type="button" className="adm-sv" style={{ padding: '13px 8px', fontSize: 15 }} onClick={async () => { await supabase.auth.signOut(); window.location.href = '/' }}>
-              <span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}><Icone nom="deconnexion" taille={18} />Déconnexion</span>
+              <span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}><Icone nom="deconnexion" taille={18} />{ta.cadre.deconnexion}</span>
             </button>
           </div>
         </div>

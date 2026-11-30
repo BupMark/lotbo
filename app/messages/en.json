@@ -1116,5 +1116,189 @@
   "listeAccueil": {
     "filtres": "Filters",
     "toutesDates": "Any date"
+  },
+  "admin": {
+    "nav": {
+      "rubriques": {
+        "accueil": "Home",
+        "evenements": "Events",
+        "moderation": "Moderation",
+        "membres": "Members",
+        "organisations": "Organisations",
+        "villes": "Cities",
+        "import": "Import and scrapers",
+        "parametres": "Admin settings"
+      },
+      "rubriquesCourt": {
+        "accueil": "Home",
+        "evenements": "Events",
+        "moderation": "Moderation",
+        "membres": "Members",
+        "organisations": "Orgs",
+        "villes": "Cities",
+        "import": "Import",
+        "parametres": "Settings"
+      },
+      "vues": {
+        "evenements/en-attente": "Pending",
+        "evenements/approuves": "Upcoming",
+        "evenements/en-cours": "Ongoing",
+        "evenements/archives": "Archived",
+        "evenements/rejetes": "Rejected",
+        "evenements/hors-ligne": "Offline",
+        "evenements/tous": "All",
+        "evenements/revision-geo": "Location review",
+        "evenements/propositions": "Edit suggestions",
+        "evenements/doublons": "Duplicates",
+        "moderation/signalements": "Reports",
+        "moderation/reclamations": "Event claims",
+        "moderation/reclamations-organisations": "Organisation claims",
+        "membres/utilisateurs": "Users",
+        "membres/candidatures": "Investigator applications",
+        "organisations/toutes": "All",
+        "organisations/verifiees": "Verified",
+        "organisations/sans-proprietaire": "No owner",
+        "organisations/suspendues": "Suspended",
+        "organisations/reclamations": "Claims",
+        "villes/fiches": "City pages",
+        "villes/sans-fiche": "No page yet",
+        "villes/a-verifier": "To check",
+        "import/etat": "Scraper status",
+        "import/sources": "Sources and import",
+        "parametres/preferences": "Preferences"
+      },
+      "groupes": {
+        "Qualité": "Quality",
+        "Propriété": "Ownership"
+      }
+    },
+    "cadre": {
+      "rechercher": "Search an event, a member, a city…",
+      "rechercherAria": "Search the admin",
+      "chercherEvenements": "Events: “{q}”",
+      "chercherMembres": "Members: “{q}”",
+      "pageVille": "City page “{q}”",
+      "monProfil": "My profile",
+      "parametres": "Admin settings",
+      "retourSite": "Back to the site",
+      "deconnexion": "Log out",
+      "plus": "More",
+      "rubriquesAria": "Admin sections",
+      "vuesAria": "{rubrique}: views"
+    },
+    "accueil": {
+      "bonjour": "Hello",
+      "bonjourNom": "Hello, {prenom}",
+      "aTraiter": "To do",
+      "aujourdhui": "Today",
+      "enRetard": "Overdue",
+      "fait": "Done",
+      "voir": "View ›",
+      "videJour": "Nothing to do right now.",
+      "videRetard": "Nothing overdue: everything was handled within {delai}.",
+      "videFait": "Nothing handled today yet.",
+      "uneSemaine": "a week",
+      "derniereActivite": "Latest activity",
+      "aucuneActivite": "No recent activity.",
+      "instant": "just now",
+      "ilYaMin": "{n} min ago",
+      "ilYaH": "{n} h ago",
+      "ilYaJ": "{n} d ago",
+      "lignes": {
+        "evenements": [
+          "event pending",
+          "events pending"
+        ],
+        "signalements": [
+          "report",
+          "reports"
+        ],
+        "reclamations": [
+          "event claim",
+          "event claims"
+        ],
+        "reclamationsOrg": [
+          "organisation claim",
+          "organisation claims"
+        ],
+        "candidatures": [
+          "investigator application",
+          "investigator applications"
+        ],
+        "revisionGeo": [
+          "event to place on the map",
+          "events to place on the map"
+        ],
+        "propositions": [
+          "edit suggestion",
+          "edit suggestions"
+        ],
+        "signalementsFaits": [
+          "report handled",
+          "reports handled"
+        ],
+        "reclamationsFaites": [
+          "event claim handled",
+          "event claims handled"
+        ],
+        "reclamationsOrgFaites": [
+          "organisation claim handled",
+          "organisation claims handled"
+        ]
+      },
+      "stats": {
+        "total": "Total",
+        "enAttente": "Pending",
+        "approuves": "Approved",
+        "rejetes": "Rejected",
+        "membres": "Members",
+        "villes": "Cities",
+        "pays": "Countries",
+        "regions": "Regions",
+        "actualiser": "Refresh statistics"
+      },
+      "joursLongs": [],
+      "moisLongs": []
+    },
+    "parametres": {
+      "titre": "Admin settings",
+      "intro": "These settings only apply to you. Other admins keep their own.",
+      "apparence": "Appearance",
+      "couleurRail": "Sidebar colour",
+      "couleurRailAide": "Page backgrounds stay cream",
+      "couleurAccent": "Accent colour",
+      "couleurAccentAide": "Active item, sub-menu counters",
+      "densite": "List density",
+      "confortable": "Comfortable",
+      "compacte": "Compact",
+      "railDeplie": "Sidebar always expanded",
+      "railDeplieAide": "On desktop, without waiting for hover",
+      "langue": "Language",
+      "langueAdmin": "Admin language",
+      "langueAdminAide": "Default: the language you use on LOTBO",
+      "langueSite": "Same as the site",
+      "accueilListes": "Home and lists",
+      "pageOuverture": "Start page",
+      "pageOuvertureAide": "When you open /admin",
+      "enRetardApres": "“Overdue” after",
+      "uneSemaine": "1 week",
+      "lignesParPage": "Rows per page",
+      "lignesParPageAide": "Organisations and new lists",
+      "barreBas": "Bottom bar on phone",
+      "barreBasAide": "Pick 4 sections ({n}/4); the others go into “More”",
+      "alertes": "Alerts",
+      "alerteScraper": "Email if a scraper fails",
+      "alerteScraperAide": "Checked every hour",
+      "resumeMatin": "Morning “To do” summary",
+      "resumeMatinAide": "Email at 7 am, Port-au-Prince time",
+      "pushAttente": "Push notification: new pending event",
+      "pushAttenteAide": "On devices where you allowed notifications",
+      "enregistre": "Saved.",
+      "erreurBarre": "Pick exactly 4 sections for the bottom bar.",
+      "erreurEnregistrement": "Saving failed.",
+      "reinitialiser": "Reset",
+      "enregistrer": "Save",
+      "enregistrement": "Saving…"
+    }
   }
 }

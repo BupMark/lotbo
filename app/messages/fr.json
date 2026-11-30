@@ -1116,5 +1116,189 @@
   "listeAccueil": {
     "filtres": "Filtres",
     "toutesDates": "Toutes dates"
+  },
+  "admin": {
+    "nav": {
+      "rubriques": {
+        "accueil": "Accueil",
+        "evenements": "Événements",
+        "moderation": "Modération",
+        "membres": "Membres",
+        "organisations": "Organisations",
+        "villes": "Villes",
+        "import": "Import et scrapers",
+        "parametres": "Paramètres admin"
+      },
+      "rubriquesCourt": {
+        "accueil": "Accueil",
+        "evenements": "Événements",
+        "moderation": "Modération",
+        "membres": "Membres",
+        "organisations": "Orgas",
+        "villes": "Villes",
+        "import": "Import",
+        "parametres": "Réglages"
+      },
+      "vues": {
+        "evenements/en-attente": "En attente",
+        "evenements/approuves": "À venir",
+        "evenements/en-cours": "En cours",
+        "evenements/archives": "Archivés",
+        "evenements/rejetes": "Rejetés",
+        "evenements/hors-ligne": "Hors ligne",
+        "evenements/tous": "Tous",
+        "evenements/revision-geo": "Révision géo",
+        "evenements/propositions": "Propositions de modif.",
+        "evenements/doublons": "Doublons",
+        "moderation/signalements": "Signalements",
+        "moderation/reclamations": "Réclamations d'événement",
+        "moderation/reclamations-organisations": "Réclamations d'organisation",
+        "membres/utilisateurs": "Utilisateurs",
+        "membres/candidatures": "Candidatures enquêteurs",
+        "organisations/toutes": "Toutes",
+        "organisations/verifiees": "Vérifiées",
+        "organisations/sans-proprietaire": "Sans propriétaire",
+        "organisations/suspendues": "Suspendues",
+        "organisations/reclamations": "Réclamations",
+        "villes/fiches": "Fiches",
+        "villes/sans-fiche": "Sans fiche",
+        "villes/a-verifier": "À vérifier",
+        "import/etat": "État des scrapers",
+        "import/sources": "Sources et import",
+        "parametres/preferences": "Préférences"
+      },
+      "groupes": {
+        "Qualité": "Qualité",
+        "Propriété": "Propriété"
+      }
+    },
+    "cadre": {
+      "rechercher": "Rechercher un événement, un membre, une ville…",
+      "rechercherAria": "Rechercher dans l'admin",
+      "chercherEvenements": "Événements : « {q} »",
+      "chercherMembres": "Membres : « {q} »",
+      "pageVille": "Page de la ville « {q} »",
+      "monProfil": "Mon profil",
+      "parametres": "Paramètres admin",
+      "retourSite": "Retour au site",
+      "deconnexion": "Déconnexion",
+      "plus": "Plus",
+      "rubriquesAria": "Rubriques de l'admin",
+      "vuesAria": "{rubrique} : vues"
+    },
+    "accueil": {
+      "bonjour": "Bonjour",
+      "bonjourNom": "Bonjour, {prenom}",
+      "aTraiter": "À traiter",
+      "aujourdhui": "Aujourd'hui",
+      "enRetard": "En retard",
+      "fait": "Fait",
+      "voir": "Voir ›",
+      "videJour": "Rien à traiter pour le moment.",
+      "videRetard": "Rien en retard : tout a été traité en moins de {delai}.",
+      "videFait": "Rien de traité aujourd'hui pour l'instant.",
+      "uneSemaine": "une semaine",
+      "derniereActivite": "Dernière activité",
+      "aucuneActivite": "Aucune activité récente.",
+      "instant": "à l'instant",
+      "ilYaMin": "il y a {n} min",
+      "ilYaH": "il y a {n} h",
+      "ilYaJ": "il y a {n} j",
+      "lignes": {
+        "evenements": [
+          "événement en attente",
+          "événements en attente"
+        ],
+        "signalements": [
+          "signalement",
+          "signalements"
+        ],
+        "reclamations": [
+          "réclamation d'événement",
+          "réclamations d'événement"
+        ],
+        "reclamationsOrg": [
+          "réclamation d'organisation",
+          "réclamations d'organisation"
+        ],
+        "candidatures": [
+          "candidature enquêteur",
+          "candidatures enquêteurs"
+        ],
+        "revisionGeo": [
+          "événement à replacer sur la carte",
+          "événements à replacer sur la carte"
+        ],
+        "propositions": [
+          "proposition de modification",
+          "propositions de modification"
+        ],
+        "signalementsFaits": [
+          "signalement traité",
+          "signalements traités"
+        ],
+        "reclamationsFaites": [
+          "réclamation d'événement traitée",
+          "réclamations d'événement traitées"
+        ],
+        "reclamationsOrgFaites": [
+          "réclamation d'organisation traitée",
+          "réclamations d'organisation traitées"
+        ]
+      },
+      "stats": {
+        "total": "Total",
+        "enAttente": "En attente",
+        "approuves": "Approuvés",
+        "rejetes": "Rejetés",
+        "membres": "Membres",
+        "villes": "Villes",
+        "pays": "Pays",
+        "regions": "Régions",
+        "actualiser": "Actualiser les statistiques"
+      },
+      "joursLongs": [],
+      "moisLongs": []
+    },
+    "parametres": {
+      "titre": "Paramètres admin",
+      "intro": "Ces réglages ne concernent que toi. Les autres admins gardent les leurs.",
+      "apparence": "Apparence",
+      "couleurRail": "Couleur du rail",
+      "couleurRailAide": "Le fond des pages reste crème",
+      "couleurAccent": "Couleur d'accent",
+      "couleurAccentAide": "Élément actif, compteurs du sous-menu",
+      "densite": "Densité des listes",
+      "confortable": "Confortable",
+      "compacte": "Compacte",
+      "railDeplie": "Rail toujours déplié",
+      "railDeplieAide": "Sur ordinateur, sans attendre le survol",
+      "langue": "Langue",
+      "langueAdmin": "Langue de l'admin",
+      "langueAdminAide": "Par défaut : la langue que tu utilises sur LOTBO",
+      "langueSite": "Comme le site",
+      "accueilListes": "Accueil et listes",
+      "pageOuverture": "Page d'ouverture",
+      "pageOuvertureAide": "Quand tu ouvres /admin",
+      "enRetardApres": "« En retard » après",
+      "uneSemaine": "1 semaine",
+      "lignesParPage": "Lignes par page",
+      "lignesParPageAide": "Organisations et nouvelles listes",
+      "barreBas": "Barre du bas sur téléphone",
+      "barreBasAide": "Choisis 4 rubriques ({n}/4) ; les autres vont dans « Plus »",
+      "alertes": "Alertes",
+      "alerteScraper": "E-mail si un scraper échoue",
+      "alerteScraperAide": "Vérifié toutes les heures",
+      "resumeMatin": "Résumé « À traiter » chaque matin",
+      "resumeMatinAide": "E-mail à 7 h, heure de Port-au-Prince",
+      "pushAttente": "Notification push : nouvel événement en attente",
+      "pushAttenteAide": "Sur les appareils où tu as accepté les notifications",
+      "enregistre": "Enregistré.",
+      "erreurBarre": "Choisis exactement 4 rubriques pour la barre du bas.",
+      "erreurEnregistrement": "L'enregistrement n'a pas abouti.",
+      "reinitialiser": "Réinitialiser",
+      "enregistrer": "Enregistrer",
+      "enregistrement": "Enregistrement…"
+    }
   }
 }

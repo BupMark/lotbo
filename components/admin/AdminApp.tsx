@@ -20,6 +20,8 @@ import type { Signalement, Reclamation, ReclamationOrganisation, EnqueteurCandid
 import { ImportAdmin, UtilisateursAdmin } from './vues/MembresImportAdmin'
 import { CandidaturesAdmin, PropositionsAdmin, RevisionGeoAdmin } from './vues/QualiteAdmin'
 import { type PreferencesAdmin, PREFERENCES_DEFAUT, lirePreferences } from './preferencesAdmin'
+import { useLangue } from '../../lib/useLangue'
+import { getTextesAdmin, pluriel as plurielTexte, LOCALE_ADMIN } from '../../lib/textesAdmin'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -290,6 +292,10 @@ export default function Admin() {
   const [instantOuverture]                  = useState(() => Date.now())
   const [preferences, setPreferences]       = useState<PreferencesAdmin>(PREFERENCES_DEFAUT)
   const [userId, setUserId]                 = useState('')
+  const { langue: langueSite } = useLangue()
+  const langueAdmin = preferences.langueAdmin || langueSite
+  const ta = getTextesAdmin(langueAdmin)
+  const locale = LOCALE_ADMIN[langueAdmin]
   const [compteursOrg, setCompteursOrg]     = useState<Record<FiltreOrganisations, number> | null>(null)
   const recevoirCompteursOrg = useCallback((c: Record<FiltreOrganisations, number>) => setCompteursOrg(c), [])
   const [echecsScrapers, setEchecsScrapers] = useState<number | undefined>(undefined)
@@ -1248,24 +1254,23 @@ export default function Admin() {
   const limiteRetard = instantOuverture - preferences.retardHeures * 3600 * 1000
   const ancien = (iso: string | null | undefined) => !!iso && new Date(iso).getTime() < limiteRetard
   const aujourdHui = (iso: string | null | undefined) => !!iso && new Date(iso).toDateString() === new Date().toDateString()
-  const pluriel = (n: number, un: string, plusieurs: string) => `${n.toLocaleString('fr-FR')} ${n > 1 ? plusieurs : un}`
   const lignesATraiter: LigneATraiter[] = (userRole === 'admin_enqueteur'
     ? [
-        { cle: 'candidatures', icone: 'equipe', libelle: n => pluriel(n, 'candidature enquêteur', 'candidatures enquêteurs'), n: candidatures.length, enRetard: candidatures.filter(c => ancien(c.signature_at)).length, chemin: '/admin/membres/candidatures' },
+        { cle: 'candidatures', icone: 'equipe', libelle: n => plurielTexte(n, ta.accueil.lignes.candidatures, locale), n: candidatures.length, enRetard: candidatures.filter(c => ancien(c.signature_at)).length, chemin: '/admin/membres/candidatures' },
       ]
     : [
-        { cle: 'evenements', icone: 'date', libelle: n => pluriel(n, 'événement en attente', 'événements en attente'), n: countEnAttente, enRetard: evenements.filter(ev => ev.statut === 'en_attente' && ancien(ev.created_at)).length, chemin: '/admin/evenements/en-attente' },
-        { cle: 'signalements', icone: 'signaler', libelle: n => pluriel(n, 'signalement', 'signalements'), n: enAttenteSig, enRetard: signalements.filter(x => !x.traite_le && ancien(x.created_at)).length, chemin: '/admin/moderation/signalements' },
-        { cle: 'reclamations', icone: 'reclamer', libelle: n => pluriel(n, "réclamation d'événement", "réclamations d'événement"), n: enAttenteRecl, enRetard: reclamations.filter(r => r.statut === 'en_attente' && ancien(r.created_at)).length, chemin: '/admin/moderation/reclamations' },
-        { cle: 'reclamationsOrg', icone: 'reclamer', libelle: n => pluriel(n, "réclamation d'organisation", "réclamations d'organisation"), n: enAttenteReclOrg, enRetard: reclamationsOrg.filter(r => r.statut === 'en_attente' && ancien(r.created_at)).length, chemin: '/admin/moderation/reclamations-organisations' },
-        { cle: 'candidatures', icone: 'equipe', libelle: n => pluriel(n, 'candidature enquêteur', 'candidatures enquêteurs'), n: candidatures.length, enRetard: candidatures.filter(c => ancien(c.signature_at)).length, chemin: '/admin/membres/candidatures' },
-        { cle: 'revisionGeo', icone: 'lieu', libelle: n => pluriel(n, 'événement à replacer sur la carte', 'événements à replacer sur la carte'), n: entreesRevisionGeo.length, enRetard: entreesRevisionGeo.filter(x => ancien(x.created_at)).length, chemin: '/admin/evenements/revision-geo' },
-        { cle: 'propositions', icone: 'modifier', libelle: n => pluriel(n, 'proposition de modification', 'propositions de modification'), n: propositions.length, enRetard: propositions.filter(x => ancien(x.created_at)).length, chemin: '/admin/evenements/propositions' },
+        { cle: 'evenements', icone: 'date', libelle: n => plurielTexte(n, ta.accueil.lignes.evenements, locale), n: countEnAttente, enRetard: evenements.filter(ev => ev.statut === 'en_attente' && ancien(ev.created_at)).length, chemin: '/admin/evenements/en-attente' },
+        { cle: 'signalements', icone: 'signaler', libelle: n => plurielTexte(n, ta.accueil.lignes.signalements, locale), n: enAttenteSig, enRetard: signalements.filter(x => !x.traite_le && ancien(x.created_at)).length, chemin: '/admin/moderation/signalements' },
+        { cle: 'reclamations', icone: 'reclamer', libelle: n => plurielTexte(n, ta.accueil.lignes.reclamations, locale), n: enAttenteRecl, enRetard: reclamations.filter(r => r.statut === 'en_attente' && ancien(r.created_at)).length, chemin: '/admin/moderation/reclamations' },
+        { cle: 'reclamationsOrg', icone: 'reclamer', libelle: n => plurielTexte(n, ta.accueil.lignes.reclamationsOrg, locale), n: enAttenteReclOrg, enRetard: reclamationsOrg.filter(r => r.statut === 'en_attente' && ancien(r.created_at)).length, chemin: '/admin/moderation/reclamations-organisations' },
+        { cle: 'candidatures', icone: 'equipe', libelle: n => plurielTexte(n, ta.accueil.lignes.candidatures, locale), n: candidatures.length, enRetard: candidatures.filter(c => ancien(c.signature_at)).length, chemin: '/admin/membres/candidatures' },
+        { cle: 'revisionGeo', icone: 'lieu', libelle: n => plurielTexte(n, ta.accueil.lignes.revisionGeo, locale), n: entreesRevisionGeo.length, enRetard: entreesRevisionGeo.filter(x => ancien(x.created_at)).length, chemin: '/admin/evenements/revision-geo' },
+        { cle: 'propositions', icone: 'modifier', libelle: n => plurielTexte(n, ta.accueil.lignes.propositions, locale), n: propositions.length, enRetard: propositions.filter(x => ancien(x.created_at)).length, chemin: '/admin/evenements/propositions' },
       ])
   const lignesFait: LigneFait[] = userRole === 'admin_enqueteur' ? [] : [
-    { cle: 'signalements', icone: 'signaler', libelle: n => pluriel(n, 'signalement traité', 'signalements traités'), n: signalements.filter(x => aujourdHui(x.traite_le)).length, chemin: '/admin/moderation/signalements' },
-    { cle: 'reclamations', icone: 'reclamer', libelle: n => pluriel(n, "réclamation d'événement traitée", "réclamations d'événement traitées"), n: reclamations.filter(r => aujourdHui(r.traite_le)).length, chemin: '/admin/moderation/reclamations' },
-    { cle: 'reclamationsOrg', icone: 'reclamer', libelle: n => pluriel(n, "réclamation d'organisation traitée", "réclamations d'organisation traitées"), n: reclamationsOrg.filter(r => aujourdHui(r.traite_le)).length, chemin: '/admin/moderation/reclamations-organisations' },
+    { cle: 'signalements', icone: 'signaler', libelle: n => plurielTexte(n, ta.accueil.lignes.signalementsFaits, locale), n: signalements.filter(x => aujourdHui(x.traite_le)).length, chemin: '/admin/moderation/signalements' },
+    { cle: 'reclamations', icone: 'reclamer', libelle: n => plurielTexte(n, ta.accueil.lignes.reclamationsFaites, locale), n: reclamations.filter(r => aujourdHui(r.traite_le)).length, chemin: '/admin/moderation/reclamations' },
+    { cle: 'reclamationsOrg', icone: 'reclamer', libelle: n => plurielTexte(n, ta.accueil.lignes.reclamationsOrgFaites, locale), n: reclamationsOrg.filter(r => aujourdHui(r.traite_le)).length, chemin: '/admin/moderation/reclamations-organisations' },
   ]
   const activitesRecentes: Activite[] = userRole === 'admin_enqueteur' ? [] : evenements.slice(0, 6).map(ev => ({
     id: ev.id,
@@ -1295,6 +1300,8 @@ export default function Admin() {
       prenom={prenom}
       email={userEmail}
       preferences={preferences}
+      ta={ta}
+      locale={locale}
       onNaviguer={naviguer}
       onRecherche={rechercherAdmin}
     >
@@ -1302,35 +1309,35 @@ export default function Admin() {
 
         {/* ── Accueil : salutation, à traiter, activité, chiffres ─────────── */}
         {onglet === 'accueil' && (
-          <AccueilAdmin prenom={prenom} aTraiter={lignesATraiter} fait={lignesFait} activites={activitesRecentes} retardHeures={preferences.retardHeures} onNaviguer={naviguer}>
+          <AccueilAdmin prenom={prenom} aTraiter={lignesATraiter} fait={lignesFait} activites={activitesRecentes} retardHeures={preferences.retardHeures} ta={ta} locale={locale} onNaviguer={naviguer}>
         {userRole === 'admin_enqueteur' && (
           <button
             onClick={chargerStatsPubliques}
             style={{ background: 'rgba(200,67,26,0.1)', color: '#C8431A', border: '1px solid rgba(200,67,26,0.3)', borderRadius: 8, padding: '6px 14px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer', marginBottom: 12 }}
           >
-            🔄 Actualiser les statistiques
+            {ta.accueil.stats.actualiser}
           </button>
         )}
 
         {/* ── Stats — counts exacts ─────────────────────────────────────── */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 12, marginBottom: 16 }}>
           {([
-            { label: 'Total',      valeur: countTotal,     couleur: '#1A1410', onClick: () => naviguer('/admin/evenements/tous'), public: true },
-            { label: 'En attente', valeur: countEnAttente, couleur: '#D4A820', onClick: () => naviguer('/admin/evenements/en-attente'), public: false },
-            { label: 'Approuvés',  valeur: countApprouves, couleur: '#1A1410', onClick: () => naviguer('/admin/evenements/approuves'), public: true },
-            { label: 'Rejetés',    valeur: countRejetes,   couleur: '#8C5A40', onClick: () => naviguer('/admin/evenements/rejetes'), public: false },
-            { label: 'Membres',    valeur: countMembres,   couleur: '#1A1410', onClick: () => naviguer('/admin/membres/utilisateurs'), public: false },
-            { label: 'Villes',     valeur: countVilles,    couleur: '#C8431A', onClick: () => setModalGeo('villes'), public: true },
-            { label: 'Pays',       valeur: countPays,      couleur: '#8C5A40', onClick: () => setModalGeo('pays'), public: true },
-            { label: 'Régions',    valeur: userRole === 'admin_enqueteur' ? nbRegionsPublic : nbRegions, couleur: '#8C5A40', onClick: () => setModalGeo('regions'), public: true },
-          ] as Array<{ label: string; valeur: number; couleur: string; onClick: () => void; public: boolean }>)
+            { cle: 'total', label: ta.accueil.stats.total,      valeur: countTotal,     couleur: '#1A1410', onClick: () => naviguer('/admin/evenements/tous'), public: true },
+            { cle: 'enAttente', label: ta.accueil.stats.enAttente, valeur: countEnAttente, couleur: '#D4A820', onClick: () => naviguer('/admin/evenements/en-attente'), public: false },
+            { cle: 'approuves', label: ta.accueil.stats.approuves,  valeur: countApprouves, couleur: '#1A1410', onClick: () => naviguer('/admin/evenements/approuves'), public: true },
+            { cle: 'rejetes', label: ta.accueil.stats.rejetes,    valeur: countRejetes,   couleur: '#8C5A40', onClick: () => naviguer('/admin/evenements/rejetes'), public: false },
+            { cle: 'membres', label: ta.accueil.stats.membres,    valeur: countMembres,   couleur: '#1A1410', onClick: () => naviguer('/admin/membres/utilisateurs'), public: false },
+            { cle: 'villes', label: ta.accueil.stats.villes,     valeur: countVilles,    couleur: '#C8431A', onClick: () => setModalGeo('villes'), public: true },
+            { cle: 'pays', label: ta.accueil.stats.pays,       valeur: countPays,      couleur: '#8C5A40', onClick: () => setModalGeo('pays'), public: true },
+            { cle: 'regions', label: ta.accueil.stats.regions,    valeur: userRole === 'admin_enqueteur' ? nbRegionsPublic : nbRegions, couleur: '#8C5A40', onClick: () => setModalGeo('regions'), public: true },
+          ] as Array<{ cle: string; label: string; valeur: number; couleur: string; onClick: () => void; public: boolean }>)
             .filter(c => userRole !== 'admin_enqueteur' || c.public)
             .map((c, i) => (
             <button
               key={i}
               type="button"
-              onClick={userRole === 'admin_enqueteur' && (c.label === 'Villes' || c.label === 'Pays' || c.label === 'Régions' || c.label === 'Total' || c.label === 'Approuvés') ? undefined : c.onClick}
-              style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '16px 12px', textAlign: 'center', cursor: (userRole === 'admin_enqueteur' && (c.label === 'Villes' || c.label === 'Pays' || c.label === 'Régions' || c.label === 'Total' || c.label === 'Approuvés')) ? 'default' : 'pointer', width: '100%', transition: 'background 0.15s, transform 0.1s' }}
+              onClick={userRole === 'admin_enqueteur' && (c.cle === 'villes' || c.cle === 'pays' || c.cle === 'regions' || c.cle === 'total' || c.cle === 'approuves') ? undefined : c.onClick}
+              style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '16px 12px', textAlign: 'center', cursor: (userRole === 'admin_enqueteur' && (c.cle === 'villes' || c.cle === 'pays' || c.cle === 'regions' || c.cle === 'total' || c.cle === 'approuves')) ? 'default' : 'pointer', width: '100%', transition: 'background 0.15s, transform 0.1s' }}
               onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = '#FFFDF8'; (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(-1px)' }}
               onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'white'; (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(0)' }}
             >
@@ -1346,7 +1353,7 @@ export default function Admin() {
 
         {/* ── Organisations ─────────────────────────────────────────────── */}
         {onglet === 'parametres' && userId && (
-          <ParametresAdmin userId={userId} preferences={preferences} rubriques={rubriquesPourRole(userRole)} onEnregistre={setPreferences} />
+          <ParametresAdmin userId={userId} preferences={preferences} rubriques={rubriquesPourRole(userRole)} ta={ta} onEnregistre={setPreferences} />
         )}
 
         {onglet === 'scrapers' && accessToken && (

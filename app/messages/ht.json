@@ -1139,5 +1139,210 @@
   "listeAccueil": {
     "filtres": "Paswa",
     "toutesDates": "Tout dat"
+  },
+  "admin": {
+    "nav": {
+      "rubriques": {
+        "accueil": "Akèy",
+        "evenements": "Evènman",
+        "moderation": "Moderasyon",
+        "membres": "Manm",
+        "organisations": "Òganizasyon",
+        "villes": "Vil",
+        "import": "Enpòtasyon ak scraper",
+        "parametres": "Paramèt admin"
+      },
+      "rubriquesCourt": {
+        "accueil": "Akèy",
+        "evenements": "Evènman",
+        "moderation": "Moderasyon",
+        "membres": "Manm",
+        "organisations": "Òga",
+        "villes": "Vil",
+        "import": "Enpòte",
+        "parametres": "Paramèt"
+      },
+      "vues": {
+        "evenements/en-attente": "K ap tann",
+        "evenements/approuves": "K ap vini",
+        "evenements/en-cours": "K ap fèt kounye a",
+        "evenements/archives": "Achive",
+        "evenements/rejetes": "Rejte",
+        "evenements/hors-ligne": "Pa sou liy",
+        "evenements/tous": "Tout",
+        "evenements/revision-geo": "Revizyon kote",
+        "evenements/propositions": "Pwopozisyon chanjman",
+        "evenements/doublons": "Doublon",
+        "moderation/signalements": "Siyalman",
+        "moderation/reclamations": "Reklamasyon evènman",
+        "moderation/reclamations-organisations": "Reklamasyon òganizasyon",
+        "membres/utilisateurs": "Itilizatè",
+        "membres/candidatures": "Kandidati ankètè",
+        "organisations/toutes": "Tout",
+        "organisations/verifiees": "Verifye",
+        "organisations/sans-proprietaire": "San pwopriyetè",
+        "organisations/suspendues": "Sispann",
+        "organisations/reclamations": "Reklamasyon",
+        "villes/fiches": "Fich",
+        "villes/sans-fiche": "San fich",
+        "villes/a-verifier": "Pou verifye",
+        "import/etat": "Eta scraper yo",
+        "import/sources": "Sous ak enpòtasyon",
+        "parametres/preferences": "Preferans"
+      },
+      "groupes": {
+        "Qualité": "Kalite",
+        "Propriété": "Pwopriyete"
+      }
+    },
+    "cadre": {
+      "rechercher": "Chèche yon evènman, yon manm, yon vil…",
+      "rechercherAria": "Chèche nan admin nan",
+      "chercherEvenements": "Evènman : « {q} »",
+      "chercherMembres": "Manm : « {q} »",
+      "pageVille": "Paj vil « {q} »",
+      "monProfil": "Pwofil mwen",
+      "parametres": "Paramèt admin",
+      "retourSite": "Retounen sou sit la",
+      "deconnexion": "Dekonekte",
+      "plus": "Plis",
+      "rubriquesAria": "Seksyon admin yo",
+      "vuesAria": "{rubrique} : paj yo"
+    },
+    "accueil": {
+      "bonjour": "Bonjou",
+      "bonjourNom": "Bonjou, {prenom}",
+      "aTraiter": "Pou trete",
+      "aujourdhui": "Jodi a",
+      "enRetard": "An reta",
+      "fait": "Fèt",
+      "voir": "Gade ›",
+      "videJour": "Pa gen anyen pou trete kounye a.",
+      "videRetard": "Anyen pa an reta : tout bagay trete anvan {delai}.",
+      "videFait": "Poko gen anyen ki trete jodi a.",
+      "uneSemaine": "yon semèn",
+      "derniereActivite": "Dènye aktivite",
+      "aucuneActivite": "Pa gen aktivite resan.",
+      "instant": "kounye a",
+      "ilYaMin": "sa gen {n} min",
+      "ilYaH": "sa gen {n} è",
+      "ilYaJ": "sa gen {n} jou",
+      "lignes": {
+        "evenements": [
+          "evènman k ap tann",
+          "evènman k ap tann"
+        ],
+        "signalements": [
+          "siyalman",
+          "siyalman"
+        ],
+        "reclamations": [
+          "reklamasyon evènman",
+          "reklamasyon evènman"
+        ],
+        "reclamationsOrg": [
+          "reklamasyon òganizasyon",
+          "reklamasyon òganizasyon"
+        ],
+        "candidatures": [
+          "kandidati ankètè",
+          "kandidati ankètè"
+        ],
+        "revisionGeo": [
+          "evènman pou mete sou kat la",
+          "evènman pou mete sou kat la"
+        ],
+        "propositions": [
+          "pwopozisyon chanjman",
+          "pwopozisyon chanjman"
+        ],
+        "signalementsFaits": [
+          "siyalman trete",
+          "siyalman trete"
+        ],
+        "reclamationsFaites": [
+          "reklamasyon evènman trete",
+          "reklamasyon evènman trete"
+        ],
+        "reclamationsOrgFaites": [
+          "reklamasyon òganizasyon trete",
+          "reklamasyon òganizasyon trete"
+        ]
+      },
+      "stats": {
+        "total": "Total",
+        "enAttente": "K ap tann",
+        "approuves": "Apwouve",
+        "rejetes": "Rejte",
+        "membres": "Manm",
+        "villes": "Vil",
+        "pays": "Peyi",
+        "regions": "Rejyon",
+        "actualiser": "Mete estatistik yo ajou"
+      },
+      "joursLongs": [
+        "dimanch",
+        "lendi",
+        "madi",
+        "mèkredi",
+        "jedi",
+        "vandredi",
+        "samdi"
+      ],
+      "moisLongs": [
+        "janvye",
+        "fevriye",
+        "mas",
+        "avril",
+        "me",
+        "jen",
+        "jiyè",
+        "out",
+        "septanm",
+        "oktòb",
+        "novanm",
+        "desanm"
+      ]
+    },
+    "parametres": {
+      "titre": "Paramèt admin",
+      "intro": "Paramèt sa yo se pou ou sèlman. Lòt admin yo kenbe pa yo.",
+      "apparence": "Aparans",
+      "couleurRail": "Koulè ba bò kote a",
+      "couleurRailAide": "Fon paj yo rete krèm",
+      "couleurAccent": "Koulè aksan",
+      "couleurAccentAide": "Eleman aktif, kontè sou-meni an",
+      "densite": "Dansite lis yo",
+      "confortable": "Alèz",
+      "compacte": "Sere",
+      "railDeplie": "Ba bò kote a toujou louvri",
+      "railDeplieAide": "Sou òdinatè, san tann sourit la pase",
+      "langue": "Lang",
+      "langueAdmin": "Lang admin nan",
+      "langueAdminAide": "Pa defo : lang ou itilize sou LOTBO",
+      "langueSite": "Menm jan ak sit la",
+      "accueilListes": "Akèy ak lis",
+      "pageOuverture": "Paj pou louvri",
+      "pageOuvertureAide": "Lè ou louvri /admin",
+      "enRetardApres": "« An reta » apre",
+      "uneSemaine": "1 semèn",
+      "lignesParPage": "Liy pa paj",
+      "lignesParPageAide": "Òganizasyon ak nouvo lis yo",
+      "barreBas": "Ba anba sou telefòn",
+      "barreBasAide": "Chwazi 4 seksyon ({n}/4) ; lòt yo ale nan « Plis »",
+      "alertes": "Alèt",
+      "alerteScraper": "Imèl si yon scraper echwe",
+      "alerteScraperAide": "Nou verifye chak èdtan",
+      "resumeMatin": "Rezime « Pou trete » chak maten",
+      "resumeMatinAide": "Imèl a 7 è, lè Pòtoprens",
+      "pushAttente": "Notifikasyon push : nouvo evènman k ap tann",
+      "pushAttenteAide": "Sou aparèy kote ou aksepte notifikasyon yo",
+      "enregistre": "Anrejistre.",
+      "erreurBarre": "Chwazi egzakteman 4 seksyon pou ba anba a.",
+      "erreurEnregistrement": "Anrejistreman an pa mache.",
+      "reinitialiser": "Remete jan l te ye",
+      "enregistrer": "Anrejistre",
+      "enregistrement": "N ap anrejistre…"
+    }
   }
 }
