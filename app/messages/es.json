@@ -544,12 +544,73 @@
     "suppression_confirmer": "Confirmar eliminación",
     "suppression_delai": "Tienes 30 días para cambiar de opinión — contacta con soporte.",
     "suppression_envoi": "Enviando...",
-    "suppression_succes": "Solicitud de eliminación registrada. La organización se eliminará permanentemente en 30 días."
+    "suppression_succes": "Solicitud de eliminación registrada. La organización se eliminará permanentemente en 30 días.",
+    "v_aPropos": "Acerca de",
+    "v_contact": "Contacto",
+    "v_aVenir": "Próximos",
+    "v_passes": "Pasados",
+    "v_tuGeres": "Gestionas esta organización",
+    "v_ajouter": "Añadir un evento",
+    "v_membres": "Miembros",
+    "v_stats": "Estadísticas",
+    "v_parametres": "Ajustes",
+    "v_partager": "Compartir",
+    "v_lienCopie": "Enlace copiado",
+    "v_site": "Sitio web",
+    "v_appeler": "Llamar",
+    "v_email": "Correo",
+    "v_couverture": "Portada",
+    "v_haut": "Arriba",
+    "v_centre": "Centro",
+    "v_bas": "Abajo",
+    "v_changerLogo": "Cambiar el logo",
+    "v_aucunPasse": "Ningún evento pasado",
+    "v_chargement": "Cargando…",
+    "v_nbAVenir": "{n} próximos",
+    "v_nbEvenements": [
+      "evento",
+      "eventos"
+    ],
+    "v_nbAbonnes": [
+      "seguidor",
+      "seguidores"
+    ],
+    "v_signaler": "Denunciar",
+    "v_reclamer": "Reclamar esta organización",
+    "v_partagerSur": "Compartir en",
+    "v_suivreTexte": "Sigue a {nom} en Lotbo"
   },
   "organisations": {
     "titre": "Organizaciones",
     "sous_titre": "Descubre las organizaciones activas en LOTBO",
-    "aucune": "Ninguna organización por el momento"
+    "aucune": "Ninguna organización por el momento",
+    "surtitre": "COMUNIDAD LOTBO",
+    "rechercher": "Nombre, ciudad o país…",
+    "creer": "Crear una organización",
+    "nbOrgs": [
+      "organización",
+      "organizaciones"
+    ],
+    "nbAVenir": [
+      "evento próximo",
+      "eventos próximos"
+    ],
+    "nbAbonnes": [
+      "seguidor",
+      "seguidores"
+    ],
+    "toutes": "Todas",
+    "verifiees": "Verificadas",
+    "trier": "Ordenar",
+    "triEvenements": "Más eventos",
+    "triAZ": "A → Z",
+    "triRecentes": "Más recientes",
+    "aVenir": "{n} próximos",
+    "aucunResultat": "Ninguna organización coincide con tu búsqueda.",
+    "chargement": "Cargando…",
+    "verifieeAlt": "Organización verificada",
+    "partager": "Compartir",
+    "lienCopie": "Enlace copiado"
   },
   "invitation": {
     "bandeau": "Has sido invitado a unirte a una organización",
@@ -1332,7 +1393,37 @@
       "suspendre": "Suspender",
       "precedent": "‹ Anterior",
       "suivant": "Siguiente ›",
-      "page": "Página {n} de {total}"
+      "page": "Página {n} de {total}",
+      "transfert": {
+        "menu": "Cambiar de propietario…",
+        "titre": "Cambiar de propietario",
+        "actuel": "{nom} · propietario actual: {proprio}",
+        "sansProprio": "Sin propietario por ahora",
+        "parmiMembres": "Nuevo propietario, entre los miembros",
+        "aucunMembre": "No hay otros miembros: indica una cuenta por correo.",
+        "autreCompte": "Otra cuenta, por correo",
+        "placeholderEmail": "nombre@ejemplo.com",
+        "ancienDevient": "{nom} pasa a ser",
+        "roleAdmin": "Admin",
+        "roleEditeur": "Editor",
+        "roleRetire": "Retirado de la organización",
+        "motif": "Motivo (registro admin)",
+        "prevenir": "Avisar a las dos personas (notificación y correo)",
+        "avertissement": "{nom} podrá gestionar los miembros, editar la página y pedir la eliminación de la organización. Los eventos siguen vinculados a la organización.",
+        "transferer": "Transferir a {nom}",
+        "transfererSans": "Transferir",
+        "annuler": "Cancelar",
+        "envoi": "Transfiriendo…",
+        "ok": "Propiedad transferida.",
+        "erreurChoix": "Elige un miembro o escribe un correo.",
+        "erreurCompte": "No hay ninguna cuenta LOTBO con este correo.",
+        "erreurDeja": "Esta persona ya es la propietaria.",
+        "erreur": "La transferencia falló. Inténtalo de nuevo.",
+        "chargement": "Cargando…",
+        "sansNom": "Miembro sin nombre",
+        "ceCompte": "esta cuenta",
+        "roleAbonne": "seguidor"
+      }
     },
     "villes": {
       "chargement": "Cargando ciudades…",

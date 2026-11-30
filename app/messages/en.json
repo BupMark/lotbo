@@ -544,12 +544,73 @@
     "suppression_confirmer": "Confirm deletion",
     "suppression_delai": "You have 30 days to change your mind — contact support.",
     "suppression_envoi": "Sending...",
-    "suppression_succes": "Deletion request recorded. The organisation will be permanently deleted in 30 days."
+    "suppression_succes": "Deletion request recorded. The organisation will be permanently deleted in 30 days.",
+    "v_aPropos": "About",
+    "v_contact": "Contact",
+    "v_aVenir": "Upcoming",
+    "v_passes": "Past",
+    "v_tuGeres": "You manage this organization",
+    "v_ajouter": "Add an event",
+    "v_membres": "Members",
+    "v_stats": "Statistics",
+    "v_parametres": "Settings",
+    "v_partager": "Share",
+    "v_lienCopie": "Link copied",
+    "v_site": "Website",
+    "v_appeler": "Call",
+    "v_email": "Email",
+    "v_couverture": "Cover",
+    "v_haut": "Top",
+    "v_centre": "Center",
+    "v_bas": "Bottom",
+    "v_changerLogo": "Change the logo",
+    "v_aucunPasse": "No past events",
+    "v_chargement": "Loading…",
+    "v_nbAVenir": "{n} upcoming",
+    "v_nbEvenements": [
+      "event",
+      "events"
+    ],
+    "v_nbAbonnes": [
+      "follower",
+      "followers"
+    ],
+    "v_signaler": "Report",
+    "v_reclamer": "Claim this organization",
+    "v_partagerSur": "Share on",
+    "v_suivreTexte": "Follow {nom} on Lotbo"
   },
   "organisations": {
     "titre": "Organizations",
     "sous_titre": "Discover active organizations on LOTBO",
-    "aucune": "No organizations yet"
+    "aucune": "No organizations yet",
+    "surtitre": "LOTBO COMMUNITY",
+    "rechercher": "Name, city or country…",
+    "creer": "Create an organization",
+    "nbOrgs": [
+      "organization",
+      "organizations"
+    ],
+    "nbAVenir": [
+      "upcoming event",
+      "upcoming events"
+    ],
+    "nbAbonnes": [
+      "follower",
+      "followers"
+    ],
+    "toutes": "All",
+    "verifiees": "Verified",
+    "trier": "Sort",
+    "triEvenements": "Most events",
+    "triAZ": "A → Z",
+    "triRecentes": "Newest",
+    "aVenir": "{n} upcoming",
+    "aucunResultat": "No organization matches your search.",
+    "chargement": "Loading…",
+    "verifieeAlt": "Verified organization",
+    "partager": "Share",
+    "lienCopie": "Link copied"
   },
   "invitation": {
     "bandeau": "You've been invited to join an organization",
@@ -1332,7 +1393,37 @@
       "suspendre": "Suspend",
       "precedent": "‹ Previous",
       "suivant": "Next ›",
-      "page": "Page {n} of {total}"
+      "page": "Page {n} of {total}",
+      "transfert": {
+        "menu": "Change owner…",
+        "titre": "Change owner",
+        "actuel": "{nom} · current owner: {proprio}",
+        "sansProprio": "No owner yet",
+        "parmiMembres": "New owner, from the members",
+        "aucunMembre": "No other member: pick an account by email.",
+        "autreCompte": "Another account, by email",
+        "placeholderEmail": "name@example.com",
+        "ancienDevient": "{nom} becomes",
+        "roleAdmin": "Admin",
+        "roleEditeur": "Editor",
+        "roleRetire": "Removed from the organization",
+        "motif": "Reason (admin log)",
+        "prevenir": "Notify both people (notification and email)",
+        "avertissement": "{nom} will be able to manage members, edit the page and request deletion of the organization. Events stay linked to the organization.",
+        "transferer": "Transfer to {nom}",
+        "transfererSans": "Transfer",
+        "annuler": "Cancel",
+        "envoi": "Transferring…",
+        "ok": "Ownership transferred.",
+        "erreurChoix": "Pick a member or enter an email address.",
+        "erreurCompte": "No LOTBO account with this address.",
+        "erreurDeja": "This person is already the owner.",
+        "erreur": "Transfer failed. Try again.",
+        "chargement": "Loading…",
+        "sansNom": "Unnamed member",
+        "ceCompte": "this account",
+        "roleAbonne": "follower"
+      }
     },
     "villes": {
       "chargement": "Loading cities…",

@@ -54,7 +54,11 @@ export async function POST(request: Request) {
   const now = new Date()
 
   if (reponse === 'accepte') {
-    await admin.from('organisations').update({ owner_id: rec.reclamant_id }).eq('id', org.id)
+    // Transfert atomique ; le propriétaire qui accepte reste admin de l'organisation
+    await admin.rpc('transferer_propriete_organisation', {
+      p_org: org.id, p_nouveau: rec.reclamant_id, p_ancien_devient: 'admin',
+      p_admin: user.id, p_motif: 'Réclamation acceptée par le propriétaire',
+    })
     await admin.from('reclamations_organisations').update({
       statut: 'approuve',
       proprietaire_reponse: 'accepte',

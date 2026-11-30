@@ -544,12 +544,73 @@
     "suppression_confirmer": "Konfime sipresyon an",
     "suppression_delai": "Ou gen 30 jou pou chanje lide — kontakte sipò a.",
     "suppression_envoi": "Ap voye...",
-    "suppression_succes": "Demand sipresyon anrejistre. Òganizasyon an ap efase nèt nan 30 jou."
+    "suppression_succes": "Demand sipresyon anrejistre. Òganizasyon an ap efase nèt nan 30 jou.",
+    "v_aPropos": "Konsènan",
+    "v_contact": "Kontak",
+    "v_aVenir": "K ap vini",
+    "v_passes": "Ki pase",
+    "v_tuGeres": "Ou jere òganizasyon sa a",
+    "v_ajouter": "Ajoute yon evènman",
+    "v_membres": "Manm",
+    "v_stats": "Estatistik",
+    "v_parametres": "Paramèt",
+    "v_partager": "Pataje",
+    "v_lienCopie": "Lyen an kopye",
+    "v_site": "Sit entènèt",
+    "v_appeler": "Rele",
+    "v_email": "Imèl",
+    "v_couverture": "Kouvèti",
+    "v_haut": "Anwo",
+    "v_centre": "Mitan",
+    "v_bas": "Anba",
+    "v_changerLogo": "Chanje logo a",
+    "v_aucunPasse": "Pa gen evènman ki pase",
+    "v_chargement": "Chajman…",
+    "v_nbAVenir": "{n} k ap vini",
+    "v_nbEvenements": [
+      "evènman",
+      "evènman"
+    ],
+    "v_nbAbonnes": [
+      "abòne",
+      "abòne"
+    ],
+    "v_signaler": "Siyale",
+    "v_reclamer": "Reklame òganizasyon sa a",
+    "v_partagerSur": "Pataje sou",
+    "v_suivreTexte": "Swiv {nom} sou Lotbo"
   },
   "organisations": {
     "titre": "Òganizasyon yo",
     "sous_titre": "Dekouvri òganizasyon aktif sou LOTBO",
-    "aucune": "Pa gen òganizasyon pou kounye a"
+    "aucune": "Pa gen òganizasyon pou kounye a",
+    "surtitre": "KOMINOTE LOTBO",
+    "rechercher": "Non, vil oswa peyi…",
+    "creer": "Kreye yon òganizasyon",
+    "nbOrgs": [
+      "òganizasyon",
+      "òganizasyon"
+    ],
+    "nbAVenir": [
+      "evènman k ap vini",
+      "evènman k ap vini"
+    ],
+    "nbAbonnes": [
+      "abòne",
+      "abòne"
+    ],
+    "toutes": "Tout",
+    "verifiees": "Verifye",
+    "trier": "Klase",
+    "triEvenements": "Plis evènman",
+    "triAZ": "A → Z",
+    "triRecentes": "Pi resan yo",
+    "aVenir": "{n} k ap vini",
+    "aucunResultat": "Pa gen òganizasyon ki koresponn ak rechèch ou a.",
+    "chargement": "Chajman…",
+    "verifieeAlt": "Òganizasyon verifye",
+    "partager": "Pataje",
+    "lienCopie": "Lyen an kopye"
   },
   "invitation": {
     "bandeau": "Yo envite ou pou rantre nan yon òganizasyon",
@@ -1376,7 +1437,37 @@
       "suspendre": "Sispann",
       "precedent": "‹ Anvan",
       "suivant": "Apre ›",
-      "page": "Paj {n} sou {total}"
+      "page": "Paj {n} sou {total}",
+      "transfert": {
+        "menu": "Chanje pwopriyetè…",
+        "titre": "Chanje pwopriyetè",
+        "actuel": "{nom} · pwopriyetè kounye a : {proprio}",
+        "sansProprio": "Poko gen pwopriyetè",
+        "parmiMembres": "Nouvo pwopriyetè, pami manm yo",
+        "aucunMembre": "Pa gen lòt manm : chwazi yon kont pa imèl.",
+        "autreCompte": "Yon lòt kont, pa imèl",
+        "placeholderEmail": "adres@egzanp.com",
+        "ancienDevient": "{nom} vin",
+        "roleAdmin": "Admin",
+        "roleEditeur": "Editè",
+        "roleRetire": "Retire nan òganizasyon an",
+        "motif": "Rezon (jounal admin)",
+        "prevenir": "Avèti de moun yo (notifikasyon ak imèl)",
+        "avertissement": "{nom} ap ka jere manm yo, modifye vitrin nan epi mande pou yo efase òganizasyon an. Evènman yo rete lye ak òganizasyon an.",
+        "transferer": "Transfere bay {nom}",
+        "transfererSans": "Transfere",
+        "annuler": "Anile",
+        "envoi": "Transfè…",
+        "ok": "Pwopriyete a transfere.",
+        "erreurChoix": "Chwazi yon manm oswa tape yon adrès imèl.",
+        "erreurCompte": "Pa gen kont LOTBO ak adrès sa a.",
+        "erreurDeja": "Moun sa a deja pwopriyetè.",
+        "erreur": "Transfè a pa mache. Eseye ankò.",
+        "chargement": "Chajman…",
+        "sansNom": "Manm san non",
+        "ceCompte": "kont sa a",
+        "roleAbonne": "abòne"
+      }
     },
     "villes": {
       "chargement": "N ap chaje vil yo…",

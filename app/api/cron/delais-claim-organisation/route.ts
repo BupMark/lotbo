@@ -36,7 +36,11 @@ export async function GET(request: Request) {
     let transferts = 0
     for (const rec of expirees ?? []) {
       if (!dryRun) {
-        await admin.from('organisations').update({ owner_id: rec.reclamant_id }).eq('id', rec.organisation_id)
+        // Transfert atomique (owner_id + rôles des membres + journal) ; l'ancien propriétaire, resté muet, est retiré
+        await admin.rpc('transferer_propriete_organisation', {
+          p_org: rec.organisation_id, p_nouveau: rec.reclamant_id, p_ancien_devient: 'retire',
+          p_admin: null, p_motif: 'Réclamation : délai de réponse du propriétaire dépassé',
+        })
         await admin.from('reclamations_organisations').update({
           statut: 'approuve',
           proprietaire_reponse: 'accepte',

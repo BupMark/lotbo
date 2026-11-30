@@ -544,12 +544,73 @@
     "suppression_confirmer": "Confirmer la suppression",
     "suppression_delai": "Tu as 30 jours pour changer d'avis — contacte le support.",
     "suppression_envoi": "Envoi...",
-    "suppression_succes": "Demande de suppression enregistrée. L'organisation sera définitivement supprimée dans 30 jours."
+    "suppression_succes": "Demande de suppression enregistrée. L'organisation sera définitivement supprimée dans 30 jours.",
+    "v_aPropos": "À propos",
+    "v_contact": "Contact",
+    "v_aVenir": "À venir",
+    "v_passes": "Passés",
+    "v_tuGeres": "Tu gères cette organisation",
+    "v_ajouter": "Ajouter un événement",
+    "v_membres": "Membres",
+    "v_stats": "Statistiques",
+    "v_parametres": "Paramètres",
+    "v_partager": "Partager",
+    "v_lienCopie": "Lien copié",
+    "v_site": "Site web",
+    "v_appeler": "Appeler",
+    "v_email": "E-mail",
+    "v_couverture": "Couverture",
+    "v_haut": "Haut",
+    "v_centre": "Centre",
+    "v_bas": "Bas",
+    "v_changerLogo": "Changer le logo",
+    "v_aucunPasse": "Aucun événement passé",
+    "v_chargement": "Chargement…",
+    "v_nbAVenir": "{n} à venir",
+    "v_nbEvenements": [
+      "événement",
+      "événements"
+    ],
+    "v_nbAbonnes": [
+      "abonné",
+      "abonnés"
+    ],
+    "v_signaler": "Signaler",
+    "v_reclamer": "Réclamer cette organisation",
+    "v_partagerSur": "Partager sur",
+    "v_suivreTexte": "Suivez {nom} sur Lotbo"
   },
   "organisations": {
     "titre": "Organisations",
     "sous_titre": "Découvrez les organisations actives sur LOTBO",
-    "aucune": "Aucune organisation pour le moment"
+    "aucune": "Aucune organisation pour le moment",
+    "surtitre": "COMMUNAUTÉ LOTBO",
+    "rechercher": "Nom, ville ou pays…",
+    "creer": "Créer une organisation",
+    "nbOrgs": [
+      "organisation",
+      "organisations"
+    ],
+    "nbAVenir": [
+      "événement à venir",
+      "événements à venir"
+    ],
+    "nbAbonnes": [
+      "abonné",
+      "abonnés"
+    ],
+    "toutes": "Toutes",
+    "verifiees": "Vérifiées",
+    "trier": "Trier",
+    "triEvenements": "Plus d'événements",
+    "triAZ": "A → Z",
+    "triRecentes": "Les plus récentes",
+    "aVenir": "{n} à venir",
+    "aucunResultat": "Aucune organisation ne correspond à ta recherche.",
+    "chargement": "Chargement…",
+    "verifieeAlt": "Organisation vérifiée",
+    "partager": "Partager",
+    "lienCopie": "Lien copié"
   },
   "invitation": {
     "bandeau": "Tu as été invité à rejoindre une organisation",
@@ -1332,7 +1393,37 @@
       "suspendre": "Suspendre",
       "precedent": "‹ Précédent",
       "suivant": "Suivant ›",
-      "page": "Page {n} sur {total}"
+      "page": "Page {n} sur {total}",
+      "transfert": {
+        "menu": "Changer de propriétaire…",
+        "titre": "Changer de propriétaire",
+        "actuel": "{nom} · propriétaire actuel : {proprio}",
+        "sansProprio": "Aucun propriétaire pour le moment",
+        "parmiMembres": "Nouveau propriétaire, parmi les membres",
+        "aucunMembre": "Aucun autre membre : désigne un compte par e-mail.",
+        "autreCompte": "Autre compte, par e-mail",
+        "placeholderEmail": "adresse@exemple.com",
+        "ancienDevient": "{nom} devient",
+        "roleAdmin": "Admin",
+        "roleEditeur": "Éditeur",
+        "roleRetire": "Retiré de l'organisation",
+        "motif": "Motif (journal admin)",
+        "prevenir": "Prévenir les deux personnes (notification et e-mail)",
+        "avertissement": "{nom} pourra gérer les membres, modifier la vitrine et demander la suppression de l'organisation. Les événements restent liés à l'organisation.",
+        "transferer": "Transférer à {nom}",
+        "transfererSans": "Transférer",
+        "annuler": "Annuler",
+        "envoi": "Transfert…",
+        "ok": "Propriété transférée.",
+        "erreurChoix": "Choisis un membre ou saisis une adresse e-mail.",
+        "erreurCompte": "Aucun compte LOTBO avec cette adresse.",
+        "erreurDeja": "Cette personne est déjà propriétaire.",
+        "erreur": "Le transfert a échoué. Réessaie.",
+        "chargement": "Chargement…",
+        "sansNom": "Membre sans nom",
+        "ceCompte": "ce compte",
+        "roleAbonne": "abonné"
+      }
     },
     "villes": {
       "chargement": "Chargement des villes…",

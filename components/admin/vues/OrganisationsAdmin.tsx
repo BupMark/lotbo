@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Icone } from '../../IconesEvenement'
 import { type TextesAdmin, remplir, pluriel } from '../../../lib/textesAdmin'
+import TransfertProprietaireAdmin from './TransfertProprietaireAdmin'
 
 export type FiltreOrganisations = 'toutes' | 'verifiees' | 'sans-proprietaire' | 'suspendues'
 
@@ -50,6 +51,8 @@ export default function OrganisationsAdmin({ filtre, jeton, parPage: PAR_PAGE = 
   const [page, setPage] = useState(0)
   const [menuOuvert, setMenuOuvert] = useState<string | null>(null)
   const [enCours, setEnCours] = useState<string | null>(null)
+  const [transfert, setTransfert] = useState<{ id: string; nom: string } | null>(null)
+  const [rechargement, setRechargement] = useState(0)
 
   useEffect(() => {
     let annule = false
@@ -63,7 +66,7 @@ export default function OrganisationsAdmin({ filtre, jeton, parPage: PAR_PAGE = 
       .catch(() => { if (!annule) setErreur(to.chargementImpossible) })
     return () => { annule = true }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [jeton, onCompteurs])
+  }, [jeton, onCompteurs, rechargement])
 
   const filtrees = useMemo(() => {
     if (!orgs) return []
@@ -159,6 +162,9 @@ export default function OrganisationsAdmin({ filtre, jeton, parPage: PAR_PAGE = 
                   <button type="button" style={itemMenu} onClick={() => agir(o, o.verified ? 'retirer_verification' : 'verifier')}>
                     <Icone nom={o.verified ? 'corriger' : 'badge'} taille={15} />{o.verified ? to.retirerVerification : to.marquerVerifiee}
                   </button>
+                  <button type="button" style={itemMenu} onClick={() => { setMenuOuvert(null); setTransfert({ id: o.id, nom: o.nom }) }}>
+                    <Icone nom="reclamer" taille={15} />{to.transfert.menu}
+                  </button>
                   <button type="button" style={{ ...itemMenu, color: o.suspendue ? '#1A1410' : '#C8431A' }} onClick={() => agir(o, o.suspendue ? 'reactiver' : 'suspendre')}>
                     <Icone nom={o.suspendue ? 'coche' : 'signaler'} taille={15} />{o.suspendue ? to.reactiver : to.suspendre}
                   </button>
@@ -176,6 +182,8 @@ export default function OrganisationsAdmin({ filtre, jeton, parPage: PAR_PAGE = 
           <button type="button" disabled={pageCourante >= nbPages - 1} onClick={() => setPage(pageCourante + 1)} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 999, padding: '6px 14px', cursor: 'pointer', color: '#1A1410' }}>{to.suivant}</button>
         </div>
       )}
+
+      {transfert && <TransfertProprietaireAdmin org={transfert} jeton={jeton} tt={to.transfert} onFermer={() => setTransfert(null)} onFini={() => setRechargement(n => n + 1)} />}
 
       <style>{`
         .orgs-ligne { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.2fr) minmax(0, 1.2fr) 56px 96px; gap: 10px; align-items: center; padding: 10px 14px; }
