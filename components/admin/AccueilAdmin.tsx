@@ -40,8 +40,9 @@ function ilYa(iso: string): string {
   return `il y a ${Math.round(s / 86400)} j`
 }
 
-export default function AccueilAdmin({ prenom, aTraiter, fait, activites, onNaviguer, children }: {
+export default function AccueilAdmin({ prenom, aTraiter, fait, activites, retardHeures = 48, onNaviguer, children }: {
   prenom: string
+  retardHeures?: number
   aTraiter: LigneATraiter[]
   fait: LigneFait[]
   activites: Activite[]
@@ -58,7 +59,7 @@ export default function AccueilAdmin({ prenom, aTraiter, fait, activites, onNavi
         .filter(l => (onglet === 'jour' ? l.n : l.enRetard) > 0)
         .map(l => ({ cle: l.cle, icone: l.icone, texte: l.libelle(onglet === 'jour' ? l.n : l.enRetard), chemin: l.chemin }))
 
-  const vide = onglet === 'jour' ? 'Rien à traiter pour le moment.' : onglet === 'retard' ? 'Rien en retard : tout a été traité en moins de 48 h.' : "Rien de traité aujourd'hui pour l'instant."
+  const vide = onglet === 'jour' ? 'Rien à traiter pour le moment.' : onglet === 'retard' ? `Rien en retard : tout a été traité en moins de ${retardHeures < 168 ? `${retardHeures} h` : 'une semaine'}.` : "Rien de traité aujourd'hui pour l'instant."
 
   const tab = (id: typeof onglet, texte: string) => (
     <button type="button" onClick={() => setOnglet(id)} aria-pressed={onglet === id}

@@ -23,7 +23,6 @@ interface OrgAdmin {
   proprietaire: string | null
 }
 
-const PAR_PAGE = 50
 
 export function compterOrganisations(orgs: { verified: boolean; suspendue: boolean; owner_id: string | null }[]): Record<FiltreOrganisations, number> {
   return {
@@ -34,9 +33,10 @@ export function compterOrganisations(orgs: { verified: boolean; suspendue: boole
   }
 }
 
-export default function OrganisationsAdmin({ filtre, jeton, onCompteurs }: {
+export default function OrganisationsAdmin({ filtre, jeton, parPage: PAR_PAGE = 50, onCompteurs }: {
   filtre: FiltreOrganisations
   jeton: string
+  parPage?: number
   onCompteurs: (c: Record<FiltreOrganisations, number>) => void
 }) {
   const [orgs, setOrgs] = useState<OrgAdmin[] | null>(null)

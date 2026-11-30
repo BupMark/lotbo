@@ -3,7 +3,7 @@
 // Chaque vue a son adresse : /admin/<rubrique>/<vue>.
 
 export type OngletAdmin = 'accueil' | 'evenements' | 'signalements' | 'import' | 'utilisateurs' | 'reclamations'
-  | 'reclamations_org' | 'candidatures' | 'propositions' | 'revision_geo' | 'organisations' | 'villes' | 'doublons' | 'scrapers'
+  | 'reclamations_org' | 'candidatures' | 'propositions' | 'revision_geo' | 'organisations' | 'villes' | 'doublons' | 'scrapers' | 'parametres'
 export type StatutVue = 'en_attente' | 'approuve' | 'rejete' | 'tous'
 export type IconeRubrique = 'accueil' | 'date' | 'signaler' | 'equipe' | 'televerser' | 'culture' | 'lieu'
 export type CleCompteur = 'enAttente' | 'approuves' | 'rejetes' | 'total' | 'revisionGeo' | 'propositions'
@@ -29,6 +29,7 @@ export interface RubriqueAdmin {
   icone: IconeRubrique
   vues: VueAdmin[]
   pourEnqueteur?: boolean
+  cachee?: boolean         // pas dans le rail (ex. Paramètres, ouvert depuis le profil)
 }
 
 export const RUBRIQUES: RubriqueAdmin[] = [
@@ -77,6 +78,11 @@ export const RUBRIQUES: RubriqueAdmin[] = [
     id: 'import', libelle: 'Import et scrapers', libelleCourt: 'Import', icone: 'televerser', vues: [
       { slug: 'etat', libelle: 'État des scrapers', onglet: 'scrapers', compteur: 'scrapersEchecs' },
       { slug: 'sources', libelle: 'Sources et import', onglet: 'import', compteur: 'sources' },
+    ],
+  },
+  {
+    id: 'parametres', libelle: 'Paramètres admin', libelleCourt: 'Réglages', icone: 'accueil', cachee: true, pourEnqueteur: true, vues: [
+      { slug: 'preferences', libelle: 'Préférences', onglet: 'parametres', pourEnqueteur: true },
     ],
   },
 ]

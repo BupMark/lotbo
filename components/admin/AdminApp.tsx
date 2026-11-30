@@ -13,6 +13,8 @@ import OrganisationsAdmin, { type FiltreOrganisations } from './vues/Organisatio
 import VillesAdmin, { type FiltreVilles } from './vues/VillesAdmin'
 import DoublonsAdmin from './vues/DoublonsAdmin'
 import ScrapersAdmin from './vues/ScrapersAdmin'
+import ParametresAdmin from './vues/ParametresAdmin'
+import { type PreferencesAdmin, PREFERENCES_DEFAUT, lirePreferences } from './preferencesAdmin'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -381,6 +383,8 @@ export default function Admin() {
   const [chemin, setChemin]                 = useState('/admin')
   const [prenom, setPrenom]                 = useState('')
   const [instantOuverture]                  = useState(() => Date.now())
+  const [preferences, setPreferences]       = useState<PreferencesAdmin>(PREFERENCES_DEFAUT)
+  const [userId, setUserId]                 = useState('')
   const [compteursOrg, setCompteursOrg]     = useState<Record<FiltreOrganisations, number> | null>(null)
   const recevoirCompteursOrg = useCallback((c: Record<FiltreOrganisations, number>) => setCompteursOrg(c), [])
   const [echecsScrapers, setEchecsScrapers] = useState<number | undefined>(undefined)
@@ -494,7 +498,14 @@ export default function Admin() {
       setUserEmail(data.session.user.email ?? '')
       setAccessToken(token)
       setUserRole(role)
-      appliquerChemin(window.location.pathname, role, token)
+      setUserId(data.session.user.id)
+      const prefs = await lirePreferences(data.session.user.id)
+      setPreferences(prefs)
+      // Page d'ouverture choisie dans les paramètres (seulement quand on arrive sur /admin)
+      const cheminDepart = window.location.pathname.replace(/\/$/, '') === '/admin' && prefs.pageOuverture !== '/admin'
+        ? prefs.pageOuverture : window.location.pathname
+      if (cheminDepart !== window.location.pathname) window.history.replaceState(null, '', cheminDepart)
+      appliquerChemin(cheminDepart, role, token)
       if (role === 'admin_enqueteur') {
         chargerCandidatures(token)
         chargerStatsPubliques()
@@ -1315,7 +1326,7 @@ export default function Admin() {
     membres: candidatures.length > 0,
   }
   // « En retard » : en attente depuis plus de 48 h
-  const limiteRetard = instantOuverture - 48 * 3600 * 1000
+  const limiteRetard = instantOuverture - preferences.retardHeures * 3600 * 1000
   const ancien = (iso: string | null | undefined) => !!iso && new Date(iso).getTime() < limiteRetard
   const aujourdHui = (iso: string | null | undefined) => !!iso && new Date(iso).toDateString() === new Date().toDateString()
   const pluriel = (n: number, un: string, plusieurs: string) => `${n.toLocaleString('fr-FR')} ${n > 1 ? plusieurs : un}`
@@ -1364,6 +1375,7 @@ export default function Admin() {
       aTraiterParRubrique={aTraiterParRubrique}
       prenom={prenom}
       email={userEmail}
+      preferences={preferences}
       onNaviguer={naviguer}
       onRecherche={rechercherAdmin}
     >
@@ -1371,7 +1383,7 @@ export default function Admin() {
 
         {/* ── Accueil : salutation, à traiter, activité, chiffres ─────────── */}
         {onglet === 'accueil' && (
-          <AccueilAdmin prenom={prenom} aTraiter={lignesATraiter} fait={lignesFait} activites={activitesRecentes} onNaviguer={naviguer}>
+          <AccueilAdmin prenom={prenom} aTraiter={lignesATraiter} fait={lignesFait} activites={activitesRecentes} retardHeures={preferences.retardHeures} onNaviguer={naviguer}>
         {userRole === 'admin_enqueteur' && (
           <button
             onClick={chargerStatsPubliques}
@@ -1414,6 +1426,10 @@ export default function Admin() {
         )}
 
         {/* ── Organisations ─────────────────────────────────────────────── */}
+        {onglet === 'parametres' && userId && (
+          <ParametresAdmin userId={userId} preferences={preferences} rubriques={rubriquesPourRole(userRole)} onEnregistre={setPreferences} />
+        )}
+
         {onglet === 'scrapers' && accessToken && (
           <ScrapersAdmin jeton={accessToken} onEchecs={recevoirEchecs} />
         )}
@@ -1427,7 +1443,7 @@ export default function Admin() {
         )}
 
         {onglet === 'organisations' && accessToken && (
-          <OrganisationsAdmin filtre={(vueResolue.vue?.filtre ?? 'toutes') as FiltreOrganisations} jeton={accessToken} onCompteurs={recevoirCompteursOrg} />
+          <OrganisationsAdmin filtre={(vueResolue.vue?.filtre ?? 'toutes') as FiltreOrganisations} jeton={accessToken} parPage={preferences.lignesParPage} onCompteurs={recevoirCompteursOrg} />
         )}
 
         {/* ══════════════════════════════════════════════════════════════

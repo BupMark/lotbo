@@ -9,23 +9,24 @@ import Link from 'next/link'
 import { Icone } from '../IconesEvenement'
 import { supabase } from '../../lib/supabase'
 import { type CleCompteur, type RubriqueAdmin, type VueAdmin, cheminDe } from './vuesAdmin'
+import type { PreferencesAdmin } from './preferencesAdmin'
 
 export type TypeRecherche = 'evenements' | 'membres' | 'ville'
 
 const CSS = `
 .adm { min-height: 100dvh; background: #F7F2E8; color: #1A1410; }
-.adm-rail { position: fixed; top: 0; bottom: 0; left: 0; z-index: 60; width: 56px; background: #1A1410; display: flex; flex-direction: column; overflow: hidden; transition: width .18s ease, box-shadow .18s ease; }
+.adm-rail { position: fixed; top: 0; bottom: 0; left: 0; z-index: 60; width: 56px; background: var(--adm-rail); display: flex; flex-direction: column; overflow: hidden; transition: width .18s ease, box-shadow .18s ease; }
 .adm-rail:hover, .adm-rail:focus-within { width: 212px; box-shadow: 8px 0 24px rgba(0,0,0,.25); }
 .adm-logo { height: 56px; flex: none; display: flex; align-items: center; padding: 0 18px; white-space: nowrap; text-decoration: none; }
 .adm-it { display: flex; align-items: center; gap: 14px; height: 42px; padding: 0 18px; color: #C9B79F; font-size: 13px; font-weight: 600; white-space: nowrap; background: none; border: none; width: 100%; text-align: left; cursor: pointer; text-decoration: none; position: relative; }
 .adm-it:hover { color: #F7F2E8; background: rgba(255,255,255,.05); }
-.adm-it.on { color: #F7F2E8; background: rgba(200,67,26,.25); box-shadow: inset 3px 0 #C8431A; }
+.adm-it.on { color: #F7F2E8; background: color-mix(in srgb, var(--adm-accent) 28%, transparent); box-shadow: inset 3px 0 var(--adm-accent); }
 .adm-lb { opacity: 0; transition: opacity .12s; }
 .adm-rail:hover .adm-lb, .adm-rail:focus-within .adm-lb { opacity: 1; }
-.adm-pt { position: absolute; top: 9px; left: 32px; width: 8px; height: 8px; border-radius: 50%; background: #C8431A; border: 1.5px solid #1A1410; }
+.adm-pt { position: absolute; top: 9px; left: 32px; width: 8px; height: 8px; border-radius: 50%; background: var(--adm-accent); border: 1.5px solid var(--adm-rail); }
 .adm-profil-menu { margin: 0 8px 6px; background: #2A211B; border-radius: 10px; padding: 4px 0; }
 .adm-droite { margin-left: 56px; min-width: 0; }
-.adm-haut { position: sticky; top: 0; z-index: 40; height: 52px; background: #1A1410; display: flex; align-items: center; padding: 0 16px; }
+.adm-haut { position: sticky; top: 0; z-index: 40; height: 52px; background: var(--adm-rail); display: flex; align-items: center; padding: 0 16px; }
 .adm-recherche { position: relative; flex: 1; max-width: 460px; margin: 0 auto; }
 .adm-recherche label { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.1); border-radius: 999px; padding: 7px 14px; color: #C9B79F; }
 .adm-recherche input { flex: 1; min-width: 0; background: none; border: none; outline: none; color: #F7F2E8; font-size: 14px; }
@@ -40,9 +41,9 @@ const CSS = `
 .adm-sous-g { font-size: 11px; font-weight: 700; color: #8C5A40; margin: 16px 0 8px 10px; text-transform: uppercase; letter-spacing: .05em; }
 .adm-sv { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; font-size: 13px; color: #1A1410; padding: 8px 10px; border-radius: 9px; background: none; border: none; cursor: pointer; text-align: left; text-decoration: none; }
 .adm-sv:hover { background: rgba(255,255,255,.6); }
-.adm-sv.on { background: white; color: #C8431A; font-weight: 700; box-shadow: inset 0 0 0 1px #E8E0D0; }
+.adm-sv.on { background: white; color: var(--adm-accent); font-weight: 700; box-shadow: inset 0 0 0 1px #E8E0D0; }
 .adm-sv b { font-size: 11px; font-weight: 700; background: rgba(26,20,16,.07); color: #8C5A40; border-radius: 999px; padding: 1px 8px; }
-.adm-sv.on b { background: #C8431A; color: white; }
+.adm-sv.on b { background: var(--adm-accent); color: white; }
 .adm-contenu { flex: 1; min-width: 0; padding: 20px 24px 64px; }
 .adm-ariane { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #8C5A40; margin: 0 0 16px; }
 .adm-ariane strong { color: #1A1410; }
@@ -74,16 +75,26 @@ const CSS = `
   .adm-contenu { padding: 14px 12px 32px; }
   .adm-racine .adm-contenu-vue { display: none; }
   .adm-racine .adm-liste-mobile { display: block; }
-  .adm-bas { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: #1A1410; padding: 6px 4px calc(8px + env(safe-area-inset-bottom)); }
+  .adm-bas { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: var(--adm-rail); padding: 6px 4px calc(8px + env(safe-area-inset-bottom)); }
   .adm-bas button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: none; color: rgba(255,255,255,.55); font-size: 10px; font-weight: 700; cursor: pointer; position: relative; }
-  .adm-bas button.on { color: #C8431A; }
+  .adm-bas button.on { color: var(--adm-accent); }
   .adm-bas .adm-pt { left: calc(50% + 6px); top: -2px; }
 }
+/* Préférences : rail toujours déplié (ordinateur), densité compacte */
+@media (min-width: 1024px) {
+  .adm-deplie .adm-rail, .adm-deplie .adm-rail:hover { width: 212px; box-shadow: none; }
+  .adm-deplie .adm-lb { opacity: 1; }
+  .adm-deplie .adm-droite { margin-left: 212px; }
+}
+.adm-compacte .adm-sv { padding: 5px 10px; font-size: 12.5px; }
+.adm-compacte .adm-contenu { padding-top: 14px; font-size: 13px; }
+.adm-compacte .orgs-ligne { padding-top: 6px !important; padding-bottom: 6px !important; }
 @media (prefers-reduced-motion: reduce) { .adm-rail, .adm-lb { transition: none; } }
 `
 
-export default function CadreAdmin({ rubriques, rubrique, vue, estRacine, compteurs, aTraiterParRubrique, prenom, email, onNaviguer, onRecherche, children }: {
+export default function CadreAdmin({ rubriques: toutesRubriques, rubrique, vue, estRacine, compteurs, aTraiterParRubrique, prenom, email, preferences, onNaviguer, onRecherche, children }: {
   rubriques: RubriqueAdmin[]
+  preferences: PreferencesAdmin
   rubrique: RubriqueAdmin
   vue: VueAdmin | null
   estRacine: boolean
@@ -95,6 +106,9 @@ export default function CadreAdmin({ rubriques, rubrique, vue, estRacine, compte
   onRecherche: (type: TypeRecherche, q: string) => void
   children: React.ReactNode
 }) {
+  const rubriques = toutesRubriques.filter(r => !r.cachee)
+  const rubriquesBas = preferences.rubriquesBas.map(id => rubriques.find(r => r.id === id)).filter((r): r is RubriqueAdmin => !!r).slice(0, 4)
+  const rubriquesPlus = rubriques.filter(r => !rubriquesBas.includes(r))
   const [q, setQ] = useState('')
   const [choixOuvert, setChoixOuvert] = useState(false)
   const champRef = useRef<HTMLInputElement>(null)
@@ -143,7 +157,8 @@ export default function CadreAdmin({ rubriques, rubrique, vue, estRacine, compte
   )
 
   return (
-    <div className={`adm${estRacine ? ' adm-racine' : ''}`}>
+    <div className={`adm${estRacine ? ' adm-racine' : ''}${preferences.railDeplie ? ' adm-deplie' : ''}${preferences.densite === 'compacte' ? ' adm-compacte' : ''}`}
+      style={{ ['--adm-rail' as string]: preferences.couleurRail, ['--adm-accent' as string]: preferences.couleurAccent } as React.CSSProperties}>
       <style>{CSS}</style>
 
       {/* Niveau 1 — rail */}
@@ -239,23 +254,23 @@ export default function CadreAdmin({ rubriques, rubrique, vue, estRacine, compte
 
       {/* Téléphone — barre du bas */}
       <nav className="adm-bas" aria-label="Rubriques de l'admin">
-        {rubriques.slice(0, 4).map(r => (
+        {rubriquesBas.map(r => (
           <button key={r.id || 'accueil'} type="button" className={r.id === rubrique.id && !profilMobileOuvert ? 'on' : undefined} onClick={() => { setProfilMobileOuvert(false); onNaviguer(cheminDe(r)) }}>
             <Icone nom={r.icone} taille={20} />
             {aTraiterParRubrique[r.id] && <span className="adm-pt" aria-hidden="true" />}
             {r.libelleCourt}
           </button>
         ))}
-        <button type="button" className={profilMobileOuvert || rubriques.slice(4).some(r => r.id === rubrique.id) ? 'on' : undefined} aria-expanded={profilMobileOuvert} onClick={() => setProfilMobileOuvert(o => !o)}>
+        <button type="button" className={profilMobileOuvert || (rubriquesPlus.some(r => r.id === rubrique.id) || rubrique.cachee) ? 'on' : undefined} aria-expanded={profilMobileOuvert} onClick={() => setProfilMobileOuvert(o => !o)}>
           <span style={{ width: 22, height: 22, borderRadius: '50%', background: '#C8431A', color: 'white', display: 'grid', placeItems: 'center', fontSize: 9, fontWeight: 700 }}>{initiales}</span>
-          {rubriques.slice(4).some(r => aTraiterParRubrique[r.id]) && <span className="adm-pt" aria-hidden="true" />}
+          {rubriquesPlus.some(r => aTraiterParRubrique[r.id]) && <span className="adm-pt" aria-hidden="true" />}
           Plus
         </button>
       </nav>
       {profilMobileOuvert && (
         <div className="adm-profil-mobile" onClick={() => setProfilMobileOuvert(false)}>
           <div onClick={e => e.stopPropagation()} style={{ background: '#F7F2E8', borderRadius: '18px 18px 0 0', padding: '14px 14px calc(78px + env(safe-area-inset-bottom))', maxHeight: '85dvh', overflowY: 'auto' }}>
-            {rubriques.slice(4).map(r => (
+            {rubriquesPlus.map(r => (
               <button key={r.id} type="button" className={`adm-sv${r.id === rubrique.id ? ' on' : ''}`} style={{ padding: '13px 8px', fontSize: 15 }} onClick={() => { setProfilMobileOuvert(false); onNaviguer(cheminDe(r)) }}>
                 <span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}><Icone nom={r.icone} taille={18} />{r.libelle}</span>
               </button>
@@ -267,6 +282,9 @@ export default function CadreAdmin({ rubriques, rubrique, vue, estRacine, compte
                 <span style={{ display: 'block', fontSize: 12, color: '#8C5A40', overflow: 'hidden', textOverflow: 'ellipsis' }}>{email}</span>
               </span>
             </div>
+            <button type="button" className="adm-sv" style={{ padding: '13px 8px', fontSize: 15 }} onClick={() => { setProfilMobileOuvert(false); onNaviguer('/admin/parametres/preferences') }}>
+              <span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}><Icone nom="gerer" taille={18} />Paramètres admin</span>
+            </button>
             <Link href="/profil" className="adm-sv" style={{ padding: '13px 8px', fontSize: 15 }}><span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}><Icone nom="organisateur" taille={18} />Mon profil</span></Link>
             <Link href="/" className="adm-sv" style={{ padding: '13px 8px', fontSize: 15 }}><span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}><Icone nom="retour" taille={18} />Retour au site</span></Link>
             <button type="button" className="adm-sv" style={{ padding: '13px 8px', fontSize: 15 }} onClick={async () => { await supabase.auth.signOut(); window.location.href = '/' }}>
