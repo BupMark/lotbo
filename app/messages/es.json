@@ -1047,5 +1047,9 @@
     "cadrageCarte": "Tarjeta del evento",
     "cadragePage": "Página (móvil)",
     "recentrer": "Volver a centrar"
+  },
+  "listeAccueil": {
+    "filtres": "Filtros",
+    "toutesDates": "Todas las fechas"
   }
 }

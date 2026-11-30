@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import CarteAnnonceAnsanm, { type ApercuEvenementAnnonce } from '../../components/CarteAnnonceAnsanm'
+import CompteurAnime from '../../components/CompteurAnime'
 import CarteFilAnsanm, { type PersonneFil } from '../../components/CarteFilAnsanm'
 import { supabase } from '../../lib/supabase'
 import { useLangue } from '../../lib/useLangue'
@@ -335,15 +336,15 @@ export default function AnsanmPage() {
           ) : stats ? (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, maxWidth: 400, margin: '0 auto' }}>
               <div>
-                <p style={{ fontSize: 20, fontWeight: 'bold', color: '#C8431A', margin: 0 }}>{stats.total.toLocaleString('fr-FR')}</p>
+                <p style={{ fontSize: 20, fontWeight: 'bold', color: '#C8431A', margin: 0 }}><CompteurAnime valeur={stats.total} /></p>
                 <p style={{ fontSize: 11, color: '#8C5A40', margin: 0 }}>{t.ansanm.evenements}</p>
               </div>
               <div>
-                <p style={{ fontSize: 20, fontWeight: 'bold', color: '#C8431A', margin: 0 }}>{stats.villes.toLocaleString('fr-FR')}</p>
+                <p style={{ fontSize: 20, fontWeight: 'bold', color: '#C8431A', margin: 0 }}><CompteurAnime valeur={stats.villes} /></p>
                 <p style={{ fontSize: 11, color: '#8C5A40', margin: 0 }}>{t.ansanm.villes}</p>
               </div>
               <div>
-                <p style={{ fontSize: 20, fontWeight: 'bold', color: '#C8431A', margin: 0 }}>{stats.pays.toLocaleString('fr-FR')}</p>
+                <p style={{ fontSize: 20, fontWeight: 'bold', color: '#C8431A', margin: 0 }}><CompteurAnime valeur={stats.pays} /></p>
                 <p style={{ fontSize: 11, color: '#8C5A40', margin: 0 }}>{t.ansanm.pays}</p>
               </div>
             </div>

@@ -1,6 +1,8 @@
 /// <reference types="geojson" />
 'use client'
 
+import CompteurAnime from '../components/CompteurAnime'
+import { Icone } from '../components/IconesEvenement'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import mapboxgl from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
@@ -67,6 +69,20 @@ interface StatsApp {
 }
 
 const CATEGORIES = ['Toutes', 'Festival', 'Musique', 'Art', 'Sport', 'Gastronomie', 'Culture', 'Conference', 'Autre']
+
+// Icônes des catégories (bandeau de la vue liste)
+const ICONE_CATEGORIE: Record<string, 'tout' | 'festival' | 'musique' | 'art' | 'sport' | 'gastronomie' | 'culture' | 'conference' | 'autre'> = {
+  Toutes: 'tout', Festival: 'festival', Musique: 'musique', Art: 'art', Sport: 'sport',
+  Gastronomie: 'gastronomie', Culture: 'culture', Conference: 'conference', Autre: 'autre',
+}
+
+const isoJour = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const RACCOURCIS_DATES: { id: 'tout' | 'jour' | 'weekend' | 'mois', plage: () => [string, string] }[] = [
+  { id: 'tout', plage: () => ['', ''] },
+  { id: 'jour', plage: () => { const d = isoJour(new Date()); return [d, d] } },
+  { id: 'weekend', plage: () => { const d = new Date(); const sam = new Date(d); sam.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7)); const dim = new Date(sam); dim.setDate(sam.getDate() + 1); return [isoJour(sam), isoJour(dim)] } },
+  { id: 'mois', plage: () => { const d = new Date(); return [isoJour(new Date(d.getFullYear(), d.getMonth(), 1)), isoJour(new Date(d.getFullYear(), d.getMonth() + 1, 0))] } },
+]
 
 const LOCALE_MAP: Record<Langue, string> = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES', pt: 'pt-BR', ht: 'fr-FR' }
 const MOIS_HT = ['janv', 'fevr', 'mas', 'avr', 'me', 'jen', 'jiyè', 'out', 'sept', 'okt', 'nov', 'des']
@@ -1117,11 +1133,60 @@ export default function Home() {
         }
 
         .card-actions { display: none; }
+        /* Bandeau de la vue liste (29 nov. 2026) */
+        .lv-hero { position: relative; overflow: hidden; border-radius: 20px; margin-bottom: 20px; color: #F7F2E8; background: #2A1F18; }
+        .lv-hero-photo { position: absolute; inset: 0; background: url("https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1600&q=80") center/cover; opacity: .55; }
+        .lv-hero-voile { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(26,20,16,.35) 0%, rgba(26,20,16,.88) 100%); }
+        .lv-hero-in { position: relative; text-align: center; padding: 48px 20px 26px; }
+        .lv-kick { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #E8B49A; margin: 0; }
+        .lv-tag { font-family: Georgia, serif; font-style: italic; font-weight: bold; font-size: 28px; line-height: 1.15; margin: 6px 0 0; color: #F7F2E8; }
+        .lv-cpt { display: flex; justify-content: center; gap: 28px; margin: 16px 0 22px; }
+        .lv-cpt b { display: block; font-size: 22px; color: #F08A5D; }
+        .lv-cpt span { font-size: 11px; color: #D9C9B0; }
+        .lv-rech { max-width: 640px; margin: 0 auto; display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 30px; padding: 8px 8px 8px 18px; color: #8C5A40; box-shadow: 0 6px 22px rgba(0,0,0,.25); }
+        .lv-rech input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-size: 15px; color: #1A1410; padding: 8px 0; }
+        .lv-rech button { display: inline-flex; align-items: center; gap: 6px; flex: none; border: none; cursor: pointer; background: #F7F2E8; color: #5C4A3E; border-radius: 20px; padding: 9px 14px; font-size: 13px; font-weight: bold; }
+        .lv-rech button.on { background: #C8431A; color: #fff; }
+        .lv-cats { display: flex; gap: 6px; margin: 20px auto 0; max-width: 760px; overflow-x: auto; scrollbar-width: none; justify-content: flex-start; padding-bottom: 2px; }
+        .lv-cats::-webkit-scrollbar { display: none; }
+        .lv-cats button { flex: none; width: 74px; display: flex; flex-direction: column; align-items: center; gap: 5px; background: none; border: none; cursor: pointer; color: #E8DCCB; font-size: 11px; }
+        .lv-cats i { width: 46px; height: 46px; border-radius: 16px; background: rgba(247,242,232,.14); color: #F7F2E8; display: flex; align-items: center; justify-content: center; }
+        .lv-cats button.on i { background: #C8431A; }
+        .lv-cats button.on span { color: #fff; font-weight: bold; }
+        .lv-chips { display: flex; gap: 8px; margin-top: 14px; overflow-x: auto; scrollbar-width: none; justify-content: flex-start; }
+        .lv-chips::-webkit-scrollbar { display: none; }
+        .lv-chips button { flex: none; border: 1px solid rgba(247,242,232,.35); background: transparent; color: #F7F2E8; border-radius: 16px; padding: 6px 13px; font-size: 12px; cursor: pointer; }
+        .lv-chips button.on { background: #F7F2E8; color: #1A1410; border-color: #F7F2E8; font-weight: bold; }
+        .lv-une { display: none; }
+        @media (max-width: 767px) {
+          .lv-hero { border-radius: 0; }
+          .lv-hero-in { padding: 34px 12px 20px; }
+          .lv-tag { font-size: 22px; }
+          .lv-cpt { gap: 18px; }
+          .lv-cpt b { font-size: 18px; }
+        }
+        @media (min-width: 768px) {
+          .lv-cats, .lv-chips { justify-content: center; }
+          .lv-hero-in { padding: 64px 32px 30px; }
+          .lv-tag { font-size: 38px; }
+        }
+        @media (min-width: 1024px) {
+          .lv-corps { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+          .lv-une-haut { display: none; }
+          .lv-une { display: block; position: sticky; top: 12px; background: #1A1410; color: #F7F2E8; border-radius: 18px; padding: 14px; }
+          .lv-une-t { font-size: 13px; font-weight: bold; color: #E8865F; margin: 0 0 6px; }
+          .lv-une-l { display: flex; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid #3A2E26; text-decoration: none; color: inherit; }
+          .lv-une-l:first-of-type { border-top: none; }
+          .lv-une-l img { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; flex: none; }
+          .lv-une-n { font-size: 13px; font-weight: bold; margin: 0; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+          .lv-une-m { font-size: 11px; color: #C9B79F; margin: 2px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .lv-corps .lotbo-grid-evenements { grid-template-columns: repeat(3, 1fr); }
+        }
         /* Mobile < 768px — densité (29 nov. 2026) : images bord à bord, séparateurs fins */
         @media (max-width: 767px) {
           .lotbo-vue-liste { padding-left: 0 !important; padding-right: 0 !important; }
-          .lotbo-vue-liste > * { margin-left: 12px; margin-right: 12px; }
-          .lotbo-vue-liste > .lotbo-grid-evenements { margin-left: 0; margin-right: 0; }
+          .lotbo-vue-liste > *:not(.lv-hero):not(.lv-corps) { margin-left: 12px; margin-right: 12px; }
+          .lv-principal > *:not(.lotbo-grid-evenements) { margin-left: 12px; margin-right: 12px; }
           .lotbo-grid-evenements { gap: 0 !important; }
           .lotbo-event-card {
             flex-direction: column; align-items: stretch; gap: 0;
@@ -1476,7 +1541,7 @@ export default function Home() {
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        <div style={{ display: mode === 'liste' ? 'none' : 'flex', gap: 8, alignItems: 'center' }}>
           <input
             ref={searchRef}
             type="text"
@@ -1567,61 +1632,55 @@ export default function Home() {
           VUE LISTE — UX4 grille responsive
       ══════════════════════════════════════ */}
       {mode === 'liste' && (
-        <div className="lotbo-vue-liste" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, background: '#F7F2E8', zIndex: 5, overflowY: 'auto', paddingTop: 100, paddingLeft: 16, paddingRight: 16, paddingBottom: 80 }}>
+        <div className="lotbo-vue-liste" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, background: '#F7F2E8', zIndex: 5, overflowY: 'auto', paddingTop: headerHeight + 8, paddingLeft: 16, paddingRight: 16, paddingBottom: 80 }}>
 
-          {/* ── Hero vue liste ── */}
-          <div style={{
-            background: 'linear-gradient(135deg, #1A1410 0%, #2C1810 100%)',
-            borderRadius: 16,
-            padding: '28px 20px',
-            marginBottom: 28,
-            position: 'relative',
-            overflow: 'hidden',
-          }}>
-            {/* Image de fond Unsplash */}
-            <div style={{
-              position: 'absolute', inset: 0,
-              backgroundImage: 'url(https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1200&q=80)',
-              backgroundSize: 'cover', backgroundPosition: 'center',
-              opacity: 0.12, borderRadius: 16,
-            }} />
-            <div style={{ position: 'relative', zIndex: 1 }}>
-              <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 12, marginBottom: 6, letterSpacing: 2, textTransform: 'uppercase' }}>
-                {t.carte.surtitre}
-              </p>
-              <h2 style={{
-                fontSize: 24, fontWeight: 'bold',
-                fontFamily: 'serif', fontStyle: 'italic',
-                color: 'white', marginBottom: 16, lineHeight: 1.2,
-              }}>
-                {t.carte.tagline}
-              </h2>
-              <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
-                <div>
-                  <p style={{ color: '#C8431A', fontSize: 22, fontWeight: 'bold', lineHeight: 1 }}>
-                    {(totalEvenementsBase || evenements.length).toLocaleString()}+
-                  </p>
-                  <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 11, marginTop: 2 }}>{t.sidebar.evenements}</p>
-                </div>
-                <div>
-                  <p style={{ color: '#C8431A', fontSize: 22, fontWeight: 'bold', lineHeight: 1 }}>
-                    {statsApp.villes}+
-                  </p>
-                  <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 11, marginTop: 2 }}>{t.carte.villes}</p>
-                </div>
-                <div>
-                  <p style={{ color: '#C8431A', fontSize: 22, fontWeight: 'bold', lineHeight: 1 }}>
-                    {statsApp.pays}+
-                  </p>
-                  <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 11, marginTop: 2 }}>{t.carte.pays}</p>
-                </div>
+          {/* ── Bandeau vue liste (29 nov. 2026) : espace façon accueil Google, photo en fond ── */}
+          <section className="lv-hero">
+            <div className="lv-hero-photo" />
+            <div className="lv-hero-voile" />
+            <div className="lv-hero-in">
+              <p className="lv-kick">{t.carte.surtitre}</p>
+              <h2 className="lv-tag">{t.carte.tagline}</h2>
+              <div className="lv-cpt">
+                <div><b><CompteurAnime valeur={totalEvenementsBase || evenements.length} /></b><span>{t.sidebar.evenements}</span></div>
+                <div><b><CompteurAnime valeur={statsApp.villes} /></b><span>{t.carte.villes}</span></div>
+                <div><b><CompteurAnime valeur={statsApp.pays} /></b><span>{t.carte.pays}</span></div>
+              </div>
+              <div className="lv-rech">
+                <Icone nom="recherche" taille={20} />
+                <input type="text" value={recherche} onChange={e => setRecherche(e.target.value)} placeholder={t.carte.recherche} aria-label={t.carte.recherche} />
+                <button type="button" onClick={() => setFiltresOuverts(!filtresOuverts)} className={nbFiltres > 0 ? 'on' : undefined}>
+                  <Icone nom="filtres" taille={16} />{t.listeAccueil.filtres}{nbFiltres > 0 ? ` · ${nbFiltres}` : ''}
+                </button>
+              </div>
+              <div className="lv-cats">
+                {CATEGORIES.map(cat => (
+                  <button key={cat} type="button" className={categorie === cat ? 'on' : undefined} onClick={() => setCategorie(cat)}>
+                    <i><Icone nom={ICONE_CATEGORIE[cat] ?? 'autre'} taille={20} /></i>
+                    <span>{cat === 'Toutes' ? t.carte.tous : cat}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="lv-chips">
+                {RACCOURCIS_DATES.map(r => {
+                  const [d, f] = r.plage()
+                  const actif = r.id === 'tout' ? (!dateDebut && !dateFin) : (dateDebut === d && dateFin === f)
+                  return (
+                    <button key={r.id} type="button" className={actif ? 'on' : undefined} onClick={() => { setDateDebut(d); setDateFin(f) }}>
+                      {r.id === 'tout' ? t.listeAccueil.toutesDates : r.id === 'jour' ? t.carte.aujourdhui : r.id === 'weekend' ? t.carte.ceWeekend : t.carte.ceMois}
+                    </button>
+                  )
+                })}
+                <button type="button" className={prix === 'gratuit' ? 'on' : undefined} onClick={() => setPrix(prix === 'gratuit' ? 'tous' : 'gratuit')}>{t.carte.gratuit}</button>
               </div>
             </div>
-          </div>
+          </section>
 
+          <div className="lv-corps">
+          <div className="lv-principal">
           {/* ══ Section "À la une" — masquée quand un filtre est actif, pour laisser place aux résultats ══ */}
           {aLaUne.length > 0 && !filtreActifPourAffichage && (
-            <div style={{ marginBottom: 32 }}>
+            <div className="lv-une-haut" style={{ marginBottom: 32 }}>
               <p style={{ color: '#8C5A40', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 12, fontWeight: 'bold' }}>🔥 {t.sidebar.alune}</p>
 
               {/* Mobile — carrousel */}
@@ -1778,6 +1837,24 @@ export default function Home() {
                 </button>
               </a>
             ))}
+          </div>
+          </div>
+          {aLaUne.length > 0 && !filtreActifPourAffichage && (
+            <aside className="lv-une">
+              <p className="lv-une-t">🔥 {t.sidebar.alune}</p>
+              {aLaUne.map(ev => (
+                <a key={ev.id} href={'/evenement/' + ev.id} className="lv-une-l">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={getEventImage(ev.image_url, ev.categorie)} alt="" loading="lazy" />
+                  <div>
+                    <p className="lv-une-n">{ev.titre}</p>
+                    <p className="lv-une-m">{afficherPeriode(ev, langue)}</p>
+                    <p className="lv-une-m">{ev.lieu}</p>
+                  </div>
+                </a>
+              ))}
+            </aside>
+          )}
           </div>
 
         </div>

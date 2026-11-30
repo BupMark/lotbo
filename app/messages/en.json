@@ -1047,5 +1047,9 @@
     "cadrageCarte": "Event card",
     "cadragePage": "Page (mobile)",
     "recentrer": "Re-center"
+  },
+  "listeAccueil": {
+    "filtres": "Filters",
+    "toutesDates": "Any date"
   }
 }

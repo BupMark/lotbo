@@ -1070,5 +1070,9 @@
     "cadrageCarte": "Kat evènman",
     "cadragePage": "Paj (telefòn)",
     "recentrer": "Remete l nan mitan"
+  },
+  "listeAccueil": {
+    "filtres": "Filt",
+    "toutesDates": "Tout dat"
   }
 }

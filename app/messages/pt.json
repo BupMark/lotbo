@@ -1047,5 +1047,9 @@
     "cadrageCarte": "Cartão do evento",
     "cadragePage": "Página (celular)",
     "recentrer": "Centralizar"
+  },
+  "listeAccueil": {
+    "filtres": "Filtros",
+    "toutesDates": "Todas as datas"
   }
 }
