@@ -137,7 +137,11 @@ export default function RechercheGlobale({ ouvert, onFermer, libelles }: {
         @keyframes lotboBoiteHaut { from { transform: translateY(-14px); opacity: 0 } to { transform: none; opacity: 1 } }
         @media (prefers-reduced-motion: reduce) { .lotbo-recherche-voile, .lotbo-recherche-boite { animation: none; } }
       `}</style>
-      <div className="lotbo-recherche-boite">
+      {/* Sur mobile, toucher un bouton retirait d'abord le focus du champ : le clavier se fermait,
+          la boîte bougeait, et le toucher tombait sur un autre bouton (« Voir les événements » sans filtre).
+          On garde le focus pendant le toucher : le choix touché est bien celui appliqué. */}
+      <div className="lotbo-recherche-boite"
+        onMouseDown={e => { if ((e.target as HTMLElement).closest('button')) e.preventDefault() }}>
         <form onSubmit={valider} role="search" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <label style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 8, background: 'white', border: '2px solid #C8431A', borderRadius: 999, padding: '9px 14px', color: '#C8431A' }}>
             <Icone nom="recherche" taille={18} />
