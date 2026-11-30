@@ -9,6 +9,7 @@ import AnalyticsBanner from "../components/AnalyticsBanner";
 import Preloader from "../components/Preloader";
 import TabBarGlobal from "../components/TabBarGlobal";
 import CelebrationVilleGlobal from "../components/CelebrationVilleGlobal";
+import AnniversaireLotboGlobal from "../components/AnniversaireLotboGlobal";
 import GuideLotboGlobal from "../components/GuideLotboGlobal";
 import { LoyitaEtatVideProvider } from "../lib/contexteLoyitaEtatVide";
 import { Analytics } from "@vercel/analytics/react";
@@ -68,6 +69,7 @@ export default function RootLayout({
           <Suspense fallback={null}>
             <GuideLotboGlobal />
           </Suspense>
+          <AnniversaireLotboGlobal />
         </LoyitaEtatVideProvider>
         <TabBarGlobal />
         <StoreBanner />

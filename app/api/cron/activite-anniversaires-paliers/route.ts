@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { paliersJusqua, langueAnniv } from '../../../../lib/textesAnniversaire'
+import { calculerStats, envoyerEmailAnniversaire } from '../../../../lib/anniversaireLotbo'
 
 export const maxDuration = 60
 
@@ -11,10 +13,20 @@ function makeAdminClient() {
   )
 }
 
-const PALIERS: [string, number][] = [
-  ['1_mois', 1], ['3_mois', 3], ['6_mois', 6],
-  ['1_an', 12], ['2_ans', 24], ['5_ans', 60],
-]
+// Anniversaire LOTBO (30 nov. 2026) : paliers sur la vraie date d'inscription
+// (1, 3, 6 mois, puis chaque année). Pour chaque palier atteint dans les 7 derniers
+// jours : ligne anniversaires_lotbo (chiffres figés), e-mail, et ligne du fil Ansanm
+// pour les membres visibles. La fenêtre de 7 jours évite de rattraper d'anciens paliers.
+const FENETRE_JOURS = 7
+const LANCEMENT = Date.UTC(2026, 4, 1)
+
+/** Ajoute n mois à une date UTC (fin de mois respectée : 31 janv. + 1 mois → 28/29 févr.) */
+function ajouterMois(d: Date, n: number): Date {
+  const r = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1, d.getUTCHours(), d.getUTCMinutes()))
+  const dernier = new Date(Date.UTC(r.getUTCFullYear(), r.getUTCMonth() + 1, 0)).getUTCDate()
+  r.setUTCDate(Math.min(d.getUTCDate(), dernier))
+  return r
+}
 
 export async function GET(request: Request) {
   const secret = request.headers.get('x-internal-secret')
@@ -28,39 +40,57 @@ export async function GET(request: Request) {
   let anniversairesLogges = 0
   const erreurs: string[] = []
 
-  // ── 1. Paliers d'ancienneté ──────────────────────────────────────
-  const { data: profils } = await admin
-    .from('profiles')
-    .select('id, created_at, visible_ansanm')
-    .eq('visible_ansanm', true)
-    .limit(2000)
+  // ── 1. Anniversaires LOTBO (paliers d'ancienneté) ─────────────────
+  const moisDepuisLancement = Math.ceil((now.getTime() - LANCEMENT) / (30.44 * 86400000)) + 1
+  let emailsEnvoyes = 0
+  for (const { palier, mois } of paliersJusqua(moisDepuisLancement)) {
+    // Inscrits dont le palier tombe dans [aujourd'hui - 7 j, aujourd'hui]
+    const fin = ajouterMois(now, -mois)
+    const debut = new Date(fin.getTime() - FENETRE_JOURS * 86400000)
+    const { data: profils } = await admin.from('profiles')
+      .select('id, created_at, visible_ansanm, langue_preference, suppression_demandee_at')
+      .gte('created_at', debut.toISOString()).lte('created_at', fin.toISOString())
+      .limit(2000)
 
-  for (const p of profils || []) {
-    try {
-      const moisEcoules = Math.floor(
-        (now.getTime() - new Date(p.created_at).getTime()) / (1000 * 60 * 60 * 24 * 30)
-      )
-      const palierAtteint = PALIERS.find(([, mois]) => mois === moisEcoules)
-      if (!palierAtteint) continue
+    for (const p of profils || []) {
+      try {
+        if (ajouterMois(new Date(p.created_at), mois) > now) continue
+        const langue = langueAnniv(p.langue_preference)
+        const { data: cree } = await admin.from('anniversaires_lotbo')
+          .upsert({ user_id: p.id, palier, atteint_le: ajouterMois(new Date(p.created_at), mois).toISOString().slice(0, 10), langue },
+            { onConflict: 'user_id,palier', ignoreDuplicates: true })
+          .select('id').maybeSingle()
+        const id = (cree as { id: string } | null)?.id
+        if (!id) continue                                   // déjà fêté
 
-      const { data: dejaNotifie } = await admin
-        .from('paliers_anciennete_notifies')
-        .select('user_id')
-        .eq('user_id', p.id)
-        .eq('palier', palierAtteint[0])
-        .maybeSingle()
-      if (dejaNotifie) continue
+        const stats = await calculerStats(admin, p.id)
+        if (stats) await admin.from('anniversaires_lotbo').update({ stats }).eq('id', id)
 
-      await admin.from('activite_communautaire').insert([{
-        type: 'palier_anciennete',
-        user_id: p.id,
-        ville: null,
-        contenu: { palier: palierAtteint[0], date_inscription: p.created_at },
-      }])
-      await admin.from('paliers_anciennete_notifies').insert([{ user_id: p.id, palier: palierAtteint[0] }])
-      paliersLogges++
-    } catch (e) {
-      erreurs.push(`palier ${p.id}: ${String(e)}`)
+        if (stats && !p.suppression_demandee_at) {
+          const { data: u } = await admin.auth.admin.getUserById(p.id)
+          const email = u?.user?.email
+          if (email && await envoyerEmailAnniversaire(email, id, palier, langue, stats)) {
+            await admin.from('anniversaires_lotbo').update({ email_envoye_le: new Date().toISOString() }).eq('id', id)
+            emailsEnvoyes++
+          }
+        }
+
+        // Fil Ansanm : membres visibles seulement
+        if (p.visible_ansanm) {
+          const { data: dejaNotifie } = await admin.from('paliers_anciennete_notifies')
+            .select('user_id').eq('user_id', p.id).eq('palier', palier).maybeSingle()
+          if (!dejaNotifie) {
+            await admin.from('activite_communautaire').insert([{
+              type: 'palier_anciennete', user_id: p.id, ville: null,
+              contenu: { palier, date_inscription: p.created_at },
+            }])
+            await admin.from('paliers_anciennete_notifies').insert([{ user_id: p.id, palier }])
+          }
+        }
+        paliersLogges++
+      } catch (e) {
+        erreurs.push(`palier ${p.id}: ${String(e)}`)
+      }
     }
   }
 
@@ -100,5 +130,5 @@ export async function GET(request: Request) {
     }
   }
 
-  return NextResponse.json({ success: true, paliersLogges, anniversairesLogges, erreurs })
+  return NextResponse.json({ success: true, paliersLogges, emailsEnvoyes, anniversairesLogges, erreurs })
 }

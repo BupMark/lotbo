@@ -1,0 +1,130 @@
+'use client'
+
+// Anniversaire LOTBO (30 nov. 2026) : fenêtre affichée une fois, à la visite qui suit un palier
+// (1, 3, 6 mois, puis chaque année). Carte partageable, invitation à contribuer si aucun événement.
+
+import { useEffect, useState } from 'react'
+import { usePathname } from 'next/navigation'
+import { supabase } from '../lib/supabase'
+import { useLangue } from '../lib/useLangue'
+import { getTraductions } from '../lib/i18n'
+import {
+  type StatsAnniversaire, TEXTES_ANNIV, remplirA, libellePalier, dateLongue, chiffresCarte,
+  lignesNonContributeur, estContributeur, initiales,
+} from '../lib/textesAnniversaire'
+
+interface Anniv { id: string; palier: string; stats: StatsAnniversaire }
+
+const EXCLUS = ['/admin', '/anniversaire', '/login', '/inscription', '/enquete', '/auth']
+
+export default function AnniversaireLotboGlobal() {
+  const chemin = usePathname() ?? '/'
+  const { langue } = useLangue()
+  const [anniv, setAnniv] = useState<Anniv | null>(null)
+  const [jeton, setJeton] = useState<string | null>(null)
+  const [message, setMessage] = useState<string | null>(null)
+  const exclu = EXCLUS.some(e => chemin.startsWith(e))
+
+  useEffect(() => {
+    if (exclu) return
+    let annule = false
+    const minuteur = setTimeout(async () => {
+      const { data } = await supabase.auth.getSession()
+      const j = data.session?.access_token
+      if (!j || annule) return
+      const r = await fetch('/api/anniversaire', { headers: { Authorization: `Bearer ${j}` } })
+        .then(x => x.json()).catch(() => null) as { anniversaire?: Anniv | null } | null
+      if (annule || !r?.anniversaire) return
+      setJeton(j); setAnniv(r.anniversaire)
+    }, 1500)
+    return () => { annule = true; clearTimeout(minuteur) }
+  // Une seule vérification par chargement de page (pas à chaque navigation)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  if (!anniv || exclu) return null
+  const t = TEXTES_ANNIV[langue]
+  const s = anniv.stats
+  const contrib = estContributeur(s)
+  const url = `https://app.lotbo.app/anniversaire/${anniv.id}`
+  const palier = libellePalier(anniv.palier, langue)
+
+  const signaler = (action: 'vu' | 'partage') => {
+    if (!jeton) return
+    void fetch('/api/anniversaire', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${jeton}` },
+      body: JSON.stringify({ id: anniv.id, action }),
+    }).catch(() => {})
+  }
+  const fermer = () => { signaler('vu'); setAnniv(null) }
+
+  const partager = async () => {
+    signaler('partage')
+    const titre = remplirA(t.pageTitre, { prenom: s.prenom, palier })
+    if (typeof navigator.share === 'function') {
+      try { await navigator.share({ title: titre, text: titre, url }); return } catch { return }
+    }
+    try { await navigator.clipboard.writeText(url); setMessage(t.copie) } catch { setMessage(url) }
+  }
+
+  const badges = (getTraductions(langue) as { profil?: { badges?: { contributeur?: Record<string, { label: string }> } } })
+    .profil?.badges?.contributeur
+  const libelleBadge = s.badge ? badges?.[s.badge]?.label ?? null : null
+  const chiffres = chiffresCarte(s, langue, libelleBadge)
+
+  const avatar = s.photo_url
+    // eslint-disable-next-line @next/next/no-img-element
+    ? <img src={s.photo_url} alt="" style={{ width: 64, height: 64, borderRadius: '50%', objectFit: 'cover', border: '3px solid #fff', display: 'block', margin: '0 auto 8px' }} />
+    : <div style={{ width: 64, height: 64, borderRadius: '50%', border: '3px solid #fff', background: '#fff', color: '#C8431A', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, fontWeight: 700, margin: '0 auto 8px' }}>{initiales(s.prenom)}</div>
+
+  return (
+    <div role="dialog" aria-modal="true" aria-label={t.surtitre} onClick={e => { if (e.target === e.currentTarget) fermer() }}
+      style={{ position: 'fixed', inset: 0, zIndex: 2000, background: 'rgba(26,20,16,.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+      <style>{`@keyframes anl-in{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.anl-c{animation:none!important}}`}</style>
+      <div className="anl-c" style={{ background: '#F7F2E8', borderRadius: 20, width: '100%', maxWidth: 360, maxHeight: '92vh', overflowY: 'auto', animation: 'anl-in .45s ease-out both' }}>
+        <div style={{ background: 'linear-gradient(160deg, #C8431A 0%, #8C3A18 100%)', padding: '22px 16px 18px', textAlign: 'center', color: '#fff', borderRadius: '20px 20px 0 0' }}>
+          {avatar}
+          <div style={{ fontSize: 12, letterSpacing: '.08em', opacity: 0.85 }}>{t.surtitre}</div>
+          <div style={{ fontSize: 44, fontWeight: 700, lineHeight: 1.05, margin: '4px 0' }}>{palier}</div>
+          <div style={{ fontSize: 15 }}>{remplirA(t.cestTonAnniv, { prenom: s.prenom })}</div>
+        </div>
+        <div style={{ padding: '14px 16px 16px' }}>
+          <p style={{ fontSize: 14, color: '#5C4A3E', margin: '0 0 12px', textAlign: 'center', lineHeight: 1.45 }}>
+            {remplirA(contrib ? t.depuis : t.merci, { date: dateLongue(s.inscrit_le, langue) })}
+          </p>
+          {contrib ? (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+              {chiffres.map(c => (
+                <div key={c.libelle} style={{ background: '#fff', borderRadius: 12, padding: '10px 8px', textAlign: 'center' }}>
+                  <b style={{ fontSize: 20, color: '#C8431A', display: 'block' }}>{c.valeur}</b>
+                  <span style={{ fontSize: 12, color: '#8C5A40' }}>{c.libelle}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <>
+              <p style={{ fontSize: 13, color: '#8C5A40', margin: '0 0 12px', textAlign: 'center' }}>
+                {lignesNonContributeur(s, langue).slice(0, -1).join(' · ')}
+              </p>
+              <div style={{ background: '#fff', border: '1px dashed #E8865F', borderRadius: 14, padding: 14, textAlign: 'center' }}>
+                <p style={{ fontSize: 14, fontWeight: 700, color: '#1A1410', margin: '0 0 4px' }}>{t.invitationTitre}</p>
+                <p style={{ fontSize: 13, color: '#5C4A3E', margin: '0 0 12px', lineHeight: 1.45 }}>{t.invitationTexte}</p>
+                <a href="/ajouter?utm_source=anniversaire" onClick={() => signaler('vu')}
+                  style={{ display: 'inline-block', background: '#C8431A', color: '#fff', borderRadius: 999, padding: '9px 16px', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>{t.invitationBouton}</a>
+              </div>
+            </>
+          )}
+          <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
+            <button type="button" onClick={partager}
+              style={{ flex: 1, background: contrib ? '#C8431A' : '#fff', color: contrib ? '#fff' : '#C8431A', border: '1px solid #C8431A', borderRadius: 999, padding: 10, fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>{t.partager}</button>
+            <button type="button" onClick={fermer}
+              style={{ flex: 'none', background: 'transparent', color: '#5C4A3E', border: '1px solid #D9C9B0', borderRadius: 999, padding: '10px 14px', fontSize: 14, cursor: 'pointer' }}>{t.plusTard}</button>
+          </div>
+          <a href={`/anniversaire/${anniv.id}/image?format=story&telecharger=1`} onClick={() => signaler('partage')}
+            style={{ display: 'block', textAlign: 'center', marginTop: 10, fontSize: 13, color: '#C8431A', fontWeight: 700, textDecoration: 'none' }}>⬇ {t.telecharger}</a>
+          {message && <p style={{ fontSize: 12, color: '#8C5A40', textAlign: 'center', margin: '8px 0 0', wordBreak: 'break-all' }}>{message}</p>}
+        </div>
+      </div>
+    </div>
+  )
+}
