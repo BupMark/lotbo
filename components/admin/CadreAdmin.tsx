@@ -188,7 +188,7 @@ export default function CadreAdmin({ rubriques: toutesRubriques, rubrique, vue, 
         {profilOuvert && (
           <div className="adm-profil-menu">
             <a href="/profil" className="adm-it" style={{ height: 36 }}><Icone nom="organisateur" taille={17} /><span className="adm-lb">{ta.cadre.monProfil}</span></a>
-            <a href="/admin/parametres/preferences" className="adm-it" style={{ height: 36 }} onClick={e => { e.preventDefault(); setProfilOuvert(false); onNaviguer('/admin/parametres/preferences') }}><Icone nom="gerer" taille={17} /><span className="adm-lb">{ta.cadre.parametres}</span></a>
+            <Link href="/admin/parametres/preferences" className="adm-it" style={{ height: 36 }} onClick={e => { e.preventDefault(); setProfilOuvert(false); onNaviguer('/admin/parametres/preferences') }}><Icone nom="gerer" taille={17} /><span className="adm-lb">{ta.cadre.parametres}</span></Link>
             <Link href="/" className="adm-it" style={{ height: 36 }}><Icone nom="retour" taille={17} /><span className="adm-lb">{ta.cadre.retourSite}</span></Link>
             <button type="button" className="adm-it" style={{ height: 36 }} onClick={async () => { await supabase.auth.signOut(); window.location.href = '/' }}>
               <Icone nom="deconnexion" taille={17} /><span className="adm-lb">{ta.cadre.deconnexion}</span>
