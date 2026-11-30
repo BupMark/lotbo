@@ -7,6 +7,7 @@
 import { useState } from 'react'
 import { Icone } from '../../IconesEvenement'
 import { getEventImage } from '../../../lib/fallbackImages'
+import { type TextesAdmin, remplir, pluriel } from '../../../lib/textesAdmin'
 
 export interface EvenementVue {
   id: string
@@ -35,20 +36,20 @@ type StatutTemporel = 'a_venir' | 'en_cours' | 'archive'
 
 const NOM_SOURCE: Record<string, string> = { scan_publie: 'Scan & Publie', predicthq: 'PredictHQ', ticketmaster: 'Ticketmaster', sports: 'Sports', eventbrite: 'Eventbrite', peatix: 'Peatix', wikimedia: 'Wikimedia' }
 
-function dateCourte(ev: EvenementVue): string {
+function dateCourte(ev: EvenementVue, te: TextesAdmin['evenementsVue'], locale: string): string {
   const iso = ev.date_debut || ev.date
-  if (!iso) return 'Date inconnue'
+  if (!iso) return te.dateInconnue
   const d = new Date(`${iso.slice(0, 10)}T12:00:00`)
   if (Number.isNaN(d.getTime())) return iso
-  const jour = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: d.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined }).format(d)
+  const jour = new Intl.DateTimeFormat(locale === 'fr-HT' ? 'fr-FR' : locale, { weekday: 'short', day: 'numeric', month: 'short', year: d.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined }).format(d)
   return ev.heure_debut ? `${jour} · ${ev.heure_debut.slice(0, 5)}` : jour
 }
 
-function age(iso: string, maintenant: number): string {
+function age(iso: string, maintenant: number, te: TextesAdmin['evenementsVue']): string {
   const h = (maintenant - new Date(iso).getTime()) / 3600000
-  if (h < 1) return "moins d'1 h"
-  if (h < 48) return `${Math.round(h)} h`
-  return `${Math.round(h / 24)} j`
+  if (h < 1) return te.moinsUneHeure
+  if (h < 48) return remplir(te.heures, { n: Math.round(h) })
+  return remplir(te.jours, { n: Math.round(h / 24) })
 }
 
 export default function EvenementsAdmin(props: {
@@ -70,8 +71,11 @@ export default function EvenementsAdmin(props: {
   basculerUne: (id: string, actuel: boolean) => void
   uneEnCours: Record<string, boolean>
   renduUne: (ev: EvenementVue) => React.ReactNode   // formulaire « À la une » (ville, date), gardé dans AdminApp
+  ta: TextesAdmin
+  locale: string
 }) {
-  const { evenements, maintenant, retardHeures } = props
+  const { evenements, maintenant, retardHeures, locale } = props
+  const te = props.ta.evenementsVue
   const [menu, setMenu] = useState<string | null>(null)
 
   const pastille = (texte: string, ton: 'neutre' | 'attente' | 'brique' | 'sombre' = 'neutre') => {
@@ -96,26 +100,26 @@ export default function EvenementsAdmin(props: {
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 14 }}>
         <label style={{ flex: '1 1 240px', display: 'flex', alignItems: 'center', gap: 8, background: 'white', border: '1px solid #E8E0D0', borderRadius: 999, padding: '8px 14px', color: '#8C5A40' }}>
           <Icone nom="recherche" taille={16} />
-          <input value={props.recherche} onChange={e => props.setRecherche(e.target.value)} placeholder="Titre, lieu, organisateur…" aria-label="Rechercher un événement"
+          <input value={props.recherche} onChange={e => props.setRecherche(e.target.value)} placeholder={te.rechercher} aria-label={te.rechercherAria}
             style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'transparent', fontSize: 14, color: '#1A1410' }} />
         </label>
-        {([['tous', 'Toutes dates'], ['aujourd_hui', "Aujourd'hui"], ['cette_semaine', 'Semaine'], ['ce_mois', 'Mois']] as [FiltreTemporelVue, string][]).map(([cle, texte]) => {
+        {([['tous', te.toutesDates], ['aujourd_hui', te.aujourdhui], ['cette_semaine', te.semaine], ['ce_mois', te.mois]] as [FiltreTemporelVue, string][]).map(([cle, texte]) => {
           const on = props.filtreTemporel === cle
           return (
             <button key={cle} type="button" onClick={() => props.setFiltreTemporel(cle)} aria-pressed={on}
               style={{ fontSize: 12, fontWeight: 700, borderRadius: 999, padding: '6px 12px', cursor: 'pointer', border: `1px solid ${on ? '#C8431A' : '#E8E0D0'}`, background: on ? '#C8431A' : 'white', color: on ? 'white' : '#1A1410' }}>
-              {texte} <span style={{ opacity: 0.7, fontWeight: 500 }}>{props.nbParTemps(cle).toLocaleString('fr-FR')}</span>
+              {texte} <span style={{ opacity: 0.7, fontWeight: 500 }}>{props.nbParTemps(cle).toLocaleString(locale)}</span>
             </button>
           )
         })}
       </div>
 
       {(props.recherche || props.filtreTemporel !== 'tous') && (
-        <p style={{ fontSize: 12, color: '#8C5A40', margin: '0 0 10px' }}>{evenements.length.toLocaleString('fr-FR')} résultat{evenements.length > 1 ? 's' : ''}</p>
+        <p style={{ fontSize: 12, color: '#8C5A40', margin: '0 0 10px' }}>{pluriel(evenements.length, te.resultats, locale)}</p>
       )}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 48 }}>
-        {evenements.length === 0 && <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40, background: 'white', border: '1px solid #E8E0D0', borderRadius: 14 }}>Aucun événement ici.</p>}
+        {evenements.length === 0 && <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40, background: 'white', border: '1px solid #E8E0D0', borderRadius: 14 }}>{te.vide}</p>}
         {evenements.map(ev => {
           const st = ev.statut === 'approuve' ? props.statutTemporel(ev) : null
           const enRetard = ev.statut === 'en_attente' && maintenant - new Date(ev.created_at).getTime() > retardHeures * 3600000
@@ -129,57 +133,57 @@ export default function EvenementsAdmin(props: {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                     <h2 style={{ fontSize: 15, fontWeight: 800, margin: 0, color: '#1A1410' }}>{ev.titre}</h2>
-                    {ev.statut === 'en_attente' && pastille(`en attente · ${age(ev.created_at, maintenant)}`, enRetard ? 'brique' : 'attente')}
-                    {st === 'a_venir' && pastille('à venir')}
-                    {st === 'en_cours' && pastille('en cours', 'brique')}
-                    {st === 'archive' && pastille('archivé')}
-                    {ev.statut === 'rejete' && pastille('rejeté', 'brique')}
-                    {ev.statut === 'hors_ligne' && pastille('hors ligne')}
-                    {ev.visibilite === 'prive' && pastille('privé', 'sombre')}
-                    {ev.visibilite === 'discret' && pastille('discret')}
-                    {ev.mis_en_avant && pastille('à la une', 'brique')}
+                    {ev.statut === 'en_attente' && pastille(remplir(te.enAttente, { age: age(ev.created_at, maintenant, te) }), enRetard ? 'brique' : 'attente')}
+                    {st === 'a_venir' && pastille(te.aVenir)}
+                    {st === 'en_cours' && pastille(te.enCours, 'brique')}
+                    {st === 'archive' && pastille(te.archive)}
+                    {ev.statut === 'rejete' && pastille(te.rejete, 'brique')}
+                    {ev.statut === 'hors_ligne' && pastille(te.horsLigne)}
+                    {ev.visibilite === 'prive' && pastille(te.prive, 'sombre')}
+                    {ev.visibilite === 'discret' && pastille(te.discret)}
+                    {ev.mis_en_avant && pastille(te.aLaUne, 'brique')}
                   </div>
                   {ev.organisateur && <p style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: '#5C4A3E', margin: '4px 0 0' }}><span style={{ color: '#8C5A40', display: 'inline-flex' }}><Icone nom="organisateur" taille={14} /></span>{ev.organisateur}</p>}
                   <p style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: '#5C4A3E', margin: '3px 0 0' }}><span style={{ color: '#8C5A40', display: 'inline-flex' }}><Icone nom="lieu" taille={14} /></span>{[ev.lieu, ev.ville].filter((x, i, t) => x && t.indexOf(x) === i).join(', ') || '—'}</p>
-                  <p style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: '#5C4A3E', margin: '3px 0 0' }}><span style={{ color: '#8C5A40', display: 'inline-flex' }}><Icone nom="date" taille={14} /></span>{dateCourte(ev)}</p>
+                  <p style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: '#5C4A3E', margin: '3px 0 0' }}><span style={{ color: '#8C5A40', display: 'inline-flex' }}><Icone nom="date" taille={14} /></span>{dateCourte(ev, te, locale)}</p>
                   <p style={{ fontSize: 11.5, color: '#8C5A40', margin: '5px 0 0' }}>
-                    {NOM_SOURCE[ev.source ?? ''] ?? ev.source ?? 'Formulaire'}
+                    {NOM_SOURCE[ev.source ?? ''] ?? ev.source ?? te.formulaire}
                     {ev.user_id && (
-                      <> · soumis par{' '}
+                      <> · {te.soumisPar}{' '}
                         <button type="button" onClick={() => props.onVoirMembre(sm?.nom || '')}
                           style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: '#C8431A', fontSize: 11.5, fontWeight: 700 }}>
-                          {sm?.nom || '(compte sans nom)'}
+                          {sm?.nom || te.compteSansNom}
                         </button>
-                        {sm?.role && ` (${sm.role === 'visiteur' ? 'membre' : sm.role})`}
+                        {sm?.role && ` (${sm.role === 'visiteur' ? te.membre : sm.role})`}
                       </>
                     )}
-                    {' · '}{new Date(ev.created_at).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
+                    {' · '}{new Date(ev.created_at).toLocaleString(locale, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
                   </p>
                   <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginTop: 7 }}>
                     {ev.categorie && pastille(ev.categorie)}
-                    {ev.acces && pastille(ev.acces === 'public' ? 'Public' : ev.acces === 'prive' ? 'Privé' : ev.acces)}
-                    {ev.prix && pastille(ev.prix === 'gratuit' ? 'Gratuit' : ev.prix === 'payant' ? 'Payant' : ev.prix)}
+                    {ev.acces && pastille(ev.acces === 'public' ? te.public : ev.acces === 'prive' ? te.privee : ev.acces)}
+                    {ev.prix && pastille(ev.prix === 'gratuit' ? te.gratuit : ev.prix === 'payant' ? te.payant : ev.prix)}
                   </div>
 
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10, alignItems: 'center' }}>
-                    {ev.statut !== 'approuve' && <button type="button" style={btn(true)} onClick={() => props.approuver(ev.id)}><Icone nom="coche" taille={14} />Approuver</button>}
-                    {ev.statut !== 'rejete' && <button type="button" style={btn(false)} onClick={() => props.rejeter(ev)}>✕ Rejeter</button>}
-                    <a href={`/evenement/${ev.id}/modifier`} target="_blank" rel="noreferrer" style={btn(false, false)}><Icone nom="modifier" taille={14} />Modifier</a>
-                    <a href={`/evenement/${ev.id}`} target="_blank" rel="noreferrer" style={btn(false, false)}><Icone nom="lien" taille={14} />Voir</a>
+                    {ev.statut !== 'approuve' && <button type="button" style={btn(true)} onClick={() => props.approuver(ev.id)}><Icone nom="coche" taille={14} />{te.approuver}</button>}
+                    {ev.statut !== 'rejete' && <button type="button" style={btn(false)} onClick={() => props.rejeter(ev)}>{te.rejeter}</button>}
+                    <a href={`/evenement/${ev.id}/modifier`} target="_blank" rel="noreferrer" style={btn(false, false)}><Icone nom="modifier" taille={14} />{te.modifier}</a>
+                    <a href={`/evenement/${ev.id}`} target="_blank" rel="noreferrer" style={btn(false, false)}><Icone nom="lien" taille={14} />{te.voir}</a>
                     <span style={{ position: 'relative' }}>
-                      <button type="button" aria-label="Plus d'actions" aria-expanded={menu === ev.id} onClick={() => setMenu(m => m === ev.id ? null : ev.id)} style={{ ...btn(false, false), padding: '6px 10px' }}>
+                      <button type="button" aria-label={te.plusActions} aria-expanded={menu === ev.id} onClick={() => setMenu(m => m === ev.id ? null : ev.id)} style={{ ...btn(false, false), padding: '6px 10px' }}>
                         <Icone nom="autre" taille={16} />
                       </button>
                       {menu === ev.id && (
                         <span style={{ position: 'absolute', left: 0, top: 'calc(100% + 4px)', zIndex: 5, minWidth: 210, background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, boxShadow: '0 10px 28px rgba(0,0,0,.14)', padding: 4, display: 'block' }}>
                           <button type="button" style={itemMenu} disabled={!!props.uneEnCours[ev.id]} onClick={() => { setMenu(null); props.basculerUne(ev.id, !!ev.mis_en_avant) }}>
-                            <Icone nom="favori" taille={15} />{ev.mis_en_avant ? 'Retirer de la une' : 'Mettre à la une'}
+                            <Icone nom="favori" taille={15} />{ev.mis_en_avant ? te.retirerUne : te.mettreUne}
                           </button>
                           <button type="button" style={itemMenu} onClick={() => { setMenu(null); props.basculerHorsLigne(ev) }}>
-                            <Icone nom={ev.statut === 'hors_ligne' ? 'coche' : 'deconnexion'} taille={15} />{ev.statut === 'hors_ligne' ? 'Remettre en ligne' : 'Passer hors ligne'}
+                            <Icone nom={ev.statut === 'hors_ligne' ? 'coche' : 'deconnexion'} taille={15} />{ev.statut === 'hors_ligne' ? te.remettreEnLigne : te.passerHorsLigne}
                           </button>
                           <button type="button" style={{ ...itemMenu, color: '#C8431A' }} onClick={() => { setMenu(null); props.supprimer(ev.id) }}>
-                            <Icone nom="signaler" taille={15} />Supprimer
+                            <Icone nom="signaler" taille={15} />{te.supprimer}
                           </button>
                         </span>
                       )}

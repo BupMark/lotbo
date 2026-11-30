@@ -5,8 +5,11 @@
 
 import type { Dispatch, SetStateAction } from 'react'
 import type { EnqueteurCandidature, PropositionModification, BadgeEnAttente, EntreeRevisionGeo } from '../typesAdmin'
+import { type TextesAdmin, remplir } from '../../../lib/textesAdmin'
 
-export function CandidaturesAdmin({ candidatures, loadingCandidatures, badgesEnAttente, loadingBadges, fichesInitiales, setFichesInitiales, traitementId, validerCandidature, rejeterCandidature, marquerBadgeEnvoye }: {
+export function CandidaturesAdmin({ candidatures, loadingCandidatures, badgesEnAttente, loadingBadges, fichesInitiales, setFichesInitiales, traitementId, validerCandidature, rejeterCandidature, marquerBadgeEnvoye, ta, locale }: {
+  ta: TextesAdmin
+  locale: string
   candidatures: EnqueteurCandidature[]
   loadingCandidatures: boolean
   badgesEnAttente: BadgeEnAttente[]
@@ -18,16 +21,17 @@ export function CandidaturesAdmin({ candidatures, loadingCandidatures, badgesEnA
   rejeterCandidature: (c: EnqueteurCandidature) => void
   marquerBadgeEnvoye: (id: string) => void
 }) {
+  const tq = ta.qualiteVue
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 32, marginBottom: 48 }}>
       <div>
         <h3 style={{ color: '#1A1410', fontSize: 15, fontWeight: 'bold', marginBottom: 12 }}>
-          Candidatures en attente {candidatures.length > 0 && `(${candidatures.length})`}
+          {tq.candidaturesEnAttente} {candidatures.length > 0 && `(${candidatures.length})`}
         </h3>
         {loadingCandidatures ? (
-          <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40, fontStyle: 'italic' }}>Chargement…</p>
+          <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40, fontStyle: 'italic' }}>{tq.chargement}</p>
         ) : candidatures.length === 0 ? (
-          <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40 }}>Aucune candidature en attente.</p>
+          <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40 }}>{tq.aucuneCandidature}</p>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {candidatures.map(c => {
@@ -43,28 +47,28 @@ export function CandidaturesAdmin({ candidatures, loadingCandidatures, badgesEnA
                     <p style={{ color: '#8C5A40', fontSize: 12 }}>{c.ville}</p>
                     <p style={{ color: '#8C5A40', fontSize: 12 }}>✉️ {c.email}{c.whatsapp ? ` · 📱 ${c.whatsapp}` : ''}</p>
                     <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 4 }}>
-                      Affichage : {c.nom_affichage_type === 'vrai_nom' ? 'Vrai nom' : c.nom_affichage_type === 'username' ? `Pseudo — ${c.nom_affichage_valeur || '(vide)'}` : `Prénom + initiale${c.nom_affichage_valeur ? ` — ${c.nom_affichage_valeur}` : ' (calculé à la validation)'}`}
+                      {tq.affichage} {c.nom_affichage_type === 'vrai_nom' ? tq.vraiNom : c.nom_affichage_type === 'username' ? `${tq.pseudo} — ${c.nom_affichage_valeur || tq.vide}` : `${tq.prenomInitiale}${c.nom_affichage_valeur ? ` — ${c.nom_affichage_valeur}` : tq.calcule}`}
                     </p>
                     <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
                       <span style={{ fontSize: 10, padding: '2px 7px', borderRadius: 6, background: c.consent_publication ? 'rgba(140,90,64,0.15)' : 'rgba(180,40,40,0.15)', color: c.consent_publication ? '#8C5A40' : '#C8431A' }}>
-                        {c.consent_publication ? '✓' : '✗'} Publication
+                        {c.consent_publication ? '✓' : '✗'} {tq.publication}
                       </span>
                       <span style={{ fontSize: 10, padding: '2px 7px', borderRadius: 6, background: c.consent_volontariat ? 'rgba(140,90,64,0.15)' : 'rgba(180,40,40,0.15)', color: c.consent_volontariat ? '#8C5A40' : '#C8431A' }}>
-                        {c.consent_volontariat ? '✓' : '✗'} Volontariat
+                        {c.consent_volontariat ? '✓' : '✗'} {tq.volontariat}
                       </span>
                       <span style={{ fontSize: 10, padding: '2px 7px', borderRadius: 6, background: c.consent_age ? 'rgba(140,90,64,0.15)' : 'rgba(180,40,40,0.15)', color: c.consent_age ? '#8C5A40' : '#C8431A' }}>
-                        {c.consent_age ? '✓' : '✗'} Âge
+                        {c.consent_age ? '✓' : '✗'} {tq.age}
                       </span>
                       <span style={{ fontSize: 10, padding: '2px 7px', borderRadius: 6, background: c.consent_photo ? 'rgba(140,90,64,0.15)' : 'white', color: c.consent_photo ? '#8C5A40' : '#8C5A40' }}>
-                        {c.consent_photo ? '✓' : '—'} Photo
+                        {c.consent_photo ? '✓' : '—'} {tq.photo}
                       </span>
                     </div>
                     <p style={{ color: '#8C5A40', fontSize: 10, marginTop: 6 }}>
-                      Soumis le {new Date(c.signature_at).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })} · Langue {c.langue.toUpperCase()}
+                      {remplir(tq.soumisLe, { date: new Date(c.signature_at).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }), langue: c.langue.toUpperCase() })}
                     </p>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flexShrink: 0, justifyContent: 'center' }}>
-                    <label style={{ fontSize: 9, color: '#8C5A40' }}>Fiches déjà réalisées (optionnel)</label>
+                    <label style={{ fontSize: 9, color: '#8C5A40' }}>{tq.fichesDeja}</label>
                     <input
                       type="number"
                       min={0}
@@ -75,17 +79,17 @@ export function CandidaturesAdmin({ candidatures, loadingCandidatures, badgesEnA
                     <button
                       onClick={() => validerCandidature(c)}
                       disabled={busy || !tousConsentements}
-                      title={!tousConsentements ? 'Consentements obligatoires manquants' : ''}
+                      title={!tousConsentements ? tq.consentementsManquants : ''}
                       style={{ background: tousConsentements ? 'rgba(140,90,64,0.15)' : 'white', color: tousConsentements ? '#8C5A40' : '#8C5A40', padding: '7px 16px', borderRadius: 8, fontSize: 12, fontWeight: 'bold', border: 'none', cursor: busy || !tousConsentements ? 'not-allowed' : 'pointer' }}
                     >
-                      {busy ? '…' : '✓ Valider'}
+                      {busy ? '…' : tq.valider}
                     </button>
                     <button
                       onClick={() => rejeterCandidature(c)}
                       disabled={busy}
                       style={{ background: 'rgba(180,40,40,0.15)', color: '#C8431A', padding: '7px 16px', borderRadius: 8, fontSize: 12, fontWeight: 'bold', border: 'none', cursor: busy ? 'not-allowed' : 'pointer' }}
                     >
-                      {busy ? '…' : 'Rejeter'}
+                      {busy ? '…' : tq.rejeter}
                     </button>
                   </div>
                 </div>
@@ -97,12 +101,12 @@ export function CandidaturesAdmin({ candidatures, loadingCandidatures, badgesEnA
 
       <div>
         <h3 style={{ color: '#1A1410', fontSize: 15, fontWeight: 'bold', marginBottom: 12 }}>
-          🎖️ Badges physiques à envoyer {badgesEnAttente.length > 0 && `(${badgesEnAttente.length})`}
+          {tq.badges} {badgesEnAttente.length > 0 && `(${badgesEnAttente.length})`}
         </h3>
         {loadingBadges ? (
-          <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40, fontStyle: 'italic' }}>Chargement…</p>
+          <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40, fontStyle: 'italic' }}>{tq.chargement}</p>
         ) : badgesEnAttente.length === 0 ? (
-          <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40 }}>Aucune demande de badge en attente.</p>
+          <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40 }}>{tq.aucunBadge}</p>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {badgesEnAttente.map(b => {
@@ -118,7 +122,7 @@ export function CandidaturesAdmin({ candidatures, loadingCandidatures, badgesEnA
                     disabled={busy}
                     style={{ background: 'rgba(200,67,26,0.15)', color: '#C8431A', padding: '6px 14px', borderRadius: 8, fontSize: 12, fontWeight: 'bold', border: 'none', cursor: busy ? 'not-allowed' : 'pointer' }}
                   >
-                    {busy ? '…' : '📦 Marquer envoyé'}
+                    {busy ? '…' : tq.marquerEnvoye}
                   </button>
                 </div>
               )
@@ -130,42 +134,45 @@ export function CandidaturesAdmin({ candidatures, loadingCandidatures, badgesEnA
   )
 }
 
-export function PropositionsAdmin({ propositions, loadingPropositions, evenements, traitementPropositionId, traiterProposition }: {
+export function PropositionsAdmin({ propositions, loadingPropositions, evenements, traitementPropositionId, traiterProposition, ta, locale }: {
+  ta: TextesAdmin
+  locale: string
   propositions: PropositionModification[]
   loadingPropositions: boolean
   evenements: { id: string; titre: string }[]
   traitementPropositionId: string | null
   traiterProposition: (id: string, action: 'appliquer' | 'rejeter') => void
 }) {
+  const tq = ta.qualiteVue
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 48 }}>
       <h3 style={{ color: '#1A1410', fontSize: 15, fontWeight: 'bold', marginBottom: 4 }}>
-        Corrections proposées {propositions.length > 0 && `(${propositions.length})`}
+        {tq.corrections} {propositions.length > 0 && `(${propositions.length})`}
       </h3>
       {loadingPropositions ? (
-        <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40, fontStyle: 'italic' }}>Chargement…</p>
+        <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40, fontStyle: 'italic' }}>{tq.chargement}</p>
       ) : propositions.length === 0 ? (
-        <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40 }}>Aucune correction en attente.</p>
+        <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40 }}>{tq.aucuneCorrection}</p>
       ) : (
         propositions.map(p => {
           const busy = traitementPropositionId === p.id
           const labelChamp: Record<string, string> = {
-            titre: 'Titre', lieu: 'Lieu', date: 'Date', date_fin: 'Date de fin', description: 'Description',
-            lien: 'Lien officiel', emplacement_pin: 'Emplacement du pin', image: '🖼️ Image',
-            categorie: '🏷️ Catégorie', heure: '🕐 Heure', prix_acces: '💰 Prix / Accès',
+            titre: tq.champTitre, lieu: tq.champLieu, date: tq.champDate, date_fin: tq.champDateFin, description: tq.champDescription,
+            lien: tq.champLien, emplacement_pin: tq.champPin, image: tq.champImage,
+            categorie: tq.champCategorie, heure: tq.champHeure, prix_acces: tq.champPrix,
           }
           return (
             <div key={p.id} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 14, padding: 16 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 8, flexWrap: 'wrap' }}>
                 <div style={{ flex: 1, minWidth: 200 }}>
                   <a href={`/evenement/${p.evenement_id}`} target="_blank" style={{ color: '#C8431A', fontSize: 14, fontWeight: 'bold', textDecoration: 'none', display: 'block', marginBottom: 4 }}>
-                    {p.evenements?.titre ?? 'Événement inconnu'} ↗
+                    {p.evenements?.titre ?? tq.evenementInconnu} ↗
                   </a>
                   <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 6 }}>
-                    Proposé par {p.proposant_nom ?? 'Utilisateur'} · {new Date(p.created_at).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                    {remplir(tq.proposePar, { nom: p.proposant_nom ?? tq.utilisateur, date: new Date(p.created_at).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }) })}
                   </p>
                   <p style={{ color: '#1A1410', fontSize: 12, fontWeight: 'bold', marginBottom: 4 }}>
-                    Champ : {labelChamp[p.champ_modifie] ?? p.champ_modifie}
+                    {tq.champ} {labelChamp[p.champ_modifie] ?? p.champ_modifie}
                   </p>
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                     <span style={{ fontSize: 12, color: '#C8431A', textDecoration: 'line-through' }}>{p.ancienne_valeur || '(vide)'}</span>
@@ -179,14 +186,14 @@ export function PropositionsAdmin({ propositions, loadingPropositions, evenement
                     disabled={busy}
                     style={{ background: 'rgba(140,90,64,0.15)', color: '#8C5A40', padding: '7px 14px', borderRadius: 8, fontSize: 12, fontWeight: 'bold', border: 'none', cursor: busy ? 'not-allowed' : 'pointer' }}
                   >
-                    {busy ? '…' : '✓ Appliquer'}
+                    {busy ? '…' : tq.appliquer}
                   </button>
                   <button
                     onClick={() => traiterProposition(p.id, 'rejeter')}
                     disabled={busy}
                     style={{ background: 'rgba(180,40,40,0.15)', color: '#C8431A', padding: '7px 14px', borderRadius: 8, fontSize: 12, fontWeight: 'bold', border: 'none', cursor: busy ? 'not-allowed' : 'pointer' }}
                   >
-                    {busy ? '…' : 'Rejeter'}
+                    {busy ? '…' : tq.rejeter}
                   </button>
                 </div>
               </div>
@@ -198,7 +205,9 @@ export function PropositionsAdmin({ propositions, loadingPropositions, evenement
   )
 }
 
-export function RevisionGeoAdmin({ entreesRevisionGeo, loadingRevisionGeo, traitementRevisionId, modeSaisie, setModeSaisie, saisieAdresse, setSaisieAdresse, saisieVille, setSaisieVille, saisieLatLon, setSaisieLatLon, ajouterLieuxConnus, setAjouterLieuxConnus, skipperEntreeRevisionGeo, publierEntreeRevisionGeo }: {
+export function RevisionGeoAdmin({ entreesRevisionGeo, loadingRevisionGeo, traitementRevisionId, modeSaisie, setModeSaisie, saisieAdresse, setSaisieAdresse, saisieVille, setSaisieVille, saisieLatLon, setSaisieLatLon, ajouterLieuxConnus, setAjouterLieuxConnus, skipperEntreeRevisionGeo, publierEntreeRevisionGeo, ta, locale }: {
+  ta: TextesAdmin
+  locale: string
   entreesRevisionGeo: EntreeRevisionGeo[]
   loadingRevisionGeo: boolean
   traitementRevisionId: string | null
@@ -215,15 +224,16 @@ export function RevisionGeoAdmin({ entreesRevisionGeo, loadingRevisionGeo, trait
   skipperEntreeRevisionGeo: (id: string) => void
   publierEntreeRevisionGeo: (entree: EntreeRevisionGeo) => void
 }) {
+  const tq = ta.qualiteVue
   return (
     <div style={{ marginBottom: 48 }}>
       <h3 style={{ color: '#1A1410', fontSize: 15, fontWeight: 'bold', marginBottom: 12 }}>
-        Événements en attente de géolocalisation {entreesRevisionGeo.length > 0 && `(${entreesRevisionGeo.length})`}
+        {tq.geoTitre} {entreesRevisionGeo.length > 0 && `(${entreesRevisionGeo.length})`}
       </h3>
       {loadingRevisionGeo ? (
-        <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40, fontStyle: 'italic' }}>Chargement…</p>
+        <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40, fontStyle: 'italic' }}>{tq.chargement}</p>
       ) : entreesRevisionGeo.length === 0 ? (
-        <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40 }}>Aucun événement en attente de révision.</p>
+        <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40 }}>{tq.aucunGeo}</p>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {entreesRevisionGeo.map(entree => {
@@ -234,14 +244,14 @@ export function RevisionGeoAdmin({ entreesRevisionGeo, loadingRevisionGeo, trait
                 <div style={{ marginBottom: 10 }}>
                   <h4 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 4 }}>{entree.titre}</h4>
                   <p style={{ color: '#8C5A40', fontSize: 12 }}>
-                    Source : {entree.source} · Ville brute : {entree.ville_brute || '—'} · Pays : {entree.pays_brut || '—'}
+                    {tq.source} {entree.source} · {tq.villeBrute} {entree.ville_brute || '—'} · {tq.pays} {entree.pays_brut || '—'}
                   </p>
                   {entree.adresse_brute && (
-                    <p style={{ color: '#8C5A40', fontSize: 12 }}>Adresse brute : {entree.adresse_brute}</p>
+                    <p style={{ color: '#8C5A40', fontSize: 12 }}>{tq.adresseBrute} {entree.adresse_brute}</p>
                   )}
                   {entree.lien_source && (
                     <a href={entree.lien_source} target="_blank" rel="noopener noreferrer" style={{ color: '#C8431A', fontSize: 12 }}>
-                      🔗 Voir la fiche source
+                      🔗 {tq.voirFiche}
                     </a>
                   )}
                 </div>
@@ -251,20 +261,20 @@ export function RevisionGeoAdmin({ entreesRevisionGeo, loadingRevisionGeo, trait
                     onClick={() => setModeSaisie(prev => ({ ...prev, [entree.id]: 'adresse' }))}
                     style={{ padding: '6px 12px', borderRadius: 8, fontSize: 11, fontWeight: 'bold', border: 'none', cursor: 'pointer', background: mode === 'adresse' ? '#C8431A' : 'white', color: mode === 'adresse' ? 'white' : '#8C5A40' }}
                   >
-                    Coller une adresse
+                    {tq.collerAdresse}
                   </button>
                   <button
                     onClick={() => setModeSaisie(prev => ({ ...prev, [entree.id]: 'coordonnees' }))}
                     style={{ padding: '6px 12px', borderRadius: 8, fontSize: 11, fontWeight: 'bold', border: 'none', cursor: 'pointer', background: mode === 'coordonnees' ? '#C8431A' : 'white', color: mode === 'coordonnees' ? 'white' : '#8C5A40' }}
                   >
-                    Coller lat/lon
+                    {tq.collerLatLon}
                   </button>
                 </div>
 
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
                   <input
                     type="text"
-                    placeholder="Ville finale"
+                    placeholder={tq.villeFinale}
                     value={saisieVille[entree.id] ?? entree.ville_brute ?? ''}
                     onChange={e => setSaisieVille(prev => ({ ...prev, [entree.id]: e.target.value }))}
                     style={{ flex: 1, minWidth: 140, padding: '7px 10px', borderRadius: 8, border: '1px solid #E8E0D0', fontSize: 12 }}
@@ -272,7 +282,7 @@ export function RevisionGeoAdmin({ entreesRevisionGeo, loadingRevisionGeo, trait
                   {mode === 'adresse' ? (
                     <input
                       type="text"
-                      placeholder="Adresse ou nom du lieu à géocoder"
+                      placeholder={tq.adresseAGeocoder}
                       value={saisieAdresse[entree.id] ?? ''}
                       onChange={e => setSaisieAdresse(prev => ({ ...prev, [entree.id]: e.target.value }))}
                       style={{ flex: 2, minWidth: 200, padding: '7px 10px', borderRadius: 8, border: '1px solid #E8E0D0', fontSize: 12 }}
@@ -280,7 +290,7 @@ export function RevisionGeoAdmin({ entreesRevisionGeo, loadingRevisionGeo, trait
                   ) : (
                     <input
                       type="text"
-                      placeholder="lat, lon (ex: 19.1048, 72.9221)"
+                      placeholder={tq.latLon}
                       value={saisieLatLon[entree.id] ?? ''}
                       onChange={e => setSaisieLatLon(prev => ({ ...prev, [entree.id]: e.target.value }))}
                       style={{ flex: 2, minWidth: 200, padding: '7px 10px', borderRadius: 8, border: '1px solid #E8E0D0', fontSize: 12 }}
@@ -294,7 +304,7 @@ export function RevisionGeoAdmin({ entreesRevisionGeo, loadingRevisionGeo, trait
                     checked={!!ajouterLieuxConnus[entree.id]}
                     onChange={e => setAjouterLieuxConnus(prev => ({ ...prev, [entree.id]: e.target.checked }))}
                   />
-                  Ajouter ce lieu à lieux_connus pour les prochains imports
+                  {tq.ajouterLieux}
                 </label>
 
                 <div style={{ display: 'flex', gap: 8 }}>
@@ -303,14 +313,14 @@ export function RevisionGeoAdmin({ entreesRevisionGeo, loadingRevisionGeo, trait
                     disabled={busy}
                     style={{ background: 'rgba(140,90,64,0.15)', color: '#8C5A40', padding: '7px 16px', borderRadius: 8, fontSize: 12, fontWeight: 'bold', border: 'none', cursor: busy ? 'not-allowed' : 'pointer' }}
                   >
-                    {busy ? '…' : '✓ Publier'}
+                    {busy ? '…' : tq.publier}
                   </button>
                   <button
                     onClick={() => skipperEntreeRevisionGeo(entree.id)}
                     disabled={busy}
                     style={{ background: 'rgba(180,40,40,0.15)', color: '#C8431A', padding: '7px 16px', borderRadius: 8, fontSize: 12, fontWeight: 'bold', border: 'none', cursor: busy ? 'not-allowed' : 'pointer' }}
                   >
-                    {busy ? '…' : 'Ignorer'}
+                    {busy ? '…' : tq.ignorer}
                   </button>
                 </div>
               </div>

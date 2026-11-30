@@ -21,7 +21,7 @@ import { ImportAdmin, UtilisateursAdmin } from './vues/MembresImportAdmin'
 import { CandidaturesAdmin, PropositionsAdmin, RevisionGeoAdmin } from './vues/QualiteAdmin'
 import { type PreferencesAdmin, PREFERENCES_DEFAUT, lirePreferences } from './preferencesAdmin'
 import { useLangue } from '../../lib/useLangue'
-import { getTextesAdmin, pluriel as plurielTexte, LOCALE_ADMIN } from '../../lib/textesAdmin'
+import { getTextesAdmin, pluriel as plurielTexte, remplir, LOCALE_ADMIN } from '../../lib/textesAdmin'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -1283,7 +1283,7 @@ export default function Admin() {
 
   if (loading) return (
     <main style={{ minHeight: '100dvh', background: '#F7F2E8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <p style={{ color: '#8C5A40', fontFamily: 'serif', fontStyle: 'italic' }}>Chargement...</p>
+      <p style={{ color: '#8C5A40', fontFamily: 'serif', fontStyle: 'italic' }}>{ta.fenetres.chargement}</p>
     </main>
   )
 
@@ -1394,13 +1394,15 @@ export default function Admin() {
             basculerHorsLigne={ev => basculerHorsLigne(ev as Evenement)}
             basculerUne={toggleMisEnAvant}
             uneEnCours={misEnAvantToggling}
+            ta={ta}
+            locale={locale}
             renduUne={ev => (
               <>
                   {/* Formulaire config mis_en_avant — pleine largeur */}
                   {ev.mis_en_avant && misEnAvantConfigs[ev.id] !== undefined && (
                     <div style={{ flexBasis: '100%', borderTop: '1px solid #F0E8DA', paddingTop: 12, marginTop: 12, display: 'flex', gap: 10, alignItems: 'flex-end', flexWrap: 'wrap' }}>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: 1, minWidth: 140 }}>
-                        <label style={{ color: '#8C5A40', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Ville ciblée</label>
+                        <label style={{ color: '#8C5A40', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{ta.evenementsVue.villeCiblee}</label>
                         <input
                           type="text"
                           value={misEnAvantConfigs[ev.id].ville}
@@ -1410,7 +1412,7 @@ export default function Admin() {
                         />
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: 1, minWidth: 140 }}>
-                        <label style={{ color: '#8C5A40', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Jusqu'au</label>
+                        <label style={{ color: '#8C5A40', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{ta.evenementsVue.jusquAu}</label>
                         <input
                           type="date"
                           value={misEnAvantConfigs[ev.id].jusqu_au}
@@ -1429,10 +1431,10 @@ export default function Admin() {
                             transition: 'background 0.2s',
                           }}
                         >
-                          {misEnAvantSaveStatus[ev.id] === 'saving' ? '...' : misEnAvantSaveStatus[ev.id] === 'ok' ? '✓ Sauvegardé' : misEnAvantSaveStatus[ev.id] === 'error' ? '✗ Erreur' : 'Sauvegarder'}
+                          {misEnAvantSaveStatus[ev.id] === 'saving' ? '...' : misEnAvantSaveStatus[ev.id] === 'ok' ? ta.evenementsVue.sauvegarde : misEnAvantSaveStatus[ev.id] === 'error' ? ta.evenementsVue.erreur : ta.evenementsVue.sauvegarder}
                         </button>
                         {misEnAvantSaveStatus[ev.id] === 'error' && (
-                          <span style={{ color: '#C8431A', fontSize: 10 }}>Colonnes manquantes ? Voir SQL ci-dessous.</span>
+                          <span style={{ color: '#C8431A', fontSize: 10 }}>{ta.evenementsVue.colonnesManquantes}</span>
                         )}
                       </div>
                     </div>
@@ -1445,29 +1447,29 @@ export default function Admin() {
         {/* ══════════════════════════════════════════════════════════════
             ONGLET SIGNALEMENTS
         ══════════════════════════════════════════════════════════════ */}
-        {onglet === 'signalements' && <SignalementsAdmin signalements={signalements} evenements={evenements} traiterSignalement={traiterSignalement} />}
+        {onglet === 'signalements' && <SignalementsAdmin ta={ta} locale={locale} signalements={signalements} evenements={evenements} traiterSignalement={traiterSignalement} />}
 
         {/* ══════════════════════════════════════════════════════════════
             ONGLET RÉCLAMATIONS — CLAIM-1
         ══════════════════════════════════════════════════════════════ */}
-        {onglet === 'reclamations' && <ReclamationsAdmin reclamations={reclamations} setReclamations={setReclamations} hiAuth={hiAuth} />}
-        {onglet === 'reclamations_org' && <ReclamationsOrgAdmin reclamationsOrg={reclamationsOrg} setReclamationsOrg={setReclamationsOrg} hiAuth={hiAuth} />}
+        {onglet === 'reclamations' && <ReclamationsAdmin ta={ta} locale={locale} reclamations={reclamations} setReclamations={setReclamations} hiAuth={hiAuth} />}
+        {onglet === 'reclamations_org' && <ReclamationsOrgAdmin ta={ta} locale={locale} reclamationsOrg={reclamationsOrg} setReclamationsOrg={setReclamationsOrg} hiAuth={hiAuth} />}
 
-        {onglet === 'candidatures' && <CandidaturesAdmin candidatures={candidatures} loadingCandidatures={loadingCandidatures} badgesEnAttente={badgesEnAttente} loadingBadges={loadingBadges} fichesInitiales={fichesInitiales} setFichesInitiales={setFichesInitiales} traitementId={traitementId} validerCandidature={validerCandidature} rejeterCandidature={rejeterCandidature} marquerBadgeEnvoye={marquerBadgeEnvoye} />}
+        {onglet === 'candidatures' && <CandidaturesAdmin ta={ta} locale={locale} candidatures={candidatures} loadingCandidatures={loadingCandidatures} badgesEnAttente={badgesEnAttente} loadingBadges={loadingBadges} fichesInitiales={fichesInitiales} setFichesInitiales={setFichesInitiales} traitementId={traitementId} validerCandidature={validerCandidature} rejeterCandidature={rejeterCandidature} marquerBadgeEnvoye={marquerBadgeEnvoye} />}
 
-        {onglet === 'propositions' && <PropositionsAdmin propositions={propositions} loadingPropositions={loadingPropositions} evenements={evenements} traitementPropositionId={traitementPropositionId} traiterProposition={traiterProposition} />}
+        {onglet === 'propositions' && <PropositionsAdmin ta={ta} locale={locale} propositions={propositions} loadingPropositions={loadingPropositions} evenements={evenements} traitementPropositionId={traitementPropositionId} traiterProposition={traiterProposition} />}
 
-        {onglet === 'revision_geo' && <RevisionGeoAdmin entreesRevisionGeo={entreesRevisionGeo} loadingRevisionGeo={loadingRevisionGeo} traitementRevisionId={traitementRevisionId} modeSaisie={modeSaisie} setModeSaisie={setModeSaisie} saisieAdresse={saisieAdresse} setSaisieAdresse={setSaisieAdresse} saisieVille={saisieVille} setSaisieVille={setSaisieVille} saisieLatLon={saisieLatLon} setSaisieLatLon={setSaisieLatLon} ajouterLieuxConnus={ajouterLieuxConnus} setAjouterLieuxConnus={setAjouterLieuxConnus} skipperEntreeRevisionGeo={skipperEntreeRevisionGeo} publierEntreeRevisionGeo={publierEntreeRevisionGeo} />}
+        {onglet === 'revision_geo' && <RevisionGeoAdmin ta={ta} locale={locale} entreesRevisionGeo={entreesRevisionGeo} loadingRevisionGeo={loadingRevisionGeo} traitementRevisionId={traitementRevisionId} modeSaisie={modeSaisie} setModeSaisie={setModeSaisie} saisieAdresse={saisieAdresse} setSaisieAdresse={setSaisieAdresse} saisieVille={saisieVille} setSaisieVille={setSaisieVille} saisieLatLon={saisieLatLon} setSaisieLatLon={setSaisieLatLon} ajouterLieuxConnus={ajouterLieuxConnus} setAjouterLieuxConnus={setAjouterLieuxConnus} skipperEntreeRevisionGeo={skipperEntreeRevisionGeo} publierEntreeRevisionGeo={publierEntreeRevisionGeo} />}
 
         {/* ══════════════════════════════════════════════════════════════
             ONGLET IMPORT — SC7
         ══════════════════════════════════════════════════════════════ */}
-        {onglet === 'import' && <ImportAdmin statsImport={statsImport} repartitionPays={repartitionPays} countApprouves={countApprouves} countEnAttente={countEnAttente} loadingImport={loadingImport} setLoadingImport={setLoadingImport} loadingBelgium={loadingBelgium} setLoadingBelgium={setLoadingBelgium} chargerDonnees={chargerDonnees} hiAuth={hiAuth} />}
+        {onglet === 'import' && <ImportAdmin ta={ta} locale={locale} statsImport={statsImport} repartitionPays={repartitionPays} countApprouves={countApprouves} countEnAttente={countEnAttente} loadingImport={loadingImport} setLoadingImport={setLoadingImport} loadingBelgium={loadingBelgium} setLoadingBelgium={setLoadingBelgium} chargerDonnees={chargerDonnees} hiAuth={hiAuth} />}
 
         {/* ══════════════════════════════════════════════════════════════
             ONGLET UTILISATEURS — F2
         ══════════════════════════════════════════════════════════════ */}
-        {onglet === 'utilisateurs' && <UtilisateursAdmin users={users} loadingUsers={loadingUsers} countMembres={countMembres} parRole={parRole} filtreRole={filtreRole} setFiltreRole={setFiltreRole} filtreStatutUser={filtreStatutUser} setFiltreStatutUser={setFiltreStatutUser} rechercheUser={rechercheUser} setRechercheUser={setRechercheUser} changingRole={changingRole} inviteStates={inviteStates} changerRole={changerRole} toggleSuspendre={toggleSuspendre} genererInvitation={genererInvitation} />}
+        {onglet === 'utilisateurs' && <UtilisateursAdmin ta={ta} locale={locale} users={users} loadingUsers={loadingUsers} countMembres={countMembres} parRole={parRole} filtreRole={filtreRole} setFiltreRole={setFiltreRole} filtreStatutUser={filtreStatutUser} setFiltreStatutUser={setFiltreStatutUser} rechercheUser={rechercheUser} setRechercheUser={setRechercheUser} changingRole={changingRole} inviteStates={inviteStates} changerRole={changerRole} toggleSuspendre={toggleSuspendre} genererInvitation={genererInvitation} />}
 
       {/* ── Modal géo — Villes / Pays / Régions ─────────────────────── */}
       {modalGeo && (
@@ -1483,12 +1485,12 @@ export default function Admin() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 20px', borderBottom: '1px solid #E8E0D0', flexShrink: 0 }}>
               <div>
                 <h3 style={{ color: '#1A1410', fontSize: 15, fontWeight: 'bold', marginBottom: 2 }}>
-                  {modalGeo === 'villes' ? '🏙️ Villes' : modalGeo === 'pays' ? '🌍 Pays' : '🗺️ Régions'}
+                  {modalGeo === 'villes' ? `🏙️ ${ta.fenetres.villes}` : modalGeo === 'pays' ? `🌍 ${ta.fenetres.pays}` : `🗺️ ${ta.fenetres.regions}`}
                 </h3>
                 <p style={{ color: '#8C5A40', fontSize: 11 }}>
-                  {modalGeo === 'villes'   ? `${repartitionVilles.length} villes · événements approuvés`
-                   : modalGeo === 'pays'   ? `${repartitionPays.length} pays · événements approuvés`
-                   : `${repartitionRegionsActuelle.length} région${repartitionRegionsActuelle.length > 1 ? 's' : ''} · par longitude`}
+                  {modalGeo === 'villes'   ? remplir(ta.fenetres.resumeVilles, { n: repartitionVilles.length })
+                   : modalGeo === 'pays'   ? remplir(ta.fenetres.resumePays, { n: repartitionPays.length })
+                   : remplir(ta.fenetres.resumeRegions[repartitionRegionsActuelle.length > 1 ? 1 : 0], { n: repartitionRegionsActuelle.length })}
                 </p>
               </div>
               <button onClick={() => setModalGeo(null)} style={{ background: 'none', border: 'none', color: '#8C5A40', fontSize: 20, cursor: 'pointer', padding: '4px 8px', lineHeight: 1 }}>✕</button>
@@ -1528,7 +1530,7 @@ export default function Admin() {
               {((modalGeo === 'villes' && repartitionVilles.length === 0)
                 || (modalGeo === 'pays' && repartitionPays.length === 0)
                 || (modalGeo === 'regions' && repartitionRegionsActuelle.length === 0)) && (
-                <p style={{ color: '#8C5A40', fontSize: 13, padding: '24px 0', textAlign: 'center' }}>Aucune donnée disponible</p>
+                <p style={{ color: '#8C5A40', fontSize: 13, padding: '24px 0', textAlign: 'center' }}>{ta.fenetres.aucuneDonnee}</p>
               )}
             </div>
           </div>
@@ -1550,7 +1552,7 @@ export default function Admin() {
             {/* En-tête */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
               <div>
-                <h3 style={{ color: '#1A1410', fontSize: 16, fontWeight: 'bold', marginBottom: 4 }}>Rejeter l'événement</h3>
+                <h3 style={{ color: '#1A1410', fontSize: 16, fontWeight: 'bold', marginBottom: 4 }}>{ta.fenetres.rejeterTitre}</h3>
                 <p style={{ color: '#8C5A40', fontSize: 12, lineHeight: 1.4, maxWidth: 360 }}>{modalRejet.titre}</p>
               </div>
               <button
@@ -1560,29 +1562,30 @@ export default function Admin() {
             </div>
 
             {/* Raison — liste déroulante */}
-            <p style={{ color: '#8C5A40', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 8 }}>Raison du rejet <span style={{ color: '#C8431A' }}>*</span></p>
+            <p style={{ color: '#8C5A40', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 8 }}>{ta.fenetres.raison} <span style={{ color: '#C8431A' }}>*</span></p>
             <select
               value={raisonRejet}
               onChange={e => setRaisonRejet(e.target.value)}
               style={{ width: '100%', background: 'white', color: raisonRejet ? '#1A1410' : '#8C5A40', border: '1px solid #E8E0D0', borderRadius: 10, padding: '11px 14px', fontSize: 14, cursor: 'pointer', outline: 'none', marginBottom: 12, appearance: 'none' as const }}
             >
-              <option value="" disabled>Sélectionner une raison…</option>
-              <option value="Informations incorrectes ou incomplètes">Informations incorrectes ou incomplètes</option>
-              <option value="Contenu inapproprié ou non conforme aux CGU">Contenu inapproprié ou non conforme aux CGU</option>
-              <option value="Événement déjà passé">Événement déjà passé</option>
-              <option value="Doublon d'un événement existant">Doublon d'un événement existant</option>
-              <option value="Image non conforme">Image non conforme</option>
-              <option value="Événement annulé">Événement annulé</option>
-              <option value="Lieu introuvable ou invalide">Lieu introuvable ou invalide</option>
-              <option value="Autre">Autre (préciser)</option>
+              <option value="" disabled>{ta.fenetres.choisirRaison}</option>
+              <option value="Informations incorrectes ou incomplètes">{ta.fenetres.raisons.incorrect}</option>
+              <option value="Contenu inapproprié ou non conforme aux CGU">{ta.fenetres.raisons.inapproprie}</option>
+              <option value="Événement déjà passé">{ta.fenetres.raisons.passe}</option>
+              <option value="Doublon d'un événement existant">{ta.fenetres.raisons.doublon}</option>
+              <option value="Image non conforme">{ta.fenetres.raisons.image}</option>
+              <option value="Événement annulé">{ta.fenetres.raisons.annule}</option>
+              <option value="Lieu introuvable ou invalide">{ta.fenetres.raisons.lieu}</option>
+              <option value="Autre">{ta.fenetres.raisons.autre}</option>
             </select>
+            {langueAdmin !== 'fr' && <p style={{ color: '#8C5A40', fontSize: 11, margin: '6px 0 0' }}>{ta.fenetres.noteRaison}</p>}
 
             {/* Champ libre si "Autre" */}
             {raisonRejet === 'Autre' && (
               <textarea
                 value={raisonAutre}
                 onChange={e => setRaisonAutre(e.target.value)}
-                placeholder="Précise la raison…"
+                placeholder={ta.fenetres.preciser}
                 rows={3}
                 style={{ width: '100%', background: 'white', color: '#1A1410', border: '1px solid #E8E0D0', borderRadius: 10, padding: '11px 14px', fontSize: 14, outline: 'none', resize: 'none', marginBottom: 12, boxSizing: 'border-box' as const }}
               />
@@ -1594,14 +1597,14 @@ export default function Admin() {
                 onClick={() => setModalRejet(null)}
                 style={{ flex: 1, background: 'white', color: '#8C5A40', border: '1px solid #E8E0D0', borderRadius: 10, padding: '12px', fontSize: 14, cursor: 'pointer', fontWeight: 'bold' }}
               >
-                Annuler
+                {ta.fenetres.annuler}
               </button>
               <button
                 onClick={confirmerRejet}
                 disabled={loadingRejet || !raisonRejet || (raisonRejet === 'Autre' && !raisonAutre.trim())}
                 style={{ flex: 2, background: (!raisonRejet || (raisonRejet === 'Autre' && !raisonAutre.trim())) ? '#D9CDB8' : '#C8431A', color: (!raisonRejet || (raisonRejet === 'Autre' && !raisonAutre.trim())) ? '#8C5A40' : 'white', border: 'none', borderRadius: 10, padding: '12px', fontSize: 14, cursor: loadingRejet || !raisonRejet ? 'not-allowed' : 'pointer', fontWeight: 'bold' }}
               >
-                {loadingRejet ? 'Rejet en cours…' : 'Confirmer le rejet'}
+                {loadingRejet ? ta.fenetres.rejetEnCours : ta.fenetres.confirmerRejet}
               </button>
             </div>
           </div>

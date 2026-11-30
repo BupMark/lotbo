@@ -6,25 +6,29 @@
 import type { Dispatch, SetStateAction } from 'react'
 import { supabase } from '../../../lib/supabase'
 import type { Signalement, Reclamation, ReclamationOrganisation } from '../typesAdmin'
+import { type TextesAdmin, remplir } from '../../../lib/textesAdmin'
 
-export function SignalementsAdmin({ signalements, evenements, traiterSignalement }: {
+export function SignalementsAdmin({ signalements, evenements, traiterSignalement, ta, locale }: {
+  ta: TextesAdmin
+  locale: string
   signalements: Signalement[]
   evenements: { id: string; titre: string }[]
   traiterSignalement: (sig: Signalement, decision: 'maintenu' | 'retire') => void
 }) {
+  const tm = ta.moderationVue
   return (
     <div>
       {signalements.length === 0 ? (
-        <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40 }}>Aucun signalement pour l&apos;instant.</p>
+        <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40 }}>{tm.aucunSignalement}</p>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {signalements.map(sig => {
             const evSig    = evenements.find(e => e.id === sig.evenement_id)
             const statut   = sig.statut || 'nouveau'
             const badgeCfg =
-              statut === 'maintenu' ? { label: 'Maintenu', bg: '#8C5A40' } :
-              statut === 'retire'   ? { label: 'Retiré',   bg: '#8C5A40' } :
-                                     { label: 'Nouveau',  bg: '#C8431A' }
+              statut === 'maintenu' ? { label: tm.maintenu, bg: '#8C5A40' } :
+              statut === 'retire'   ? { label: tm.retire,   bg: '#8C5A40' } :
+                                     { label: tm.nouveau,  bg: '#C8431A' }
             return (
               <div key={sig.id} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 14, padding: 16 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 8, flexWrap: 'wrap' }}>
@@ -34,13 +38,13 @@ export function SignalementsAdmin({ signalements, evenements, traiterSignalement
                       target="_blank"
                       style={{ color: '#C8431A', fontSize: 14, fontWeight: 'bold', textDecoration: 'none', display: 'block', marginBottom: 4 }}
                     >
-                      {evSig?.titre ?? 'Événement inconnu'} ↗
+                      {evSig?.titre ?? tm.evenementInconnu} ↗
                     </a>
                     <p style={{ color: '#C8431A', fontSize: 13 }}>{sig.raison}</p>
                     <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 4 }}>
-                      {new Date(sig.created_at).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                      {new Date(sig.created_at).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' })}
                       {' '}
-                      {new Date(sig.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                      {new Date(sig.created_at).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
                     </p>
                   </div>
                   <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 6, background: badgeCfg.bg, color: 'white', flexShrink: 0, fontWeight: 'bold' }}>
@@ -53,13 +57,13 @@ export function SignalementsAdmin({ signalements, evenements, traiterSignalement
                       onClick={() => traiterSignalement(sig, 'maintenu')}
                       style={{ background: '#8C5A40', color: 'white', border: 'none', borderRadius: 8, padding: '7px 14px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}
                     >
-                      Maintenir l&apos;événement
+                      {tm.maintenir}
                     </button>
                     <button
                       onClick={() => traiterSignalement(sig, 'retire')}
                       style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 8, padding: '7px 14px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}
                     >
-                      Retirer l&apos;événement
+                      {tm.retirer}
                     </button>
                   </div>
                 )}
@@ -72,23 +76,26 @@ export function SignalementsAdmin({ signalements, evenements, traiterSignalement
   )
 }
 
-export function ReclamationsAdmin({ reclamations, setReclamations, hiAuth }: {
+export function ReclamationsAdmin({ reclamations, setReclamations, hiAuth, ta, locale }: {
+  ta: TextesAdmin
+  locale: string
   reclamations: Reclamation[]
   setReclamations: Dispatch<SetStateAction<Reclamation[]>>
   hiAuth: () => Record<string, string>
 }) {
+  const tm = ta.moderationVue
   return (
     <div>
       {reclamations.length === 0 ? (
-        <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40 }}>Aucune réclamation pour l&apos;instant.</p>
+        <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40 }}>{tm.aucuneReclamation}</p>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {reclamations.map(rec => {
             const statut = rec.statut || 'en_attente'
             const badgeCfg =
-              statut === 'approuve' ? { label: 'Approuvé', bg: '#8C5A40' } :
-              statut === 'rejete'   ? { label: 'Rejeté',   bg: '#8C5A40' } :
-                                     { label: 'En attente', bg: '#D4A820' }
+              statut === 'approuve' ? { label: tm.approuve, bg: '#8C5A40' } :
+              statut === 'rejete'   ? { label: tm.rejete,   bg: '#8C5A40' } :
+                                     { label: tm.enAttente, bg: '#D4A820' }
             return (
               <div key={rec.id} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 14, padding: 16 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 8, flexWrap: 'wrap' }}>
@@ -98,14 +105,14 @@ export function ReclamationsAdmin({ reclamations, setReclamations, hiAuth }: {
                       target="_blank"
                       style={{ color: '#C8431A', fontSize: 14, fontWeight: 'bold', textDecoration: 'none', display: 'block', marginBottom: 4 }}
                     >
-                      {rec.evenements?.titre ?? 'Événement inconnu'} ↗
+                      {rec.evenements?.titre ?? tm.evenementInconnu} ↗
                     </a>
                     <p style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold' }}>
-                      Réclamant : {rec.profiles?.nom ?? rec.reclamant_id.slice(0, 8)}
+                      {tm.reclamant} {rec.profiles?.nom ?? rec.reclamant_id.slice(0, 8)}
                     </p>
                     {rec.message && <p style={{ color: '#8C5A40', fontSize: 12, marginTop: 4, fontStyle: 'italic' }}>&laquo;&nbsp;{rec.message}&nbsp;&raquo;</p>}
                     <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 4 }}>
-                      {new Date(rec.created_at).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                      {new Date(rec.created_at).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
                     </p>
                   </div>
                   <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 6, background: badgeCfg.bg, color: 'white', flexShrink: 0, fontWeight: 'bold' }}>
@@ -116,7 +123,7 @@ export function ReclamationsAdmin({ reclamations, setReclamations, hiAuth }: {
                   <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
                     <button
                       onClick={async () => {
-                        if (!confirm(`Transférer la propriété de "${rec.evenements?.titre}" à ce reclamant ?`)) return
+                        if (!confirm(remplir(tm.confirmerTransfert, { titre: rec.evenements?.titre ?? '' }))) return
                         await supabase.from('evenements').update({ user_id: rec.reclamant_id }).eq('id', rec.evenement_id)
                         await supabase.from('reclamations_evenements').update({ statut: 'approuve', traite_le: new Date().toISOString() }).eq('id', rec.id)
                         fetch('/api/admin/notifications', {
@@ -133,7 +140,7 @@ export function ReclamationsAdmin({ reclamations, setReclamations, hiAuth }: {
                       }}
                       style={{ background: '#8C5A40', color: 'white', border: 'none', borderRadius: 8, padding: '7px 14px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}
                     >
-                      Approuver — transférer propriété
+                      {tm.approuverTransfert}
                     </button>
                     <button
                       onClick={async () => {
@@ -152,7 +159,7 @@ export function ReclamationsAdmin({ reclamations, setReclamations, hiAuth }: {
                       }}
                       style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 8, padding: '7px 14px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}
                     >
-                      Rejeter
+                      {tm.rejeter}
                     </button>
                   </div>
                 )}
@@ -165,29 +172,32 @@ export function ReclamationsAdmin({ reclamations, setReclamations, hiAuth }: {
   )
 }
 
-export function ReclamationsOrgAdmin({ reclamationsOrg, setReclamationsOrg, hiAuth }: {
+export function ReclamationsOrgAdmin({ reclamationsOrg, setReclamationsOrg, hiAuth, ta, locale }: {
+  ta: TextesAdmin
+  locale: string
   reclamationsOrg: ReclamationOrganisation[]
   setReclamationsOrg: Dispatch<SetStateAction<ReclamationOrganisation[]>>
   hiAuth: () => Record<string, string>
 }) {
+  const tm = ta.moderationVue
   return (
     <div>
       {reclamationsOrg.length === 0 ? (
-        <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40 }}>Aucune réclamation d&apos;organisation pour l&apos;instant.</p>
+        <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40 }}>{tm.aucuneReclamationOrg}</p>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {reclamationsOrg.map(rec => {
             const statut = rec.statut || 'en_attente'
             const badgeCfg =
-              statut === 'approuve'              ? { label: 'Approuvé', bg: '#8C5A40' } :
-              statut === 'rejete'                ? { label: 'Rejeté',   bg: '#8C5A40' } :
-              statut === 'proprietaire_notifie'   ? { label: 'Propriétaire notifié', bg: '#D4A820' } :
-              statut === 'litige'                 ? { label: 'Litige', bg: '#C8431A' } :
-                                                    { label: 'En attente', bg: '#D4A820' }
+              statut === 'approuve'              ? { label: tm.approuve, bg: '#8C5A40' } :
+              statut === 'rejete'                ? { label: tm.rejete,   bg: '#8C5A40' } :
+              statut === 'proprietaire_notifie'   ? { label: tm.proprietaireNotifie, bg: '#D4A820' } :
+              statut === 'litige'                 ? { label: tm.litige, bg: '#C8431A' } :
+                                                    { label: tm.enAttente, bg: '#D4A820' }
             const labelPreuve =
-              rec.type_preuve === 'email_domaine'         ? 'Email domaine officiel' :
-              rec.type_preuve === 'lien_page_officielle'  ? 'Lien page officielle' :
-              rec.type_preuve === 'document'              ? 'Document officiel' : rec.type_preuve
+              rec.type_preuve === 'email_domaine'         ? tm.preuveEmail :
+              rec.type_preuve === 'lien_page_officielle'  ? tm.preuveLien :
+              rec.type_preuve === 'document'              ? tm.preuveDocument : rec.type_preuve
             return (
               <div key={rec.id} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 14, padding: 16 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 8, flexWrap: 'wrap' }}>
@@ -197,17 +207,17 @@ export function ReclamationsOrgAdmin({ reclamationsOrg, setReclamationsOrg, hiAu
                       target="_blank"
                       style={{ color: '#C8431A', fontSize: 14, fontWeight: 'bold', textDecoration: 'none', display: 'block', marginBottom: 4 }}
                     >
-                      {rec.organisations?.nom ?? 'Organisation inconnue'} ↗
+                      {rec.organisations?.nom ?? tm.organisationInconnue} ↗
                     </a>
                     <p style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold' }}>
-                      Réclamant : {rec.profiles?.nom ?? rec.reclamant_id.slice(0, 8)}
+                      {tm.reclamant} {rec.profiles?.nom ?? rec.reclamant_id.slice(0, 8)}
                     </p>
                     <p style={{ color: '#8C5A40', fontSize: 12, marginTop: 4 }}>
                       <strong>{labelPreuve} :</strong> {rec.preuve_texte}
                     </p>
                     {rec.message && <p style={{ color: '#8C5A40', fontSize: 12, marginTop: 4, fontStyle: 'italic' }}>&laquo;&nbsp;{rec.message}&nbsp;&raquo;</p>}
                     <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 4 }}>
-                      {new Date(rec.created_at).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                      {new Date(rec.created_at).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
                     </p>
                   </div>
                   <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 6, background: badgeCfg.bg, color: 'white', flexShrink: 0, fontWeight: 'bold' }}>
@@ -218,7 +228,7 @@ export function ReclamationsOrgAdmin({ reclamationsOrg, setReclamationsOrg, hiAu
                   <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
                     <button
                       onClick={async () => {
-                        if (!confirm(`Valider la preuve pour "${rec.organisations?.nom}" et notifier le propriétaire actuel ? Il aura 5 jours ouvrés pour répondre.`)) return
+                        if (!confirm(remplir(tm.confirmerPreuve, { nom: rec.organisations?.nom ?? '' }))) return
                         const { data: { session } } = await supabase.auth.getSession()
                         const res = await fetch('/api/organisation/reclamation/notifier-proprietaire', {
                           method: 'POST',
@@ -228,12 +238,12 @@ export function ReclamationsOrgAdmin({ reclamationsOrg, setReclamationsOrg, hiAu
                         if (res.ok) {
                           setReclamationsOrg(prev => prev.map(r => r.id === rec.id ? { ...r, statut: 'proprietaire_notifie' } : r))
                         } else {
-                          alert('Erreur lors de la notification du propriétaire.')
+                          alert(tm.erreurNotification)
                         }
                       }}
                       style={{ background: '#8C5A40', color: 'white', border: 'none', borderRadius: 8, padding: '7px 14px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}
                     >
-                      Valider — notifier le propriétaire
+                      {tm.validerNotifier}
                     </button>
                     <button
                       onClick={async () => {
@@ -252,7 +262,7 @@ export function ReclamationsOrgAdmin({ reclamationsOrg, setReclamationsOrg, hiAu
                       }}
                       style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 8, padding: '7px 14px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}
                     >
-                      Rejeter
+                      {tm.rejeter}
                     </button>
                   </div>
                 )}

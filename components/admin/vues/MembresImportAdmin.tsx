@@ -5,8 +5,11 @@
 
 import type { Dispatch, SetStateAction } from 'react'
 import type { UserAdmin, FiltreRole, FiltreStatutUser } from '../typesAdmin'
+import { type TextesAdmin, remplir, pluriel } from '../../../lib/textesAdmin'
 
-export function ImportAdmin({ statsImport, repartitionPays, countApprouves, countEnAttente, loadingImport, setLoadingImport, loadingBelgium, setLoadingBelgium, chargerDonnees, hiAuth }: {
+export function ImportAdmin({ statsImport, repartitionPays, countApprouves, countEnAttente, loadingImport, setLoadingImport, loadingBelgium, setLoadingBelgium, chargerDonnees, hiAuth, ta, locale }: {
+  ta: TextesAdmin
+  locale: string
   statsImport: { source: string; nb: number; dernierImport: string | null }[]
   repartitionPays: { pays: string; nb: number }[]
   countApprouves: number
@@ -18,16 +21,17 @@ export function ImportAdmin({ statsImport, repartitionPays, countApprouves, coun
   chargerDonnees: () => Promise<void>
   hiAuth: () => Record<string, string>
 }) {
+  const ti = ta.importVue
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
 
       {/* Stats globales */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
         {[
-          { label: 'Sources actives', valeur: statsImport.length,      couleur: '#1A1410' },
-          { label: 'Total approuvés', valeur: countApprouves,          couleur: '#8C5A40' },
-          { label: 'En attente',      valeur: countEnAttente,           couleur: '#D4A820' },
-          { label: 'Pays couverts',   valeur: repartitionPays.length,  couleur: '#C8431A' },
+          { label: ti.sourcesActives, valeur: statsImport.length,      couleur: '#1A1410' },
+          { label: ti.totalApprouves, valeur: countApprouves,          couleur: '#8C5A40' },
+          { label: ti.enAttente,      valeur: countEnAttente,           couleur: '#D4A820' },
+          { label: ti.paysCouverts,   valeur: repartitionPays.length,  couleur: '#C8431A' },
         ].map((c, i) => (
           <div key={i} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '16px 12px', textAlign: 'center' }}>
             <p style={{ fontSize: 28, fontWeight: 'bold', color: c.couleur, marginBottom: 4 }}>{c.valeur}</p>
@@ -39,13 +43,13 @@ export function ImportAdmin({ statsImport, repartitionPays, countApprouves, coun
       {/* Tableau par source */}
       <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, overflow: 'hidden' }}>
         <div style={{ padding: '16px 20px', borderBottom: '1px solid #E8E0D0' }}>
-          <h3 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold' }}>Par source</h3>
+          <h3 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold' }}>{ti.parSource}</h3>
         </div>
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ borderBottom: '1px solid #E8E0D0' }}>
-                {['Source', 'Événements', 'Dernier import'].map(h => (
+                {[ti.colSource, ti.colEvenements, ti.colDernier].map(h => (
                   <th key={h} style={{ padding: '10px 16px', textAlign: 'left', fontSize: 11, color: '#8C5A40', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 'bold' }}>{h}</th>
                 ))}
               </tr>
@@ -54,7 +58,7 @@ export function ImportAdmin({ statsImport, repartitionPays, countApprouves, coun
               {statsImport.map((s, i) => {
                 const dernierImport = s.dernierImport ? new Date(s.dernierImport) : null
                 const heuresDepuis  = dernierImport ? Math.floor((Date.now() - dernierImport.getTime()) / 3600000) : null
-                const statut        = heuresDepuis === null ? { c: '#D9CDB8', t: 'jamais' } : heuresDepuis < 6 ? { c: '#8C5A40', t: 'récent' } : heuresDepuis < 24 ? { c: '#D4A820', t: 'moins de 24 h' } : { c: '#C8431A', t: 'plus de 24 h' }
+                const statut        = heuresDepuis === null ? { c: '#D9CDB8', t: ti.jamais } : heuresDepuis < 6 ? { c: '#8C5A40', t: ti.recent } : heuresDepuis < 24 ? { c: '#D4A820', t: ti.moins24 } : { c: '#C8431A', t: ti.plus24 }
                 return (
                   <tr key={i} style={{ borderBottom: '1px solid #F0E8DA' }}>
                     <td style={{ padding: '12px 16px' }}>
@@ -67,13 +71,13 @@ export function ImportAdmin({ statsImport, repartitionPays, countApprouves, coun
                       <span style={{ background: 'rgba(200,67,26,0.15)', color: '#C8431A', padding: '3px 10px', borderRadius: 999, fontSize: 12, fontWeight: 'bold' }}>{s.nb}</span>
                     </td>
                     <td style={{ padding: '12px 16px', color: '#8C5A40', fontSize: 12 }}>
-                      {dernierImport ? dernierImport.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}
+                      {dernierImport ? dernierImport.toLocaleDateString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}
                     </td>
                   </tr>
                 )
               })}
               {statsImport.length === 0 && (
-                <tr><td colSpan={3} style={{ padding: '24px', textAlign: 'center', color: '#8C5A40', fontSize: 13 }}>Aucune donnée disponible</td></tr>
+                <tr><td colSpan={3} style={{ padding: '24px', textAlign: 'center', color: '#8C5A40', fontSize: 13 }}>{ti.aucuneDonnee}</td></tr>
               )}
             </tbody>
           </table>
@@ -82,7 +86,7 @@ export function ImportAdmin({ statsImport, repartitionPays, countApprouves, coun
 
       {/* Top 10 pays */}
       <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 20 }}>
-        <h3 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 16 }}>🌍 Top pays</h3>
+        <h3 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 16 }}>🌍 {ti.topPays}</h3>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {repartitionPays.map((p, i) => {
             const total = repartitionPays.reduce((s, x) => s + x.nb, 0)
@@ -99,13 +103,13 @@ export function ImportAdmin({ statsImport, repartitionPays, countApprouves, coun
               </div>
             )
           })}
-          {repartitionPays.length === 0 && <p style={{ color: '#8C5A40', fontSize: 13 }}>Aucune donnée disponible</p>}
+          {repartitionPays.length === 0 && <p style={{ color: '#8C5A40', fontSize: 13 }}>{ti.aucuneDonnee}</p>}
         </div>
       </div>
 
       {/* Actions scrapers */}
       <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 20 }}>
-        <h3 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 16 }}>⚡ Relancer un scraper</h3>
+        <h3 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 16 }}>⚡ {ti.relancer}</h3>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
           {[
             { label: 'Ticketmaster',    route: '/api/scrape-ticketmaster'   },
@@ -125,11 +129,11 @@ export function ImportAdmin({ statsImport, repartitionPays, countApprouves, coun
                   if (!res.ok) {
                     alert(`❌ ${s.label} : ${data.error || `erreur ${res.status}`}`)
                   } else {
-                    alert(`${s.label} : ${data.imported || 0} importés · ${data.skipped || 0} ignorés${nbErreurs > 0 ? ` · ${nbErreurs} erreurs` : ''}`)
+                    alert(remplir(ti.resultat, { source: s.label, importes: data.imported || 0, ignores: data.skipped || 0 }) + (nbErreurs > 0 ? remplir(ti.erreurs, { n: nbErreurs }) : ''))
                   }
                   chargerDonnees()
                 } catch {
-                  alert(`❌ Erreur lors du scraping ${s.label}`)
+                  alert(remplir(ti.erreurScraping, { source: s.label }))
                 }
                 setLoadingImport(false)
               }}
@@ -142,7 +146,7 @@ export function ImportAdmin({ statsImport, repartitionPays, countApprouves, coun
                 cursor: loadingImport ? 'not-allowed' : 'pointer',
               }}
             >
-              {loadingImport ? 'Import en cours… ' : '▶ '}{s.label}
+              {loadingImport ? ti.enCours : '▶ '}{s.label}
             </button>
           ))}
           <button
@@ -152,10 +156,10 @@ export function ImportAdmin({ statsImport, repartitionPays, countApprouves, coun
               try {
                 const res  = await fetch('/api/import-eventbrite-belgium', { headers: hiAuth() })
                 const data = await res.json()
-                alert(`✅ Eventbrite Belgique : ${data.imported || 0} importés · ${data.skipped || 0} ignorés`)
+                alert(remplir(ti.resultat, { source: 'Eventbrite Belgique', importes: data.imported || 0, ignores: data.skipped || 0 }))
                 chargerDonnees()
               } catch {
-                alert('❌ Erreur lors du scraping Eventbrite Belgique')
+                alert(remplir(ti.erreurScraping, { source: 'Eventbrite Belgique' }))
               }
               setLoadingBelgium(false)
             }}
@@ -168,7 +172,7 @@ export function ImportAdmin({ statsImport, repartitionPays, countApprouves, coun
               cursor: loadingBelgium ? 'not-allowed' : 'pointer',
             }}
           >
-            {loadingBelgium ? 'Import en cours… ' : '▶ '}Eventbrite Belgique
+            {loadingBelgium ? ti.enCours : '▶ '}Eventbrite Belgique
           </button>
         </div>
       </div>
@@ -177,7 +181,9 @@ export function ImportAdmin({ statsImport, repartitionPays, countApprouves, coun
   )
 }
 
-export function UtilisateursAdmin({ users, loadingUsers, countMembres, parRole, filtreRole, setFiltreRole, filtreStatutUser, setFiltreStatutUser, rechercheUser, setRechercheUser, changingRole, inviteStates, changerRole, toggleSuspendre, genererInvitation }: {
+export function UtilisateursAdmin({ users, loadingUsers, countMembres, parRole, filtreRole, setFiltreRole, filtreStatutUser, setFiltreStatutUser, rechercheUser, setRechercheUser, changingRole, inviteStates, changerRole, toggleSuspendre, genererInvitation, ta, locale }: {
+  ta: TextesAdmin
+  locale: string
   users: UserAdmin[]
   loadingUsers: boolean
   countMembres: number
@@ -194,6 +200,7 @@ export function UtilisateursAdmin({ users, loadingUsers, countMembres, parRole, 
   toggleSuspendre: (user: UserAdmin) => void
   genererInvitation: (userId: string, email: string) => void
 }) {
+  const tu = ta.membresVue
     const ROLES: FiltreRole[] = ['tous', 'membre', 'contributeur', 'contributeur_terrain', 'organisateur', 'ambassadeur', 'admin', 'admin_enqueteur']
 
     const couleurRole = (r: string): { bg: string; color: string } => {
@@ -249,13 +256,13 @@ export function UtilisateursAdmin({ users, loadingUsers, countMembres, parRole, 
         {/* Stats */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 10 }}>
           {[
-            { label: 'Membres',         valeur: users.length > 0 ? users.length : countMembres,                                                                                                                              couleur: '#1A1410' },
-            { label: 'Contributeurs',   valeur: (statsRoles['contributeur'] || 0) + (statsRoles['contributeur_terrain'] || 0) + (statsRoles['organisateur'] || 0) + (statsRoles['ambassadeur'] || 0) + (statsRoles['admin'] || 0), couleur: '#D4A820' },
-            { label: '· dont terrain',  valeur: statsRoles['contributeur_terrain'] || 0,                                      couleur: '#C8A020' },
-            { label: 'Organisateurs',   valeur: statsRoles['organisateur'] || 0,                                              couleur: '#C8431A' },
-            { label: 'Ambassadeurs',    valeur: statsRoles['ambassadeur']  || 0,                                              couleur: '#8C5A40' },
-            { label: 'Admins',          valeur: statsRoles['admin']        || 0,                                              couleur: '#C8431A' },
-            { label: 'Admin enq.',      valeur: statsRoles['admin_enqueteur'] || 0,                                           couleur: '#8B4513' },
+            { label: tu.membres,         valeur: users.length > 0 ? users.length : countMembres,                                                                                                                              couleur: '#1A1410' },
+            { label: tu.contributeurs,   valeur: (statsRoles['contributeur'] || 0) + (statsRoles['contributeur_terrain'] || 0) + (statsRoles['organisateur'] || 0) + (statsRoles['ambassadeur'] || 0) + (statsRoles['admin'] || 0), couleur: '#D4A820' },
+            { label: tu.dontTerrain,  valeur: statsRoles['contributeur_terrain'] || 0,                                      couleur: '#C8A020' },
+            { label: tu.organisateurs,   valeur: statsRoles['organisateur'] || 0,                                              couleur: '#C8431A' },
+            { label: tu.ambassadeurs,    valeur: statsRoles['ambassadeur']  || 0,                                              couleur: '#8C5A40' },
+            { label: tu.admins,          valeur: statsRoles['admin']        || 0,                                              couleur: '#C8431A' },
+            { label: tu.adminEnq,      valeur: statsRoles['admin_enqueteur'] || 0,                                           couleur: '#8B4513' },
           ].map((c, i) => (
             <div key={i} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '14px 10px', textAlign: 'center' }}>
               <p style={{ fontSize: 24, fontWeight: 'bold', color: c.couleur, marginBottom: 3 }}>{c.valeur}</p>
@@ -265,14 +272,14 @@ export function UtilisateursAdmin({ users, loadingUsers, countMembres, parRole, 
         </div>
 
         {loadingUsers ? (
-          <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40, fontStyle: 'italic' }}>Chargement des utilisateurs…</p>
+          <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40, fontStyle: 'italic' }}>{tu.chargement}</p>
         ) : (
           <>
             {/* Filtres */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {/* Filtre rôle */}
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-                <span style={{ color: '#8C5A40', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Rôle :</span>
+                <span style={{ color: '#8C5A40', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{tu.role}</span>
                 {ROLES.map(r => (
                   <button
                     key={r}
@@ -285,14 +292,14 @@ export function UtilisateursAdmin({ users, loadingUsers, countMembres, parRole, 
                       textTransform: 'capitalize',
                     }}
                   >
-                    {r === 'tous' ? 'Tous' : r === 'contributeur_terrain' ? 'terrain' : r === 'admin_enqueteur' ? 'admin enq.' : r}
+                    {r === 'tous' ? tu.tous : r === 'contributeur_terrain' ? tu.terrain : r === 'admin_enqueteur' ? tu.adminEnqCourt : r}
                   </button>
                 ))}
               </div>
 
               {/* Filtre statut + recherche */}
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                <span style={{ color: '#8C5A40', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Statut :</span>
+                <span style={{ color: '#8C5A40', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{tu.statut}</span>
                 {(['tous', 'actif', 'suspendu'] as FiltreStatutUser[]).map(s => (
                   <button
                     key={s}
@@ -305,12 +312,12 @@ export function UtilisateursAdmin({ users, loadingUsers, countMembres, parRole, 
                       textTransform: 'capitalize',
                     }}
                   >
-                    {s === 'tous' ? 'Tous' : s === 'actif' ? '✓ Actif' : '⛔ Suspendu'}
+                    {s === 'tous' ? tu.tous : s === 'actif' ? tu.actif : tu.suspendu}
                   </button>
                 ))}
                 <input
                   type="text"
-                  placeholder="Rechercher nom ou email…"
+                  placeholder={tu.rechercher}
                   value={rechercheUser}
                   onChange={e => setRechercheUser(e.target.value)}
                   style={{
@@ -321,7 +328,7 @@ export function UtilisateursAdmin({ users, loadingUsers, countMembres, parRole, 
                   }}
                 />
               </div>
-              <p style={{ color: '#8C5A40', fontSize: 11 }}>{usersFiltres.length} utilisateur{usersFiltres.length !== 1 ? 's' : ''}</p>
+              <p style={{ color: '#8C5A40', fontSize: 11 }}>{pluriel(usersFiltres.length, tu.compte, locale)}</p>
             </div>
 
             {/* Tableau */}
@@ -330,14 +337,14 @@ export function UtilisateursAdmin({ users, loadingUsers, countMembres, parRole, 
                 <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 680 }}>
                   <thead>
                     <tr style={{ borderBottom: '1px solid #E8E0D0' }}>
-                      {['Utilisateur', 'Rôle', 'Inscription', 'Événements', 'Dernière co.', 'Statut', 'Actions'].map(h => (
+                      {[tu.colUtilisateur, tu.colRole, tu.colInscription, tu.colEvenements, tu.colDerniere, tu.colStatut, tu.colActions].map(h => (
                         <th key={h} style={{ padding: '10px 12px', textAlign: 'left', fontSize: 10, color: '#8C5A40', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 'bold', whiteSpace: 'nowrap' }}>{h}</th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
                     {usersFiltres.length === 0 && (
-                      <tr><td colSpan={7} style={{ padding: 32, textAlign: 'center', color: '#8C5A40', fontSize: 13 }}>Aucun utilisateur trouvé</td></tr>
+                      <tr><td colSpan={7} style={{ padding: 32, textAlign: 'center', color: '#8C5A40', fontSize: 13 }}>{tu.aucun}</td></tr>
                     )}
                     {usersFiltres.map(u => {
                       const rc    = couleurRole(u.role)
@@ -379,14 +386,14 @@ export function UtilisateursAdmin({ users, loadingUsers, countMembres, parRole, 
                               }}
                             >
                               {['membre', 'contributeur', 'contributeur_terrain', 'organisateur', 'ambassadeur', 'admin', 'admin_enqueteur'].map(r => (
-                                <option key={r} value={r}>{r === 'contributeur_terrain' ? 'terrain' : r === 'admin_enqueteur' ? 'admin enquêteur' : r}</option>
+                                <option key={r} value={r}>{r === 'contributeur_terrain' ? tu.terrain : r === 'admin_enqueteur' ? tu.adminEnqueteur : r}</option>
                               ))}
                             </select>
                           </td>
 
                           {/* Date inscription */}
                           <td style={{ padding: '10px 12px', color: '#8C5A40', fontSize: 11, whiteSpace: 'nowrap' }}>
-                            {u.created_at ? new Date(u.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: '2-digit' }) : '—'}
+                            {u.created_at ? new Date(u.created_at).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: '2-digit' }) : '—'}
                           </td>
 
                           {/* Événements soumis / approuvés */}
@@ -399,7 +406,7 @@ export function UtilisateursAdmin({ users, loadingUsers, countMembres, parRole, 
                           {/* Dernière connexion */}
                           <td style={{ padding: '10px 12px', color: '#8C5A40', fontSize: 11, whiteSpace: 'nowrap' }}>
                             {u.last_sign_in_at
-                              ? new Date(u.last_sign_in_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+                              ? new Date(u.last_sign_in_at).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
                               : '—'}
                           </td>
 
@@ -410,7 +417,7 @@ export function UtilisateursAdmin({ users, loadingUsers, countMembres, parRole, 
                               color:      susp ? '#C8431A'                : '#8C5A40',
                               padding: '2px 8px', borderRadius: 6, fontSize: 11, fontWeight: 'bold', whiteSpace: 'nowrap',
                             }}>
-                              {susp ? '⛔ Suspendu' : '✓ Actif'}
+                              {susp ? tu.suspendu : tu.actif}
                             </span>
                           </td>
 
@@ -422,11 +429,11 @@ export function UtilisateursAdmin({ users, loadingUsers, countMembres, parRole, 
                                 target="_blank"
                                 style={{ background: 'white', color: '#1A1410', padding: '4px 10px', borderRadius: 6, fontSize: 11, textDecoration: 'none', whiteSpace: 'nowrap' }}
                               >
-                                Voir
+                                {tu.voir}
                               </a>
                               {(() => {
                                 const inv = inviteStates[u.id] || 'idle'
-                                const invLabel = inv === 'loading' ? '…' : inv === 'copied' ? '✓ Copié' : inv === 'error' ? 'Erreur' : '✉️ Inviter'
+                                const invLabel = inv === 'loading' ? '…' : inv === 'copied' ? tu.copie : inv === 'error' ? tu.erreur : `✉️ ${tu.inviter}`
                                 return (
                                   <button
                                     onClick={() => genererInvitation(u.id, u.email)}
@@ -453,7 +460,7 @@ export function UtilisateursAdmin({ users, loadingUsers, countMembres, parRole, 
                                   fontSize: 11, cursor: busy ? 'not-allowed' : 'pointer', whiteSpace: 'nowrap',
                                 }}
                               >
-                                {busy ? '…' : susp ? 'Réactiver' : 'Suspendre'}
+                                {busy ? '…' : susp ? tu.reactiver : tu.suspendre}
                               </button>
                             </div>
                           </td>
