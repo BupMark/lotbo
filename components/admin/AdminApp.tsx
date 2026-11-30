@@ -1357,19 +1357,19 @@ export default function Admin() {
         )}
 
         {onglet === 'scrapers' && accessToken && (
-          <ScrapersAdmin jeton={accessToken} onEchecs={recevoirEchecs} />
+          <ScrapersAdmin jeton={accessToken} ta={ta} onEchecs={recevoirEchecs} />
         )}
 
         {onglet === 'doublons' && accessToken && (
-          <DoublonsAdmin jeton={accessToken} onCompteur={recevoirCompteurDoublons} />
+          <DoublonsAdmin jeton={accessToken} ta={ta} locale={locale} onCompteur={recevoirCompteurDoublons} />
         )}
 
         {onglet === 'villes' && accessToken && (
-          <VillesAdmin key={vueResolue.vue?.filtre} filtre={(vueResolue.vue?.filtre ?? 'fiches') as FiltreVilles} jeton={accessToken} onCompteurs={recevoirCompteursVilles} />
+          <VillesAdmin key={vueResolue.vue?.filtre} ta={ta} locale={locale} filtre={(vueResolue.vue?.filtre ?? 'fiches') as FiltreVilles} jeton={accessToken} onCompteurs={recevoirCompteursVilles} />
         )}
 
         {onglet === 'organisations' && accessToken && (
-          <OrganisationsAdmin filtre={(vueResolue.vue?.filtre ?? 'toutes') as FiltreOrganisations} jeton={accessToken} parPage={preferences.lignesParPage} onCompteurs={recevoirCompteursOrg} />
+          <OrganisationsAdmin ta={ta} locale={locale} filtre={(vueResolue.vue?.filtre ?? 'toutes') as FiltreOrganisations} jeton={accessToken} parPage={preferences.lignesParPage} onCompteurs={recevoirCompteursOrg} />
         )}
 
         {/* ══════════════════════════════════════════════════════════════

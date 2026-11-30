@@ -5,6 +5,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { Icone } from '../../IconesEvenement'
+import { type TextesAdmin, remplir, pluriel } from '../../../lib/textesAdmin'
 
 export type FiltreOrganisations = 'toutes' | 'verifiees' | 'sans-proprietaire' | 'suspendues'
 
@@ -33,12 +34,15 @@ export function compterOrganisations(orgs: { verified: boolean; suspendue: boole
   }
 }
 
-export default function OrganisationsAdmin({ filtre, jeton, parPage: PAR_PAGE = 50, onCompteurs }: {
+export default function OrganisationsAdmin({ filtre, jeton, parPage: PAR_PAGE = 50, ta, locale, onCompteurs }: {
+  ta: TextesAdmin
+  locale: string
   filtre: FiltreOrganisations
   jeton: string
   parPage?: number
   onCompteurs: (c: Record<FiltreOrganisations, number>) => void
 }) {
+  const to = ta.organisations
   const [orgs, setOrgs] = useState<OrgAdmin[] | null>(null)
   const [erreur, setErreur] = useState<string | null>(null)
   const [q, setQ] = useState('')
@@ -54,10 +58,11 @@ export default function OrganisationsAdmin({ filtre, jeton, parPage: PAR_PAGE = 
       .then((d: { organisations?: OrgAdmin[]; error?: string }) => {
         if (annule) return
         if (d.organisations) { setOrgs(d.organisations); onCompteurs(compterOrganisations(d.organisations)) }
-        else setErreur(d.error ?? 'Chargement impossible')
+        else setErreur(d.error ?? to.chargementImpossible)
       })
-      .catch(() => { if (!annule) setErreur('Chargement impossible') })
+      .catch(() => { if (!annule) setErreur(to.chargementImpossible) })
     return () => { annule = true }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jeton, onCompteurs])
 
   const filtrees = useMemo(() => {
@@ -74,7 +79,7 @@ export default function OrganisationsAdmin({ filtre, jeton, parPage: PAR_PAGE = 
   const nbPages = Math.max(1, Math.ceil(filtrees.length / PAR_PAGE))
 
   const agir = async (o: OrgAdmin, action: 'verifier' | 'retirer_verification' | 'suspendre' | 'reactiver') => {
-    if (action === 'suspendre' && !window.confirm(`Suspendre « ${o.nom} » ? Sa vitrine ne sera plus visible.`)) return
+    if (action === 'suspendre' && !window.confirm(remplir(to.confirmerSuspendre, { nom: o.nom }))) return
     setMenuOuvert(null)
     setEnCours(o.id)
     const res = await fetch('/api/admin/organisations', {
@@ -83,7 +88,7 @@ export default function OrganisationsAdmin({ filtre, jeton, parPage: PAR_PAGE = 
       body: JSON.stringify({ id: o.id, action }),
     })
     setEnCours(null)
-    if (!res.ok) { setErreur("L'action n'a pas pu être enregistrée."); return }
+    if (!res.ok) { setErreur(to.erreurAction); return }
     setOrgs(prev => {
       if (!prev) return prev
       const suivant = prev.map(x => x.id !== o.id ? x : {
@@ -103,30 +108,30 @@ export default function OrganisationsAdmin({ filtre, jeton, parPage: PAR_PAGE = 
   const itemMenu: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 8, width: '100%', background: 'none', border: 'none', padding: '9px 12px', fontSize: 13, color: '#1A1410', cursor: 'pointer', textAlign: 'left', textDecoration: 'none' }
 
   if (erreur && !orgs) return <p style={{ color: '#C8431A', fontSize: 14 }}>{erreur}</p>
-  if (!orgs) return <p style={{ color: '#8C5A40', fontSize: 14 }}>Chargement des organisations…</p>
+  if (!orgs) return <p style={{ color: '#8C5A40', fontSize: 14 }}>{to.chargement}</p>
 
   return (
     <div>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
         <label style={{ flex: '1 1 240px', display: 'flex', alignItems: 'center', gap: 8, background: 'white', border: '1px solid #E8E0D0', borderRadius: 999, padding: '8px 14px', color: '#8C5A40' }}>
           <Icone nom="recherche" taille={16} />
-          <input value={q} onChange={e => { setQ(e.target.value); setPage(0) }} placeholder="Nom, ville, pays, propriétaire…" aria-label="Rechercher une organisation"
+          <input value={q} onChange={e => { setQ(e.target.value); setPage(0) }} placeholder={to.rechercher} aria-label={to.rechercherAria}
             style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'transparent', fontSize: 14, color: '#1A1410' }} />
         </label>
-        <select value={tri} onChange={e => setTri(e.target.value as 'nom' | 'evenements')} aria-label="Trier"
+        <select value={tri} onChange={e => setTri(e.target.value as 'nom' | 'evenements')} aria-label={to.trierAria}
           style={{ appearance: 'none', background: 'white', border: '1px solid #E8E0D0', borderRadius: 999, padding: '8px 14px', fontSize: 13, color: '#1A1410' }}>
-          <option value="nom">Tri : nom</option>
-          <option value="evenements">Tri : nombre d&apos;événements</option>
+          <option value="nom">{to.triNom}</option>
+          <option value="evenements">{to.triEvenements}</option>
         </select>
-        <span style={{ fontSize: 12, color: '#8C5A40' }}>{filtrees.length.toLocaleString('fr-FR')} organisation{filtrees.length > 1 ? 's' : ''}</span>
+        <span style={{ fontSize: 12, color: '#8C5A40' }}>{pluriel(filtrees.length, to.compte, locale)}</span>
       </div>
       {erreur && <p style={{ color: '#C8431A', fontSize: 13, margin: '0 0 10px' }}>{erreur}</p>}
 
       <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 14 }}>
         <div className="orgs-ligne orgs-entete" style={{ color: '#8C5A40', fontSize: 12, fontWeight: 700 }}>
-          <span>Nom</span><span className="orgs-ville">Ville</span><span className="orgs-proprio">Propriétaire</span><span style={{ textAlign: 'right' }}>Évén.</span><span />
+          <span>{to.colNom}</span><span className="orgs-ville">{to.colVille}</span><span className="orgs-proprio">{to.colProprietaire}</span><span style={{ textAlign: 'right' }}>{to.colEvenements}</span><span />
         </div>
-        {visibles.length === 0 && <p style={{ padding: 16, margin: 0, fontSize: 13, color: '#8C5A40' }}>Aucune organisation ici.</p>}
+        {visibles.length === 0 && <p style={{ padding: 16, margin: 0, fontSize: 13, color: '#8C5A40' }}>{to.vide}</p>}
         {visibles.map(o => (
           <div key={o.id} className="orgs-ligne" style={{ borderTop: '1px solid #F0E8DA', fontSize: 13, opacity: enCours === o.id ? 0.5 : 1 }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
@@ -136,26 +141,26 @@ export default function OrganisationsAdmin({ filtre, jeton, parPage: PAR_PAGE = 
                 : <span style={{ width: 28, height: 28, borderRadius: 8, background: '#F2EBDD', color: '#8C5A40', display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 700, flex: 'none' }}>{o.nom.slice(0, 1).toUpperCase()}</span>}
               <span style={{ minWidth: 0 }}>
                 <span style={{ fontWeight: 700, color: '#1A1410' }}>{o.nom}</span>
-                {o.verified && pastille('vérifiée', false)}
-                {o.suspendue && pastille(o.suspendue_raison === 'litige_claim' ? 'suspendue (litige)' : 'suspendue', true)}
+                {o.verified && pastille(to.verifiee, false)}
+                {o.suspendue && pastille(o.suspendue_raison === 'litige_claim' ? to.suspendueLitige : to.suspendue, true)}
               </span>
             </span>
             <span className="orgs-ville" style={{ color: '#5C4A3E' }}>{[o.ville, o.pays].filter(Boolean).join(', ') || '—'}</span>
-            <span className="orgs-proprio" style={{ color: o.owner_id ? '#5C4A3E' : '#C8431A' }}>{o.owner_id ? (o.proprietaire ?? 'Membre') : 'Aucun'}</span>
+            <span className="orgs-proprio" style={{ color: o.owner_id ? '#5C4A3E' : '#C8431A' }}>{o.owner_id ? (o.proprietaire ?? to.membre) : to.aucun}</span>
             <span style={{ textAlign: 'right', fontWeight: 700 }}>{o.nb_evenements}</span>
             <span style={{ position: 'relative', textAlign: 'right' }}>
               <button type="button" onClick={() => setMenuOuvert(m => m === o.id ? null : o.id)} aria-expanded={menuOuvert === o.id}
                 style={{ fontSize: 12, fontWeight: 700, color: '#C8431A', background: 'white', border: '1px solid #C8431A', borderRadius: 999, padding: '4px 11px', cursor: 'pointer', whiteSpace: 'nowrap' }}>
-                Gérer ▾
+                {to.gerer}
               </button>
               {menuOuvert === o.id && (
                 <span style={{ position: 'absolute', right: 0, top: 'calc(100% + 4px)', zIndex: 5, minWidth: 210, background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, boxShadow: '0 10px 28px rgba(0,0,0,.14)', padding: 4, display: 'block', textAlign: 'left' }}>
-                  {o.slug && <a href={`/organisation/${o.slug}`} target="_blank" rel="noreferrer" style={itemMenu}><Icone nom="lien" taille={15} />Voir la vitrine</a>}
+                  {o.slug && <a href={`/organisation/${o.slug}`} target="_blank" rel="noreferrer" style={itemMenu}><Icone nom="lien" taille={15} />{to.voirVitrine}</a>}
                   <button type="button" style={itemMenu} onClick={() => agir(o, o.verified ? 'retirer_verification' : 'verifier')}>
-                    <Icone nom={o.verified ? 'corriger' : 'badge'} taille={15} />{o.verified ? 'Retirer la vérification' : 'Marquer comme vérifiée'}
+                    <Icone nom={o.verified ? 'corriger' : 'badge'} taille={15} />{o.verified ? to.retirerVerification : to.marquerVerifiee}
                   </button>
                   <button type="button" style={{ ...itemMenu, color: o.suspendue ? '#1A1410' : '#C8431A' }} onClick={() => agir(o, o.suspendue ? 'reactiver' : 'suspendre')}>
-                    <Icone nom={o.suspendue ? 'coche' : 'signaler'} taille={15} />{o.suspendue ? 'Réactiver' : 'Suspendre'}
+                    <Icone nom={o.suspendue ? 'coche' : 'signaler'} taille={15} />{o.suspendue ? to.reactiver : to.suspendre}
                   </button>
                 </span>
               )}
@@ -166,9 +171,9 @@ export default function OrganisationsAdmin({ filtre, jeton, parPage: PAR_PAGE = 
 
       {nbPages > 1 && (
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12, marginTop: 14, fontSize: 13 }}>
-          <button type="button" disabled={pageCourante === 0} onClick={() => setPage(pageCourante - 1)} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 999, padding: '6px 14px', cursor: 'pointer', color: '#1A1410' }}>‹ Précédent</button>
-          <span style={{ color: '#8C5A40' }}>Page {pageCourante + 1} sur {nbPages}</span>
-          <button type="button" disabled={pageCourante >= nbPages - 1} onClick={() => setPage(pageCourante + 1)} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 999, padding: '6px 14px', cursor: 'pointer', color: '#1A1410' }}>Suivant ›</button>
+          <button type="button" disabled={pageCourante === 0} onClick={() => setPage(pageCourante - 1)} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 999, padding: '6px 14px', cursor: 'pointer', color: '#1A1410' }}>{to.precedent}</button>
+          <span style={{ color: '#8C5A40' }}>{remplir(to.page, { n: pageCourante + 1, total: nbPages })}</span>
+          <button type="button" disabled={pageCourante >= nbPages - 1} onClick={() => setPage(pageCourante + 1)} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 999, padding: '6px 14px', cursor: 'pointer', color: '#1A1410' }}>{to.suivant}</button>
         </div>
       )}
 

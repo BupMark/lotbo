@@ -6,6 +6,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { Icone } from '../../IconesEvenement'
+import { type TextesAdmin, remplir, pluriel } from '../../../lib/textesAdmin'
 
 export type FiltreVilles = 'fiches' | 'sans-fiche' | 'a-verifier'
 
@@ -23,18 +24,15 @@ interface Fiche {
 
 interface Resultat { statut: string; qid?: string; km?: number | null; population?: number | null }
 
-const LIBELLE_STATUT: Record<string, string> = {
-  enregistre: 'Fiche enregistrée',
-  a_verifier: 'Trop loin des événements : mise de côté pour vérification',
-  introuvable: 'Aucun élément Wikidata trouvé',
-  erreur_wikidata: 'Wikidata n’a pas répondu, réessaie',
-}
-
-export default function VillesAdmin({ filtre, jeton, onCompteurs }: {
+export default function VillesAdmin({ filtre, jeton, ta, locale, onCompteurs }: {
+  ta: TextesAdmin
+  locale: string
   filtre: FiltreVilles
   jeton: string
   onCompteurs: (c: Partial<Record<'fiches' | 'aVerifier' | 'sansFiche', number>>) => void
 }) {
+  const tv = ta.villes
+  const libelleStatut: Record<string, string> = { enregistre: tv.statutEnregistre, a_verifier: tv.statutAVerifier, introuvable: tv.statutIntrouvable, erreur_wikidata: tv.statutErreur }
   const [villes, setVilles] = useState<Fiche[] | null>(null)
   const [erreur, setErreur] = useState<string | null>(null)
   const [q, setQ] = useState('')
@@ -48,21 +46,22 @@ export default function VillesAdmin({ filtre, jeton, onCompteurs }: {
       .then(r => r.json())
       .then((d: { villes?: Fiche[]; compteurs?: { fiches: number; aVerifier: number }; error?: string }) => {
         if (annule) return
-        if (!d.villes) { setErreur(d.error ?? 'Chargement impossible'); return }
+        if (!d.villes) { setErreur(d.error ?? tv.chargementImpossible); return }
         setVilles(d.villes)
         setErreur(null)
         if (d.compteurs) onCompteurs(d.compteurs)
         if (filtre === 'sans-fiche') onCompteurs({ sansFiche: d.villes.length })
       })
-      .catch(() => { if (!annule) setErreur('Chargement impossible') })
+      .catch(() => { if (!annule) setErreur(tv.chargementImpossible) })
     return () => { annule = true }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtre, jeton, onCompteurs, rechargement])
 
   const cle = (v: Fiche) => `${v.ville}|${v.pays}`
 
   const lancer = async (v: Fiche, qid?: string) => {
     setEnCours(cle(v))
-    setMessages(m => ({ ...m, [cle(v)]: { texte: 'Recherche sur Wikidata…', ok: true } }))
+    setMessages(m => ({ ...m, [cle(v)]: { texte: tv.recherche, ok: true } }))
     try {
       const res = await fetch('/api/admin/villes-infos', {
         method: 'POST',
@@ -73,20 +72,20 @@ export default function VillesAdmin({ filtre, jeton, onCompteurs }: {
       const r = d.resultats?.[0]
       if (!r) throw new Error(d.error ?? 'Réponse vide')
       const ok = r.statut === 'enregistre'
-      const details = [r.qid, r.km !== null && r.km !== undefined ? `${r.km} km` : null, r.population ? `${r.population.toLocaleString('fr-FR')} hab.` : null].filter(Boolean).join(' · ')
-      setMessages(m => ({ ...m, [cle(v)]: { texte: `${LIBELLE_STATUT[r.statut] ?? r.statut}${details ? ` (${details})` : ''}`, ok } }))
+      const details = [r.qid, r.km !== null && r.km !== undefined ? `${r.km} km` : null, r.population ? remplir(tv.habitants, { n: r.population.toLocaleString(locale) }) : null].filter(Boolean).join(' · ')
+      setMessages(m => ({ ...m, [cle(v)]: { texte: `${libelleStatut[r.statut] ?? r.statut}${details ? ` (${details})` : ''}`, ok } }))
       if (ok) setTimeout(() => setRechargement(n => n + 1), 1200)
     } catch {
-      setMessages(m => ({ ...m, [cle(v)]: { texte: 'Échec de la demande, réessaie.', ok: false } }))
+      setMessages(m => ({ ...m, [cle(v)]: { texte: tv.echec, ok: false } }))
     }
     setEnCours(null)
   }
 
   const changerQid = (v: Fiche) => {
-    const saisie = window.prompt(`Élément Wikidata à utiliser pour ${v.ville} (${v.pays}) — par exemple Q216912 :`, v.wikidata_id ?? '')
+    const saisie = window.prompt(remplir(tv.promptQid, { ville: v.ville, pays: v.pays }), v.wikidata_id ?? '')
     if (!saisie) return
     const qid = saisie.trim().toUpperCase()
-    if (!/^Q\d+$/.test(qid)) { window.alert('Le format attendu est Q suivi de chiffres, par exemple Q216912.'); return }
+    if (!/^Q\d+$/.test(qid)) { window.alert(tv.formatQid); return }
     void lancer(v, qid)
   }
 
@@ -103,23 +102,23 @@ export default function VillesAdmin({ filtre, jeton, onCompteurs }: {
   )
 
   if (erreur && !villes) return <p style={{ color: '#C8431A', fontSize: 14 }}>{erreur}</p>
-  if (!villes) return <p style={{ color: '#8C5A40', fontSize: 14 }}>Chargement des villes…</p>
+  if (!villes) return <p style={{ color: '#8C5A40', fontSize: 14 }}>{tv.chargement}</p>
 
   return (
     <div>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
         <label style={{ flex: '1 1 240px', display: 'flex', alignItems: 'center', gap: 8, background: 'white', border: '1px solid #E8E0D0', borderRadius: 999, padding: '8px 14px', color: '#8C5A40' }}>
           <Icone nom="recherche" taille={16} />
-          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Ville ou pays…" aria-label="Rechercher une ville"
+          <input value={q} onChange={e => setQ(e.target.value)} placeholder={tv.rechercher} aria-label={tv.rechercherAria}
             style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'transparent', fontSize: 14, color: '#1A1410' }} />
         </label>
         <span style={{ fontSize: 12, color: '#8C5A40' }}>
-          {filtre === 'sans-fiche' ? `Les ${villes.length} villes sans fiche qui ont le plus d'événements` : `${visibles.length.toLocaleString('fr-FR')} ville${visibles.length > 1 ? 's' : ''}`}
+          {filtre === 'sans-fiche' ? remplir(tv.sansFicheIntro, { n: villes.length }) : pluriel(visibles.length, tv.compte, locale)}
         </span>
       </div>
 
       <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 14 }}>
-        {visibles.length === 0 && <p style={{ padding: 16, margin: 0, fontSize: 13, color: '#8C5A40' }}>Aucune ville ici.</p>}
+        {visibles.length === 0 && <p style={{ padding: 16, margin: 0, fontSize: 13, color: '#8C5A40' }}>{tv.vide}</p>}
         {visibles.map((v, i) => {
           const m = messages[cle(v)]
           return (
@@ -128,20 +127,20 @@ export default function VillesAdmin({ filtre, jeton, onCompteurs }: {
                 <span style={{ flex: '1 1 200px', minWidth: 0 }}>
                   <a href={`/ville/${encodeURIComponent(v.ville)}`} target="_blank" rel="noreferrer" style={{ fontWeight: 700, color: '#1A1410', textDecoration: 'none' }}>{v.ville}</a>
                   <span style={{ color: '#8C5A40', fontSize: 13 }}> · {v.pays}</span>
-                  {v.statut === 'verifie' && <span style={{ fontSize: 10.5, fontWeight: 700, background: '#F2EBDD', color: '#8C5A40', borderRadius: 999, padding: '2px 8px', marginLeft: 6 }}>vérifiée</span>}
+                  {v.statut === 'verifie' && <span style={{ fontSize: 10.5, fontWeight: 700, background: '#F2EBDD', color: '#8C5A40', borderRadius: 999, padding: '2px 8px', marginLeft: 6 }}>{tv.verifiee}</span>}
                 </span>
                 <span style={{ fontSize: 12, color: '#5C4A3E', display: 'flex', gap: 12, flexWrap: 'wrap' }}>
                   {v.wikidata_id && <a href={`https://www.wikidata.org/wiki/${v.wikidata_id}`} target="_blank" rel="noreferrer" style={{ color: '#C8431A' }}>{v.wikidata_id}</a>}
-                  {v.evenements !== undefined && <span>{Number(v.evenements).toLocaleString('fr-FR')} événements</span>}
-                  {v.population ? <span>{v.population.toLocaleString('fr-FR')} hab.</span> : null}
-                  {filtre === 'fiches' && <span>{v.photo ? 'photo' : 'sans photo'} · {v.langues?.length ?? 0}/5 langues</span>}
+                  {v.evenements !== undefined && <span>{remplir(tv.evenements, { n: Number(v.evenements).toLocaleString(locale) })}</span>}
+                  {v.population ? <span>{remplir(tv.habitants, { n: v.population.toLocaleString(locale) })}</span> : null}
+                  {filtre === 'fiches' && <span>{v.photo ? tv.photo : tv.sansPhoto} · {remplir(tv.langues, { n: v.langues?.length ?? 0 })}</span>}
                 </span>
                 <span style={{ display: 'flex', gap: 6 }}>
-                  {filtre === 'sans-fiche' && bouton('Créer la fiche', () => lancer(v), true)}
-                  {filtre === 'fiches' && bouton('Relancer', () => lancer(v, v.wikidata_id ?? undefined))}
-                  {filtre === 'a-verifier' && v.wikidata_id && bouton(`Valider ${v.wikidata_id}`, () => lancer(v, v.wikidata_id ?? undefined), true)}
-                  {filtre === 'a-verifier' && bouton('Réessayer', () => lancer(v))}
-                  {filtre !== 'sans-fiche' && bouton('Changer Q…', () => changerQid(v))}
+                  {filtre === 'sans-fiche' && bouton(tv.creer, () => lancer(v), true)}
+                  {filtre === 'fiches' && bouton(tv.relancer, () => lancer(v, v.wikidata_id ?? undefined))}
+                  {filtre === 'a-verifier' && v.wikidata_id && bouton(remplir(tv.valider, { qid: v.wikidata_id ?? '' }), () => lancer(v, v.wikidata_id ?? undefined), true)}
+                  {filtre === 'a-verifier' && bouton(tv.reessayer, () => lancer(v))}
+                  {filtre !== 'sans-fiche' && bouton(tv.changer, () => changerQid(v))}
                 </span>
               </div>
               {m && <p style={{ margin: '6px 0 0', fontSize: 12, color: m.ok ? '#8C5A40' : '#C8431A' }}>{m.texte}</p>}
@@ -151,7 +150,7 @@ export default function VillesAdmin({ filtre, jeton, onCompteurs }: {
       </div>
       {filtre === 'a-verifier' && (
         <p style={{ fontSize: 12, color: '#8C5A40', marginTop: 10 }}>
-          « Valider » force l&apos;élément proposé même s&apos;il est loin des événements. « Changer Q… » impose un autre élément Wikidata.
+          {tv.aideAVerifier}
         </p>
       )}
     </div>
