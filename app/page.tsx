@@ -183,6 +183,20 @@ export default function Home() {
   const clusterInitialized                  = useRef(false)
   const etatVideListeRef = useRef<HTMLDivElement>(null)
   const etatVideCarteRef = useRef<HTMLDivElement>(null)
+  // Colonne « À la une » (ordinateur) : défile avec la page puis se fixe quand sa fin atteint
+  // le bas de l'écran — pas besoin d'arriver au bout de la liste pour voir Top villes (30 nov. 2026)
+  const [colonneUne, setColonneUne] = useState<HTMLElement | null>(null)
+  const [hautUne, setHautUne] = useState(12)
+  useEffect(() => {
+    const el = colonneUne
+    if (!el) return
+    const calculer = () => setHautUne(Math.min(12, window.innerHeight - el.offsetHeight - 12))
+    calculer()
+    const obs = new ResizeObserver(calculer)
+    obs.observe(el)
+    window.addEventListener('resize', calculer)
+    return () => { obs.disconnect(); window.removeEventListener('resize', calculer) }
+  }, [colonneUne])
   const pulseFrameRef = useRef<number | null>(null)
   const evenementsFiltresRef                = useRef<Evenement[]>([])
 
@@ -1894,7 +1908,7 @@ export default function Home() {
           </div>
           </div>
           {aLaUne.length > 0 && !filtreActifPourAffichage && (
-            <aside className="lv-une">
+            <aside className="lv-une" ref={setColonneUne} style={{ top: hautUne }}>
               <p className="lv-une-t">🔥 {t.sidebar.alune}</p>
               {aLaUne.map(ev => (
                 <a key={ev.id} href={'/evenement/' + ev.id} className="lv-une-l">
