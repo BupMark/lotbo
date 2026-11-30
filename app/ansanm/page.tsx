@@ -294,19 +294,42 @@ export default function AnsanmPage() {
   return (
     <main style={{ minHeight: '100dvh', background: '#F7F2E8', paddingBottom: 96 }}>
       <MenuLateralAnsanm />
-      <div style={{ margin: '0 auto', maxWidth: 1180, padding: isDesktop ? '32px 32px 64px' : '14px 12px 64px' }}>
-
-        {/* Titre */}
-        <div style={{ textAlign: 'center', marginBottom: 24 }}>
-          <div style={{ fontSize: 36, marginBottom: 6 }}>🌍</div>
-          <h1 style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: 26, fontWeight: 'bold', color: '#1A1410', marginBottom: 4 }}>
-            <span style={{ color: '#C8431A' }}>{t.ansanm.titre}</span>
-          </h1>
-          <p style={{ color: '#8C5A40', fontSize: 13 }}>{t.ansanm.sousTitre}</p>
+      {/* En-tête (29 nov. 2026) : illustration de la communauté, animée sur mobile */}
+      <header className="ans-hero">
+        <style>{`
+          .ans-hero{position:relative;height:300px;overflow:hidden;background:#2A1F18}
+          .ans-hero video,.ans-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%}
+          .ans-hero img{display:none}
+          .ans-hero-voile{position:absolute;inset:0;background:linear-gradient(180deg,rgba(26,20,16,.05) 25%,rgba(26,20,16,.85) 100%)}
+          .ans-hero-txt{position:absolute;left:0;right:0;bottom:46px;text-align:center;color:#F7F2E8;padding:0 16px}
+          .ans-hero-txt h1{font-family:Georgia,serif;font-style:italic;font-size:34px;font-weight:bold;margin:0;color:#F7F2E8}
+          .ans-hero-txt p{font-size:14px;color:#E8DCCB;margin:4px 0 0}
+          @media (min-width:900px){
+            .ans-hero{height:380px}
+            .ans-hero video{display:none}
+            .ans-hero img{display:block;object-position:center 40%;animation:ans-zoom 18s ease-in-out infinite alternate}
+            .ans-hero-txt{bottom:64px}
+            .ans-hero-txt h1{font-size:46px}
+          }
+          @keyframes ans-zoom{from{transform:scale(1)}to{transform:scale(1.07)}}
+          @media (prefers-reduced-motion:reduce){
+            .ans-hero video{display:none}
+            .ans-hero img{display:block;animation:none}
+          }
+        `}</style>
+        <video src="/ansanm/entete-9x16.mp4" poster="/ansanm/entete-9x16.jpg" autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/ansanm/entete-16x9.jpg" alt="" aria-hidden="true" />
+        <div className="ans-hero-voile" />
+        <div className="ans-hero-txt">
+          <h1>{t.ansanm.titre}</h1>
+          <p>{t.ansanm.sousTitre}</p>
         </div>
+      </header>
+      <div style={{ margin: '0 auto', maxWidth: 1180, padding: isDesktop ? '0 32px 64px' : '0 12px 64px' }}>
 
-        {/* Stats globales — bandeau pleine largeur */}
-        <div id="ansanm-stats" style={{ ...carte, textAlign: 'center' }}>
+        {/* Stats globales — carte qui chevauche le bas de l'en-tête */}
+        <div id="ansanm-stats" style={{ ...carte, textAlign: 'center', position: 'relative', zIndex: 2, marginTop: isDesktop ? -46 : -34, maxWidth: 520, marginLeft: 'auto', marginRight: 'auto', boxShadow: '0 8px 24px rgba(26,20,16,0.12)' }}>
           {loadingStats ? (
             <p style={{ color: '#8C5A40', fontSize: 13, margin: 0 }}>{t.ansanm.chargementStats}</p>
           ) : stats ? (
@@ -542,28 +565,28 @@ export default function AnsanmPage() {
 
                 {/* Bloc 3 — Enquêteurs actifs */}
                 {enqueteursActifs.length > 0 && (
-                  <div id="ansanm-enqueteurs" style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 20, marginTop: 16 }}>
-                    <p style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', marginBottom: 14 }}>{t.ansanm.enqueteursActifs}</p>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  <div id="ansanm-enqueteurs" style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 14, marginTop: 16 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 }}>
+                      <p style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', margin: 0 }}>{t.ansanm.enqueteursActifs}</p>
+                      <a href='https://lotbo.app/enqueteurs' style={{ color: '#C8431A', fontSize: 12, fontWeight: 'bold', textDecoration: 'none' }}>{t.ansanm.voirTousEnqueteurs}</a>
+                    </div>
+                    <div style={{ display: 'flex', gap: 8, overflowX: 'auto', scrollSnapType: 'x mandatory', paddingBottom: 6, margin: '0 -4px', padding: '0 4px 6px' }}>
                       {enqueteursActifs.map(e => (
-                        <div key={e.id} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                        <div key={e.id} style={{ flex: '0 0 112px', scrollSnapAlign: 'start', background: '#FBF8F2', border: '1px solid #EBE2D4', borderRadius: 14, padding: '10px 8px', textAlign: 'center' }}>
                           {e.photo_url ? (
-                            <img src={e.photo_url} alt='' style={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
+                            <img src={e.photo_url} alt='' style={{ width: 52, height: 52, borderRadius: '50%', objectFit: 'cover', display: 'block', margin: '0 auto 6px', border: '2px solid #F3E3D6' }} />
                           ) : (
-                            <div style={{ width: 40, height: 40, borderRadius: '50%', background: '#F7F2E8', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>👤</div>
+                            <div style={{ width: 52, height: 52, borderRadius: '50%', background: '#F3E3D6', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 6px', fontSize: 20 }}>👤</div>
                           )}
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            <p style={{ color: '#1A1410', fontSize: 13, fontWeight: 500 }}>{e.nom_affichage}</p>
-                            <p style={{ color: '#8C5A40', fontSize: 12 }}>{e.ville}{e.zone_description ? ' · ' + e.zone_description : ''}</p>
-                            <div style={{ background: '#F7F2E8', borderRadius: 999, height: 5, marginTop: 4, overflow: 'hidden' }}>
-                              <div style={{ background: '#C8431A', height: '100%', width: Math.min(100, (e.fiches_total / (e.objectif_fiches || 1)) * 100) + '%' }} />
-                            </div>
+                          <p style={{ color: '#1A1410', fontSize: 12, fontWeight: 'bold', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.nom_affichage}</p>
+                          <p style={{ color: '#8C5A40', fontSize: 11, margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.ville}</p>
+                          <div style={{ background: '#F1EBE1', borderRadius: 999, height: 4, marginTop: 6, overflow: 'hidden' }}>
+                            <div style={{ background: '#C8431A', height: '100%', width: Math.min(100, (e.fiches_total / (e.objectif_fiches || 1)) * 100) + '%' }} />
                           </div>
                         </div>
                       ))}
                     </div>
-                    <a href='https://lotbo.app/enqueteurs' style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', textDecoration: 'none', marginTop: 14, display: 'inline-block' }}>{t.ansanm.voirTousEnqueteurs}</a>
-                    <a href='https://app.lotbo.app/enqueteur/consentement' style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', textDecoration: 'none', marginTop: 8, display: 'inline-block', marginLeft: 16 }}>{t.ansanm.devenirEnqueteur}</a>
+                    <a href='https://app.lotbo.app/enqueteur/consentement' style={{ display: 'block', textAlign: 'center', border: '1px solid #C8431A', color: '#C8431A', borderRadius: 18, padding: '8px', fontSize: 13, fontWeight: 'bold', textDecoration: 'none', marginTop: 10 }}>{t.ansanm.devenirEnqueteur}</a>
                   </div>
                 )}
 
