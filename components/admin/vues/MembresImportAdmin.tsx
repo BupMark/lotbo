@@ -1,0 +1,471 @@
+'use client'
+
+// Admin › Import (sources) et Membres › Utilisateurs.
+// Repris tels quels de AdminApp (découpage du 30 nov. 2026).
+
+import type { Dispatch, SetStateAction } from 'react'
+import type { UserAdmin, FiltreRole, FiltreStatutUser } from '../typesAdmin'
+
+export function ImportAdmin({ statsImport, repartitionPays, countApprouves, countEnAttente, loadingImport, setLoadingImport, loadingBelgium, setLoadingBelgium, chargerDonnees, hiAuth }: {
+  statsImport: { source: string; nb: number; dernierImport: string | null }[]
+  repartitionPays: { pays: string; nb: number }[]
+  countApprouves: number
+  countEnAttente: number
+  loadingImport: boolean
+  setLoadingImport: Dispatch<SetStateAction<boolean>>
+  loadingBelgium: boolean
+  setLoadingBelgium: Dispatch<SetStateAction<boolean>>
+  chargerDonnees: () => Promise<void>
+  hiAuth: () => Record<string, string>
+}) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+
+      {/* Stats globales */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
+        {[
+          { label: 'Sources actives', valeur: statsImport.length,      couleur: '#1A1410' },
+          { label: 'Total approuvés', valeur: countApprouves,          couleur: '#8C5A40' },
+          { label: 'En attente',      valeur: countEnAttente,           couleur: '#D4A820' },
+          { label: 'Pays couverts',   valeur: repartitionPays.length,  couleur: '#C8431A' },
+        ].map((c, i) => (
+          <div key={i} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '16px 12px', textAlign: 'center' }}>
+            <p style={{ fontSize: 28, fontWeight: 'bold', color: c.couleur, marginBottom: 4 }}>{c.valeur}</p>
+            <p style={{ fontSize: 11, color: '#8C5A40', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{c.label}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Tableau par source */}
+      <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, overflow: 'hidden' }}>
+        <div style={{ padding: '16px 20px', borderBottom: '1px solid #E8E0D0' }}>
+          <h3 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold' }}>Par source</h3>
+        </div>
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <thead>
+              <tr style={{ borderBottom: '1px solid #E8E0D0' }}>
+                {['Source', 'Événements', 'Dernier import'].map(h => (
+                  <th key={h} style={{ padding: '10px 16px', textAlign: 'left', fontSize: 11, color: '#8C5A40', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 'bold' }}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {statsImport.map((s, i) => {
+                const dernierImport = s.dernierImport ? new Date(s.dernierImport) : null
+                const heuresDepuis  = dernierImport ? Math.floor((Date.now() - dernierImport.getTime()) / 3600000) : null
+                const statut        = heuresDepuis === null ? { c: '#D9CDB8', t: 'jamais' } : heuresDepuis < 6 ? { c: '#8C5A40', t: 'récent' } : heuresDepuis < 24 ? { c: '#D4A820', t: 'moins de 24 h' } : { c: '#C8431A', t: 'plus de 24 h' }
+                return (
+                  <tr key={i} style={{ borderBottom: '1px solid #F0E8DA' }}>
+                    <td style={{ padding: '12px 16px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span title={statut.t} aria-label={statut.t} style={{ width: 9, height: 9, borderRadius: '50%', background: statut.c, flex: 'none' }} />
+                        <span style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold', textTransform: 'capitalize' }}>{s.source}</span>
+                      </div>
+                    </td>
+                    <td style={{ padding: '12px 16px' }}>
+                      <span style={{ background: 'rgba(200,67,26,0.15)', color: '#C8431A', padding: '3px 10px', borderRadius: 999, fontSize: 12, fontWeight: 'bold' }}>{s.nb}</span>
+                    </td>
+                    <td style={{ padding: '12px 16px', color: '#8C5A40', fontSize: 12 }}>
+                      {dernierImport ? dernierImport.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}
+                    </td>
+                  </tr>
+                )
+              })}
+              {statsImport.length === 0 && (
+                <tr><td colSpan={3} style={{ padding: '24px', textAlign: 'center', color: '#8C5A40', fontSize: 13 }}>Aucune donnée disponible</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Top 10 pays */}
+      <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 20 }}>
+        <h3 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 16 }}>🌍 Top pays</h3>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {repartitionPays.map((p, i) => {
+            const total = repartitionPays.reduce((s, x) => s + x.nb, 0)
+            const pct   = total > 0 ? Math.round((p.nb / total) * 100) : 0
+            return (
+              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <span style={{ color: '#8C5A40', fontSize: 12, width: 24, textAlign: 'right' }}>#{i + 1}</span>
+                <span style={{ color: '#1A1410', fontSize: 13, flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.pays}</span>
+                <div style={{ width: 100, background: 'white', borderRadius: 999, height: 6, overflow: 'hidden' }}>
+                  <div style={{ width: `${pct}%`, height: '100%', background: '#C8431A', borderRadius: 999 }} />
+                </div>
+                <span style={{ color: '#C8431A', fontSize: 12, fontWeight: 'bold', width: 36, textAlign: 'right' }}>{p.nb}</span>
+                <span style={{ color: '#8C5A40', fontSize: 11, width: 36 }}>{pct}%</span>
+              </div>
+            )
+          })}
+          {repartitionPays.length === 0 && <p style={{ color: '#8C5A40', fontSize: 13 }}>Aucune donnée disponible</p>}
+        </div>
+      </div>
+
+      {/* Actions scrapers */}
+      <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 20 }}>
+        <h3 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 16 }}>⚡ Relancer un scraper</h3>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+          {[
+            { label: 'Ticketmaster',    route: '/api/scrape-ticketmaster'   },
+            { label: 'Ligue Haïtienne', route: '/api/scrape-liguehaitienne' },
+            { label: 'Eventbrite',          route: '/api/scrape-eventbrite'           },
+          ].map(s => (
+            <button
+              key={s.route}
+              disabled={loadingImport}
+              onClick={async () => {
+                setLoadingImport(true)
+                try {
+                  const res  = await fetch(s.route, { headers: hiAuth() })
+                  const data = await res.json()
+                  // M6 — afficher les erreurs au lieu d'un faux succès
+                  const nbErreurs = Array.isArray(data.errors) ? data.errors.length : (Number(data.errors) || 0)
+                  if (!res.ok) {
+                    alert(`❌ ${s.label} : ${data.error || `erreur ${res.status}`}`)
+                  } else {
+                    alert(`${s.label} : ${data.imported || 0} importés · ${data.skipped || 0} ignorés${nbErreurs > 0 ? ` · ${nbErreurs} erreurs` : ''}`)
+                  }
+                  chargerDonnees()
+                } catch {
+                  alert(`❌ Erreur lors du scraping ${s.label}`)
+                }
+                setLoadingImport(false)
+              }}
+              style={{
+                background: loadingImport ? 'white' : 'rgba(200,67,26,0.15)',
+                color: loadingImport ? '#8C5A40' : '#C8431A',
+                border: '1px solid rgba(200,67,26,0.3)',
+                borderRadius: 8, padding: '8px 16px',
+                fontSize: 13, fontWeight: 'bold',
+                cursor: loadingImport ? 'not-allowed' : 'pointer',
+              }}
+            >
+              {loadingImport ? 'Import en cours… ' : '▶ '}{s.label}
+            </button>
+          ))}
+          <button
+            disabled={loadingBelgium}
+            onClick={async () => {
+              setLoadingBelgium(true)
+              try {
+                const res  = await fetch('/api/import-eventbrite-belgium', { headers: hiAuth() })
+                const data = await res.json()
+                alert(`✅ Eventbrite Belgique : ${data.imported || 0} importés · ${data.skipped || 0} ignorés`)
+                chargerDonnees()
+              } catch {
+                alert('❌ Erreur lors du scraping Eventbrite Belgique')
+              }
+              setLoadingBelgium(false)
+            }}
+            style={{
+              background: loadingBelgium ? 'white' : 'rgba(200,67,26,0.15)',
+              color: loadingBelgium ? '#8C5A40' : '#C8431A',
+              border: '1px solid rgba(200,67,26,0.3)',
+              borderRadius: 8, padding: '8px 16px',
+              fontSize: 13, fontWeight: 'bold',
+              cursor: loadingBelgium ? 'not-allowed' : 'pointer',
+            }}
+          >
+            {loadingBelgium ? 'Import en cours… ' : '▶ '}Eventbrite Belgique
+          </button>
+        </div>
+      </div>
+
+    </div>
+  )
+}
+
+export function UtilisateursAdmin({ users, loadingUsers, countMembres, parRole, filtreRole, setFiltreRole, filtreStatutUser, setFiltreStatutUser, rechercheUser, setRechercheUser, changingRole, inviteStates, changerRole, toggleSuspendre, genererInvitation }: {
+  users: UserAdmin[]
+  loadingUsers: boolean
+  countMembres: number
+  parRole: Record<string, number>
+  filtreRole: FiltreRole
+  setFiltreRole: Dispatch<SetStateAction<FiltreRole>>
+  filtreStatutUser: FiltreStatutUser
+  setFiltreStatutUser: Dispatch<SetStateAction<FiltreStatutUser>>
+  rechercheUser: string
+  setRechercheUser: Dispatch<SetStateAction<string>>
+  changingRole: string | null
+  inviteStates: Record<string, 'idle' | 'loading' | 'copied' | 'error'>
+  changerRole: (id: string, role: string) => void
+  toggleSuspendre: (user: UserAdmin) => void
+  genererInvitation: (userId: string, email: string) => void
+}) {
+    const ROLES: FiltreRole[] = ['tous', 'membre', 'contributeur', 'contributeur_terrain', 'organisateur', 'ambassadeur', 'admin', 'admin_enqueteur']
+
+    const couleurRole = (r: string): { bg: string; color: string } => {
+      if (r === 'admin')                return { bg: 'rgba(229,115,115,0.15)', color: '#C8431A' }
+      if (r === 'admin_enqueteur')      return { bg: 'rgba(139,69,19,0.15)',   color: '#8B4513' }
+      if (r === 'ambassadeur')          return { bg: 'rgba(140,90,64,0.15)',  color: '#8C5A40' }
+      if (r === 'organisateur')         return { bg: 'rgba(200,67,26,0.15)',   color: '#C8431A' }
+      if (r === 'contributeur_terrain') return { bg: 'rgba(200,160,32,0.18)',  color: '#C8A020' }
+      if (r === 'contributeur')         return { bg: 'rgba(212,168,32,0.15)',  color: '#D4A820' }
+      // 'visiteur' traité comme 'membre' (migration en attente)
+      return                                   { bg: 'rgba(140,90,64,0.15)',  color: '#8C5A40' }
+    }
+
+    // Normalise 'visiteur' → 'membre' pour l'affichage tant que la migration SQL n'est pas exécutée
+    const normaliserRole = (r: string) => r === 'visiteur' ? 'membre' : r
+
+    const initiales = (u: UserAdmin) => {
+      const src = u.nom || u.email
+      return src.split(/[\s@]/)[0].slice(0, 2).toUpperCase()
+    }
+
+    const isSuspendu = (u: UserAdmin) => !!u.banned_until && new Date(u.banned_until) > new Date()
+
+    const usersFiltres = users.filter(u => {
+      const ROLES_CONTRIB = ['contributeur', 'contributeur_terrain', 'organisateur', 'ambassadeur', 'admin']
+      if (filtreRole === 'contributeur' && !ROLES_CONTRIB.includes(normaliserRole(u.role))) return false
+      if (filtreRole !== 'tous' && filtreRole !== 'membre' && filtreRole !== 'contributeur' && normaliserRole(u.role) !== filtreRole) return false
+      if (filtreStatutUser === 'actif'     &&  isSuspendu(u)) return false
+      if (filtreStatutUser === 'suspendu'  && !isSuspendu(u)) return false
+      if (rechercheUser) {
+        const q = rechercheUser.toLowerCase()
+        if (!u.email.toLowerCase().includes(q) && !(u.nom || '').toLowerCase().includes(q)) return false
+      }
+      return true
+    })
+
+    // Stats — normalise visiteur→membre, fallback sur parRole si users pas encore chargé
+    const statsRoles: Record<string, number> = users.length > 0
+      ? users.reduce((acc, u) => {
+          const r = normaliserRole(u.role)
+          acc[r] = (acc[r] || 0) + 1
+          return acc
+        }, {} as Record<string, number>)
+      : Object.entries(parRole).reduce((acc, [r, n]) => {
+          const rn = normaliserRole(r)
+          acc[rn] = (acc[rn] || 0) + n
+          return acc
+        }, {} as Record<string, number>)
+
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 20, marginBottom: 48 }}>
+
+        {/* Stats */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 10 }}>
+          {[
+            { label: 'Membres',         valeur: users.length > 0 ? users.length : countMembres,                                                                                                                              couleur: '#1A1410' },
+            { label: 'Contributeurs',   valeur: (statsRoles['contributeur'] || 0) + (statsRoles['contributeur_terrain'] || 0) + (statsRoles['organisateur'] || 0) + (statsRoles['ambassadeur'] || 0) + (statsRoles['admin'] || 0), couleur: '#D4A820' },
+            { label: '· dont terrain',  valeur: statsRoles['contributeur_terrain'] || 0,                                      couleur: '#C8A020' },
+            { label: 'Organisateurs',   valeur: statsRoles['organisateur'] || 0,                                              couleur: '#C8431A' },
+            { label: 'Ambassadeurs',    valeur: statsRoles['ambassadeur']  || 0,                                              couleur: '#8C5A40' },
+            { label: 'Admins',          valeur: statsRoles['admin']        || 0,                                              couleur: '#C8431A' },
+            { label: 'Admin enq.',      valeur: statsRoles['admin_enqueteur'] || 0,                                           couleur: '#8B4513' },
+          ].map((c, i) => (
+            <div key={i} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '14px 10px', textAlign: 'center' }}>
+              <p style={{ fontSize: 24, fontWeight: 'bold', color: c.couleur, marginBottom: 3 }}>{c.valeur}</p>
+              <p style={{ fontSize: 10, color: '#8C5A40', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{c.label}</p>
+            </div>
+          ))}
+        </div>
+
+        {loadingUsers ? (
+          <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40, fontStyle: 'italic' }}>Chargement des utilisateurs…</p>
+        ) : (
+          <>
+            {/* Filtres */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {/* Filtre rôle */}
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                <span style={{ color: '#8C5A40', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Rôle :</span>
+                {ROLES.map(r => (
+                  <button
+                    key={r}
+                    onClick={() => setFiltreRole(r)}
+                    style={{
+                      padding: '4px 12px', borderRadius: 999, fontSize: 11, fontWeight: 'bold',
+                      border: 'none', cursor: 'pointer',
+                      background: filtreRole === r ? '#C8431A' : 'white',
+                      color:      filtreRole === r ? 'white'   : '#8C5A40',
+                      textTransform: 'capitalize',
+                    }}
+                  >
+                    {r === 'tous' ? 'Tous' : r === 'contributeur_terrain' ? 'terrain' : r === 'admin_enqueteur' ? 'admin enq.' : r}
+                  </button>
+                ))}
+              </div>
+
+              {/* Filtre statut + recherche */}
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                <span style={{ color: '#8C5A40', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Statut :</span>
+                {(['tous', 'actif', 'suspendu'] as FiltreStatutUser[]).map(s => (
+                  <button
+                    key={s}
+                    onClick={() => setFiltreStatutUser(s)}
+                    style={{
+                      padding: '4px 12px', borderRadius: 999, fontSize: 11, fontWeight: 'bold',
+                      border: 'none', cursor: 'pointer',
+                      background: filtreStatutUser === s ? '#C8431A' : 'white',
+                      color:      filtreStatutUser === s ? 'white'   : '#8C5A40',
+                      textTransform: 'capitalize',
+                    }}
+                  >
+                    {s === 'tous' ? 'Tous' : s === 'actif' ? '✓ Actif' : '⛔ Suspendu'}
+                  </button>
+                ))}
+                <input
+                  type="text"
+                  placeholder="Rechercher nom ou email…"
+                  value={rechercheUser}
+                  onChange={e => setRechercheUser(e.target.value)}
+                  style={{
+                    flex: 1, minWidth: 180,
+                    background: 'white', border: '1px solid #E8E0D0',
+                    borderRadius: 999, padding: '5px 14px', fontSize: 12,
+                    color: '#1A1410', outline: 'none',
+                  }}
+                />
+              </div>
+              <p style={{ color: '#8C5A40', fontSize: 11 }}>{usersFiltres.length} utilisateur{usersFiltres.length !== 1 ? 's' : ''}</p>
+            </div>
+
+            {/* Tableau */}
+            <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, overflow: 'hidden' }}>
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 680 }}>
+                  <thead>
+                    <tr style={{ borderBottom: '1px solid #E8E0D0' }}>
+                      {['Utilisateur', 'Rôle', 'Inscription', 'Événements', 'Dernière co.', 'Statut', 'Actions'].map(h => (
+                        <th key={h} style={{ padding: '10px 12px', textAlign: 'left', fontSize: 10, color: '#8C5A40', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 'bold', whiteSpace: 'nowrap' }}>{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {usersFiltres.length === 0 && (
+                      <tr><td colSpan={7} style={{ padding: 32, textAlign: 'center', color: '#8C5A40', fontSize: 13 }}>Aucun utilisateur trouvé</td></tr>
+                    )}
+                    {usersFiltres.map(u => {
+                      const rc    = couleurRole(u.role)
+                      const susp  = isSuspendu(u)
+                      const busy  = changingRole === u.id
+                      return (
+                        <tr key={u.id} style={{ borderBottom: '1px solid rgba(42,42,42,0.5)', opacity: susp ? 0.65 : 1 }}>
+
+                          {/* Avatar + nom + email */}
+                          <td style={{ padding: '10px 12px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                              <div style={{
+                                width: 34, height: 34, borderRadius: '50%', flexShrink: 0,
+                                background: rc.bg, color: rc.color,
+                                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                fontSize: 12, fontWeight: 'bold',
+                              }}>
+                                {initiales(u)}
+                              </div>
+                              <div style={{ minWidth: 0 }} title={u.email}>
+                                <p style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 160 }}>
+                                  {u.nom || u.email.split('@')[0]}
+                                </p>
+                              </div>
+                            </div>
+                          </td>
+
+                          {/* Rôle (select) */}
+                          <td style={{ padding: '10px 12px' }}>
+                            <select
+                              value={normaliserRole(u.role)}
+                              disabled={busy}
+                              onChange={e => changerRole(u.id, e.target.value)}
+                              style={{
+                                background: rc.bg, color: rc.color,
+                                border: 'none', borderRadius: 6, padding: '3px 8px',
+                                fontSize: 11, fontWeight: 'bold', cursor: 'pointer',
+                                textTransform: 'capitalize', outline: 'none',
+                              }}
+                            >
+                              {['membre', 'contributeur', 'contributeur_terrain', 'organisateur', 'ambassadeur', 'admin', 'admin_enqueteur'].map(r => (
+                                <option key={r} value={r}>{r === 'contributeur_terrain' ? 'terrain' : r === 'admin_enqueteur' ? 'admin enquêteur' : r}</option>
+                              ))}
+                            </select>
+                          </td>
+
+                          {/* Date inscription */}
+                          <td style={{ padding: '10px 12px', color: '#8C5A40', fontSize: 11, whiteSpace: 'nowrap' }}>
+                            {u.created_at ? new Date(u.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: '2-digit' }) : '—'}
+                          </td>
+
+                          {/* Événements soumis / approuvés */}
+                          <td style={{ padding: '10px 12px', whiteSpace: 'nowrap' }}>
+                            <span style={{ color: '#1A1410', fontSize: 12, fontWeight: 'bold' }}>{u.nb_soumis}</span>
+                            <span style={{ color: '#8C5A40', fontSize: 11 }}> / </span>
+                            <span style={{ color: '#8C5A40', fontSize: 12, fontWeight: 'bold' }}>{u.nb_approuves}</span>
+                          </td>
+
+                          {/* Dernière connexion */}
+                          <td style={{ padding: '10px 12px', color: '#8C5A40', fontSize: 11, whiteSpace: 'nowrap' }}>
+                            {u.last_sign_in_at
+                              ? new Date(u.last_sign_in_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+                              : '—'}
+                          </td>
+
+                          {/* Statut */}
+                          <td style={{ padding: '10px 12px' }}>
+                            <span style={{
+                              background: susp ? 'rgba(229,115,115,0.15)' : 'rgba(140,90,64,0.12)',
+                              color:      susp ? '#C8431A'                : '#8C5A40',
+                              padding: '2px 8px', borderRadius: 6, fontSize: 11, fontWeight: 'bold', whiteSpace: 'nowrap',
+                            }}>
+                              {susp ? '⛔ Suspendu' : '✓ Actif'}
+                            </span>
+                          </td>
+
+                          {/* Actions */}
+                          <td style={{ padding: '10px 12px' }}>
+                            <div style={{ display: 'flex', gap: 6, flexWrap: 'nowrap' }}>
+                              <a
+                                href={`/profil?id=${u.id}`}
+                                target="_blank"
+                                style={{ background: 'white', color: '#1A1410', padding: '4px 10px', borderRadius: 6, fontSize: 11, textDecoration: 'none', whiteSpace: 'nowrap' }}
+                              >
+                                Voir
+                              </a>
+                              {(() => {
+                                const inv = inviteStates[u.id] || 'idle'
+                                const invLabel = inv === 'loading' ? '…' : inv === 'copied' ? '✓ Copié' : inv === 'error' ? 'Erreur' : '✉️ Inviter'
+                                return (
+                                  <button
+                                    onClick={() => genererInvitation(u.id, u.email)}
+                                    disabled={inv === 'loading' || busy}
+                                    style={{
+                                      background: inv === 'copied' ? 'rgba(140,90,64,0.15)' : inv === 'error' ? 'rgba(229,115,115,0.15)' : 'rgba(200,67,26,0.12)',
+                                      color:      inv === 'copied' ? '#8C5A40'                : inv === 'error' ? '#C8431A'                : '#C8431A',
+                                      border: 'none', borderRadius: 6, padding: '4px 10px',
+                                      fontSize: 11, cursor: (inv === 'loading' || busy) ? 'not-allowed' : 'pointer', whiteSpace: 'nowrap',
+                                      transition: 'background 0.2s, color 0.2s',
+                                    }}
+                                  >
+                                    {invLabel}
+                                  </button>
+                                )
+                              })()}
+                              <button
+                                onClick={() => toggleSuspendre(u)}
+                                disabled={busy}
+                                style={{
+                                  background: susp ? 'rgba(140,90,64,0.12)' : 'rgba(229,115,115,0.15)',
+                                  color:      susp ? '#8C5A40'               : '#C8431A',
+                                  border: 'none', borderRadius: 6, padding: '4px 10px',
+                                  fontSize: 11, cursor: busy ? 'not-allowed' : 'pointer', whiteSpace: 'nowrap',
+                                }}
+                              >
+                                {busy ? '…' : susp ? 'Réactiver' : 'Suspendre'}
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    )
+}
