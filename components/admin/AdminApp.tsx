@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useRef } from 'react'
+import { useCallback, useEffect, useState, useRef } from 'react'
 import { supabase } from '../../lib/supabase'
 import { getEventImage } from '../../lib/fallbackImages'
 import { normaliserVille, normaliserPays, codeVersNomPays } from '../../lib/normalisation'
@@ -9,6 +9,7 @@ import GraphiqueStatsAdmin from '../../components/GraphiqueStatsAdmin'
 import CadreAdmin, { type TypeRecherche } from './CadreAdmin'
 import AccueilAdmin, { type LigneATraiter, type LigneFait, type Activite } from './AccueilAdmin'
 import { type OngletAdmin, type CleCompteur, resoudreChemin, rubriquesPourRole } from './vuesAdmin'
+import OrganisationsAdmin, { type FiltreOrganisations } from './vues/OrganisationsAdmin'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -377,6 +378,8 @@ export default function Admin() {
   const [chemin, setChemin]                 = useState('/admin')
   const [prenom, setPrenom]                 = useState('')
   const [instantOuverture]                  = useState(() => Date.now())
+  const [compteursOrg, setCompteursOrg]     = useState<Record<FiltreOrganisations, number> | null>(null)
+  const recevoirCompteursOrg = useCallback((c: Record<FiltreOrganisations, number>) => setCompteursOrg(c), [])
 
   // ── Counts exacts (indépendants de la liste chargée) ──────────────────────
   const [countTotal,     setCountTotal]     = useState(0)
@@ -1292,6 +1295,7 @@ export default function Admin() {
     revisionGeo: entreesRevisionGeo.length, propositions: propositions.length,
     signalements: enAttenteSig, reclamations: enAttenteRecl, reclamationsOrg: enAttenteReclOrg,
     membres: countMembres, candidatures: candidatures.length, sources: statsImport.length,
+    ...(compteursOrg ? { orgToutes: compteursOrg.toutes, orgVerifiees: compteursOrg.verifiees, orgSansProprietaire: compteursOrg['sans-proprietaire'], orgSuspendues: compteursOrg.suspendues } : {}),
   }
   const aTraiterParRubrique: Record<string, boolean> = {
     evenements: countEnAttente + entreesRevisionGeo.length + propositions.length > 0,
@@ -1395,6 +1399,11 @@ export default function Admin() {
 
         {accessToken && <GraphiqueStatsAdmin accessToken={accessToken} />}
           </AccueilAdmin>
+        )}
+
+        {/* ── Organisations ─────────────────────────────────────────────── */}
+        {onglet === 'organisations' && accessToken && (
+          <OrganisationsAdmin filtre={(vueResolue.vue?.filtre ?? 'toutes') as FiltreOrganisations} jeton={accessToken} onCompteurs={recevoirCompteursOrg} />
         )}
 
         {/* ══════════════════════════════════════════════════════════════

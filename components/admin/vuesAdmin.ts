@@ -3,17 +3,19 @@
 // Chaque vue a son adresse : /admin/<rubrique>/<vue>.
 
 export type OngletAdmin = 'accueil' | 'evenements' | 'signalements' | 'import' | 'utilisateurs' | 'reclamations'
-  | 'reclamations_org' | 'candidatures' | 'propositions' | 'revision_geo'
+  | 'reclamations_org' | 'candidatures' | 'propositions' | 'revision_geo' | 'organisations'
 export type StatutVue = 'en_attente' | 'approuve' | 'rejete' | 'tous'
-export type IconeRubrique = 'accueil' | 'date' | 'signaler' | 'equipe' | 'televerser'
+export type IconeRubrique = 'accueil' | 'date' | 'signaler' | 'equipe' | 'televerser' | 'culture'
 export type CleCompteur = 'enAttente' | 'approuves' | 'rejetes' | 'total' | 'revisionGeo' | 'propositions'
   | 'signalements' | 'reclamations' | 'reclamationsOrg' | 'membres' | 'candidatures' | 'sources'
+  | 'orgToutes' | 'orgVerifiees' | 'orgSansProprietaire' | 'orgSuspendues'
 
 export interface VueAdmin {
   slug: string
   libelle: string
   onglet: OngletAdmin
   statut?: StatutVue
+  filtre?: string          // filtre propre à la vue (ex. organisations vérifiées)
   groupe?: string          // intertitre affiché avant cette vue dans le sous-menu
   compteur?: CleCompteur
   pourEnqueteur?: boolean  // visible par le rôle admin_enqueteur
@@ -51,6 +53,15 @@ export const RUBRIQUES: RubriqueAdmin[] = [
     id: 'membres', libelle: 'Membres', libelleCourt: 'Membres', icone: 'equipe', pourEnqueteur: true, vues: [
       { slug: 'utilisateurs', libelle: 'Utilisateurs', onglet: 'utilisateurs', compteur: 'membres' },
       { slug: 'candidatures', libelle: 'Candidatures enquêteurs', onglet: 'candidatures', compteur: 'candidatures', pourEnqueteur: true },
+    ],
+  },
+  {
+    id: 'organisations', libelle: 'Organisations', libelleCourt: 'Orgas', icone: 'culture', vues: [
+      { slug: 'toutes', libelle: 'Toutes', onglet: 'organisations', filtre: 'toutes', compteur: 'orgToutes' },
+      { slug: 'verifiees', libelle: 'Vérifiées', onglet: 'organisations', filtre: 'verifiees', compteur: 'orgVerifiees' },
+      { slug: 'sans-proprietaire', libelle: 'Sans propriétaire', onglet: 'organisations', filtre: 'sans-proprietaire', compteur: 'orgSansProprietaire' },
+      { slug: 'suspendues', libelle: 'Suspendues', onglet: 'organisations', filtre: 'suspendues', compteur: 'orgSuspendues' },
+      { slug: 'reclamations', libelle: 'Réclamations', onglet: 'reclamations_org', groupe: 'Propriété', compteur: 'reclamationsOrg' },
     ],
   },
   {
