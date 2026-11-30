@@ -1,0 +1,83 @@
+// Espace admin — navigation à trois niveaux (Phase 2, 30 nov. 2026).
+// Niveau 1 : rubriques (rail) · niveau 2 : vues de la rubrique (sous-menu) · niveau 3 : contenu.
+// Chaque vue a son adresse : /admin/<rubrique>/<vue>.
+
+export type OngletAdmin = 'accueil' | 'evenements' | 'signalements' | 'import' | 'utilisateurs' | 'reclamations'
+  | 'reclamations_org' | 'candidatures' | 'propositions' | 'revision_geo'
+export type StatutVue = 'en_attente' | 'approuve' | 'rejete' | 'tous'
+export type IconeRubrique = 'accueil' | 'date' | 'signaler' | 'equipe' | 'televerser'
+export type CleCompteur = 'enAttente' | 'approuves' | 'rejetes' | 'total' | 'revisionGeo' | 'propositions'
+  | 'signalements' | 'reclamations' | 'reclamationsOrg' | 'membres' | 'candidatures' | 'sources'
+
+export interface VueAdmin {
+  slug: string
+  libelle: string
+  onglet: OngletAdmin
+  statut?: StatutVue
+  groupe?: string          // intertitre affiché avant cette vue dans le sous-menu
+  compteur?: CleCompteur
+  pourEnqueteur?: boolean  // visible par le rôle admin_enqueteur
+}
+
+export interface RubriqueAdmin {
+  id: string
+  libelle: string
+  libelleCourt: string     // barre du bas sur téléphone
+  icone: IconeRubrique
+  vues: VueAdmin[]
+  pourEnqueteur?: boolean
+}
+
+export const RUBRIQUES: RubriqueAdmin[] = [
+  { id: '', libelle: 'Accueil', libelleCourt: 'Accueil', icone: 'accueil', vues: [], pourEnqueteur: true },
+  {
+    id: 'evenements', libelle: 'Événements', libelleCourt: 'Événements', icone: 'date', vues: [
+      { slug: 'en-attente', libelle: 'En attente', onglet: 'evenements', statut: 'en_attente', compteur: 'enAttente' },
+      { slug: 'approuves', libelle: 'Approuvés', onglet: 'evenements', statut: 'approuve', compteur: 'approuves' },
+      { slug: 'rejetes', libelle: 'Rejetés', onglet: 'evenements', statut: 'rejete', compteur: 'rejetes' },
+      { slug: 'tous', libelle: 'Tous', onglet: 'evenements', statut: 'tous', compteur: 'total' },
+      { slug: 'revision-geo', libelle: 'Révision géo', onglet: 'revision_geo', groupe: 'Qualité', compteur: 'revisionGeo' },
+      { slug: 'propositions', libelle: 'Propositions de modif.', onglet: 'propositions', compteur: 'propositions' },
+    ],
+  },
+  {
+    id: 'moderation', libelle: 'Modération', libelleCourt: 'Modération', icone: 'signaler', vues: [
+      { slug: 'signalements', libelle: 'Signalements', onglet: 'signalements', compteur: 'signalements' },
+      { slug: 'reclamations', libelle: "Réclamations d'événement", onglet: 'reclamations', compteur: 'reclamations' },
+      { slug: 'reclamations-organisations', libelle: "Réclamations d'organisation", onglet: 'reclamations_org', compteur: 'reclamationsOrg' },
+    ],
+  },
+  {
+    id: 'membres', libelle: 'Membres', libelleCourt: 'Membres', icone: 'equipe', pourEnqueteur: true, vues: [
+      { slug: 'utilisateurs', libelle: 'Utilisateurs', onglet: 'utilisateurs', compteur: 'membres' },
+      { slug: 'candidatures', libelle: 'Candidatures enquêteurs', onglet: 'candidatures', compteur: 'candidatures', pourEnqueteur: true },
+    ],
+  },
+  {
+    id: 'import', libelle: 'Import et scrapers', libelleCourt: 'Import', icone: 'televerser', vues: [
+      { slug: 'sources', libelle: 'Sources et import', onglet: 'import', compteur: 'sources' },
+    ],
+  },
+]
+
+export function rubriquesPourRole(role: string | null): RubriqueAdmin[] {
+  if (role !== 'admin_enqueteur') return RUBRIQUES
+  return RUBRIQUES
+    .filter(r => r.pourEnqueteur)
+    .map(r => ({ ...r, vues: r.vues.filter(v => v.pourEnqueteur) }))
+}
+
+/** « evenements/en-attente » → rubrique, vue. Une rubrique seule donne sa première vue (estRacine). */
+export function resoudreChemin(chemin: string, role: string | null): { rubrique: RubriqueAdmin; vue: VueAdmin | null; estRacine: boolean } {
+  const rubriques = rubriquesPourRole(role)
+  const [idRubrique = '', slug = ''] = chemin.replace(/^\/?admin\/?/, '').split('/').filter(Boolean).concat(['', '']).slice(0, 2)
+  const rubrique = rubriques.find(r => r.id === idRubrique) ?? rubriques[0]
+  if (rubrique.vues.length === 0) return { rubrique, vue: null, estRacine: false }
+  const vue = rubrique.vues.find(v => v.slug === slug)
+  return vue ? { rubrique, vue, estRacine: false } : { rubrique, vue: rubrique.vues[0], estRacine: true }
+}
+
+export function cheminDe(rubrique: RubriqueAdmin, vue?: VueAdmin): string {
+  if (!rubrique.id) return '/admin'
+  return vue ? `/admin/${rubrique.id}/${vue.slug}` : `/admin/${rubrique.id}`
+}

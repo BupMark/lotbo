@@ -6,6 +6,9 @@ import { getEventImage } from '../../lib/fallbackImages'
 import { normaliserVille, normaliserPays, codeVersNomPays } from '../../lib/normalisation'
 import { useRouter } from 'next/navigation'
 import GraphiqueStatsAdmin from '../../components/GraphiqueStatsAdmin'
+import CadreAdmin, { type TypeRecherche } from './CadreAdmin'
+import AccueilAdmin, { type LigneATraiter, type LigneFait, type Activite } from './AccueilAdmin'
+import { type OngletAdmin, type CleCompteur, resoudreChemin, rubriquesPourRole } from './vuesAdmin'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -131,7 +134,7 @@ interface EntreeRevisionGeo {
 
 type FiltreStatut  = 'en_attente' | 'approuve' | 'en_cours' | 'rejete' | 'hors_ligne' | 'archive' | 'tous'
 type FiltreTemporel = 'aujourd_hui' | 'cette_semaine' | 'ce_mois' | 'tous'
-type Onglet        = 'evenements' | 'signalements' | 'import' | 'utilisateurs' | 'reclamations' | 'reclamations_org' | 'candidatures' | 'propositions' | 'revision_geo'
+type Onglet        = OngletAdmin
 type FiltreRole    = 'tous' | 'membre' | 'contributeur' | 'contributeur_terrain' | 'organisateur' | 'ambassadeur' | 'admin' | 'admin_enqueteur'
 type FiltreStatutUser = 'tous' | 'actif' | 'suspendu'
 
@@ -370,7 +373,10 @@ export default function Admin() {
   const [filtreStatut, setFiltreStatut]     = useState<FiltreStatut>('en_attente')
   const [filtreTemporel, setFiltreTemporel] = useState<FiltreTemporel>('tous')
   const [recherche, setRecherche]           = useState('')
-  const [onglet, setOnglet]                 = useState<Onglet>('evenements')
+  const [onglet, setOnglet]                 = useState<Onglet>('accueil')
+  const [chemin, setChemin]                 = useState('/admin')
+  const [prenom, setPrenom]                 = useState('')
+  const [instantOuverture]                  = useState(() => Date.now())
 
   // ── Counts exacts (indépendants de la liste chargée) ──────────────────────
   const [countTotal,     setCountTotal]     = useState(0)
@@ -465,18 +471,19 @@ export default function Admin() {
       if (!data.session) { router.push('/login'); return }
       const { data: prof } = await supabase
         .from('profiles')
-        .select('role')
+        .select('role, nom')
         .eq('id', data.session.user.id)
         .single()
       const role = prof?.role ?? null
+      setPrenom(((prof?.nom as string | null) ?? '').trim().split(/\s+/)[0] ?? '')
       if (role !== 'admin' && role !== 'admin_enqueteur') { router.push('/'); return }
       const token = data.session.access_token
       jetonRef.current = token
       setUserEmail(data.session.user.email ?? '')
       setAccessToken(token)
       setUserRole(role)
+      appliquerChemin(window.location.pathname, role, token)
       if (role === 'admin_enqueteur') {
-        setOnglet('candidatures')
         chargerCandidatures(token)
         chargerStatsPubliques()
         setLoading(false)
@@ -496,6 +503,43 @@ export default function Admin() {
       setCountVilles(Number(ligne.villes) || 0)
       setCountPays(Number(ligne.pays) || 0)
     }
+  }
+
+  // ── Navigation à trois niveaux : la vue suit l'adresse /admin/<rubrique>/<vue> ──
+  const chargesFaitsRef = useRef<Set<string>>(new Set())
+  const chargerUneFois = (cle: string, charger: () => void) => {
+    if (chargesFaitsRef.current.has(cle)) return
+    chargesFaitsRef.current.add(cle)
+    charger()
+  }
+  const appliquerChemin = (cheminBrut: string, role: string | null, jeton?: string) => {
+    const { vue } = resoudreChemin(cheminBrut, role)
+    setChemin(cheminBrut)
+    const cible: Onglet = vue ? vue.onglet : 'accueil'
+    setOnglet(cible)
+    if (vue?.statut) setFiltreStatut(vue.statut)
+    if (role === 'admin_enqueteur') return
+    if (cible === 'utilisateurs') chargerUneFois('utilisateurs', () => chargerUtilisateurs())
+    if (cible === 'candidatures' || cible === 'accueil') chargerUneFois('candidatures', () => chargerCandidatures(jeton))
+    if (cible === 'propositions' || cible === 'accueil') chargerUneFois('propositions', () => chargerPropositions())
+    if (cible === 'revision_geo' || cible === 'accueil') chargerUneFois('revision_geo', () => chargerRevisionGeo())
+  }
+  const naviguer = (cheminCible: string) => {
+    if (cheminCible !== window.location.pathname) window.history.pushState(null, '', cheminCible)
+    appliquerChemin(cheminCible, userRole, jetonRef.current || accessToken || undefined)
+    window.scrollTo({ top: 0 })
+  }
+  useEffect(() => {
+    const surRetour = () => appliquerChemin(window.location.pathname, userRole, jetonRef.current || undefined)
+    window.addEventListener('popstate', surRetour)
+    return () => window.removeEventListener('popstate', surRetour)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userRole])
+  const rechercherAdmin = (type: TypeRecherche, q: string) => {
+    if (type === 'ville') { window.open(`/ville/${encodeURIComponent(q)}`, '_blank'); return }
+    if (type === 'membres') { setRechercheUser(q); naviguer('/admin/membres/utilisateurs'); return }
+    setRecherche(q)
+    naviguer('/admin/evenements/tous')
   }
 
   const chargerDonnees = async () => {
@@ -1238,10 +1282,56 @@ export default function Admin() {
   const nbParTemps = (f: FiltreTemporel) =>
     evenements.filter(ev => matchStatutFn(ev) && matchTemporel(ev.date || ev.date_debut || '', f)).length
 
+  // ─── Navigation : vue courante, compteurs, accueil ─────────────────────────
+  const vueResolue = resoudreChemin(chemin, userRole)
+  const enAttenteSig = signalements.filter(x => !x.traite_le).length
+  const enAttenteRecl = reclamations.filter(r => r.statut === 'en_attente').length
+  const enAttenteReclOrg = reclamationsOrg.filter(r => r.statut === 'en_attente').length
+  const compteursAdmin: Partial<Record<CleCompteur, number>> = {
+    enAttente: countEnAttente, approuves: countApprouves, rejetes: countRejetes, total: countTotal,
+    revisionGeo: entreesRevisionGeo.length, propositions: propositions.length,
+    signalements: enAttenteSig, reclamations: enAttenteRecl, reclamationsOrg: enAttenteReclOrg,
+    membres: countMembres, candidatures: candidatures.length, sources: statsImport.length,
+  }
+  const aTraiterParRubrique: Record<string, boolean> = {
+    evenements: countEnAttente + entreesRevisionGeo.length + propositions.length > 0,
+    moderation: enAttenteSig + enAttenteRecl + enAttenteReclOrg > 0,
+    membres: candidatures.length > 0,
+  }
+  // « En retard » : en attente depuis plus de 48 h
+  const limiteRetard = instantOuverture - 48 * 3600 * 1000
+  const ancien = (iso: string | null | undefined) => !!iso && new Date(iso).getTime() < limiteRetard
+  const aujourdHui = (iso: string | null | undefined) => !!iso && new Date(iso).toDateString() === new Date().toDateString()
+  const pluriel = (n: number, un: string, plusieurs: string) => `${n.toLocaleString('fr-FR')} ${n > 1 ? plusieurs : un}`
+  const lignesATraiter: LigneATraiter[] = (userRole === 'admin_enqueteur'
+    ? [
+        { cle: 'candidatures', icone: 'equipe', libelle: n => pluriel(n, 'candidature enquêteur', 'candidatures enquêteurs'), n: candidatures.length, enRetard: candidatures.filter(c => ancien(c.signature_at)).length, chemin: '/admin/membres/candidatures' },
+      ]
+    : [
+        { cle: 'evenements', icone: 'date', libelle: n => pluriel(n, 'événement en attente', 'événements en attente'), n: countEnAttente, enRetard: evenements.filter(ev => ev.statut === 'en_attente' && ancien(ev.created_at)).length, chemin: '/admin/evenements/en-attente' },
+        { cle: 'signalements', icone: 'signaler', libelle: n => pluriel(n, 'signalement', 'signalements'), n: enAttenteSig, enRetard: signalements.filter(x => !x.traite_le && ancien(x.created_at)).length, chemin: '/admin/moderation/signalements' },
+        { cle: 'reclamations', icone: 'reclamer', libelle: n => pluriel(n, "réclamation d'événement", "réclamations d'événement"), n: enAttenteRecl, enRetard: reclamations.filter(r => r.statut === 'en_attente' && ancien(r.created_at)).length, chemin: '/admin/moderation/reclamations' },
+        { cle: 'reclamationsOrg', icone: 'reclamer', libelle: n => pluriel(n, "réclamation d'organisation", "réclamations d'organisation"), n: enAttenteReclOrg, enRetard: reclamationsOrg.filter(r => r.statut === 'en_attente' && ancien(r.created_at)).length, chemin: '/admin/moderation/reclamations-organisations' },
+        { cle: 'candidatures', icone: 'equipe', libelle: n => pluriel(n, 'candidature enquêteur', 'candidatures enquêteurs'), n: candidatures.length, enRetard: candidatures.filter(c => ancien(c.signature_at)).length, chemin: '/admin/membres/candidatures' },
+        { cle: 'revisionGeo', icone: 'lieu', libelle: n => pluriel(n, 'événement à replacer sur la carte', 'événements à replacer sur la carte'), n: entreesRevisionGeo.length, enRetard: entreesRevisionGeo.filter(x => ancien(x.created_at)).length, chemin: '/admin/evenements/revision-geo' },
+        { cle: 'propositions', icone: 'modifier', libelle: n => pluriel(n, 'proposition de modification', 'propositions de modification'), n: propositions.length, enRetard: propositions.filter(x => ancien(x.created_at)).length, chemin: '/admin/evenements/propositions' },
+      ])
+  const lignesFait: LigneFait[] = userRole === 'admin_enqueteur' ? [] : [
+    { cle: 'signalements', icone: 'signaler', libelle: n => pluriel(n, 'signalement traité', 'signalements traités'), n: signalements.filter(x => aujourdHui(x.traite_le)).length, chemin: '/admin/moderation/signalements' },
+    { cle: 'reclamations', icone: 'reclamer', libelle: n => pluriel(n, "réclamation d'événement traitée", "réclamations d'événement traitées"), n: reclamations.filter(r => aujourdHui(r.traite_le)).length, chemin: '/admin/moderation/reclamations' },
+    { cle: 'reclamationsOrg', icone: 'reclamer', libelle: n => pluriel(n, "réclamation d'organisation traitée", "réclamations d'organisation traitées"), n: reclamationsOrg.filter(r => aujourdHui(r.traite_le)).length, chemin: '/admin/moderation/reclamations-organisations' },
+  ]
+  const activitesRecentes: Activite[] = userRole === 'admin_enqueteur' ? [] : evenements.slice(0, 6).map(ev => ({
+    id: ev.id,
+    texte: [ev.titre, ev.source === 'scan_publie' ? 'Scan & Publie' : ev.source, ev.ville].filter(Boolean).join(' · '),
+    quand: ev.created_at,
+    lien: `/evenement/${ev.id}`,
+  }))
+
   // ─── Loading ──────────────────────────────────────────────────────────────
 
   if (loading) return (
-    <main style={{ minHeight: '100dvh', background: '#1A1410', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <main style={{ minHeight: '100dvh', background: '#F7F2E8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <p style={{ color: '#8C5A40', fontFamily: 'serif', fontStyle: 'italic' }}>Chargement...</p>
     </main>
   )
@@ -1249,19 +1339,23 @@ export default function Admin() {
   // ─── Render ───────────────────────────────────────────────────────────────
 
   return (
-    <main style={{ minHeight: '100dvh', background: '#F7F2E8', color: '#1A1410', padding: '24px 16px' }}>
-      <div style={{ maxWidth: 900, margin: '0 auto' }}>
+    <CadreAdmin
+      rubriques={rubriquesPourRole(userRole)}
+      rubrique={vueResolue.rubrique}
+      vue={vueResolue.vue}
+      estRacine={vueResolue.estRacine}
+      compteurs={compteursAdmin}
+      aTraiterParRubrique={aTraiterParRubrique}
+      prenom={prenom}
+      email={userEmail}
+      onNaviguer={naviguer}
+      onRecherche={rechercherAdmin}
+    >
+      <div style={{ maxWidth: 1180 }}>
 
-        {/* ── En-tête ──────────────────────────────────────────────────── */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-          <div style={{ fontFamily: 'serif', fontStyle: 'italic' }}>
-            <span style={{ color: '#1A1410', fontSize: 24, fontWeight: 'bold' }}>lot</span>
-            <span style={{ color: '#C8431A', fontSize: 24, fontWeight: 'bold' }}>bo</span>
-            <span style={{ color: '#8C5A40', fontSize: 14, marginLeft: 12 }}>admin</span>
-          </div>
-          <a href="/" style={{ color: '#8C5A40', fontSize: 13, textDecoration: 'none' }}>← Retour à la carte</a>
-        </div>
-
+        {/* ── Accueil : salutation, à traiter, activité, chiffres ─────────── */}
+        {onglet === 'accueil' && (
+          <AccueilAdmin prenom={prenom} aTraiter={lignesATraiter} fait={lignesFait} activites={activitesRecentes} onNaviguer={naviguer}>
         {userRole === 'admin_enqueteur' && (
           <button
             onClick={chargerStatsPubliques}
@@ -1274,11 +1368,11 @@ export default function Admin() {
         {/* ── Stats — counts exacts ─────────────────────────────────────── */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 12, marginBottom: 16 }}>
           {([
-            { label: 'Total',      valeur: countTotal,     couleur: '#1A1410', onClick: () => { setFiltreStatut('tous');       setOnglet('evenements') }, public: true },
-            { label: 'En attente', valeur: countEnAttente, couleur: '#D4A820', onClick: () => { setFiltreStatut('en_attente'); setOnglet('evenements') }, public: false },
-            { label: 'Approuvés',  valeur: countApprouves, couleur: '#2D9E6B', onClick: () => { setFiltreStatut('approuve');   setOnglet('evenements') }, public: true },
-            { label: 'Rejetés',    valeur: countRejetes,   couleur: '#e57373', onClick: () => { setFiltreStatut('rejete');     setOnglet('evenements') }, public: false },
-            { label: 'Membres',    valeur: countMembres,   couleur: '#4A90D9', onClick: () => { setOnglet('utilisateurs'); if (users.length === 0) chargerUtilisateurs() }, public: false },
+            { label: 'Total',      valeur: countTotal,     couleur: '#1A1410', onClick: () => naviguer('/admin/evenements/tous'), public: true },
+            { label: 'En attente', valeur: countEnAttente, couleur: '#D4A820', onClick: () => naviguer('/admin/evenements/en-attente'), public: false },
+            { label: 'Approuvés',  valeur: countApprouves, couleur: '#1A1410', onClick: () => naviguer('/admin/evenements/approuves'), public: true },
+            { label: 'Rejetés',    valeur: countRejetes,   couleur: '#8C5A40', onClick: () => naviguer('/admin/evenements/rejetes'), public: false },
+            { label: 'Membres',    valeur: countMembres,   couleur: '#1A1410', onClick: () => naviguer('/admin/membres/utilisateurs'), public: false },
             { label: 'Villes',     valeur: countVilles,    couleur: '#C8431A', onClick: () => setModalGeo('villes'), public: true },
             { label: 'Pays',       valeur: countPays,      couleur: '#8C5A40', onClick: () => setModalGeo('pays'), public: true },
             { label: 'Régions',    valeur: userRole === 'admin_enqueteur' ? nbRegionsPublic : nbRegions, couleur: '#8C5A40', onClick: () => setModalGeo('regions'), public: true },
@@ -1289,9 +1383,9 @@ export default function Admin() {
               key={i}
               type="button"
               onClick={userRole === 'admin_enqueteur' && (c.label === 'Villes' || c.label === 'Pays' || c.label === 'Régions' || c.label === 'Total' || c.label === 'Approuvés') ? undefined : c.onClick}
-              style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid #2a2a2a', borderRadius: 12, padding: '16px 12px', textAlign: 'center', cursor: (userRole === 'admin_enqueteur' && (c.label === 'Villes' || c.label === 'Pays' || c.label === 'Régions' || c.label === 'Total' || c.label === 'Approuvés')) ? 'default' : 'pointer', width: '100%', transition: 'background 0.15s, transform 0.1s' }}
-              onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.10)'; (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(-1px)' }}
-              onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.04)'; (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(0)' }}
+              style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '16px 12px', textAlign: 'center', cursor: (userRole === 'admin_enqueteur' && (c.label === 'Villes' || c.label === 'Pays' || c.label === 'Régions' || c.label === 'Total' || c.label === 'Approuvés')) ? 'default' : 'pointer', width: '100%', transition: 'background 0.15s, transform 0.1s' }}
+              onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = '#FFFDF8'; (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(-1px)' }}
+              onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'white'; (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(0)' }}
             >
               <p style={{ fontSize: 28, fontWeight: 'bold', color: c.couleur, marginBottom: 4 }}>{c.valeur}</p>
               <p style={{ fontSize: 11, color: '#8C5A40', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{c.label}</p>
@@ -1300,58 +1394,8 @@ export default function Admin() {
         </div>
 
         {accessToken && <GraphiqueStatsAdmin accessToken={accessToken} />}
-
-        {/* ── Utilisateur connecté ──────────────────────────────────────── */}
-        <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid #333', borderRadius: 12, padding: '10px 16px', marginBottom: 24 }}>
-          <p style={{ color: '#8C5A40', fontSize: 13 }}>
-            Connecté en tant que <span style={{ color: '#C8431A' }}>{userEmail}</span>
-          </p>
-        </div>
-
-        {/* ── ADMIN2 — Navigation onglets ───────────────────────────────── */}
-        <div style={{ display: 'flex', gap: 0, marginBottom: 24, borderBottom: '1px solid #E8E0D0', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
-          {[
-            { key: 'evenements',   label: 'Événements',   count: countTotal,                                                badge: true, public: false },
-            { key: 'signalements', label: 'Signalements', count: signalements.length,                                       badge: true, public: false },
-            { key: 'reclamations', label: '🔑 Claims', count: reclamations.filter(r => r.statut === 'en_attente').length, badge: true, public: false },
-            { key: 'reclamations_org', label: '🏢 Claims Org', count: reclamationsOrg.filter(r => r.statut === 'en_attente').length, badge: true, public: false },
-            { key: 'candidatures', label: '📋 Enquêteurs', count: candidatures.length,                                      badge: true, public: true },
-            { key: 'propositions', label: '✏️ Corrections', count: propositions.length,                                     badge: true, public: false },
-            { key: 'revision_geo', label: '📍 Révision géo', count: entreesRevisionGeo.length, badge: true, public: false },
-            { key: 'import',       label: '📥 Import',  count: statsImport.length,                                        badge: true, public: false },
-            { key: 'utilisateurs', label: '👥 Users',   count: countMembres,                                              badge: true, public: false },
-          ].filter(tab => userRole !== 'admin_enqueteur' || tab.public).map(tab => (
-            <button
-              key={tab.key}
-              onClick={() => {
-                setOnglet(tab.key as Onglet)
-                if (tab.key === 'utilisateurs' && users.length === 0) chargerUtilisateurs()
-                if (tab.key === 'candidatures' && candidatures.length === 0 && !loadingCandidatures) chargerCandidatures()
-                if (tab.key === 'propositions' && propositions.length === 0 && !loadingPropositions) chargerPropositions()
-                if (tab.key === 'revision_geo' && entreesRevisionGeo.length === 0 && !loadingRevisionGeo) chargerRevisionGeo()
-              }}
-              style={{
-                padding: '10px 16px', fontSize: 13, fontWeight: 'bold',
-                border: 'none', cursor: 'pointer', background: 'transparent',
-                color: onglet === tab.key ? '#C8431A' : '#8C5A40',
-                borderBottom: onglet === tab.key ? '2px solid #C8431A' : '2px solid transparent',
-                marginBottom: -1, transition: 'color 0.15s, border-color 0.15s',
-                display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap',
-              }}
-            >
-              {tab.label}
-              {tab.count > 0 && (
-                <span style={{
-                  background: onglet === tab.key ? '#C8431A' : 'rgba(26,20,16,0.06)',
-                  color: onglet === tab.key ? 'white' : '#8C5A40',
-                  borderRadius: 999, padding: '1px 7px', fontSize: 11, fontWeight: 'bold',
-                }}>
-                  {tab.count}
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
+          </AccueilAdmin>
+        )}
 
         {/* ══════════════════════════════════════════════════════════════
             ONGLET ÉVÉNEMENTS
@@ -1485,7 +1529,7 @@ export default function Admin() {
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4, flexWrap: 'wrap' }}>
                           <span style={{ color: '#555', fontSize: 11 }}>Soumis par</span>
                           <button
-                            onClick={() => { setOnglet('utilisateurs'); setRechercheUser(soumetteur?.nom || '') }}
+                            onClick={() => { setRechercheUser(soumetteur?.nom || ''); naviguer('/admin/membres/utilisateurs') }}
                             style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: '#C8431A', fontSize: 11, fontWeight: 'bold', textDecoration: 'underline' }}
                           >
                             {nomAffiche}
@@ -2690,6 +2734,6 @@ export default function Admin() {
         </div>
       )}
 
-    </main>
+    </CadreAdmin>
   )
 }

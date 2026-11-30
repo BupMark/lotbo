@@ -1,0 +1,242 @@
+'use client'
+
+// Cadre de l'espace admin : rail de rubriques (se déploie au survol sur ordinateur,
+// noms sous les icônes sur tablette, barre du bas sur téléphone), barre du haut avec
+// recherche, sous-menu de la rubrique, puis le contenu.
+
+import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
+import { Icone } from '../IconesEvenement'
+import { supabase } from '../../lib/supabase'
+import { type CleCompteur, type RubriqueAdmin, type VueAdmin, cheminDe } from './vuesAdmin'
+
+export type TypeRecherche = 'evenements' | 'membres' | 'ville'
+
+const CSS = `
+.adm { min-height: 100dvh; background: #F7F2E8; color: #1A1410; }
+.adm-rail { position: fixed; top: 0; bottom: 0; left: 0; z-index: 60; width: 56px; background: #1A1410; display: flex; flex-direction: column; overflow: hidden; transition: width .18s ease, box-shadow .18s ease; }
+.adm-rail:hover, .adm-rail:focus-within { width: 212px; box-shadow: 8px 0 24px rgba(0,0,0,.25); }
+.adm-logo { height: 52px; flex: none; display: flex; align-items: center; padding: 0 18px; font-family: serif; font-style: italic; font-weight: bold; font-size: 19px; white-space: nowrap; text-decoration: none; }
+.adm-it { display: flex; align-items: center; gap: 14px; height: 42px; padding: 0 18px; color: #C9B79F; font-size: 13px; font-weight: 600; white-space: nowrap; background: none; border: none; width: 100%; text-align: left; cursor: pointer; text-decoration: none; position: relative; }
+.adm-it:hover { color: #F7F2E8; background: rgba(255,255,255,.05); }
+.adm-it.on { color: #F7F2E8; background: rgba(200,67,26,.25); box-shadow: inset 3px 0 #C8431A; }
+.adm-lb { opacity: 0; transition: opacity .12s; }
+.adm-rail:hover .adm-lb, .adm-rail:focus-within .adm-lb { opacity: 1; }
+.adm-pt { position: absolute; top: 9px; left: 32px; width: 8px; height: 8px; border-radius: 50%; background: #C8431A; border: 1.5px solid #1A1410; }
+.adm-profil-menu { margin: 0 8px 6px; background: #2A211B; border-radius: 10px; padding: 4px 0; }
+.adm-droite { margin-left: 56px; min-width: 0; }
+.adm-haut { position: sticky; top: 0; z-index: 40; height: 52px; background: #1A1410; display: flex; align-items: center; padding: 0 16px; }
+.adm-recherche { position: relative; flex: 1; max-width: 460px; margin: 0 auto; }
+.adm-recherche label { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.1); border-radius: 999px; padding: 7px 14px; color: #C9B79F; }
+.adm-recherche input { flex: 1; min-width: 0; background: none; border: none; outline: none; color: #F7F2E8; font-size: 14px; }
+.adm-recherche input::placeholder { color: #C9B79F; }
+.adm-kbd { font-size: 11px; opacity: .7; white-space: nowrap; }
+.adm-choix { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: white; border: 1px solid #E8E0D0; border-radius: 12px; box-shadow: 0 12px 30px rgba(0,0,0,.18); padding: 6px; }
+.adm-choix button { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: none; border-radius: 8px; padding: 9px 10px; font-size: 13px; color: #1A1410; cursor: pointer; text-align: left; }
+.adm-choix button:hover, .adm-choix button:focus-visible { background: #F7F2E8; outline: none; }
+.adm-corps { display: flex; align-items: flex-start; }
+.adm-sous { position: sticky; top: 52px; width: 216px; flex: none; height: calc(100dvh - 52px); overflow-y: auto; background: #F2EBDD; border-right: 1px solid #E8E0D0; padding: 16px 10px; }
+.adm-sous-t { font-size: 11px; font-weight: 700; color: #8C5A40; margin: 0 0 8px 10px; text-transform: uppercase; letter-spacing: .05em; }
+.adm-sous-g { font-size: 11px; font-weight: 700; color: #8C5A40; margin: 16px 0 8px 10px; text-transform: uppercase; letter-spacing: .05em; }
+.adm-sv { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; font-size: 13px; color: #1A1410; padding: 8px 10px; border-radius: 9px; background: none; border: none; cursor: pointer; text-align: left; text-decoration: none; }
+.adm-sv:hover { background: rgba(255,255,255,.6); }
+.adm-sv.on { background: white; color: #C8431A; font-weight: 700; box-shadow: inset 0 0 0 1px #E8E0D0; }
+.adm-sv b { font-size: 11px; font-weight: 700; background: rgba(26,20,16,.07); color: #8C5A40; border-radius: 999px; padding: 1px 8px; }
+.adm-sv.on b { background: #C8431A; color: white; }
+.adm-contenu { flex: 1; min-width: 0; padding: 20px 24px 64px; }
+.adm-ariane { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #8C5A40; margin: 0 0 16px; }
+.adm-ariane strong { color: #1A1410; }
+.adm-bas { display: none; }
+.adm-liste-mobile { display: none; }
+
+/* Tablette : noms sous les icônes, pas de survol */
+@media (max-width: 1023px) {
+  .adm-rail, .adm-rail:hover, .adm-rail:focus-within { width: 84px; box-shadow: none; }
+  .adm-it { flex-direction: column; justify-content: center; gap: 4px; height: 62px; padding: 0 4px; font-size: 10.5px; text-align: center; white-space: normal; line-height: 1.15; }
+  .adm-lb { opacity: 1; }
+  .adm-pt { left: 48px; top: 8px; }
+  .adm-logo { justify-content: center; padding: 0; }
+  .adm-logo .adm-lb { display: none; }
+  .adm-droite { margin-left: 84px; }
+  .adm-profil-it .adm-lb { display: none; }
+  .adm-sous { width: 190px; }
+}
+/* Téléphone : barre du bas, sous-menu en liste plein écran */
+@media (max-width: 767px) {
+  .adm-rail { display: none; }
+  .adm-droite { margin-left: 0; padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .adm-haut { padding: 0 10px; }
+  .adm-kbd { display: none; }
+  .adm-sous { display: none; }
+  .adm-contenu { padding: 14px 12px 32px; }
+  .adm-racine .adm-contenu-vue { display: none; }
+  .adm-racine .adm-liste-mobile { display: block; }
+  .adm-bas { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: #1A1410; padding: 6px 4px calc(8px + env(safe-area-inset-bottom)); }
+  .adm-bas button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: none; color: rgba(255,255,255,.55); font-size: 10px; font-weight: 700; cursor: pointer; position: relative; }
+  .adm-bas button.on { color: #C8431A; }
+  .adm-bas .adm-pt { left: calc(50% + 6px); top: -2px; }
+}
+@media (prefers-reduced-motion: reduce) { .adm-rail, .adm-lb { transition: none; } }
+`
+
+export default function CadreAdmin({ rubriques, rubrique, vue, estRacine, compteurs, aTraiterParRubrique, prenom, email, onNaviguer, onRecherche, children }: {
+  rubriques: RubriqueAdmin[]
+  rubrique: RubriqueAdmin
+  vue: VueAdmin | null
+  estRacine: boolean
+  compteurs: Partial<Record<CleCompteur, number>>
+  aTraiterParRubrique: Record<string, boolean>
+  prenom: string
+  email: string
+  onNaviguer: (chemin: string) => void
+  onRecherche: (type: TypeRecherche, q: string) => void
+  children: React.ReactNode
+}) {
+  const [q, setQ] = useState('')
+  const [choixOuvert, setChoixOuvert] = useState(false)
+  const champRef = useRef<HTMLInputElement>(null)
+  const [profilOuvert, setProfilOuvert] = useState(false)
+
+  // Ctrl K / ⌘ K : aller à la recherche
+  useEffect(() => {
+    const surTouche = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); champRef.current?.focus() }
+      if (e.key === 'Escape') { setChoixOuvert(false); setProfilOuvert(false) }
+    }
+    window.addEventListener('keydown', surTouche)
+    return () => window.removeEventListener('keydown', surTouche)
+  }, [])
+
+  const lancer = (type: TypeRecherche) => {
+    const terme = q.trim()
+    if (!terme) return
+    onRecherche(type, terme)
+    setChoixOuvert(false)
+    setQ('')
+    champRef.current?.blur()
+  }
+
+  const initiales = (prenom || email || 'A').split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(m => m[0]?.toUpperCase()).join('')
+  const compte = (v: VueAdmin) => (v.compteur ? compteurs[v.compteur] : undefined)
+
+  const sousMenu = (classeVue: string) => (
+    <>
+      <p className="adm-sous-t">{rubrique.libelle}</p>
+      {rubrique.vues.map(v => {
+        const n = compte(v)
+        return (
+          <div key={v.slug}>
+            {v.groupe && <p className="adm-sous-g">{v.groupe}</p>}
+            <a href={cheminDe(rubrique, v)} className={`${classeVue}${vue?.slug === v.slug && !estRacine ? ' on' : ''}`}
+              onClick={e => { e.preventDefault(); onNaviguer(cheminDe(rubrique, v)) }}>
+              <span>{v.libelle}</span>
+              {n !== undefined && n > 0 && <b>{n.toLocaleString('fr-FR')}</b>}
+            </a>
+          </div>
+        )
+      })}
+    </>
+  )
+
+  return (
+    <div className={`adm${estRacine ? ' adm-racine' : ''}`}>
+      <style>{CSS}</style>
+
+      {/* Niveau 1 — rail */}
+      <nav className="adm-rail" aria-label="Rubriques de l'admin" onMouseLeave={() => setProfilOuvert(false)}>
+        <Link href="/admin" className="adm-logo" onClick={e => { e.preventDefault(); onNaviguer('/admin') }}>
+          <span style={{ color: '#F7F2E8' }}>l</span><span style={{ color: '#C8431A' }}>b</span>
+          <span className="adm-lb" style={{ color: '#C9B79F', fontSize: 13, fontStyle: 'normal', fontFamily: 'inherit', marginLeft: 8 }}>LOTBO · admin</span>
+        </Link>
+        {rubriques.map(r => (
+          <a key={r.id || 'accueil'} href={cheminDe(r)} className={`adm-it${r.id === rubrique.id ? ' on' : ''}`} aria-current={r.id === rubrique.id ? 'page' : undefined}
+            onClick={e => { e.preventDefault(); onNaviguer(cheminDe(r)) }}>
+            <Icone nom={r.icone} taille={20} />
+            {aTraiterParRubrique[r.id] && <span className="adm-pt" aria-hidden="true" />}
+            <span className="adm-lb">{r.libelle}</span>
+          </a>
+        ))}
+        <div style={{ flex: 1 }} />
+        {profilOuvert && (
+          <div className="adm-profil-menu">
+            <a href="/profil" className="adm-it" style={{ height: 36 }}><Icone nom="organisateur" taille={17} /><span className="adm-lb">Mon profil</span></a>
+            <Link href="/" className="adm-it" style={{ height: 36 }}><Icone nom="retour" taille={17} /><span className="adm-lb">Retour au site</span></Link>
+            <button type="button" className="adm-it" style={{ height: 36 }} onClick={async () => { await supabase.auth.signOut(); window.location.href = '/' }}>
+              <Icone nom="deconnexion" taille={17} /><span className="adm-lb">Déconnexion</span>
+            </button>
+          </div>
+        )}
+        <button type="button" className="adm-it adm-profil-it" style={{ height: 58, padding: '0 12px' }} aria-expanded={profilOuvert}
+          onClick={() => setProfilOuvert(o => !o)}>
+          <span style={{ width: 32, height: 32, borderRadius: '50%', background: '#C8431A', color: 'white', display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 700, flex: 'none' }}>{initiales}</span>
+          <span className="adm-lb" style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+            <span style={{ color: '#F7F2E8' }}>{prenom || 'Admin'}</span>
+            <span style={{ fontSize: 11, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis' }}>{email}</span>
+          </span>
+        </button>
+      </nav>
+
+      <div className="adm-droite">
+        {/* Barre du haut — recherche */}
+        <header className="adm-haut">
+          <form className="adm-recherche" role="search" onSubmit={e => { e.preventDefault(); lancer('evenements') }}>
+            <label>
+              <Icone nom="recherche" taille={17} />
+              <input ref={champRef} type="search" value={q} placeholder="Rechercher un événement, un membre, une ville…"
+                aria-label="Rechercher dans l'admin"
+                onChange={e => { setQ(e.target.value); setChoixOuvert(e.target.value.trim().length > 0) }}
+                onFocus={() => setChoixOuvert(q.trim().length > 0)}
+                onBlur={() => setTimeout(() => setChoixOuvert(false), 150)} />
+              <span className="adm-kbd">Ctrl K</span>
+            </label>
+            {choixOuvert && (
+              <div className="adm-choix" role="listbox">
+                <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => lancer('evenements')}><Icone nom="date" taille={16} />Événements : « {q.trim()} »</button>
+                <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => lancer('membres')}><Icone nom="equipe" taille={16} />Membres : « {q.trim()} »</button>
+                <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => lancer('ville')}><Icone nom="lieu" taille={16} />Page de la ville « {q.trim()} »</button>
+              </div>
+            )}
+          </form>
+        </header>
+
+        <div className="adm-corps">
+          {/* Niveau 2 — sous-menu */}
+          {rubrique.vues.length > 0 && <aside className="adm-sous" aria-label={`${rubrique.libelle} : vues`}>{sousMenu('adm-sv')}</aside>}
+
+          {/* Niveau 3 — contenu */}
+          <main className="adm-contenu">
+            {rubrique.vues.length > 0 && (
+              <div className="adm-liste-mobile">
+                <p style={{ fontSize: 20, fontWeight: 800, margin: '4px 4px 12px' }}>{rubrique.libelle}</p>
+                <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 14, padding: 6 }}>{sousMenu('adm-sv')}</div>
+              </div>
+            )}
+            <div className="adm-contenu-vue">
+              {vue && (
+                <p className="adm-ariane">
+                  <a href={cheminDe(rubrique)} onClick={e => { e.preventDefault(); onNaviguer(cheminDe(rubrique)) }} style={{ color: '#8C5A40', textDecoration: 'none' }}>
+                    <span className="adm-ariane-retour" aria-hidden="true">‹ </span>{rubrique.libelle}
+                  </a>
+                  <span aria-hidden="true">›</span>
+                  <strong>{vue.libelle}</strong>
+                </p>
+              )}
+              {children}
+            </div>
+          </main>
+        </div>
+      </div>
+
+      {/* Téléphone — barre du bas */}
+      <nav className="adm-bas" aria-label="Rubriques de l'admin">
+        {rubriques.map(r => (
+          <button key={r.id || 'accueil'} type="button" className={r.id === rubrique.id ? 'on' : undefined} onClick={() => onNaviguer(cheminDe(r))}>
+            <Icone nom={r.icone} taille={20} />
+            {aTraiterParRubrique[r.id] && <span className="adm-pt" aria-hidden="true" />}
+            {r.libelleCourt}
+          </button>
+        ))}
+      </nav>
+    </div>
+  )
+}
