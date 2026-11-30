@@ -4,9 +4,9 @@
 
 export type OngletAdmin = 'accueil' | 'evenements' | 'signalements' | 'import' | 'utilisateurs' | 'reclamations'
   | 'reclamations_org' | 'candidatures' | 'propositions' | 'revision_geo' | 'organisations' | 'villes' | 'doublons' | 'scrapers' | 'parametres'
-export type StatutVue = 'en_attente' | 'approuve' | 'rejete' | 'tous'
+export type StatutVue = 'en_attente' | 'approuve' | 'en_cours' | 'archive' | 'rejete' | 'hors_ligne' | 'tous'
 export type IconeRubrique = 'accueil' | 'date' | 'signaler' | 'equipe' | 'televerser' | 'culture' | 'lieu'
-export type CleCompteur = 'enAttente' | 'approuves' | 'rejetes' | 'total' | 'revisionGeo' | 'propositions'
+export type CleCompteur = 'enAttente' | 'approuves' | 'aVenir' | 'enCours' | 'archives' | 'horsLigne' | 'rejetes' | 'total' | 'revisionGeo' | 'propositions'
   | 'signalements' | 'reclamations' | 'reclamationsOrg' | 'membres' | 'candidatures' | 'sources'
   | 'orgToutes' | 'orgVerifiees' | 'orgSansProprietaire' | 'orgSuspendues'
   | 'villesFiches' | 'villesSansFiche' | 'villesAVerifier' | 'doublons' | 'scrapersEchecs'
@@ -37,8 +37,11 @@ export const RUBRIQUES: RubriqueAdmin[] = [
   {
     id: 'evenements', libelle: 'Événements', libelleCourt: 'Événements', icone: 'date', vues: [
       { slug: 'en-attente', libelle: 'En attente', onglet: 'evenements', statut: 'en_attente', compteur: 'enAttente' },
-      { slug: 'approuves', libelle: 'Approuvés', onglet: 'evenements', statut: 'approuve', compteur: 'approuves' },
+      { slug: 'approuves', libelle: 'À venir', onglet: 'evenements', statut: 'approuve', compteur: 'aVenir' },
+      { slug: 'en-cours', libelle: 'En cours', onglet: 'evenements', statut: 'en_cours', compteur: 'enCours' },
+      { slug: 'archives', libelle: 'Archivés', onglet: 'evenements', statut: 'archive', compteur: 'archives' },
       { slug: 'rejetes', libelle: 'Rejetés', onglet: 'evenements', statut: 'rejete', compteur: 'rejetes' },
+      { slug: 'hors-ligne', libelle: 'Hors ligne', onglet: 'evenements', statut: 'hors_ligne', compteur: 'horsLigne' },
       { slug: 'tous', libelle: 'Tous', onglet: 'evenements', statut: 'tous', compteur: 'total' },
       { slug: 'revision-geo', libelle: 'Révision géo', onglet: 'revision_geo', groupe: 'Qualité', compteur: 'revisionGeo' },
       { slug: 'propositions', libelle: 'Propositions de modif.', onglet: 'propositions', compteur: 'propositions' },

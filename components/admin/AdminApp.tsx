@@ -14,6 +14,7 @@ import VillesAdmin, { type FiltreVilles } from './vues/VillesAdmin'
 import DoublonsAdmin from './vues/DoublonsAdmin'
 import ScrapersAdmin from './vues/ScrapersAdmin'
 import ParametresAdmin from './vues/ParametresAdmin'
+import EvenementsAdmin from './vues/EvenementsAdmin'
 import { type PreferencesAdmin, PREFERENCES_DEFAUT, lirePreferences } from './preferencesAdmin'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -1311,7 +1312,7 @@ export default function Admin() {
   const enAttenteRecl = reclamations.filter(r => r.statut === 'en_attente').length
   const enAttenteReclOrg = reclamationsOrg.filter(r => r.statut === 'en_attente').length
   const compteursAdmin: Partial<Record<CleCompteur, number>> = {
-    enAttente: countEnAttente, approuves: countApprouves, rejetes: countRejetes, total: countTotal,
+    enAttente: countEnAttente, approuves: countApprouves, aVenir: nbAVenir, enCours: nbEnCours, archives: nbArchives, horsLigne: countHorsLigne, rejetes: countRejetes, total: countTotal,
     revisionGeo: entreesRevisionGeo.length, propositions: propositions.length,
     signalements: enAttenteSig, reclamations: enAttenteRecl, reclamationsOrg: enAttenteReclOrg,
     membres: countMembres, candidatures: candidatures.length, sources: statsImport.length,
@@ -1450,193 +1451,28 @@ export default function Admin() {
             ONGLET ÉVÉNEMENTS
         ══════════════════════════════════════════════════════════════ */}
         {onglet === 'evenements' && (
-          <>
-            {/* Filtres statut */}
-            <div style={{ display: 'flex', gap: 8, marginBottom: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-              {([
-                { key: 'en_attente',  label: '⏳ En attente', count: countEnAttente },
-                { key: 'approuve',    label: '✅ En ligne',   count: nbAVenir   },
-                { key: 'en_cours',    label: '🔴 En cours',   count: nbEnCours  },
-                { key: 'archive',     label: '📅 Archivés',   count: nbArchives },
-                { key: 'rejete',      label: '✗ Rejetés',     count: countRejetes   },
-                { key: 'hors_ligne',  label: '⬇ Hors ligne',  count: countHorsLigne },
-                { key: 'tous',        label: 'Tous',           count: countTotal     },
-              ] as { key: FiltreStatut; label: string; count: number }[]).map(f => (
-                <button
-                  key={f.key}
-                  onClick={() => setFiltreStatut(f.key)}
-                  style={{
-                    padding: '7px 14px', borderRadius: 999, fontSize: 12, fontWeight: 'bold',
-                    border: 'none', cursor: 'pointer',
-                    background: filtreStatut === f.key ? '#C8431A' : 'rgba(255,255,255,0.06)',
-                    color:      filtreStatut === f.key ? 'white'   : '#8C5A40',
-                    transition: 'background 0.15s, color 0.15s',
-                  }}
-                >
-                  {f.label} ({f.count})
-                </button>
-              ))}
-            </div>
-
-            {/* Stats approuvés */}
-            <div style={{ fontSize: 12, color: '#8C5A40', marginBottom: 8 }}>
-              {nbAVenir} à venir · {nbEnCours} en cours · {nbArchives} archivés · {nbAVenir + nbEnCours + nbArchives} total approuvés
-            </div>
-
-            {/* ADMIN1 — Filtres temporels */}
-            <div style={{ display: 'flex', gap: 6, marginBottom: 14, flexWrap: 'wrap', alignItems: 'center' }}>
-              <span style={{ color: '#555', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em', marginRight: 4 }}>Période :</span>
-              {([
-                { key: 'aujourd_hui',   label: "Aujourd'hui"   },
-                { key: 'cette_semaine', label: 'Cette semaine' },
-                { key: 'ce_mois',       label: 'Ce mois'       },
-                { key: 'tous',          label: 'Toutes dates'  },
-              ] as { key: FiltreTemporel; label: string }[]).map(f => (
-                <button
-                  key={f.key}
-                  onClick={() => setFiltreTemporel(f.key)}
-                  style={{
-                    padding: '5px 12px', borderRadius: 999, fontSize: 11, fontWeight: 'bold',
-                    border: filtreTemporel === f.key ? '1px solid #C8431A' : '1px solid #2a2a2a',
-                    cursor: 'pointer',
-                    background: filtreTemporel === f.key ? 'rgba(200,67,26,0.15)' : 'rgba(255,255,255,0.04)',
-                    color:      filtreTemporel === f.key ? '#C8431A'              : '#555',
-                    transition: 'all 0.15s',
-                  }}
-                >
-                  {f.label}
-                  <span style={{ marginLeft: 5, opacity: 0.7 }}>{nbParTemps(f.key)}</span>
-                </button>
-              ))}
-            </div>
-
-            {/* Recherche */}
-            <div style={{ marginBottom: 16 }}>
-              <input
-                type="text"
-                placeholder="Rechercher par titre, lieu, organisateur…"
-                value={recherche}
-                onChange={e => setRecherche(e.target.value)}
-                style={{
-                  width: '100%', boxSizing: 'border-box',
-                  background: 'rgba(255,255,255,0.06)', border: '1px solid #333',
-                  borderRadius: 999, padding: '8px 16px', fontSize: 12,
-                  color: '#1A1410', outline: 'none',
-                }}
-              />
-            </div>
-
-            {/* Résultat filtres */}
-            {(recherche || filtreTemporel !== 'tous') && (
-              <p style={{ color: '#555', fontSize: 11, marginBottom: 12 }}>
-                {evenementsFiltres.length} résultat{evenementsFiltres.length !== 1 ? 's' : ''}
-              </p>
-            )}
-
-            {/* Liste événements */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 48 }}>
-              {evenementsFiltres.length === 0 && (
-                <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40 }}>
-                  Aucun événement dans cette catégorie.
-                </p>
-              )}
-              {evenementsFiltres.map(ev => (
-                <div
-                  key={ev.id}
-                  style={{
-                    background: ev.mis_en_avant ? 'rgba(200,67,26,0.06)' : 'rgba(255,255,255,0.04)',
-                    border: ev.mis_en_avant ? '1px solid rgba(200,67,26,0.4)' : ev.statut === 'en_attente' ? '1px solid rgba(212,168,32,0.3)' : '1px solid #2a2a2a',
-                    borderRadius: 12, padding: 16,
-                    display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-start',
-                  }}
-                >
-                  <img src={getEventImage(ev.image_url, ev.categorie)} alt={ev.titre} style={{ width: 72, height: 72, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }} onError={(e) => { if (ev.image_url) { (e.target as HTMLImageElement).style.display = 'none'; return; } const img = e.target as HTMLImageElement; const fb = getEventImage(null, ev.categorie); if (img.src !== fb) img.src = fb; else img.style.display = 'none' }} />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2, flexWrap: 'wrap' }}>
-                      <h2 style={{ color: '#1A1410', fontWeight: 'bold', fontSize: 15, margin: 0 }}>{ev.titre}</h2>
-                      {ev.visibilite === 'prive'   && <span style={{ fontSize: 11, padding: '2px 6px', borderRadius: 4, background: '#1A1410', color: 'white', flexShrink: 0 }}>🔒 Privé</span>}
-                      {ev.visibilite === 'discret' && <span style={{ fontSize: 11, padding: '2px 6px', borderRadius: 4, background: '#8C5A40', color: 'white', flexShrink: 0 }}>👁 Discret</span>}
-                      {ev.statut === 'approuve' && (
-                        getStatutTemporel(ev) === 'en_cours' ? <span style={{ fontSize: 11, padding: '2px 6px', borderRadius: 4, background: '#C8431A', color: 'white', flexShrink: 0 }}>🔴 En cours</span> :
-                        getStatutTemporel(ev) === 'a_venir'  ? <span style={{ fontSize: 11, padding: '2px 6px', borderRadius: 4, background: '#2D9E6B', color: 'white', flexShrink: 0 }}>✅ À venir</span> :
-                                                               <span style={{ fontSize: 11, padding: '2px 6px', borderRadius: 4, background: '#8C5A40', color: 'white', flexShrink: 0 }}>📅 Archivé</span>
-                      )}
-                    </div>
-                    {ev.organisateur && (
-                      <p style={{ color: '#C8431A', fontSize: 12, marginBottom: 4 }}>👤 {ev.organisateur}</p>
-                    )}
-                    <p style={{ color: '#8C5A40', fontSize: 12 }}>📍 {ev.lieu}</p>
-                    <p style={{ color: '#8C5A40', fontSize: 12 }}>📅 {ev.date}{ev.heure_debut ? ` · ${ev.heure_debut}` : ''}</p>
-                    {ev.source && (
-                      <p style={{ color: '#555', fontSize: 11, marginTop: 2 }}>Source : {ev.source}</p>
-                    )}
-                    {(() => {
-                      if (!ev.user_id) return null
-                      const soumetteur = profilesMap.get(ev.user_id)
-                      const nomAffiche = soumetteur?.nom || '(compte sans nom)'
-                      return (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4, flexWrap: 'wrap' }}>
-                          <span style={{ color: '#555', fontSize: 11 }}>Soumis par</span>
-                          <button
-                            onClick={() => { setRechercheUser(soumetteur?.nom || ''); naviguer('/admin/membres/utilisateurs') }}
-                            style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: '#C8431A', fontSize: 11, fontWeight: 'bold', textDecoration: 'underline' }}
-                          >
-                            {nomAffiche}
-                          </button>
-                          {soumetteur?.role && (
-                            <span style={{ fontSize: 10, padding: '1px 5px', borderRadius: 4, background: 'rgba(200,67,26,0.12)', color: '#C8431A' }}>
-                              {soumetteur.role === 'visiteur' ? 'membre' : soumetteur.role}
-                            </span>
-                          )}
-                          <span style={{ color: '#555', fontSize: 11 }}>
-                            · {new Date(ev.created_at).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })} {new Date(ev.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
-                          </span>
-                        </div>
-                      )
-                    })()}
-                    <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
-                      <span style={{ background: 'rgba(200,67,26,0.15)', color: '#C8431A', padding: '2px 8px', borderRadius: 6, fontSize: 11 }}>{ev.categorie}</span>
-                      <span style={{ background: 'rgba(255,255,255,0.06)', color: '#8C5A40', padding: '2px 8px', borderRadius: 6, fontSize: 11 }}>{ev.acces}</span>
-                      <span style={{ background: 'rgba(255,255,255,0.06)', color: '#8C5A40', padding: '2px 8px', borderRadius: 6, fontSize: 11 }}>{ev.prix}</span>
-                      <span style={{ padding: '2px 8px', borderRadius: 6, fontSize: 11, background: couleurStatut(ev.statut).bg, color: couleurStatut(ev.statut).color }}>
-                        {labelStatut(ev.statut)}
-                      </span>
-                      {ev.mis_en_avant && (
-                        <span style={{ background: 'rgba(200,67,26,0.2)', color: '#C8431A', padding: '2px 8px', borderRadius: 6, fontSize: 11, fontWeight: 'bold' }}>📌 À la une</span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Actions */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flexShrink: 0 }}>
-                    <a href={'/evenement/' + ev.id} target="_blank" style={{ background: 'rgba(255,255,255,0.06)', color: '#1A1410', padding: '6px 12px', borderRadius: 8, fontSize: 12, textAlign: 'center', textDecoration: 'none' }}>
-                      Voir
-                    </a>
-                    {ev.statut !== 'approuve' && (
-                      <button onClick={() => approuver(ev.id)} style={{ background: 'rgba(45,158,107,0.15)', color: '#2D9E6B', padding: '6px 12px', borderRadius: 8, fontSize: 12, border: 'none', cursor: 'pointer' }}>
-                        Approuver
-                      </button>
-                    )}
-                    {ev.statut !== 'rejete' && (
-                      <button onClick={() => ouvrirModalRejet(ev)} style={{ background: 'rgba(212,168,32,0.15)', color: '#D4A820', padding: '6px 12px', borderRadius: 8, fontSize: 12, border: 'none', cursor: 'pointer' }}>
-                        Rejeter
-                      </button>
-                    )}
-                    <button onClick={() => supprimer(ev.id)} style={{ background: 'rgba(180,40,40,0.2)', color: '#e57373', padding: '6px 12px', borderRadius: 8, fontSize: 12, border: 'none', cursor: 'pointer' }}>
-                      Supprimer
-                    </button>
-                    <button
-                      onClick={() => toggleMisEnAvant(ev.id, !!ev.mis_en_avant)}
-                      disabled={!!misEnAvantToggling[ev.id]}
-                      style={{ background: ev.mis_en_avant ? 'rgba(200,67,26,0.25)' : 'rgba(255,255,255,0.06)', color: ev.mis_en_avant ? '#C8431A' : '#8C5A40', padding: '6px 12px', borderRadius: 8, fontSize: 12, border: ev.mis_en_avant ? '1px solid rgba(200,67,26,0.4)' : 'none', cursor: misEnAvantToggling[ev.id] ? 'wait' : 'pointer', fontWeight: ev.mis_en_avant ? 'bold' : 'normal', opacity: misEnAvantToggling[ev.id] ? 0.6 : 1 }}
-                    >
-                      {misEnAvantToggling[ev.id] ? '...' : ev.mis_en_avant ? '📌 Retirer' : '📌 Une'}
-                    </button>
-                  </div>
-
+          <EvenementsAdmin
+            evenements={evenementsFiltres}
+            maintenant={instantOuverture}
+            retardHeures={preferences.retardHeures}
+            recherche={recherche}
+            setRecherche={setRecherche}
+            filtreTemporel={filtreTemporel}
+            setFiltreTemporel={setFiltreTemporel}
+            nbParTemps={nbParTemps}
+            statutTemporel={ev => getStatutTemporel(ev as Evenement)}
+            soumetteur={id => profilesMap.get(id)}
+            onVoirMembre={nom => { setRechercheUser(nom); naviguer('/admin/membres/utilisateurs') }}
+            approuver={approuver}
+            rejeter={ev => ouvrirModalRejet(ev as Evenement)}
+            supprimer={supprimer}
+            basculerUne={toggleMisEnAvant}
+            uneEnCours={misEnAvantToggling}
+            renduUne={ev => (
+              <>
                   {/* Formulaire config mis_en_avant — pleine largeur */}
                   {ev.mis_en_avant && misEnAvantConfigs[ev.id] !== undefined && (
-                    <div style={{ flexBasis: '100%', borderTop: '1px solid rgba(200,67,26,0.2)', paddingTop: 12, display: 'flex', gap: 10, alignItems: 'flex-end', flexWrap: 'wrap' }}>
+                    <div style={{ flexBasis: '100%', borderTop: '1px solid #F0E8DA', paddingTop: 12, marginTop: 12, display: 'flex', gap: 10, alignItems: 'flex-end', flexWrap: 'wrap' }}>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: 1, minWidth: 140 }}>
                         <label style={{ color: '#8C5A40', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Ville ciblée</label>
                         <input
@@ -1644,7 +1480,7 @@ export default function Admin() {
                           value={misEnAvantConfigs[ev.id].ville}
                           onChange={e => setMisEnAvantConfigs(prev => ({ ...prev, [ev.id]: { ...prev[ev.id], ville: e.target.value } }))}
                           placeholder="ex: Port-au-Prince"
-                          style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(200,67,26,0.3)', borderRadius: 8, padding: '6px 10px', color: '#1A1410', fontSize: 12, outline: 'none' }}
+                          style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 8, padding: '6px 10px', color: '#1A1410', fontSize: 12, outline: 'none' }}
                         />
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: 1, minWidth: 140 }}>
@@ -1653,7 +1489,7 @@ export default function Admin() {
                           type="date"
                           value={misEnAvantConfigs[ev.id].jusqu_au}
                           onChange={e => setMisEnAvantConfigs(prev => ({ ...prev, [ev.id]: { ...prev[ev.id], jusqu_au: e.target.value } }))}
-                          style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(200,67,26,0.3)', borderRadius: 8, padding: '6px 10px', color: '#1A1410', fontSize: 12, outline: 'none', colorScheme: 'light' }}
+                          style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 8, padding: '6px 10px', color: '#1A1410', fontSize: 12, outline: 'none', colorScheme: 'light' }}
                         />
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'flex-end' }}>
@@ -1661,8 +1497,8 @@ export default function Admin() {
                           onClick={() => saveMisEnAvantConfig(ev.id)}
                           disabled={misEnAvantSaveStatus[ev.id] === 'saving'}
                           style={{
-                            background: misEnAvantSaveStatus[ev.id] === 'ok' ? '#2D9E6B' : misEnAvantSaveStatus[ev.id] === 'error' ? '#c0392b' : '#C8431A',
-                            color: 'white', border: 'none', borderRadius: 8, padding: '7px 16px', fontSize: 12, fontWeight: 'bold',
+                            background: misEnAvantSaveStatus[ev.id] === 'ok' ? '#8C5A40' : misEnAvantSaveStatus[ev.id] === 'error' ? '#c0392b' : '#C8431A',
+                            color: 'white', border: 'none', borderRadius: 999, padding: '7px 16px', fontSize: 12, fontWeight: 'bold',
                             cursor: misEnAvantSaveStatus[ev.id] === 'saving' ? 'wait' : 'pointer', flexShrink: 0,
                             transition: 'background 0.2s',
                           }}
@@ -1670,15 +1506,14 @@ export default function Admin() {
                           {misEnAvantSaveStatus[ev.id] === 'saving' ? '...' : misEnAvantSaveStatus[ev.id] === 'ok' ? '✓ Sauvegardé' : misEnAvantSaveStatus[ev.id] === 'error' ? '✗ Erreur' : 'Sauvegarder'}
                         </button>
                         {misEnAvantSaveStatus[ev.id] === 'error' && (
-                          <span style={{ color: '#e57373', fontSize: 10 }}>Colonnes manquantes ? Voir SQL ci-dessous.</span>
+                          <span style={{ color: '#C8431A', fontSize: 10 }}>Colonnes manquantes ? Voir SQL ci-dessous.</span>
                         )}
                       </div>
                     </div>
                   )}
-                </div>
-              ))}
-            </div>
-          </>
+              </>
+            )}
+          />
         )}
 
         {/* ══════════════════════════════════════════════════════════════
