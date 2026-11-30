@@ -60,6 +60,20 @@ const STYLE_PAR_TYPE: Record<string, { icone: string; couleur: string }> = {
 
 export default function AnsanmPage() {
   const [isDesktop, setIsDesktop] = useState(false)
+  const [enteteLarge, setEnteteLarge] = useState(false)
+  const [videoEntete, setVideoEntete] = useState<string | null>(null)
+  useEffect(() => {
+    const large = window.matchMedia('(min-width: 900px)')
+    const calme = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const choisir = () => {
+      setEnteteLarge(large.matches)
+      setVideoEntete(calme.matches ? null : large.matches ? '/ansanm/entete-large.mp4' : '/ansanm/entete-mobile.mp4')
+    }
+    choisir()
+    large.addEventListener('change', choisir)
+    calme.addEventListener('change', choisir)
+    return () => { large.removeEventListener('change', choisir); calme.removeEventListener('change', choisir) }
+  }, [])
   // Colonne latérale (ordinateur) : défile avec la page puis se fixe quand sa fin atteint
   // le bas de l'écran ; le fil continue de défiler (30 nov. 2026)
   const colonneRef = useRef<HTMLDivElement>(null)
@@ -350,28 +364,23 @@ export default function AnsanmPage() {
       <header className="ans-hero">
         <style>{`
           .ans-hero{position:relative;height:300px;overflow:hidden;background:#2A1F18}
-          .ans-hero video,.ans-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%}
-          .ans-hero img{display:none}
+          .ans-hero video,.ans-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
           .ans-hero-voile{position:absolute;inset:0;background:linear-gradient(180deg,rgba(26,20,16,.05) 25%,rgba(26,20,16,.85) 100%)}
           .ans-hero-txt{position:absolute;left:0;right:0;bottom:46px;text-align:center;color:#F7F2E8;padding:0 16px}
           .ans-hero-txt h1{font-family:Georgia,serif;font-style:italic;font-size:34px;font-weight:bold;margin:0;color:#F7F2E8}
           .ans-hero-txt p{font-size:14px;color:#E8DCCB;margin:4px 0 0}
           @media (min-width:900px){
             .ans-hero{height:380px}
-            .ans-hero video{display:none}
-            .ans-hero img{display:block;object-position:center 40%;animation:ans-zoom 18s ease-in-out infinite alternate}
+            .ans-hero video,.ans-hero img{object-position:center 20%}
             .ans-hero-txt{bottom:64px}
             .ans-hero-txt h1{font-size:46px}
           }
-          @keyframes ans-zoom{from{transform:scale(1)}to{transform:scale(1.07)}}
-          @media (prefers-reduced-motion:reduce){
-            .ans-hero video{display:none}
-            .ans-hero img{display:block;animation:none}
-          }
         `}</style>
-        <video src="/ansanm/entete-9x16.mp4" poster="/ansanm/entete-9x16.jpg" autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />
+        {/* Vidéo d'en-tête (30 nov. 2026, motion design maison) : une seule chargée selon l'écran,
+            aucune si l'appareil demande moins d'animations (image fixe à la place) */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/ansanm/entete-16x9.jpg" alt="" aria-hidden="true" />
+        <img src={enteteLarge ? '/ansanm/entete-large.webp' : '/ansanm/entete-mobile.webp'} alt="" aria-hidden="true" />
+        {videoEntete && <video key={videoEntete} src={videoEntete} poster={enteteLarge ? '/ansanm/entete-large.webp' : '/ansanm/entete-mobile.webp'} autoPlay muted loop playsInline preload="auto" aria-hidden="true" />}
         <div className="ans-hero-voile" />
         <div className="ans-hero-txt">
           <h1>{t.ansanm.titre}</h1>
