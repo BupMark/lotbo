@@ -17,6 +17,8 @@ import { attributerPoints } from '../../lib/points'
 import CarteInteractive, { Coords } from '../components/CarteInteractive'
 import { BADGES_CONTRIBUTEUR, BADGES_ORGANISATEUR, getProchainBadge } from '../../lib/badges'
 import { jouerBipLoyita } from '../../lib/sonLoyita'
+import { lancerConfettis } from '../../lib/confettis'
+import Icone3D from '../../components/Icone3D'
 import { ouvrirChatLoyita } from '../../lib/celebrerAction'
 import { useLoyitaEtatVide } from '../../lib/contexteLoyitaEtatVide'
 
@@ -327,33 +329,6 @@ interface ScanEvent {
 }
 
 // ── Confetti ──────────────────────────────────────────────────────────────────
-const CONFETTI_COLORS = ['#C8431A', '#D4A820', '#8C5A40', '#F7F2E8', '#E8620A']
-
-function Confetti() {
-  const pieces = Array.from({ length: 40 }, (_, i) => i)
-  return (
-    <div style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 9999, overflow: 'hidden' }}>
-      <style>{`
-        @keyframes confetti-fall {
-          0%   { transform: translateY(-20px) rotate(0deg);   opacity: 1; }
-          100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
-        }
-      `}</style>
-      {pieces.map(i => {
-        const color = CONFETTI_COLORS[i % CONFETTI_COLORS.length]
-        const left  = `${Math.random() * 100}%`
-        const delay = `${Math.random() * 1.5}s`
-        const dur   = `${2 + Math.random() * 2}s`
-        const size  = `${6 + Math.random() * 8}px`
-        const shape = i % 3 === 0 ? '50%' : i % 3 === 1 ? '0' : '2px'
-        return (
-          <div key={i} style={{ position: 'absolute', top: 0, left, width: size, height: size, background: color, borderRadius: shape, animation: `confetti-fall ${dur} ${delay} ease-in forwards` }} />
-        )
-      })}
-    </div>
-  )
-}
-
 // ── Popup badge ───────────────────────────────────────────────────────────────
 function PopupBadge({ badge, nbContributions, role, onContinuer, onCreerCarte, t }: {
   badge: Badge; nbContributions: number; role: string; onContinuer: () => void; onCreerCarte: () => void; t: any
@@ -363,18 +338,21 @@ function PopupBadge({ badge, nbContributions, role, onContinuer, onCreerCarte, t
 
   useEffect(() => {
     jouerBipLoyita()
+    lancerConfettis()
   }, [])
 
   return (
     <>
-      <Confetti />
       <div style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(26,20,16,0.92)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 16px' }}>
         <style>{`
           @keyframes popIn     { from { transform: scale(0.7); opacity: 0 } to { transform: scale(1); opacity: 1 } }
           @keyframes badgePulse { 0%,100% { transform: scale(1) rotate(-3deg) } 50% { transform: scale(1.08) rotate(3deg) } }
         `}</style>
         <div style={{ background: '#1A1410', border: '1px solid rgba(212,168,32,0.4)', borderRadius: 24, padding: '40px 32px', maxWidth: 380, width: '100%', textAlign: 'center', animation: 'popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275)', boxShadow: '0 0 60px rgba(212,168,32,0.15)' }}>
-          <div style={{ fontSize: 72, lineHeight: 1, marginBottom: 16, display: 'inline-block', animation: 'badgePulse 1.5s ease-in-out infinite' }}>{badge.emoji}</div>
+          <div style={{ position: 'relative', display: 'inline-block', marginBottom: 16 }}>
+            <Icone3D nom="etoile" taille={96} anime />
+            <span style={{ position: 'absolute', right: -6, bottom: -2, width: 40, height: 40, borderRadius: '50%', background: '#F7F2E8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, boxShadow: '0 4px 12px rgba(0,0,0,.3)' }}>{badge.emoji}</span>
+          </div>
           <p style={{ color: '#D4A820', fontSize: 12, fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 8 }}>🏅 {t.ajouter.popupBadge.titre}</p>
           <h2 style={{ color: '#F7F2E8', fontSize: 26, fontWeight: 'bold', fontFamily: 'serif', fontStyle: 'italic', marginBottom: 8 }}>{t.profil.badges[isContrib ? 'contributeur' : 'organisateur'][badge.id]?.label ?? badge.label}</h2>
           <p style={{ color: '#8C5A40', fontSize: 14, lineHeight: 1.6, marginBottom: 24 }}>
@@ -662,6 +640,10 @@ function AjouterEvenement() {
   const [loading, setLoading]               = useState(false)
   const [succes, setSucces]                 = useState(false)
   const [succesData, setSuccesData]         = useState<SuccesData | null>(null)
+  // Kit visuel : confettis au premier événement publié (le badge a sa propre célébration)
+  useEffect(() => {
+    if (succes && (succesData?.nbContributions ?? 1) === 1 && !succesData?.nouveauBadge) lancerConfettis()
+  }, [succes, succesData])
   const [showBadgePopup, setShowBadgePopup] = useState(false)
   const [showCarteBadge, setShowCarteBadge] = useState(false)
   const [nomUtilisateur, setNomUtilisateur] = useState('')
@@ -1607,7 +1589,9 @@ function AjouterEvenement() {
         )}
 
         <div style={{ maxWidth: 480, width: '100%' }}>
-          <div style={{ textAlign: 'center', fontSize: 52, marginBottom: 20 }}>{isContrib ? '⭐' : '🎪'}</div>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
+            <Icone3D nom={nb === 1 ? 'fete' : isContrib ? 'etoile' : 'festival'} taille={88} anime />
+          </div>
           <h2 style={{ color: '#F7F2E8', fontSize: 24, fontWeight: 'bold', textAlign: 'center', marginBottom: 12 }}>
             {isContrib ? t.ajouter.succes.contributeur.replace('{n}', String(nb)) : t.ajouter.succes.organisateur}
           </h2>

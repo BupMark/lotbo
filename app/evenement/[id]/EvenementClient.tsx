@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, Suspense } from 'react'
+import { useEffect, useRef, useState, Suspense } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import CarteVisuelle from '../../../components/CarteVisuelle'
@@ -13,6 +13,8 @@ import ModalCoOrganisateurs from '../../../components/ModalCoOrganisateurs'
 import ModalStatistiques from '../../../components/ModalStatistiques'
 import { Icone, LogoReseau } from '../../../components/IconesEvenement'
 import { celebrerPremiereFois, toastAmbiantLoyita } from '../../../lib/celebrerAction'
+import Icone3D from '../../../components/Icone3D'
+import { lancerConfettis, depuisElement } from '../../../lib/confettis'
 import { uuidDansSegment, urlEvenement as lienEvenement } from '../../../lib/lienEvenement'
 
 
@@ -517,6 +519,7 @@ function CommentairesList({
 function EvenementPageInner({ idResolu }: { idResolu?: string }) {
   const { id: segmentUrl } = useParams()
   const id = idResolu || uuidDansSegment(segmentUrl) || ''
+  const boutonSeraiLaRef = useRef<HTMLButtonElement>(null)
   const router   = useRouter()
   const searchParams = useSearchParams()
   const { langue } = useLangue()
@@ -844,6 +847,8 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
   }
 
   const handleSeraiLa = async () => {
+    // Kit visuel : petite gerbe de confettis quand on dit « Je serai là »
+    if (!seraiLa) lancerConfettis({ ...depuisElement(boutonSeraiLaRef.current), nombre: 28 })
     if (!id || loadingParticipation) return
     const { data: { session } } = await supabase.auth.getSession()
     if (!session?.user?.id) { router.push('/login'); return }
@@ -1698,7 +1703,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
           )}
 
           <div style={{ marginBottom: 16 }}>
-            <button onClick={handleSeraiLa} disabled={loadingParticipation} style={{
+            <button ref={boutonSeraiLaRef} onClick={handleSeraiLa} disabled={loadingParticipation} style={{
               width: '100%', padding: '16px', borderRadius: 12,
               border: seraiLa ? '2px solid #C8431A' : '2px solid rgba(26,20,16,0.2)',
               background: seraiLa ? 'rgba(200,67,26,0.15)' : 'rgba(26,20,16,0.04)',
@@ -1706,7 +1711,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
               fontSize: 16, fontWeight: 'bold', cursor: loadingParticipation ? 'not-allowed' : 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, transition: 'all 0.2s',
             }}>
-              <span style={{ fontSize: 20 }}>{seraiLa ? '✅' : '🙋'}</span>
+              <Icone3D nom="serai-la" taille={26} anime={seraiLa} key={String(seraiLa)} />
               <span>{seraiLa ? `${expressionChoisie} ✓` : t.evenement.jeSeraiLa}</span>
               {nbParticipants > 0 && (
                 <span style={{ background: seraiLa ? '#C8431A' : 'rgba(255,255,255,0.1)', color: seraiLa ? 'white' : '#8C5A40', padding: '2px 10px', borderRadius: 999, fontSize: 13 }}>

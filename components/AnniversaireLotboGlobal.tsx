@@ -6,6 +6,8 @@
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { supabase } from '../lib/supabase'
+import Icone3D from './Icone3D'
+import { lancerConfettis, depuisElement } from '../lib/confettis'
 import { useLangue } from '../lib/useLangue'
 import { getTraductions } from '../lib/i18n'
 import {
@@ -36,6 +38,7 @@ export default function AnniversaireLotboGlobal() {
         .then(x => x.json()).catch(() => null) as { anniversaire?: Anniv | null } | null
       if (annule || !r?.anniversaire) return
       setJeton(j); setAnniv(r.anniversaire)
+      setTimeout(() => lancerConfettis(), 350)
     }, 1500)
     return () => { annule = true; clearTimeout(minuteur) }
   // Une seule vérification par chargement de page (pas à chaque navigation)
@@ -84,7 +87,7 @@ export default function AnniversaireLotboGlobal() {
       <div className="anl-c" style={{ background: '#F7F2E8', borderRadius: 20, width: '100%', maxWidth: 360, maxHeight: '92vh', overflowY: 'auto', animation: 'anl-in .45s ease-out both' }}>
         <div style={{ background: 'linear-gradient(160deg, #C8431A 0%, #8C3A18 100%)', padding: '22px 16px 18px', textAlign: 'center', color: '#fff', borderRadius: '20px 20px 0 0' }}>
           {avatar}
-          <div style={{ fontSize: 12, letterSpacing: '.08em', opacity: 0.85 }}>{t.surtitre}</div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 12, letterSpacing: '.08em', opacity: 0.9 }}><Icone3D nom="gateau" taille={26} anime />{t.surtitre}</div>
           <div style={{ fontSize: 44, fontWeight: 700, lineHeight: 1.05, margin: '4px 0' }}>{palier}</div>
           <div style={{ fontSize: 15 }}>{remplirA(t.cestTonAnniv, { prenom: s.prenom })}</div>
         </div>
@@ -109,14 +112,14 @@ export default function AnniversaireLotboGlobal() {
               <div style={{ background: '#fff', border: '1px dashed #E8865F', borderRadius: 14, padding: 14, textAlign: 'center' }}>
                 <p style={{ fontSize: 14, fontWeight: 700, color: '#1A1410', margin: '0 0 4px' }}>{t.invitationTitre}</p>
                 <p style={{ fontSize: 13, color: '#5C4A3E', margin: '0 0 12px', lineHeight: 1.45 }}>{t.invitationTexte}</p>
-                <a href="/ajouter?utm_source=anniversaire" onClick={() => signaler('vu')}
-                  style={{ display: 'inline-block', background: '#C8431A', color: '#fff', borderRadius: 999, padding: '9px 16px', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>{t.invitationBouton}</a>
+                <a href="/ajouter?utm_source=anniversaire" onClick={() => signaler('vu')} className="l-btn" style={{ padding: '9px 16px', fontSize: 13 }}>
+                  <Icone3D nom="scan" taille={20} />{t.invitationBouton}</a>
               </div>
             </>
           )}
           <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
-            <button type="button" onClick={partager}
-              style={{ flex: 1, background: contrib ? '#C8431A' : '#fff', color: contrib ? '#fff' : '#C8431A', border: '1px solid #C8431A', borderRadius: 999, padding: 10, fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>{t.partager}</button>
+            <button type="button" onClick={e => { lancerConfettis({ ...depuisElement(e.currentTarget), nombre: 28 }); void partager() }}
+              className={contrib ? 'l-btn' : 'l-btn-clair'} style={{ flex: 1, padding: 10, ...(contrib ? {} : { color: '#C8431A' }) }}>{t.partager}</button>
             <button type="button" onClick={fermer}
               style={{ flex: 'none', background: 'transparent', color: '#5C4A3E', border: '1px solid #D9C9B0', borderRadius: 999, padding: '10px 14px', fontSize: 14, cursor: 'pointer' }}>{t.plusTard}</button>
           </div>

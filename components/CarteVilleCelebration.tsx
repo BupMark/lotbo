@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { chargerImage } from '../lib/carteCanvasUtils'
 import SuivreVilleBouton from './SuivreVilleBouton'
+import Icone3D from './Icone3D'
+import { lancerConfettis } from '../lib/confettis'
 
 interface Props {
   ville: string
@@ -19,6 +21,9 @@ export default function CarteVilleCelebration({
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [imageChargee, setImageChargee] = useState(false)
+
+  // Kit visuel : une pluie de confettis à l'ouverture
+  useEffect(() => { lancerConfettis() }, [])
 
   useEffect(() => {
     const dessiner = async () => {
@@ -151,6 +156,9 @@ export default function CarteVilleCelebration({
             ref={canvasRef}
             style={{ width: '100%', display: 'block', aspectRatio: '1080/1080', opacity: imageChargee ? 1 : 0.3 }}
           />
+          <span style={{ position: 'absolute', left: 16, top: 12, filter: 'drop-shadow(0 6px 12px rgba(0,0,0,.35))' }}>
+            <Icone3D nom="trophee" taille={64} anime />
+          </span>
           <button
             onClick={onClose}
             aria-label="Fermer"
@@ -168,11 +176,8 @@ export default function CarteVilleCelebration({
         <div style={{ padding: '16px 20px 20px', display: 'flex', flexDirection: 'column', gap: 10 }}>
           <a
             href={`/ville/${encodeURIComponent(ville)}`}
-            style={{
-              background: '#C8431A', color: 'white', textDecoration: 'none',
-              borderRadius: 10, padding: '13px', fontSize: 14, fontWeight: 'bold',
-              textAlign: 'center', display: 'block',
-            }}
+            className="l-btn"
+            style={{ borderRadius: 12, padding: '13px', fontSize: 14, display: 'flex' }}
           >
             Découvrir {ville}
           </a>
