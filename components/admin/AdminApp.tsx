@@ -1544,11 +1544,11 @@ export default function Admin() {
                   const evSig    = evenements.find(e => e.id === sig.evenement_id)
                   const statut   = sig.statut || 'nouveau'
                   const badgeCfg =
-                    statut === 'maintenu' ? { label: '✅ Maintenu', bg: '#2D9E6B' } :
-                    statut === 'retire'   ? { label: '⬇ Retiré',   bg: '#8C5A40' } :
-                                           { label: '🔴 Nouveau',  bg: '#C8431A' }
+                    statut === 'maintenu' ? { label: 'Maintenu', bg: '#8C5A40' } :
+                    statut === 'retire'   ? { label: 'Retiré',   bg: '#8C5A40' } :
+                                           { label: 'Nouveau',  bg: '#C8431A' }
                   return (
-                    <div key={sig.id} style={{ background: 'rgba(180,40,40,0.1)', border: '1px solid rgba(180,40,40,0.3)', borderRadius: 12, padding: 16 }}>
+                    <div key={sig.id} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 14, padding: 16 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 8, flexWrap: 'wrap' }}>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <a
@@ -1558,8 +1558,8 @@ export default function Admin() {
                           >
                             {evSig?.titre ?? 'Événement inconnu'} ↗
                           </a>
-                          <p style={{ color: '#e57373', fontSize: 13 }}>{sig.raison}</p>
-                          <p style={{ color: '#555', fontSize: 11, marginTop: 4 }}>
+                          <p style={{ color: '#C8431A', fontSize: 13 }}>{sig.raison}</p>
+                          <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 4 }}>
                             {new Date(sig.created_at).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
                             {' '}
                             {new Date(sig.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
@@ -1573,15 +1573,15 @@ export default function Admin() {
                         <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
                           <button
                             onClick={() => traiterSignalement(sig, 'maintenu')}
-                            style={{ background: '#2D9E6B', color: 'white', border: 'none', borderRadius: 8, padding: '7px 14px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}
+                            style={{ background: '#8C5A40', color: 'white', border: 'none', borderRadius: 8, padding: '7px 14px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}
                           >
-                            ✅ Maintenir l'événement
+                            Maintenir l'événement
                           </button>
                           <button
                             onClick={() => traiterSignalement(sig, 'retire')}
                             style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 8, padding: '7px 14px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}
                           >
-                            ⬇ Retirer l'événement
+                            Retirer l'événement
                           </button>
                         </div>
                       )}
@@ -1605,11 +1605,11 @@ export default function Admin() {
                 {reclamations.map(rec => {
                   const statut = rec.statut || 'en_attente'
                   const badgeCfg =
-                    statut === 'approuve' ? { label: '✅ Approuvé', bg: '#2D9E6B' } :
-                    statut === 'rejete'   ? { label: '✗ Rejeté',   bg: '#8C5A40' } :
-                                           { label: '🔑 En attente', bg: '#D4A820' }
+                    statut === 'approuve' ? { label: 'Approuvé', bg: '#8C5A40' } :
+                    statut === 'rejete'   ? { label: 'Rejeté',   bg: '#8C5A40' } :
+                                           { label: 'En attente', bg: '#D4A820' }
                   return (
-                    <div key={rec.id} style={{ background: 'rgba(212,168,32,0.06)', border: '1px solid rgba(212,168,32,0.3)', borderRadius: 12, padding: 16 }}>
+                    <div key={rec.id} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 14, padding: 16 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 8, flexWrap: 'wrap' }}>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <a
@@ -1622,7 +1622,7 @@ export default function Admin() {
                           <p style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold' }}>
                             Réclamant : {rec.profiles?.nom ?? rec.reclamant_id.slice(0, 8)}
                           </p>
-                          {rec.message && <p style={{ color: '#555', fontSize: 12, marginTop: 4, fontStyle: 'italic' }}>"{rec.message}"</p>}
+                          {rec.message && <p style={{ color: '#8C5A40', fontSize: 12, marginTop: 4, fontStyle: 'italic' }}>"{rec.message}"</p>}
                           <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 4 }}>
                             {new Date(rec.created_at).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
                           </p>
@@ -1650,9 +1650,9 @@ export default function Admin() {
                               }).catch(() => {})
                               setReclamations(prev => prev.map(r => r.id === rec.id ? { ...r, statut: 'approuve' } : r))
                             }}
-                            style={{ background: '#2D9E6B', color: 'white', border: 'none', borderRadius: 8, padding: '7px 14px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}
+                            style={{ background: '#8C5A40', color: 'white', border: 'none', borderRadius: 8, padding: '7px 14px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}
                           >
-                            ✅ Approuver — transférer propriété
+                            Approuver — transférer propriété
                           </button>
                           <button
                             onClick={async () => {
@@ -1671,7 +1671,7 @@ export default function Admin() {
                             }}
                             style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 8, padding: '7px 14px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}
                           >
-                            ✗ Rejeter
+                            Rejeter
                           </button>
                         </div>
                       )}
@@ -1691,17 +1691,17 @@ export default function Admin() {
                 {reclamationsOrg.map(rec => {
                   const statut = rec.statut || 'en_attente'
                   const badgeCfg =
-                    statut === 'approuve'              ? { label: '✅ Approuvé', bg: '#2D9E6B' } :
-                    statut === 'rejete'                ? { label: '✗ Rejeté',   bg: '#8C5A40' } :
-                    statut === 'proprietaire_notifie'   ? { label: '⏳ Propriétaire notifié', bg: '#D4A820' } :
-                    statut === 'litige'                 ? { label: '⚠️ Litige', bg: '#C8431A' } :
-                                                          { label: '🔑 En attente', bg: '#D4A820' }
+                    statut === 'approuve'              ? { label: 'Approuvé', bg: '#8C5A40' } :
+                    statut === 'rejete'                ? { label: 'Rejeté',   bg: '#8C5A40' } :
+                    statut === 'proprietaire_notifie'   ? { label: 'Propriétaire notifié', bg: '#D4A820' } :
+                    statut === 'litige'                 ? { label: 'Litige', bg: '#C8431A' } :
+                                                          { label: 'En attente', bg: '#D4A820' }
                   const labelPreuve =
                     rec.type_preuve === 'email_domaine'         ? 'Email domaine officiel' :
                     rec.type_preuve === 'lien_page_officielle'  ? 'Lien page officielle' :
                     rec.type_preuve === 'document'              ? 'Document officiel' : rec.type_preuve
                   return (
-                    <div key={rec.id} style={{ background: 'rgba(212,168,32,0.06)', border: '1px solid rgba(212,168,32,0.3)', borderRadius: 12, padding: 16 }}>
+                    <div key={rec.id} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 14, padding: 16 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 8, flexWrap: 'wrap' }}>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <a
@@ -1717,7 +1717,7 @@ export default function Admin() {
                           <p style={{ color: '#8C5A40', fontSize: 12, marginTop: 4 }}>
                             <strong>{labelPreuve} :</strong> {rec.preuve_texte}
                           </p>
-                          {rec.message && <p style={{ color: '#555', fontSize: 12, marginTop: 4, fontStyle: 'italic' }}>"{rec.message}"</p>}
+                          {rec.message && <p style={{ color: '#8C5A40', fontSize: 12, marginTop: 4, fontStyle: 'italic' }}>"{rec.message}"</p>}
                           <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 4 }}>
                             {new Date(rec.created_at).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
                           </p>
@@ -1743,9 +1743,9 @@ export default function Admin() {
                                 alert('Erreur lors de la notification du propriétaire.')
                               }
                             }}
-                            style={{ background: '#2D9E6B', color: 'white', border: 'none', borderRadius: 8, padding: '7px 14px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}
+                            style={{ background: '#8C5A40', color: 'white', border: 'none', borderRadius: 8, padding: '7px 14px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}
                           >
-                            ✅ Valider — notifier le propriétaire
+                            Valider — notifier le propriétaire
                           </button>
                           <button
                             onClick={async () => {
@@ -1764,7 +1764,7 @@ export default function Admin() {
                             }}
                             style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 8, padding: '7px 14px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}
                           >
-                            ✗ Rejeter
+                            Rejeter
                           </button>
                         </div>
                       )}
@@ -1780,7 +1780,7 @@ export default function Admin() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 32, marginBottom: 48 }}>
             <div>
               <h3 style={{ color: '#1A1410', fontSize: 15, fontWeight: 'bold', marginBottom: 12 }}>
-                📋 Candidatures en attente {candidatures.length > 0 && `(${candidatures.length})`}
+                Candidatures en attente {candidatures.length > 0 && `(${candidatures.length})`}
               </h3>
               {loadingCandidatures ? (
                 <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40, fontStyle: 'italic' }}>Chargement…</p>
@@ -1792,32 +1792,32 @@ export default function Admin() {
                     const busy = traitementId === c.id
                     const tousConsentements = c.consent_publication && c.consent_volontariat && c.consent_age
                     return (
-                      <div key={c.id} style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid #2a2a2a', borderRadius: 12, padding: 16, display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+                      <div key={c.id} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 14, padding: 16, display: 'flex', flexWrap: 'wrap', gap: 12 }}>
                         {c.photo_url && (
                           <img src={c.photo_url} alt={c.nom_complet} style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }} />
                         )}
                         <div style={{ flex: 1, minWidth: 200 }}>
                           <h4 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 4 }}>{c.nom_complet}</h4>
-                          <p style={{ color: '#8C5A40', fontSize: 12 }}>📍 {c.ville}</p>
+                          <p style={{ color: '#8C5A40', fontSize: 12 }}>{c.ville}</p>
                           <p style={{ color: '#8C5A40', fontSize: 12 }}>✉️ {c.email}{c.whatsapp ? ` · 📱 ${c.whatsapp}` : ''}</p>
-                          <p style={{ color: '#555', fontSize: 11, marginTop: 4 }}>
+                          <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 4 }}>
                             Affichage : {c.nom_affichage_type === 'vrai_nom' ? 'Vrai nom' : c.nom_affichage_type === 'username' ? `Pseudo — ${c.nom_affichage_valeur || '(vide)'}` : `Prénom + initiale${c.nom_affichage_valeur ? ` — ${c.nom_affichage_valeur}` : ' (calculé à la validation)'}`}
                           </p>
                           <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
-                            <span style={{ fontSize: 10, padding: '2px 7px', borderRadius: 6, background: c.consent_publication ? 'rgba(45,158,107,0.15)' : 'rgba(180,40,40,0.15)', color: c.consent_publication ? '#2D9E6B' : '#e57373' }}>
+                            <span style={{ fontSize: 10, padding: '2px 7px', borderRadius: 6, background: c.consent_publication ? 'rgba(140,90,64,0.15)' : 'rgba(180,40,40,0.15)', color: c.consent_publication ? '#8C5A40' : '#C8431A' }}>
                               {c.consent_publication ? '✓' : '✗'} Publication
                             </span>
-                            <span style={{ fontSize: 10, padding: '2px 7px', borderRadius: 6, background: c.consent_volontariat ? 'rgba(45,158,107,0.15)' : 'rgba(180,40,40,0.15)', color: c.consent_volontariat ? '#2D9E6B' : '#e57373' }}>
+                            <span style={{ fontSize: 10, padding: '2px 7px', borderRadius: 6, background: c.consent_volontariat ? 'rgba(140,90,64,0.15)' : 'rgba(180,40,40,0.15)', color: c.consent_volontariat ? '#8C5A40' : '#C8431A' }}>
                               {c.consent_volontariat ? '✓' : '✗'} Volontariat
                             </span>
-                            <span style={{ fontSize: 10, padding: '2px 7px', borderRadius: 6, background: c.consent_age ? 'rgba(45,158,107,0.15)' : 'rgba(180,40,40,0.15)', color: c.consent_age ? '#2D9E6B' : '#e57373' }}>
+                            <span style={{ fontSize: 10, padding: '2px 7px', borderRadius: 6, background: c.consent_age ? 'rgba(140,90,64,0.15)' : 'rgba(180,40,40,0.15)', color: c.consent_age ? '#8C5A40' : '#C8431A' }}>
                               {c.consent_age ? '✓' : '✗'} Âge
                             </span>
-                            <span style={{ fontSize: 10, padding: '2px 7px', borderRadius: 6, background: c.consent_photo ? 'rgba(45,158,107,0.15)' : 'rgba(255,255,255,0.06)', color: c.consent_photo ? '#2D9E6B' : '#8C5A40' }}>
+                            <span style={{ fontSize: 10, padding: '2px 7px', borderRadius: 6, background: c.consent_photo ? 'rgba(140,90,64,0.15)' : 'white', color: c.consent_photo ? '#8C5A40' : '#8C5A40' }}>
                               {c.consent_photo ? '✓' : '—'} Photo
                             </span>
                           </div>
-                          <p style={{ color: '#555', fontSize: 10, marginTop: 6 }}>
+                          <p style={{ color: '#8C5A40', fontSize: 10, marginTop: 6 }}>
                             Soumis le {new Date(c.signature_at).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })} · Langue {c.langue.toUpperCase()}
                           </p>
                         </div>
@@ -1834,16 +1834,16 @@ export default function Admin() {
                             onClick={() => validerCandidature(c)}
                             disabled={busy || !tousConsentements}
                             title={!tousConsentements ? 'Consentements obligatoires manquants' : ''}
-                            style={{ background: tousConsentements ? 'rgba(45,158,107,0.15)' : 'rgba(255,255,255,0.04)', color: tousConsentements ? '#2D9E6B' : '#555', padding: '7px 16px', borderRadius: 8, fontSize: 12, fontWeight: 'bold', border: 'none', cursor: busy || !tousConsentements ? 'not-allowed' : 'pointer' }}
+                            style={{ background: tousConsentements ? 'rgba(140,90,64,0.15)' : 'white', color: tousConsentements ? '#8C5A40' : '#8C5A40', padding: '7px 16px', borderRadius: 8, fontSize: 12, fontWeight: 'bold', border: 'none', cursor: busy || !tousConsentements ? 'not-allowed' : 'pointer' }}
                           >
                             {busy ? '…' : '✓ Valider'}
                           </button>
                           <button
                             onClick={() => rejeterCandidature(c)}
                             disabled={busy}
-                            style={{ background: 'rgba(180,40,40,0.15)', color: '#e57373', padding: '7px 16px', borderRadius: 8, fontSize: 12, fontWeight: 'bold', border: 'none', cursor: busy ? 'not-allowed' : 'pointer' }}
+                            style={{ background: 'rgba(180,40,40,0.15)', color: '#C8431A', padding: '7px 16px', borderRadius: 8, fontSize: 12, fontWeight: 'bold', border: 'none', cursor: busy ? 'not-allowed' : 'pointer' }}
                           >
-                            {busy ? '…' : '✗ Rejeter'}
+                            {busy ? '…' : 'Rejeter'}
                           </button>
                         </div>
                       </div>
@@ -1866,10 +1866,10 @@ export default function Admin() {
                   {badgesEnAttente.map(b => {
                     const busy = traitementId === b.id
                     return (
-                      <div key={b.id} style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid #2a2a2a', borderRadius: 10, padding: '10px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                      <div key={b.id} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 10, padding: '10px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                         <div>
                           <p style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold' }}>{b.nom_affichage}</p>
-                          <p style={{ color: '#8C5A40', fontSize: 11 }}>📍 {b.ville}</p>
+                          <p style={{ color: '#8C5A40', fontSize: 11 }}>{b.ville}</p>
                         </div>
                         <button
                           onClick={() => marquerBadgeEnvoye(b.id)}
@@ -1890,7 +1890,7 @@ export default function Admin() {
         {onglet === 'propositions' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 48 }}>
             <h3 style={{ color: '#1A1410', fontSize: 15, fontWeight: 'bold', marginBottom: 4 }}>
-              ✏️ Corrections proposées {propositions.length > 0 && `(${propositions.length})`}
+              Corrections proposées {propositions.length > 0 && `(${propositions.length})`}
             </h3>
             {loadingPropositions ? (
               <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40, fontStyle: 'italic' }}>Chargement…</p>
@@ -1901,11 +1901,11 @@ export default function Admin() {
                 const busy = traitementPropositionId === p.id
                 const labelChamp: Record<string, string> = {
                   titre: 'Titre', lieu: 'Lieu', date: 'Date', date_fin: 'Date de fin', description: 'Description',
-                  lien: 'Lien officiel', emplacement_pin: '📍 Emplacement du pin', image: '🖼️ Image',
+                  lien: 'Lien officiel', emplacement_pin: 'Emplacement du pin', image: '🖼️ Image',
                   categorie: '🏷️ Catégorie', heure: '🕐 Heure', prix_acces: '💰 Prix / Accès',
                 }
                 return (
-                  <div key={p.id} style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid #2a2a2a', borderRadius: 12, padding: 16 }}>
+                  <div key={p.id} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 14, padding: 16 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 8, flexWrap: 'wrap' }}>
                       <div style={{ flex: 1, minWidth: 200 }}>
                         <a href={`/evenement/${p.evenement_id}`} target="_blank" style={{ color: '#C8431A', fontSize: 14, fontWeight: 'bold', textDecoration: 'none', display: 'block', marginBottom: 4 }}>
@@ -1918,25 +1918,25 @@ export default function Admin() {
                           Champ : {labelChamp[p.champ_modifie] ?? p.champ_modifie}
                         </p>
                         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                          <span style={{ fontSize: 12, color: '#e57373', textDecoration: 'line-through' }}>{p.ancienne_valeur || '(vide)'}</span>
+                          <span style={{ fontSize: 12, color: '#C8431A', textDecoration: 'line-through' }}>{p.ancienne_valeur || '(vide)'}</span>
                           <span style={{ color: '#8C5A40' }}>→</span>
-                          <span style={{ fontSize: 12, color: '#2D9E6B', fontWeight: 'bold' }}>{p.nouvelle_valeur}</span>
+                          <span style={{ fontSize: 12, color: '#8C5A40', fontWeight: 'bold' }}>{p.nouvelle_valeur}</span>
                         </div>
                       </div>
                       <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
                         <button
                           onClick={() => traiterProposition(p.id, 'appliquer')}
                           disabled={busy}
-                          style={{ background: 'rgba(45,158,107,0.15)', color: '#2D9E6B', padding: '7px 14px', borderRadius: 8, fontSize: 12, fontWeight: 'bold', border: 'none', cursor: busy ? 'not-allowed' : 'pointer' }}
+                          style={{ background: 'rgba(140,90,64,0.15)', color: '#8C5A40', padding: '7px 14px', borderRadius: 8, fontSize: 12, fontWeight: 'bold', border: 'none', cursor: busy ? 'not-allowed' : 'pointer' }}
                         >
                           {busy ? '…' : '✓ Appliquer'}
                         </button>
                         <button
                           onClick={() => traiterProposition(p.id, 'rejeter')}
                           disabled={busy}
-                          style={{ background: 'rgba(180,40,40,0.15)', color: '#e57373', padding: '7px 14px', borderRadius: 8, fontSize: 12, fontWeight: 'bold', border: 'none', cursor: busy ? 'not-allowed' : 'pointer' }}
+                          style={{ background: 'rgba(180,40,40,0.15)', color: '#C8431A', padding: '7px 14px', borderRadius: 8, fontSize: 12, fontWeight: 'bold', border: 'none', cursor: busy ? 'not-allowed' : 'pointer' }}
                         >
-                          {busy ? '…' : '✗ Rejeter'}
+                          {busy ? '…' : 'Rejeter'}
                         </button>
                       </div>
                     </div>
@@ -1950,7 +1950,7 @@ export default function Admin() {
         {onglet === 'revision_geo' && (
           <div style={{ marginBottom: 48 }}>
             <h3 style={{ color: '#1A1410', fontSize: 15, fontWeight: 'bold', marginBottom: 12 }}>
-              📍 Événements en attente de géolocalisation {entreesRevisionGeo.length > 0 && `(${entreesRevisionGeo.length})`}
+              Événements en attente de géolocalisation {entreesRevisionGeo.length > 0 && `(${entreesRevisionGeo.length})`}
             </h3>
             {loadingRevisionGeo ? (
               <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40, fontStyle: 'italic' }}>Chargement…</p>
@@ -1962,7 +1962,7 @@ export default function Admin() {
                   const busy = traitementRevisionId === entree.id
                   const mode = modeSaisie[entree.id] || 'adresse'
                   return (
-                    <div key={entree.id} style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid #2a2a2a', borderRadius: 12, padding: 16 }}>
+                    <div key={entree.id} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 14, padding: 16 }}>
                       <div style={{ marginBottom: 10 }}>
                         <h4 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 4 }}>{entree.titre}</h4>
                         <p style={{ color: '#8C5A40', fontSize: 12 }}>
@@ -1981,13 +1981,13 @@ export default function Admin() {
                       <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
                         <button
                           onClick={() => setModeSaisie(prev => ({ ...prev, [entree.id]: 'adresse' }))}
-                          style={{ padding: '6px 12px', borderRadius: 8, fontSize: 11, fontWeight: 'bold', border: 'none', cursor: 'pointer', background: mode === 'adresse' ? '#C8431A' : 'rgba(255,255,255,0.06)', color: mode === 'adresse' ? 'white' : '#8C5A40' }}
+                          style={{ padding: '6px 12px', borderRadius: 8, fontSize: 11, fontWeight: 'bold', border: 'none', cursor: 'pointer', background: mode === 'adresse' ? '#C8431A' : 'white', color: mode === 'adresse' ? 'white' : '#8C5A40' }}
                         >
                           Coller une adresse
                         </button>
                         <button
                           onClick={() => setModeSaisie(prev => ({ ...prev, [entree.id]: 'coordonnees' }))}
-                          style={{ padding: '6px 12px', borderRadius: 8, fontSize: 11, fontWeight: 'bold', border: 'none', cursor: 'pointer', background: mode === 'coordonnees' ? '#C8431A' : 'rgba(255,255,255,0.06)', color: mode === 'coordonnees' ? 'white' : '#8C5A40' }}
+                          style={{ padding: '6px 12px', borderRadius: 8, fontSize: 11, fontWeight: 'bold', border: 'none', cursor: 'pointer', background: mode === 'coordonnees' ? '#C8431A' : 'white', color: mode === 'coordonnees' ? 'white' : '#8C5A40' }}
                         >
                           Coller lat/lon
                         </button>
@@ -2033,16 +2033,16 @@ export default function Admin() {
                         <button
                           onClick={() => publierEntreeRevisionGeo(entree)}
                           disabled={busy}
-                          style={{ background: 'rgba(45,158,107,0.15)', color: '#2D9E6B', padding: '7px 16px', borderRadius: 8, fontSize: 12, fontWeight: 'bold', border: 'none', cursor: busy ? 'not-allowed' : 'pointer' }}
+                          style={{ background: 'rgba(140,90,64,0.15)', color: '#8C5A40', padding: '7px 16px', borderRadius: 8, fontSize: 12, fontWeight: 'bold', border: 'none', cursor: busy ? 'not-allowed' : 'pointer' }}
                         >
                           {busy ? '…' : '✓ Publier'}
                         </button>
                         <button
                           onClick={() => skipperEntreeRevisionGeo(entree.id)}
                           disabled={busy}
-                          style={{ background: 'rgba(180,40,40,0.15)', color: '#e57373', padding: '7px 16px', borderRadius: 8, fontSize: 12, fontWeight: 'bold', border: 'none', cursor: busy ? 'not-allowed' : 'pointer' }}
+                          style={{ background: 'rgba(180,40,40,0.15)', color: '#C8431A', padding: '7px 16px', borderRadius: 8, fontSize: 12, fontWeight: 'bold', border: 'none', cursor: busy ? 'not-allowed' : 'pointer' }}
                         >
-                          {busy ? '…' : '✗ Ignorer'}
+                          {busy ? '…' : 'Ignorer'}
                         </button>
                       </div>
                     </div>
@@ -2063,11 +2063,11 @@ export default function Admin() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
               {[
                 { label: 'Sources actives', valeur: statsImport.length,      couleur: '#1A1410' },
-                { label: 'Total approuvés', valeur: countApprouves,          couleur: '#2D9E6B' },
+                { label: 'Total approuvés', valeur: countApprouves,          couleur: '#8C5A40' },
                 { label: 'En attente',      valeur: countEnAttente,           couleur: '#D4A820' },
                 { label: 'Pays couverts',   valeur: repartitionPays.length,  couleur: '#C8431A' },
               ].map((c, i) => (
-                <div key={i} style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid #2a2a2a', borderRadius: 12, padding: '16px 12px', textAlign: 'center' }}>
+                <div key={i} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '16px 12px', textAlign: 'center' }}>
                   <p style={{ fontSize: 28, fontWeight: 'bold', color: c.couleur, marginBottom: 4 }}>{c.valeur}</p>
                   <p style={{ fontSize: 11, color: '#8C5A40', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{c.label}</p>
                 </div>
@@ -2075,14 +2075,14 @@ export default function Admin() {
             </div>
 
             {/* Tableau par source */}
-            <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid #2a2a2a', borderRadius: 12, overflow: 'hidden' }}>
-              <div style={{ padding: '16px 20px', borderBottom: '1px solid #2a2a2a' }}>
-                <h3 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold' }}>📊 Par source</h3>
+            <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, overflow: 'hidden' }}>
+              <div style={{ padding: '16px 20px', borderBottom: '1px solid #E8E0D0' }}>
+                <h3 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold' }}>Par source</h3>
               </div>
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                   <thead>
-                    <tr style={{ borderBottom: '1px solid #2a2a2a' }}>
+                    <tr style={{ borderBottom: '1px solid #E8E0D0' }}>
                       {['Source', 'Événements', 'Dernier import'].map(h => (
                         <th key={h} style={{ padding: '10px 16px', textAlign: 'left', fontSize: 11, color: '#8C5A40', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 'bold' }}>{h}</th>
                       ))}
@@ -2092,12 +2092,12 @@ export default function Admin() {
                     {statsImport.map((s, i) => {
                       const dernierImport = s.dernierImport ? new Date(s.dernierImport) : null
                       const heuresDepuis  = dernierImport ? Math.floor((Date.now() - dernierImport.getTime()) / 3600000) : null
-                      const statut        = heuresDepuis === null ? '⏳' : heuresDepuis < 6 ? '✅' : heuresDepuis < 24 ? '⚠️' : '🔴'
+                      const statut        = heuresDepuis === null ? { c: '#D9CDB8', t: 'jamais' } : heuresDepuis < 6 ? { c: '#8C5A40', t: 'récent' } : heuresDepuis < 24 ? { c: '#D4A820', t: 'moins de 24 h' } : { c: '#C8431A', t: 'plus de 24 h' }
                       return (
-                        <tr key={i} style={{ borderBottom: '1px solid #1a1a1a' }}>
+                        <tr key={i} style={{ borderBottom: '1px solid #F0E8DA' }}>
                           <td style={{ padding: '12px 16px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                              <span>{statut}</span>
+                              <span title={statut.t} aria-label={statut.t} style={{ width: 9, height: 9, borderRadius: '50%', background: statut.c, flex: 'none' }} />
                               <span style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold', textTransform: 'capitalize' }}>{s.source}</span>
                             </div>
                           </td>
@@ -2119,7 +2119,7 @@ export default function Admin() {
             </div>
 
             {/* Top 10 pays */}
-            <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid #2a2a2a', borderRadius: 12, padding: 20 }}>
+            <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 20 }}>
               <h3 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 16 }}>🌍 Top pays</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {repartitionPays.map((p, i) => {
@@ -2129,11 +2129,11 @@ export default function Admin() {
                     <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                       <span style={{ color: '#8C5A40', fontSize: 12, width: 24, textAlign: 'right' }}>#{i + 1}</span>
                       <span style={{ color: '#1A1410', fontSize: 13, flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.pays}</span>
-                      <div style={{ width: 100, background: 'rgba(255,255,255,0.06)', borderRadius: 999, height: 6, overflow: 'hidden' }}>
+                      <div style={{ width: 100, background: 'white', borderRadius: 999, height: 6, overflow: 'hidden' }}>
                         <div style={{ width: `${pct}%`, height: '100%', background: '#C8431A', borderRadius: 999 }} />
                       </div>
                       <span style={{ color: '#C8431A', fontSize: 12, fontWeight: 'bold', width: 36, textAlign: 'right' }}>{p.nb}</span>
-                      <span style={{ color: '#555', fontSize: 11, width: 36 }}>{pct}%</span>
+                      <span style={{ color: '#8C5A40', fontSize: 11, width: 36 }}>{pct}%</span>
                     </div>
                   )
                 })}
@@ -2142,7 +2142,7 @@ export default function Admin() {
             </div>
 
             {/* Actions scrapers */}
-            <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid #2a2a2a', borderRadius: 12, padding: 20 }}>
+            <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 20 }}>
               <h3 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 16 }}>⚡ Relancer un scraper</h3>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                 {[
@@ -2163,7 +2163,7 @@ export default function Admin() {
                         if (!res.ok) {
                           alert(`❌ ${s.label} : ${data.error || `erreur ${res.status}`}`)
                         } else {
-                          alert(`${nbErreurs > 0 ? '⚠️' : '✅'} ${s.label} : ${data.imported || 0} importés · ${data.skipped || 0} ignorés${nbErreurs > 0 ? ` · ${nbErreurs} erreurs` : ''}`)
+                          alert(`${s.label} : ${data.imported || 0} importés · ${data.skipped || 0} ignorés${nbErreurs > 0 ? ` · ${nbErreurs} erreurs` : ''}`)
                         }
                         chargerDonnees()
                       } catch {
@@ -2172,15 +2172,15 @@ export default function Admin() {
                       setLoadingImport(false)
                     }}
                     style={{
-                      background: loadingImport ? 'rgba(255,255,255,0.04)' : 'rgba(200,67,26,0.15)',
-                      color: loadingImport ? '#555' : '#C8431A',
+                      background: loadingImport ? 'white' : 'rgba(200,67,26,0.15)',
+                      color: loadingImport ? '#8C5A40' : '#C8431A',
                       border: '1px solid rgba(200,67,26,0.3)',
                       borderRadius: 8, padding: '8px 16px',
                       fontSize: 13, fontWeight: 'bold',
                       cursor: loadingImport ? 'not-allowed' : 'pointer',
                     }}
                   >
-                    {loadingImport ? '⏳' : '▶️'} {s.label}
+                    {loadingImport ? 'Import en cours… ' : '▶ '}{s.label}
                   </button>
                 ))}
                 <button
@@ -2198,15 +2198,15 @@ export default function Admin() {
                     setLoadingBelgium(false)
                   }}
                   style={{
-                    background: loadingBelgium ? 'rgba(255,255,255,0.04)' : 'rgba(200,67,26,0.15)',
-                    color: loadingBelgium ? '#555' : '#C8431A',
+                    background: loadingBelgium ? 'white' : 'rgba(200,67,26,0.15)',
+                    color: loadingBelgium ? '#8C5A40' : '#C8431A',
                     border: '1px solid rgba(200,67,26,0.3)',
                     borderRadius: 8, padding: '8px 16px',
                     fontSize: 13, fontWeight: 'bold',
                     cursor: loadingBelgium ? 'not-allowed' : 'pointer',
                   }}
                 >
-                  {loadingBelgium ? '⏳' : '▶️'} Eventbrite Belgique
+                  {loadingBelgium ? 'Import en cours… ' : '▶ '}Eventbrite Belgique
                 </button>
               </div>
             </div>
@@ -2221,14 +2221,14 @@ export default function Admin() {
           const ROLES: FiltreRole[] = ['tous', 'membre', 'contributeur', 'contributeur_terrain', 'organisateur', 'ambassadeur', 'admin', 'admin_enqueteur']
 
           const couleurRole = (r: string): { bg: string; color: string } => {
-            if (r === 'admin')                return { bg: 'rgba(229,115,115,0.15)', color: '#e57373' }
+            if (r === 'admin')                return { bg: 'rgba(229,115,115,0.15)', color: '#C8431A' }
             if (r === 'admin_enqueteur')      return { bg: 'rgba(139,69,19,0.15)',   color: '#8B4513' }
-            if (r === 'ambassadeur')          return { bg: 'rgba(45,158,107,0.15)',  color: '#2D9E6B' }
+            if (r === 'ambassadeur')          return { bg: 'rgba(140,90,64,0.15)',  color: '#8C5A40' }
             if (r === 'organisateur')         return { bg: 'rgba(200,67,26,0.15)',   color: '#C8431A' }
             if (r === 'contributeur_terrain') return { bg: 'rgba(200,160,32,0.18)',  color: '#C8A020' }
             if (r === 'contributeur')         return { bg: 'rgba(212,168,32,0.15)',  color: '#D4A820' }
             // 'visiteur' traité comme 'membre' (migration en attente)
-            return                                   { bg: 'rgba(74,144,217,0.15)',  color: '#4A90D9' }
+            return                                   { bg: 'rgba(140,90,64,0.15)',  color: '#8C5A40' }
           }
 
           // Normalise 'visiteur' → 'membre' pour l'affichage tant que la migration SQL n'est pas exécutée
@@ -2277,11 +2277,11 @@ export default function Admin() {
                   { label: 'Contributeurs',   valeur: (statsRoles['contributeur'] || 0) + (statsRoles['contributeur_terrain'] || 0) + (statsRoles['organisateur'] || 0) + (statsRoles['ambassadeur'] || 0) + (statsRoles['admin'] || 0), couleur: '#D4A820' },
                   { label: '· dont terrain',  valeur: statsRoles['contributeur_terrain'] || 0,                                      couleur: '#C8A020' },
                   { label: 'Organisateurs',   valeur: statsRoles['organisateur'] || 0,                                              couleur: '#C8431A' },
-                  { label: 'Ambassadeurs',    valeur: statsRoles['ambassadeur']  || 0,                                              couleur: '#2D9E6B' },
-                  { label: 'Admins',          valeur: statsRoles['admin']        || 0,                                              couleur: '#e57373' },
+                  { label: 'Ambassadeurs',    valeur: statsRoles['ambassadeur']  || 0,                                              couleur: '#8C5A40' },
+                  { label: 'Admins',          valeur: statsRoles['admin']        || 0,                                              couleur: '#C8431A' },
                   { label: 'Admin enq.',      valeur: statsRoles['admin_enqueteur'] || 0,                                           couleur: '#8B4513' },
                 ].map((c, i) => (
-                  <div key={i} style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid #2a2a2a', borderRadius: 12, padding: '14px 10px', textAlign: 'center' }}>
+                  <div key={i} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '14px 10px', textAlign: 'center' }}>
                     <p style={{ fontSize: 24, fontWeight: 'bold', color: c.couleur, marginBottom: 3 }}>{c.valeur}</p>
                     <p style={{ fontSize: 10, color: '#8C5A40', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{c.label}</p>
                   </div>
@@ -2296,7 +2296,7 @@ export default function Admin() {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                     {/* Filtre rôle */}
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-                      <span style={{ color: '#555', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Rôle :</span>
+                      <span style={{ color: '#8C5A40', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Rôle :</span>
                       {ROLES.map(r => (
                         <button
                           key={r}
@@ -2304,7 +2304,7 @@ export default function Admin() {
                           style={{
                             padding: '4px 12px', borderRadius: 999, fontSize: 11, fontWeight: 'bold',
                             border: 'none', cursor: 'pointer',
-                            background: filtreRole === r ? '#C8431A' : 'rgba(255,255,255,0.06)',
+                            background: filtreRole === r ? '#C8431A' : 'white',
                             color:      filtreRole === r ? 'white'   : '#8C5A40',
                             textTransform: 'capitalize',
                           }}
@@ -2316,7 +2316,7 @@ export default function Admin() {
 
                     {/* Filtre statut + recherche */}
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                      <span style={{ color: '#555', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Statut :</span>
+                      <span style={{ color: '#8C5A40', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Statut :</span>
                       {(['tous', 'actif', 'suspendu'] as FiltreStatutUser[]).map(s => (
                         <button
                           key={s}
@@ -2324,7 +2324,7 @@ export default function Admin() {
                           style={{
                             padding: '4px 12px', borderRadius: 999, fontSize: 11, fontWeight: 'bold',
                             border: 'none', cursor: 'pointer',
-                            background: filtreStatutUser === s ? '#C8431A' : 'rgba(255,255,255,0.06)',
+                            background: filtreStatutUser === s ? '#C8431A' : 'white',
                             color:      filtreStatutUser === s ? 'white'   : '#8C5A40',
                             textTransform: 'capitalize',
                           }}
@@ -2339,21 +2339,21 @@ export default function Admin() {
                         onChange={e => setRechercheUser(e.target.value)}
                         style={{
                           flex: 1, minWidth: 180,
-                          background: 'rgba(255,255,255,0.06)', border: '1px solid #333',
+                          background: 'white', border: '1px solid #E8E0D0',
                           borderRadius: 999, padding: '5px 14px', fontSize: 12,
                           color: '#1A1410', outline: 'none',
                         }}
                       />
                     </div>
-                    <p style={{ color: '#555', fontSize: 11 }}>{usersFiltres.length} utilisateur{usersFiltres.length !== 1 ? 's' : ''}</p>
+                    <p style={{ color: '#8C5A40', fontSize: 11 }}>{usersFiltres.length} utilisateur{usersFiltres.length !== 1 ? 's' : ''}</p>
                   </div>
 
                   {/* Tableau */}
-                  <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid #2a2a2a', borderRadius: 12, overflow: 'hidden' }}>
+                  <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, overflow: 'hidden' }}>
                     <div style={{ overflowX: 'auto' }}>
                       <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 680 }}>
                         <thead>
-                          <tr style={{ borderBottom: '1px solid #2a2a2a' }}>
+                          <tr style={{ borderBottom: '1px solid #E8E0D0' }}>
                             {['Utilisateur', 'Rôle', 'Inscription', 'Événements', 'Dernière co.', 'Statut', 'Actions'].map(h => (
                               <th key={h} style={{ padding: '10px 12px', textAlign: 'left', fontSize: 10, color: '#8C5A40', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 'bold', whiteSpace: 'nowrap' }}>{h}</th>
                             ))}
@@ -2417,7 +2417,7 @@ export default function Admin() {
                                 <td style={{ padding: '10px 12px', whiteSpace: 'nowrap' }}>
                                   <span style={{ color: '#1A1410', fontSize: 12, fontWeight: 'bold' }}>{u.nb_soumis}</span>
                                   <span style={{ color: '#8C5A40', fontSize: 11 }}> / </span>
-                                  <span style={{ color: '#2D9E6B', fontSize: 12, fontWeight: 'bold' }}>{u.nb_approuves}</span>
+                                  <span style={{ color: '#8C5A40', fontSize: 12, fontWeight: 'bold' }}>{u.nb_approuves}</span>
                                 </td>
 
                                 {/* Dernière connexion */}
@@ -2430,8 +2430,8 @@ export default function Admin() {
                                 {/* Statut */}
                                 <td style={{ padding: '10px 12px' }}>
                                   <span style={{
-                                    background: susp ? 'rgba(229,115,115,0.15)' : 'rgba(45,158,107,0.12)',
-                                    color:      susp ? '#e57373'                : '#2D9E6B',
+                                    background: susp ? 'rgba(229,115,115,0.15)' : 'rgba(140,90,64,0.12)',
+                                    color:      susp ? '#C8431A'                : '#8C5A40',
                                     padding: '2px 8px', borderRadius: 6, fontSize: 11, fontWeight: 'bold', whiteSpace: 'nowrap',
                                   }}>
                                     {susp ? '⛔ Suspendu' : '✓ Actif'}
@@ -2444,20 +2444,20 @@ export default function Admin() {
                                     <a
                                       href={`/profil?id=${u.id}`}
                                       target="_blank"
-                                      style={{ background: 'rgba(255,255,255,0.06)', color: '#1A1410', padding: '4px 10px', borderRadius: 6, fontSize: 11, textDecoration: 'none', whiteSpace: 'nowrap' }}
+                                      style={{ background: 'white', color: '#1A1410', padding: '4px 10px', borderRadius: 6, fontSize: 11, textDecoration: 'none', whiteSpace: 'nowrap' }}
                                     >
                                       Voir
                                     </a>
                                     {(() => {
                                       const inv = inviteStates[u.id] || 'idle'
-                                      const invLabel = inv === 'loading' ? '…' : inv === 'copied' ? '✓ Copié' : inv === 'error' ? '✗ Erreur' : '✉️ Inviter'
+                                      const invLabel = inv === 'loading' ? '…' : inv === 'copied' ? '✓ Copié' : inv === 'error' ? 'Erreur' : '✉️ Inviter'
                                       return (
                                         <button
                                           onClick={() => genererInvitation(u.id, u.email)}
                                           disabled={inv === 'loading' || busy}
                                           style={{
-                                            background: inv === 'copied' ? 'rgba(45,158,107,0.15)' : inv === 'error' ? 'rgba(229,115,115,0.15)' : 'rgba(200,67,26,0.12)',
-                                            color:      inv === 'copied' ? '#2D9E6B'                : inv === 'error' ? '#e57373'                : '#C8431A',
+                                            background: inv === 'copied' ? 'rgba(140,90,64,0.15)' : inv === 'error' ? 'rgba(229,115,115,0.15)' : 'rgba(200,67,26,0.12)',
+                                            color:      inv === 'copied' ? '#8C5A40'                : inv === 'error' ? '#C8431A'                : '#C8431A',
                                             border: 'none', borderRadius: 6, padding: '4px 10px',
                                             fontSize: 11, cursor: (inv === 'loading' || busy) ? 'not-allowed' : 'pointer', whiteSpace: 'nowrap',
                                             transition: 'background 0.2s, color 0.2s',
@@ -2471,8 +2471,8 @@ export default function Admin() {
                                       onClick={() => toggleSuspendre(u)}
                                       disabled={busy}
                                       style={{
-                                        background: susp ? 'rgba(45,158,107,0.12)' : 'rgba(229,115,115,0.15)',
-                                        color:      susp ? '#2D9E6B'               : '#e57373',
+                                        background: susp ? 'rgba(140,90,64,0.12)' : 'rgba(229,115,115,0.15)',
+                                        color:      susp ? '#8C5A40'               : '#C8431A',
                                         border: 'none', borderRadius: 6, padding: '4px 10px',
                                         fontSize: 11, cursor: busy ? 'not-allowed' : 'pointer', whiteSpace: 'nowrap',
                                       }}
@@ -2570,17 +2570,17 @@ export default function Admin() {
         >
           <div
             onClick={e => e.stopPropagation()}
-            style={{ background: '#1A1410', borderRadius: '16px 16px 0 0', width: '100%', maxWidth: 560, padding: '24px 20px 32px' }}
+            style={{ background: '#F7F2E8', borderRadius: '16px 16px 0 0', width: '100%', maxWidth: 560, padding: '24px 20px 32px' }}
           >
             {/* En-tête */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
               <div>
-                <h3 style={{ color: '#F7F2E8', fontSize: 16, fontWeight: 'bold', marginBottom: 4 }}>Rejeter l'événement</h3>
+                <h3 style={{ color: '#1A1410', fontSize: 16, fontWeight: 'bold', marginBottom: 4 }}>Rejeter l'événement</h3>
                 <p style={{ color: '#8C5A40', fontSize: 12, lineHeight: 1.4, maxWidth: 360 }}>{modalRejet.titre}</p>
               </div>
               <button
                 onClick={() => setModalRejet(null)}
-                style={{ background: 'rgba(255,255,255,0.06)', border: 'none', color: '#8C5A40', borderRadius: 8, width: 32, height: 32, fontSize: 16, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
+                style={{ background: 'white', border: '1px solid #E8E0D0', color: '#8C5A40', borderRadius: 8, width: 32, height: 32, fontSize: 16, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
               >✕</button>
             </div>
 
@@ -2589,7 +2589,7 @@ export default function Admin() {
             <select
               value={raisonRejet}
               onChange={e => setRaisonRejet(e.target.value)}
-              style={{ width: '100%', background: 'rgba(255,255,255,0.06)', color: raisonRejet ? '#F7F2E8' : '#8C5A40', border: '1px solid #2a2a2a', borderRadius: 10, padding: '11px 14px', fontSize: 14, cursor: 'pointer', outline: 'none', marginBottom: 12, appearance: 'none' as const }}
+              style={{ width: '100%', background: 'white', color: raisonRejet ? '#1A1410' : '#8C5A40', border: '1px solid #E8E0D0', borderRadius: 10, padding: '11px 14px', fontSize: 14, cursor: 'pointer', outline: 'none', marginBottom: 12, appearance: 'none' as const }}
             >
               <option value="" disabled>Sélectionner une raison…</option>
               <option value="Informations incorrectes ou incomplètes">Informations incorrectes ou incomplètes</option>
@@ -2609,7 +2609,7 @@ export default function Admin() {
                 onChange={e => setRaisonAutre(e.target.value)}
                 placeholder="Précise la raison…"
                 rows={3}
-                style={{ width: '100%', background: 'rgba(255,255,255,0.06)', color: '#F7F2E8', border: '1px solid #2a2a2a', borderRadius: 10, padding: '11px 14px', fontSize: 14, outline: 'none', resize: 'none', marginBottom: 12, boxSizing: 'border-box' as const }}
+                style={{ width: '100%', background: 'white', color: '#1A1410', border: '1px solid #E8E0D0', borderRadius: 10, padding: '11px 14px', fontSize: 14, outline: 'none', resize: 'none', marginBottom: 12, boxSizing: 'border-box' as const }}
               />
             )}
 
@@ -2617,14 +2617,14 @@ export default function Admin() {
             <div style={{ display: 'flex', gap: 10, marginTop: 4 }}>
               <button
                 onClick={() => setModalRejet(null)}
-                style={{ flex: 1, background: 'rgba(255,255,255,0.06)', color: '#8C5A40', border: '1px solid #2a2a2a', borderRadius: 10, padding: '12px', fontSize: 14, cursor: 'pointer', fontWeight: 'bold' }}
+                style={{ flex: 1, background: 'white', color: '#8C5A40', border: '1px solid #E8E0D0', borderRadius: 10, padding: '12px', fontSize: 14, cursor: 'pointer', fontWeight: 'bold' }}
               >
                 Annuler
               </button>
               <button
                 onClick={confirmerRejet}
                 disabled={loadingRejet || !raisonRejet || (raisonRejet === 'Autre' && !raisonAutre.trim())}
-                style={{ flex: 2, background: (!raisonRejet || (raisonRejet === 'Autre' && !raisonAutre.trim())) ? '#2a2a2a' : '#C8431A', color: (!raisonRejet || (raisonRejet === 'Autre' && !raisonAutre.trim())) ? '#8C5A40' : 'white', border: 'none', borderRadius: 10, padding: '12px', fontSize: 14, cursor: loadingRejet || !raisonRejet ? 'not-allowed' : 'pointer', fontWeight: 'bold' }}
+                style={{ flex: 2, background: (!raisonRejet || (raisonRejet === 'Autre' && !raisonAutre.trim())) ? '#D9CDB8' : '#C8431A', color: (!raisonRejet || (raisonRejet === 'Autre' && !raisonAutre.trim())) ? '#8C5A40' : 'white', border: 'none', borderRadius: 10, padding: '12px', fontSize: 14, cursor: loadingRejet || !raisonRejet ? 'not-allowed' : 'pointer', fontWeight: 'bold' }}
               >
                 {loadingRejet ? 'Rejet en cours…' : 'Confirmer le rejet'}
               </button>
