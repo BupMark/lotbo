@@ -189,7 +189,7 @@ export default function RechercheGlobale({ ouvert, onFermer, libelles }: {
         {titreSection(libelles.categories)}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(76px, 1fr))', gap: 8 }}>
           {CATEGORIES.map(c => (
-            <button key={c.nom} type="button" onClick={() => aller({ categorie: c.nom })}
+            <button key={c.nom} type="button" onClick={() => { const q = terme.trim(); aller(q ? { q, categorie: c.nom } : { categorie: c.nom }) }}
               style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '10px 4px', fontSize: 12, color: '#1A1410', cursor: 'pointer' }}>
               <span style={{ color: '#C8431A', display: 'inline-flex' }}><Icone nom={c.icone} taille={22} /></span>
               {c.nom === 'Conference' ? 'Conférence' : c.nom}
