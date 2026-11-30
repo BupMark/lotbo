@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { verifierAdmin, makeAdminClient } from '../../../../lib/adminAuth'
-import { photosActuelles, photoWikidata } from '../../../../lib/wikidataVille'
+import { imageCommons, photosActuelles, photoWikidata } from '../../../../lib/wikidataVille'
 import {
   copierDepuisCommons, deposerImage, estHebergee, supprimerImage, TAILLE_MAX_PHOTO, TYPES_PHOTO,
 } from '../../../../lib/photoVille'
@@ -10,6 +10,7 @@ import {
 // POST JSON      : { action: 'rapatrier' }                  → copie un lot de 10 photos Commons
 //                  { action: 'verifier' }                   → villes dont la photo Wikidata a changé
 //                  { action: 'commons', villes: [{ville,pays}] } → (re)charge la photo Wikidata (≤ 10)
+//                  { action: 'lien_commons', ville, pays, lien } → photo Commons choisie (gardée comme « manuelle »)
 // POST multipart : action=remplacer, ville, pays, fichier, auteur, licence, page? → photo manuelle
 
 export const maxDuration = 60
@@ -20,6 +21,18 @@ interface LigneFiche {
 }
 
 const LOT = 10
+
+/** Nom de fichier Commons depuis un lien (page File:, Special:FilePath ou upload.wikimedia.org). */
+function fichierDepuisLien(lien: string): string | null {
+  let u: URL
+  try { u = new URL(lien.trim()) } catch { return null }
+  if (!/(^|\.)wikimedia\.org$|(^|\.)wikipedia\.org$/.test(u.hostname)) return null
+  const chemin = decodeURIComponent(u.pathname)
+  const page = chemin.match(/\/wiki\/(?:Special:FilePath|Spécial:Redirection\/file)\/(.+)$/i) ?? chemin.match(/\/wiki\/[^/:]+:(.+)$/)
+  if (page) return page[1].replace(/_/g, ' ')
+  const brut = chemin.match(/\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/]+)/)
+  return brut ? brut[1].replace(/_/g, ' ') : null
+}
 
 export async function GET(request: Request) {
   const acces = await verifierAdmin(request)
@@ -73,7 +86,29 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, image_url: url })
   }
 
-  const corps = await request.json().catch(() => ({})) as { action?: string, villes?: { ville: string, pays: string }[] }
+  const corps = await request.json().catch(() => ({})) as {
+    action?: string, villes?: { ville: string, pays: string }[], ville?: string, pays?: string, lien?: string
+  }
+
+  // ── Photo Commons choisie par lien ────────────────────────────────────────
+  if (corps.action === 'lien_commons') {
+    const fichier = corps.lien ? fichierDepuisLien(corps.lien) : null
+    if (!corps.ville || !corps.pays || !fichier) return NextResponse.json({ error: 'lien_commons' }, { status: 400 })
+    const { data: ancien } = await admin.from('villes_infos').select('image_url')
+      .eq('ville', corps.ville).eq('pays', corps.pays).maybeSingle()
+    if (!ancien) return NextResponse.json({ error: 'fiche_introuvable' }, { status: 404 })
+    const photo = await imageCommons(fichier)
+    if (!photo?.url) return NextResponse.json({ error: 'lien_commons' }, { status: 400 })
+    const url = await copierDepuisCommons(admin, corps.ville, corps.pays, photo.url)
+    if (!url) return NextResponse.json({ error: 'lien_commons' }, { status: 400 })
+    const { error } = await admin.from('villes_infos').update({
+      image_url: url, image_source: 'manuelle', image_commons: photo.url,
+      image_page: photo.page, image_auteur: photo.auteur, image_licence: photo.licence,
+    }).eq('ville', corps.ville).eq('pays', corps.pays)
+    if (error) { await supprimerImage(admin, url); return NextResponse.json({ error: error.message }, { status: 500 }) }
+    await supprimerImage(admin, (ancien as { image_url: string | null }).image_url)
+    return NextResponse.json({ ok: true, image_url: url })
+  }
 
   // ── Rapatrier un lot de photos Commons ────────────────────────────────────
   if (corps.action === 'rapatrier') {

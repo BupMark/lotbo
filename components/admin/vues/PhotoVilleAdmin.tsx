@@ -187,6 +187,7 @@ export function ModalePhoto({ v, tp, jeton, onFermer, onFini }: {
   const [auteur, setAuteur] = useState('')
   const [licence, setLicence] = useState(LICENCES[0])
   const [page, setPage] = useState('')
+  const [lien, setLien] = useState('')
   const [erreur, setErreur] = useState<string | null>(null)
   const [envoi, setEnvoi] = useState(false)
   const [survol, setSurvol] = useState(false)
@@ -202,6 +203,16 @@ export function ModalePhoto({ v, tp, jeton, onFermer, onFini }: {
   }
 
   const enregistrer = async () => {
+    if (lien.trim()) {
+      setEnvoi(true); setErreur(null)
+      const r = await fetch('/api/admin/villes-photos', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${jeton}` },
+        body: JSON.stringify({ action: 'lien_commons', ville: v.ville, pays: v.pays, lien: lien.trim() }),
+      }).then(x => x.json()).catch(() => null) as { ok?: boolean } | null
+      setEnvoi(false)
+      if (r?.ok) { onFini(); onFermer(); return }
+      setErreur(tp.erreurLienCommons); return
+    }
     if (!fichier || !auteur.trim() || !licence) { setErreur(tp.erreurChamps); return }
     if (page.trim() && !/^https:\/\/\S+$/.test(page.trim())) { setErreur(tp.erreurLien); return }
     setEnvoi(true); setErreur(null)
@@ -225,6 +236,14 @@ export function ModalePhoto({ v, tp, jeton, onFermer, onFini }: {
       style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(26,20,16,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
       <div style={{ background: '#F7F2E8', borderRadius: 16, padding: 18, width: '100%', maxWidth: 440, maxHeight: '90vh', overflowY: 'auto' }}>
         <p style={{ margin: '0 0 12px', fontSize: 16, fontWeight: 700, color: '#1A1410' }}>{remplir(tp.modaleTitre, { ville: v.ville })}</p>
+        <label style={{ ...etiquette, marginTop: 0 }}>{tp.ouLien}
+          <input value={lien} onChange={e => { setLien(e.target.value); setErreur(null) }} placeholder="https://commons.wikimedia.org/wiki/File:…" style={{ ...champ, marginTop: 4 }} />
+        </label>
+        <p style={{ fontSize: 12, color: '#5C4A3E', margin: '4px 0 0' }}>{tp.aideLien}</p>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '14px 0 10px', color: '#8C5A40', fontSize: 12 }}>
+          <span style={{ flex: 1, height: 1, background: '#E8E0D0' }} />{tp.ouFichier}<span style={{ flex: 1, height: 1, background: '#E8E0D0' }} />
+        </div>
+        <div style={{ opacity: lien.trim() ? 0.45 : 1, pointerEvents: lien.trim() ? 'none' : 'auto' }}>
         <div role="button" tabIndex={0} onClick={() => entree.current?.click()}
           onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') entree.current?.click() }}
           onDragOver={e => { e.preventDefault(); setSurvol(true) }} onDragLeave={() => setSurvol(false)}
@@ -248,6 +267,7 @@ export function ModalePhoto({ v, tp, jeton, onFermer, onFini }: {
         <label style={etiquette}>{tp.lienSource}
           <input value={page} onChange={e => setPage(e.target.value)} placeholder="https://commons.wikimedia.org/wiki/File:…" style={{ ...champ, marginTop: 4 }} />
         </label>
+        </div>
         <p style={{ fontSize: 12, color: '#5C4A3E', margin: '10px 0 0' }}>{tp.aideManuelle}</p>
         {erreur && <p style={{ fontSize: 13, color: '#C8431A', margin: '8px 0 0' }}>{erreur}</p>}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 14 }}>

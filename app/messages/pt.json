@@ -1403,7 +1403,12 @@
         "erreurLien": "O link deve começar com https://",
         "erreurEnvoi": "O envio falhou. Tente de novo.",
         "ok": "Foto atualizada.",
-        "sansPhotoWikidata": "Esta cidade não tem foto no Wikidata."
+        "sansPhotoWikidata": "Esta cidade não tem foto no Wikidata.",
+        "ouLien": "Ou cole o link de uma foto do Commons",
+        "lienCommons": "Link do Commons",
+        "aideLien": "Autor e licença são obtidos do Commons automaticamente.",
+        "erreurLienCommons": "Este link não leva a uma foto do Commons utilizável (licença conhecida, JPG/PNG/WEBP).",
+        "ouFichier": "ou envie sua própria foto"
       }
     },
     "doublons": {

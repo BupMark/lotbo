@@ -1403,7 +1403,12 @@
         "erreurLien": "El enlace debe empezar por https://",
         "erreurEnvoi": "La subida falló. Inténtalo de nuevo.",
         "ok": "Foto actualizada.",
-        "sansPhotoWikidata": "Esta ciudad no tiene foto en Wikidata."
+        "sansPhotoWikidata": "Esta ciudad no tiene foto en Wikidata.",
+        "ouLien": "O pega el enlace de una foto de Commons",
+        "lienCommons": "Enlace de Commons",
+        "aideLien": "El autor y la licencia se toman de Commons automáticamente.",
+        "erreurLienCommons": "Este enlace no lleva a una foto de Commons utilizable (licencia conocida, JPG/PNG/WEBP).",
+        "ouFichier": "o sube tu propia foto"
       }
     },
     "doublons": {

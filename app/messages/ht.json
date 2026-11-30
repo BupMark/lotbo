@@ -1411,7 +1411,7 @@
       "aideAVerifier": "« Valide » fòse eleman yo pwopoze a menm si l lwen evènman yo. « Chanje Q… » mete yon lòt eleman Wikidata.",
       "photos": {
         "bandeauTitre": "Foto LOTBO lojman : {n} / {total}",
-        "bandeauDetail": "{restantes} toujou ap chaje sou Wikimedia · {manuelles} manyèl",
+        "bandeauDetail": "{restantes} toujou ap chaje sou Wikimedya · {manuelles} manyèl",
         "rapatrier": "Rapatriye {n} yo",
         "rapatriement": "Rapatriman… {faites} / {total}",
         "echecs": "Pa mache pou : {villes}",
@@ -1421,7 +1421,7 @@
         "majTrouvees": "Foto ki chanje sou Wikidata : {n}",
         "appliquerMaj": "Aplike {n} mizajou yo",
         "badgeHebergee": "Commons · lojman",
-        "badgeCommons": "Commons · sou Wikimedia",
+        "badgeCommons": "Commons · sou Wikimedya",
         "badgeManuelle": "Foto manyèl",
         "badgeNouvelle": "Nouvo foto sou Commons",
         "mettreAJour": "Mete ajou",
@@ -1447,7 +1447,12 @@
         "erreurLien": "Lyen an dwe kòmanse ak https://",
         "erreurEnvoi": "Voye a pa mache. Eseye ankò.",
         "ok": "Foto a mete ajou.",
-        "sansPhotoWikidata": "Vil sa a pa gen foto sou Wikidata."
+        "sansPhotoWikidata": "Vil sa a pa gen foto sou Wikidata.",
+        "ouLien": "Oswa kole lyen yon foto Commons",
+        "lienCommons": "Lyen Commons",
+        "aideLien": "Otè a ak lisans lan soti otomatikman sou Commons.",
+        "erreurLienCommons": "Lyen sa a pa mennen sou yon foto Commons ou ka itilize (lisans konnen, JPG/PNG/WEBP).",
+        "ouFichier": "oswa depoze pwòp foto pa w"
       }
     },
     "doublons": {

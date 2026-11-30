@@ -1403,7 +1403,12 @@
         "erreurLien": "The link must start with https://",
         "erreurEnvoi": "Upload failed. Try again.",
         "ok": "Photo updated.",
-        "sansPhotoWikidata": "No Wikidata photo for this city."
+        "sansPhotoWikidata": "No Wikidata photo for this city.",
+        "ouLien": "Or paste the link to a Commons photo",
+        "lienCommons": "Commons link",
+        "aideLien": "Author and license are taken from Commons automatically.",
+        "erreurLienCommons": "This link doesn't lead to a usable Commons photo (known license, JPG/PNG/WEBP).",
+        "ouFichier": "or drop your own photo"
       }
     },
     "doublons": {
