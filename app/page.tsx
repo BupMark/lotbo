@@ -1220,6 +1220,9 @@ export default function Home() {
           .lv-une-l { display: flex; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid #3A2E26; text-decoration: none; color: inherit; }
           .lv-une-l:first-of-type { border-top: none; }
           .lv-une-l img { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; flex: none; }
+          .lv-ville-l { padding: 8px 0; }
+          .lv-ville-l:hover .lv-une-n { text-decoration: underline; }
+          .lv-ville-r { width: 24px; height: 24px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 11px; font-weight: bold; color: #F7F2E8; }
           .lv-une-n { font-size: 13px; font-weight: bold; margin: 0; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
           .lv-une-m { font-size: 11px; color: #C9B79F; margin: 2px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
           .lv-corps .lotbo-grid-evenements { grid-template-columns: repeat(3, 1fr); }
@@ -1901,6 +1904,21 @@ export default function Home() {
                   </div>
                 </a>
               ))}
+              {topVilles.length > 0 && (
+                <>
+                  <p className="lv-une-t" style={{ marginTop: 16 }}>🌍 {t.sidebar.topvilles}</p>
+                  {topVilles.map((v, i) => (
+                    <a key={v.ville} href={`/ville/${encodeURIComponent(v.ville)}`} className="lv-une-l lv-ville-l">
+                      <span className="lv-ville-r" style={{ background: i === 0 ? '#C8431A' : i === 1 ? '#D4A820' : '#3A2E26' }}>{i + 1}</span>
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <p className="lv-une-n">{v.ville}</p>
+                        {v.pays && <p className="lv-une-m">{v.pays}</p>}
+                      </div>
+                      <span className="lv-une-m" style={{ margin: 0 }}>{v.count} {t.sidebar.evenements}</span>
+                    </a>
+                  ))}
+                </>
+              )}
             </aside>
           )}
           </div>
@@ -1999,7 +2017,9 @@ export default function Home() {
                           {estCelebration ? '🏆' : i + 1}
                         </span>
                         <div style={{ minWidth: 0 }}>
-                          <p style={{ fontSize: 13, fontWeight: 600, color: '#1A1410', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{v.ville}</p>
+                          <p style={{ fontSize: 13, fontWeight: 600, color: '#1A1410', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            <a href={`/ville/${encodeURIComponent(v.ville)}`} onClick={e => e.stopPropagation()} style={{ color: '#1A1410', textDecoration: 'none', borderBottom: '1px solid #E8C9BC' }}>{v.ville}</a>
+                          </p>
                           {v.pays && <p style={{ fontSize: 10, color: '#8C5A40', margin: 0 }}>{v.pays}</p>}
                         </div>
                       </div>
