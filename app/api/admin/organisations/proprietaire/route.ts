@@ -60,7 +60,7 @@ const TEXTES: Record<Langue, { titreNouveau: string; msgNouveau: string; titreAn
   en: { titreNouveau: 'You now own {nom}', msgNouveau: 'The LOTBO team has made you the owner of “{nom}”.', titreAncien: 'Owner change: {nom}', msgAncien: 'Ownership of “{nom}” has been given to another member.', bouton: 'See the organization' },
   es: { titreNouveau: 'Ahora eres propietario de {nom}', msgNouveau: 'El equipo de LOTBO te ha confiado la organización «{nom}».', titreAncien: 'Cambio de propietario: {nom}', msgAncien: 'La propiedad de «{nom}» se ha confiado a otro miembro.', bouton: 'Ver la organización' },
   pt: { titreNouveau: 'Agora você é proprietário de {nom}', msgNouveau: 'A equipe LOTBO confiou a você a organização «{nom}».', titreAncien: 'Mudança de proprietário: {nom}', msgAncien: 'A propriedade de «{nom}» foi confiada a outro membro.', bouton: 'Ver a organização' },
-  ht: { titreNouveau: 'Ou se pwopriyetè {nom}', msgNouveau: 'Ekip LOTBO a konfye w jesyon òganizasyon « {nom} » nan.', titreAncien: 'Chanjman pwopriyetè : {nom}', msgAncien: 'Pwopriyete òganizasyon « {nom} » nan konfye bay yon lòt manm.', bouton: 'Gade òganizasyon an' },
+  ht: { titreNouveau: 'Ou se pwopriyetè {nom}', msgNouveau: 'Ekip LOTBO a konfye w jesyon « {nom} » òganizasyon sou Lotbo.', titreAncien: 'Chanjman pwopriyetè : {nom}', msgAncien: 'Pwopriyete « {nom} » òganizasyon sou Lotbo konfye bay yon lòt manm.', bouton: 'Gade òganizasyon an' },
 }
 const r = (m: string, nom: string) => m.replace(/\{nom\}/g, nom)
 const ech = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
