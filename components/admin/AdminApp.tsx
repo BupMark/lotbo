@@ -1519,7 +1519,7 @@ export default function Admin() {
                     }}>
                       {estCelebrationVille ? '🏆' : i + 1}
                     </span>
-                    <span style={{ color: '#1A1410', fontSize: 13, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nom}</span>
+                    <span style={{ color: '#1A1410', fontSize: 13, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{modalGeo === 'villes' ? <a href={`/ville/${encodeURIComponent(nom)}`} target="_blank" rel="noreferrer" style={{ color: '#1A1410', textDecoration: 'none', borderBottom: '1px solid #E8C9BC' }}>{nom}</a> : nom}</span>
                     <div style={{ width: 80, background: '#E8E0D0', borderRadius: 999, height: 5, overflow: 'hidden', flexShrink: 0 }}>
                       <div style={{ width: `${pct}%`, height: '100%', background: '#C8431A', borderRadius: 999 }} />
                     </div>

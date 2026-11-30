@@ -1571,11 +1571,11 @@ function EvenementPageInner() {
               <div style={ligneInfo}><span style={iconeInfo}><Icone nom="enLigne" /></span><span style={{ color: '#1A1410', fontWeight: 'bold' }}>{ev.lieu}</span></div>
             ) : sansCoordonnes ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                <div style={ligneInfo}><span style={iconeInfo}><Icone nom="lieu" /></span><span style={{ color: '#1A1410', fontWeight: 'bold' }}>{ev.lieu || 'Lieu à confirmer'}</span></div>
+                <div style={ligneInfo}><span style={iconeInfo}><Icone nom="lieu" /></span><span style={{ color: '#1A1410', fontWeight: 'bold' }}>{ev.lieu || ev.ville ? <LieuAvecVille lieu={ev.lieu} ville={ev.ville} /> : 'Lieu à confirmer'}</span></div>
                 <span style={{ background: 'rgba(212,168,32,0.12)', color: '#D4A820', border: '1px solid rgba(212,168,32,0.3)', padding: '2px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' }}>📍 Adresse non communiquée</span>
               </div>
             ) : (
-              <div style={ligneInfo}><span style={iconeInfo}><Icone nom="lieu" /></span><span style={{ color: '#1A1410', fontWeight: 'bold' }}>{ev.lieu}</span></div>
+              <div style={ligneInfo}><span style={iconeInfo}><Icone nom="lieu" /></span><span style={{ color: '#1A1410', fontWeight: 'bold' }}><LieuAvecVille lieu={ev.lieu} ville={ev.ville} /></span></div>
             )}
             <div style={ligneInfo}><span style={iconeInfo}><Icone nom="date" /></span><span style={{ color: '#1A1410' }}>{periodeAffichee}</span></div>
             {ev.heure_debut && (() => {
@@ -1837,6 +1837,18 @@ function EvenementPageInner() {
       </div>{/* fin grid 2 colonnes */}
     </main>
   )
+}
+
+/** Lieu avec la ville cliquable vers sa page (/ville/[nom]) */
+function LieuAvecVille({ lieu, ville }: { lieu: string | null | undefined; ville: string | null | undefined }) {
+  const lien = (v: string) => (
+    <a href={`/ville/${encodeURIComponent(v)}`} style={{ color: '#C8431A', fontWeight: 'bold', textDecoration: 'underline', textDecorationThickness: 1, textUnderlineOffset: 3 }}>{v}</a>
+  )
+  if (!ville) return <>{lieu}</>
+  if (!lieu) return lien(ville)
+  const i = lieu.toLocaleLowerCase().lastIndexOf(ville.toLocaleLowerCase())
+  if (i >= 0) return <>{lieu.slice(0, i)}{lien(lieu.slice(i, i + ville.length))}{lieu.slice(i + ville.length)}</>
+  return <>{lieu}, {lien(ville)}</>
 }
 
 export default function EvenementPage() {
