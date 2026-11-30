@@ -1,4 +1,5 @@
 'use client'
+import { cssUrl } from '../../../lib/cssUrl'
 import { useEffect, useMemo, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { supabase } from '../../../lib/supabase'
@@ -387,7 +388,7 @@ export default function FicheVillePage() {
       `}</style>
 
       <div className="vp-hero" style={fiche?.image_url ? {
-        backgroundImage: `linear-gradient(rgba(26,20,16,.55), rgba(26,20,16,.75)), url(${fiche.image_url})`,
+        backgroundImage: `linear-gradient(rgba(26,20,16,.55), rgba(26,20,16,.75)), ${cssUrl(fiche.image_url)}`,
         backgroundSize: 'cover', backgroundPosition: 'center',
       } : undefined}>
         <div className="vp-hero-in">

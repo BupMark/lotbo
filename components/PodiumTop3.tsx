@@ -1,4 +1,5 @@
 'use client'
+import { cssUrl } from '../lib/cssUrl'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { NIVEAUX, getInitiales } from '../lib/classementUtils'
@@ -51,7 +52,7 @@ export default function PodiumTop3({ top3, isDesktop, langue = 'fr' }: PodiumTop
         @keyframes pod3-up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
         @media (prefers-reduced-motion:reduce){.pod3-c{animation:none}}
       `}</style>
-      {fond && <div className="pod3-fond" style={{ backgroundImage: `url(${fond})` }} />}
+      {fond && <div className="pod3-fond" style={{ backgroundImage: `${cssUrl(fond)}` }} />}
       <div className="pod3-voile" />
       <div className="pod3-in">
         <p className="pod3-t">🏆 {t.podium.top3}</p>

@@ -5,6 +5,7 @@
 // quand il est seul (« Jean fête 2 mois sur LOTBO »). Ville n° 1 : carte sombre
 // avec la photo de la ville en filigrane, vers sa page.
 
+import { cssUrl } from '../lib/cssUrl'
 import { Icone } from './IconesEvenement'
 import { getInitiales } from '../lib/classementUtils'
 
@@ -75,7 +76,7 @@ export default function CarteFilAnsanm({ entree, href, photoVille, textes }: {
     }}>
       {sombre && photoVille && (
         <>
-          <span style={{ position: 'absolute', inset: 0, backgroundImage: `url(${photoVille})`, backgroundSize: 'cover', backgroundPosition: 'center', opacity: 0.35 }} />
+          <span style={{ position: 'absolute', inset: 0, backgroundImage: `${cssUrl(photoVille)}`, backgroundSize: 'cover', backgroundPosition: 'center', opacity: 0.35 }} />
           <span style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(26,20,16,.92) 35%, rgba(26,20,16,.55))' }} />
         </>
       )}

@@ -5,6 +5,7 @@
 // à droite (point focal respecté). Animation une seule fois, coupée si l'appareil
 // demande de réduire les animations.
 
+import { cssUrl } from '../lib/cssUrl'
 import { getEventImage } from '../lib/fallbackImages'
 
 export interface ApercuEvenementAnnonce {
@@ -63,7 +64,7 @@ export default function CarteAnnonceAnsanm({ href, ville, nombre, evenements, ph
         @media (prefers-reduced-motion:reduce){.caa-c,.caa-b,.caa-a{animation:none}}
       `}</style>
       <div className="caa-c">
-        <div className={photoVille ? 'caa-v' : 'caa-v sans'} style={photoVille ? { backgroundImage: `url(${photoVille})` } : undefined}>
+        <div className={photoVille ? 'caa-v' : 'caa-v sans'} style={photoVille ? { backgroundImage: `${cssUrl(photoVille)}` } : undefined}>
           <span className="caa-b">+{nombre}</span>
         </div>
         <div className="caa-t">

@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic'
 
+import { cssUrl } from '../../../lib/cssUrl'
 import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { supabase } from '../../../lib/supabase'
@@ -361,7 +362,7 @@ export default function PageOrganisation() {
         }}>
           <div style={{
             position: 'absolute', inset: 0,
-            backgroundImage: coverUrl ? `url(${coverUrl})` : 'url(https://images.unsplash.com/photo-1511578314322-379afb476865?w=1400&q=80)',
+            backgroundImage: coverUrl ? `${cssUrl(coverUrl)}` : 'url(https://images.unsplash.com/photo-1511578314322-379afb476865?w=1400&q=80)',
             backgroundSize: 'cover', backgroundPosition: coverPosition,
             opacity: coverUrl ? 0.85 : 0.2,
           }} />

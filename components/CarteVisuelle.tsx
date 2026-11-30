@@ -1,5 +1,6 @@
 'use client'
 
+import { cssUrl } from '../lib/cssUrl'
 import { useEffect, useRef, useState } from 'react'
 
 const FONDS = [
@@ -935,7 +936,7 @@ export default function CarteVisuelle({ evenement, expression: expressionInitial
                   {evenement.image_url && !isPaysage && (
                     <button onClick={() => setUseFotoEvent(true)} style={{
                       width: 38, height: 38, borderRadius: '50%',
-                      backgroundImage: `url(${evenement.image_url})`,
+                      backgroundImage: `${cssUrl(evenement.image_url)}`,
                       backgroundSize: 'cover', backgroundPosition: 'center',
                       border: useFotoEvent ? '3px solid #C8431A' : '3px solid #E8E0D0',
                       cursor: 'pointer', flexShrink: 0, boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
