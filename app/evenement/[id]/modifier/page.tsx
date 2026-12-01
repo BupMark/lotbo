@@ -6,6 +6,10 @@ import { useParams, useRouter } from 'next/navigation'
 import { supabase } from '../../../../lib/supabase'
 import { uuidDansSegment } from '../../../../lib/lienEvenement'
 import CarteInteractive, { Coords } from '../../../components/CarteInteractive'
+import ChoixCategorieThemes from '../../../../components/ChoixCategorieThemes'
+import { EVENT_TYPES, themesAEnregistrer, type EventTheme } from '../../../../lib/typesEvenement'
+import { getTraductions } from '../../../../lib/i18n'
+import { useLangue } from '../../../../lib/useLangue'
 
 interface Suggestion {
   place_name: string
@@ -48,6 +52,13 @@ export default function ModifierEvenement() {
   const id = uuidDansSegment(params.id) ?? ''
 
   const [ev, setEv]                 = useState<EvenementEdit | null>(null)
+  const { langue } = useLangue()
+  const t = getTraductions(langue)
+  // Catégorie et thèmes / sous-thèmes (1er déc. 2026)
+  const [typeChoisi, setTypeChoisi]       = useState<number | null>(null)
+  const [tousThemes, setTousThemes]       = useState<EventTheme[]>([])
+  const [themesChoisis, setThemesChoisis] = useState<number[]>([])
+  const [themesInitiaux, setThemesInitiaux] = useState<number[]>([])
   const [userId, setUserId]         = useState<string | null>(null)
   const [monRoleOrg, setMonRoleOrg] = useState<string | null>(null)
   const [loading, setLoading]       = useState(true)
@@ -120,6 +131,25 @@ export default function ModifierEvenement() {
       setLongitude(evData.longitude ?? null)
       setPinConfirme(evData.latitude != null)
       setRechercheTexte(evData.nom_lieu || '')
+
+      const typeActuel = EVENT_TYPES.find(et => et.id === evData.event_type_id)
+        ?? EVENT_TYPES.find(et => et.nom === evData.categorie)
+      setTypeChoisi(typeActuel?.id ?? null)
+
+      // Thèmes : la liste complète, puis ceux de l'événement (avec leur parent pour afficher les sous-thèmes)
+      const [resThemes, { data: liaisons }] = await Promise.all([
+        fetch('/api/event-themes').then(r => r.json()).catch(() => ({ themes: [] })) as Promise<{ themes?: EventTheme[] }>,
+        supabase.from('evenement_themes').select('theme_id').eq('evenement_id', id),
+      ])
+      const liste = resThemes.themes ?? []
+      setTousThemes(liste)
+      const actuels = ((liaisons as { theme_id: number }[] | null) ?? []).map(l => l.theme_id)
+      const avecParents = Array.from(new Set([
+        ...actuels,
+        ...actuels.map(tid => liste.find(th => th.id === tid)?.parent_id).filter((p): p is number => typeof p === 'number'),
+      ]))
+      setThemesChoisis(avecParents)
+      setThemesInitiaux(themesAEnregistrer(avecParents, liste))
 
       if (evData.organisation_id && uid) {
         const { data: membreData } = await supabase
@@ -282,6 +312,9 @@ export default function ModifierEvenement() {
           image_url,
           image_focus_x: focusX,
           image_focus_y: focusY,
+          ...(typeChoisi !== null
+            ? { event_type_id: typeChoisi, categorie: EVENT_TYPES.find(et => et.id === typeChoisi)?.nom ?? null }
+            : {}),
           ...(coordsModifiees && latitude !== null && longitude !== null
             ? { latitude, longitude }
             : {}),
@@ -289,6 +322,20 @@ export default function ModifierEvenement() {
         .eq('id', ev.id)
 
       if (error) throw error
+
+      // Thèmes : enregistrés par le serveur (droits vérifiés) seulement s'ils ont changé
+      const themesFinaux = themesAEnregistrer(themesChoisis, tousThemes)
+      const memes = themesFinaux.length === themesInitiaux.length && themesFinaux.every(x => themesInitiaux.includes(x))
+      if (!memes) {
+        const { data: { session: s } } = await supabase.auth.getSession()
+        const r = await fetch(`/api/evenements/${ev.id}/themes`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...(s ? { Authorization: `Bearer ${s.access_token}` } : {}) },
+          body: JSON.stringify({ themes: themesFinaux }),
+        })
+        if (!r.ok) throw new Error('Les thèmes n’ont pas pu être enregistrés.')
+        setThemesInitiaux(themesFinaux)
+      }
 
       if (userId !== ev.user_id) {
         // SEC E3 — le serveur vérifie le droit d'édition et la préférence du propriétaire
@@ -463,6 +510,32 @@ export default function ModifierEvenement() {
               </div>
             </div>
           )}
+        </div>
+
+        {/* Catégorie et thèmes */}
+        <div style={sectionStyle}>
+          <ChoixCategorieThemes
+            typeChoisi={typeChoisi}
+            onType={setTypeChoisi}
+            themes={tousThemes}
+            themesChoisis={themesChoisis}
+            onTheme={tid => setThemesChoisis(prev => {
+              if (prev.includes(tid)) {
+                // Décocher un parent décoche aussi ses sous-thèmes
+                const enfants = tousThemes.filter(th => th.parent_id === tid).map(th => th.id)
+                return prev.filter(x => x !== tid && !enfants.includes(x))
+              }
+              return [...prev, tid]
+            })}
+            libelles={{
+              type: t.ajouter.type.replace(/\s*\*\s*$/, ''),
+              themes: t.ajouter.themesLabel,
+              themesAide: t.ajouter.themesAide,
+              preciser: t.ajouter.themesPreciser,
+              typesItems: t.ajouter.typesItems as Record<string, string>,
+            }}
+            labelStyle={labelStyle}
+          />
         </div>
 
         {/* Dates */}

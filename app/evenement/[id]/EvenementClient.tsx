@@ -1161,6 +1161,9 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
                 <a href={`/evenement/${ev.id}/modifier`} style={elementMenu}><Icone nom="modifier" />{t.evenement.modifierEvenement}</a>
               )}
               {peutModifier && (
+                <a href={`/ajouter?dupliquer=${ev.id}`} style={elementMenu}><span aria-hidden="true" style={{ width: 18, textAlign: 'center' }}>⧉</span>{t.evenement.dupliquerEvenement}</a>
+              )}
+              {peutModifier && (
                 <button style={elementMenu} onClick={() => { setMenuGerer(false); inviterCoOrganisateur() }}><Icone nom="inviter" />{t.evenement.inviterCoOrganisateur}</button>
               )}
               {peutModifier && (

@@ -185,7 +185,8 @@
     "itineraire": "Como chegar",
     "heureDe": "horário de {ville}",
     "pourToi": "Para você: {heure}",
-    "syRendre": "Como chegar"
+    "syRendre": "Como chegar",
+    "dupliquerEvenement": "Duplicar para outra cidade"
   },
   "ajouter": {
     "retourCarte": "← Voltar ao mapa",
@@ -454,6 +455,14 @@
       "aConfirmer": "a confirmar",
       "formatNonPris": "Este formato não pode ser lido. Use uma foto JPG, PNG, WEBP ou HEIC.",
       "tropLourd": "Este arquivo passa de 12 MB. Tente uma foto mais leve."
+    },
+    "themesPreciser": "{theme} — especifique se puder:",
+    "copie": {
+      "bandeauTitre": "Cópia de «{titre}»",
+      "bandeauTexte": "Troque a cidade, o local e a data: o resto já está preenchido.",
+      "aChanger": "a trocar",
+      "aVerifier": "a verificar",
+      "publierAutreVille": "Publicar também em outra cidade"
     }
   },
   "sidebar": {

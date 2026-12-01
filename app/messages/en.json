@@ -185,7 +185,8 @@
     "itineraire": "Directions",
     "heureDe": "{ville} time",
     "pourToi": "Your time: {heure}",
-    "syRendre": "Directions"
+    "syRendre": "Directions",
+    "dupliquerEvenement": "Duplicate for another city"
   },
   "ajouter": {
     "retourCarte": "← Back to map",
@@ -454,6 +455,14 @@
       "aConfirmer": "to confirm",
       "formatNonPris": "This format can't be read. Use a JPG, PNG, WEBP or HEIC photo.",
       "tropLourd": "This file is over 12 MB. Try a lighter photo."
+    },
+    "themesPreciser": "{theme} — be more specific if you can:",
+    "copie": {
+      "bandeauTitre": "Copy of “{titre}”",
+      "bandeauTexte": "Change the city, venue and date: everything else is already filled in.",
+      "aChanger": "to change",
+      "aVerifier": "to check",
+      "publierAutreVille": "Also publish in another city"
     }
   },
   "sidebar": {

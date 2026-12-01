@@ -185,7 +185,8 @@
     "itineraire": "Wout pou ale",
     "heureDe": "lè nan {ville}",
     "pourToi": "Pou ou : {heure}",
-    "syRendre": "Ale la"
+    "syRendre": "Ale la",
+    "dupliquerEvenement": "Kopye l pou yon lòt vil"
   },
   "ajouter": {
     "retourCarte": "← Retounen nan kat la",
@@ -454,6 +455,14 @@
       "aConfirmer": "pou konfime",
       "formatNonPris": "Nou pa ka li fòma sa a. Sèvi ak yon foto JPG, PNG, WEBP oswa HEIC.",
       "tropLourd": "Fichye sa a depase 12 Mo. Eseye yon foto ki pi lejè."
+    },
+    "themesPreciser": "{theme} : presize si sa posib",
+    "copie": {
+      "bandeauTitre": "Kopi « {titre} »",
+      "bandeauTexte": "Chanje vil la, kote a ak dat la : tout lòt bagay deja ranpli.",
+      "aChanger": "pou chanje",
+      "aVerifier": "pou verifye",
+      "publierAutreVille": "Pibliye l nan yon lòt vil tou"
     }
   },
   "sidebar": {

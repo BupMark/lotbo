@@ -10,6 +10,7 @@ import { FUSEAUX_PAR_REGION, REGIONS } from '../../lib/fuseauxEtCategories'
 import { track } from '../../lib/amplitude'
 import { type Langue, getTraductions } from '../../lib/i18n'
 import { useLangue } from '../../lib/useLangue'
+import { EVENT_TYPES } from '../../lib/typesEvenement'
 
 import dynamicImport from 'next/dynamic'
 const CarteBadge = dynamicImport(() => import('../../components/CarteBadge'), { ssr: false })
@@ -42,20 +43,6 @@ function detecterNouveauBadge(avant: number, apres: number, badges: Badge[]): Ba
 }
 
 // ── Types ─────────────────────────────────────────────────────────────────────
-const EVENT_TYPES = [
-  { id: 1,  nom: 'Conférence / Sommet',          icone: '🎤' },
-  { id: 2,  nom: 'Concert / Spectacle',           icone: '🎶' },
-  { id: 3,  nom: 'Foire / Exposition',            icone: '🏪' },
-  { id: 4,  nom: 'Culte / Cérémonie religieuse',  icone: '⛪' },
-  { id: 5,  nom: 'Festival',                      icone: '🎉' },
-  { id: 6,  nom: 'Tournoi / Compétition',         icone: '🏆' },
-  { id: 7,  nom: 'Inauguration / Lancement',      icone: '🎊' },
-  { id: 8,  nom: 'Assemblée / Réunion',           icone: '🤝' },
-  { id: 9,  nom: 'Formation / Séminaire',         icone: '📚' },
-  { id: 10, nom: 'Célébration communautaire',     icone: '🌍' },
-  { id: 11, nom: 'Droit / Juridique',             icone: '⚖️' },
-  { id: 12, nom: 'Loisir',                        icone: '🎯' },
-]
 
 const PAYS_VERS_FUSEAU: Record<string, string> = {
   // — Amériques — (EN + FR accentué/non-accentué)
@@ -702,6 +689,9 @@ function AjouterEvenement() {
   const [touteJournee, setTouteJournee]           = useState(false)
   const [mesOrgs, setMesOrgs]                     = useState<{ id: string; nom: string }[]>([])
   const [orgSelectionnee, setOrgSelectionnee]     = useState<string>('')
+  // Copie d'un événement pour une autre ville (?dupliquer=<id>) : image de l'original réutilisée
+  const [copie, setCopie]                     = useState<{ titre: string } | null>(null)
+  const [imageCopie, setImageCopie]           = useState<string | null>(null)
   const [estRecurrent, setEstRecurrent]           = useState(false)
   const [typeRecurrence, setTypeRecurrence]       = useState<'quotidien' | 'hebdomadaire' | 'mensuel' | 'annuel'>('hebdomadaire')
   const [joursRecurrence, setJoursRecurrence]     = useState<string[]>([])
@@ -821,15 +811,62 @@ function AjouterEvenement() {
     if (orgNomParam) setForm(f => ({ ...f, organisateur: orgNomParam }))
   }, [searchParams])
 
+  // Dupliquer : formulaire pré-rempli depuis l'original ; ville, lieu et position restent à saisir
   useEffect(() => {
-    if (!imageSectionRef.current || imageBlocIgnore || image || imageUnsplash) return
+    const idCopie = searchParams.get('dupliquer')
+    if (!idCopie || !/^[0-9a-f-]{36}$/i.test(idCopie)) return
+    let annule = false
+    ;(async () => {
+      const [{ data: o }, { data: liaisons }, resThemes] = await Promise.all([
+        supabase.from('evenements')
+          .select('titre, organisateur, pays, date, date_fin, heure_debut, heure_fin, fuseau_organisateur, description, lien, acces, prix, image_url, categorie, event_type_id, organisation_id')
+          .eq('id', idCopie).maybeSingle(),
+        supabase.from('evenement_themes').select('theme_id').eq('evenement_id', idCopie),
+        fetch('/api/event-themes').then(r => r.json()).catch(() => ({ themes: [] })) as Promise<{ themes?: EventTheme[] }>,
+      ])
+      const ev = o as {
+        titre: string | null, organisateur: string | null, pays: string | null, date: string | null, date_fin: string | null,
+        heure_debut: string | null, heure_fin: string | null, fuseau_organisateur: string | null, description: string | null,
+        lien: string | null, acces: string | null, prix: string | null, image_url: string | null, categorie: string | null,
+        event_type_id: number | null, organisation_id: string | null,
+      } | null
+      if (annule || !ev) return
+      setForm(f => ({
+        ...f,
+        titre: ev.titre ?? '', organisateur: ev.organisateur ?? '',
+        nom_lieu: '', adresse: '', ville: '', pays: ev.pays ?? '',
+        date: ev.date?.slice(0, 10) ?? '', date_fin: ev.date_fin?.slice(0, 10) ?? '',
+        heure_debut: ev.heure_debut ?? '', heure_fin: ev.heure_fin ?? '',
+        fuseau_organisateur: ev.fuseau_organisateur || f.fuseau_organisateur,
+        description: ev.description ?? '', lien: ev.lien ?? '',
+        acces: ev.acces || 'public', prix: ev.prix || 'gratuit',
+      }))
+      if (ev.date_fin) setMultiJours(true)
+      if (ev.organisation_id) setOrgSelectionnee(ev.organisation_id)
+      const type = EVENT_TYPES.find(et => et.id === ev.event_type_id) ?? EVENT_TYPES.find(et => et.nom === ev.categorie)
+      if (type) setSelectedType(type.id)
+      const liste = resThemes.themes ?? []
+      const actuels = ((liaisons as { theme_id: number }[] | null) ?? []).map(l => l.theme_id)
+      setSelectedThemes(Array.from(new Set([
+        ...actuels,
+        ...actuels.map(tid => liste.find(th => th.id === tid)?.parent_id).filter((p): p is number => typeof p === 'number'),
+      ])))
+      if (ev.image_url && /^https?:\/\//.test(ev.image_url)) setImageCopie(ev.image_url)
+      setCopie({ titre: ev.titre ?? '' })
+      setModeSaisie('formulaire')
+    })()
+    return () => { annule = true }
+  }, [searchParams])
+
+  useEffect(() => {
+    if (!imageSectionRef.current || imageBlocIgnore || image || imageUnsplash || imageCopie) return
     const observer = new IntersectionObserver(
       ([entry]) => { if (entry.isIntersecting) setShowImageBloc(true) },
       { threshold: 0.5 }
     )
     observer.observe(imageSectionRef.current)
     return () => observer.disconnect()
-  }, [imageBlocIgnore, image, imageUnsplash])
+  }, [imageBlocIgnore, image, imageUnsplash, imageCopie])
 
   // Aperçu local de l'image choisie, pour le point focal (point remis au centre à chaque nouvelle image)
   const apercuImage = useMemo(() => (image ? URL.createObjectURL(image) : null), [image])
@@ -1335,6 +1372,8 @@ function AjouterEvenement() {
       }
     } else if (imageUnsplash) {
       image_url = imageUnsplash.url
+    } else if (imageCopie) {
+      image_url = imageCopie                               // image de l'événement dupliqué
     }
 
     let { data: { session } } = await supabase.auth.getSession()
@@ -1686,6 +1725,11 @@ function AjouterEvenement() {
             {succesData?.evenementId && (
               <a href={'/evenement/' + succesData.evenementId} style={{ background: '#C8431A', color: 'white', padding: '13px 24px', borderRadius: 10, fontSize: 14, fontWeight: 'bold', textDecoration: 'none', display: 'block', textAlign: 'center' }}>{t.ajouter.voirEvenement}</a>
             )}
+            {succesData?.evenementId && (
+              <a href={`/ajouter?dupliquer=${succesData.evenementId}`} style={{ background: 'white', color: '#C8431A', border: '1px solid #C8431A', padding: '13px 24px', borderRadius: 10, fontSize: 14, fontWeight: 'bold', textDecoration: 'none', display: 'block', textAlign: 'center' }}>
+                ⧉ {t.ajouter.copie.publierAutreVille}
+              </a>
+            )}
             <a href="/ajouter" style={{ background: 'rgba(255,255,255,0.06)', color: '#F7F2E8', border: '1px solid #2a2a2a', padding: '13px 24px', borderRadius: 10, fontSize: 14, fontWeight: 'bold', textDecoration: 'none', display: 'block', textAlign: 'center' }}>{t.ajouter.ajouterAutreEvenement}</a>
             <a href="/profil" style={{ background: 'rgba(255,255,255,0.10)', color: '#F7F2E8', border: '1px solid #444', padding: '13px 24px', borderRadius: 10, fontSize: 14, textDecoration: 'none', display: 'block', textAlign: 'center' }}>{t.ajouter.monTableauDeBord}</a>
             <a href="/" style={{ color: '#C8431A', fontSize: 13, textDecoration: 'none', display: 'block', textAlign: 'center', marginTop: 4, fontWeight: 'bold' }}>{t.ajouter.retourCarte}</a>
@@ -1696,7 +1740,7 @@ function AjouterEvenement() {
   }
 
   const categorieNomSelectionnee = EVENT_TYPES.find(et => et.id === selectedType)?.nom || ''
-  const imageConfirmee           = !!(image || imageUnsplash)
+  const imageConfirmee           = !!(image || imageUnsplash || imageCopie)
 
   const themesParents = allThemes.filter(t => t.parent_id === null)
   const themesEnfantsParParent = (parentId: number) =>
@@ -2133,6 +2177,13 @@ function AjouterEvenement() {
           }}
           style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
 
+          {copie && (
+            <div style={{ background: 'linear-gradient(160deg,#C8431A,#8C3A18)', color: '#F7F2E8', borderRadius: 14, padding: '12px 16px', marginBottom: 4 }}>
+              <p style={{ margin: 0, fontWeight: 700, fontSize: 14 }}>⧉ {t.ajouter.copie.bandeauTitre.replace('{titre}', copie.titre)}</p>
+              <p style={{ margin: '4px 0 0', fontSize: 13, opacity: 0.9 }}>{t.ajouter.copie.bandeauTexte}</p>
+            </div>
+          )}
+
           {scanMultiTotal > 1 && (
             <div style={{ background: '#C8431A', color: 'white', borderRadius: 10, padding: '12px 16px', marginBottom: 16 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
@@ -2238,7 +2289,7 @@ function AjouterEvenement() {
 
             <div style={{ display: 'flex', gap: 12 }}>
               <div style={{ flex: 1 }}>
-                <label style={labelStyle}>{multiJours ? t.ajouter.dateDebut : t.ajouter.date}</label>
+                <label style={labelStyle}>{multiJours ? t.ajouter.dateDebut : t.ajouter.date}{copie && <span style={{ color: '#C8431A', marginLeft: 6, textTransform: 'none' }}>· {t.ajouter.copie.aVerifier}</span>}</label>
                 <input type="date" name="date" value={form.date} onChange={handleChange} onBlur={gererBlurChampObligatoire('date', form.date, t.loyita.formulaire_date)} style={inputStyle} required />
               </div>
               {multiJours && (
@@ -2419,7 +2470,7 @@ function AjouterEvenement() {
             libelleRempli={t.ajouter.scanSimple.rempli} libelleAConfirmer={t.ajouter.scanSimple.aConfirmer}>
             <div style={{ display: 'flex', gap: 12 }}>
               <div style={{ flex: 1 }}>
-                <label style={labelStyle}>{t.ajouter.ville}</label>
+                <label style={labelStyle}>{t.ajouter.ville}{copie && !form.ville && <span style={{ color: '#C8431A', marginLeft: 6, textTransform: 'none' }}>· {t.ajouter.copie.aChanger}</span>}</label>
                 <input name="ville" value={form.ville} placeholder={t.ajouter.placeholderVille} onChange={handleChange} onBlur={gererBlurChampObligatoire('ville', form.ville, t.loyita.formulaire_ville)} style={inputStyle} required />
               </div>
               <div style={{ flex: 1 }}>
@@ -2429,7 +2480,7 @@ function AjouterEvenement() {
             </div>
 
             <div>
-              <label style={labelStyle}>{t.ajouter.nomLieu}</label>
+              <label style={labelStyle}>{t.ajouter.nomLieu}{copie && !form.nom_lieu && <span style={{ color: '#C8431A', marginLeft: 6, textTransform: 'none' }}>· {t.ajouter.copie.aChanger}</span>}</label>
               <input name="nom_lieu" value={form.nom_lieu} placeholder={t.ajouter.placeholderNomLieu} onChange={handleChange} onBlur={gererBlurChampObligatoire('nom_lieu', form.nom_lieu, t.loyita.formulaire_nom_lieu)} style={inputStyle} required autoComplete="off" />
               <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 4 }}>{t.ajouter.aideLieu}</p>
             </div>
@@ -2593,6 +2644,18 @@ function AjouterEvenement() {
                       🖼 {t.ajouter.scanSimple.utiliserAffiche}
                     </button>
                   )}
+                </div>
+              )}
+
+              {imageCopie && !image && !imageUnsplash && (
+                <div style={{ display: 'flex', gap: 10, alignItems: 'center', border: '1px solid #EFE3D2', borderRadius: 12, padding: 8, marginTop: 8, background: '#FFF9F2' }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={imageCopie} alt="" style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 8, flex: 'none' }} />
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'flex-start' }}>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: '#8C5A40' }}>✓ {t.ajouter.copie.bandeauTitre.replace('{titre}', copie?.titre ?? '')}</span>
+                    <button type="button" onClick={() => setImageCopie(null)}
+                      style={{ background: 'none', border: 'none', padding: 0, color: '#8C5A40', fontSize: 11, cursor: 'pointer', textDecoration: 'underline' }}>{t.ajouter.photoSupprimer}</button>
+                  </div>
                 </div>
               )}
 

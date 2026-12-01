@@ -185,7 +185,8 @@
     "itineraire": "Itinéraire",
     "heureDe": "heure de {ville}",
     "pourToi": "Pour toi : {heure}",
-    "syRendre": "S'y rendre"
+    "syRendre": "S'y rendre",
+    "dupliquerEvenement": "Dupliquer pour une autre ville"
   },
   "ajouter": {
     "retourCarte": "← Retour à la carte",
@@ -454,6 +455,14 @@
       "aConfirmer": "à confirmer",
       "formatNonPris": "Ce format n'est pas lu. Utilise une photo JPG, PNG, WEBP ou HEIC.",
       "tropLourd": "Ce fichier dépasse 12 Mo. Essaie une photo plus légère."
+    },
+    "themesPreciser": "{theme} — précise si possible :",
+    "copie": {
+      "bandeauTitre": "Copie de « {titre} »",
+      "bandeauTexte": "Change la ville, le lieu et la date : le reste est déjà rempli.",
+      "aChanger": "à changer",
+      "aVerifier": "à vérifier",
+      "publierAutreVille": "Publier aussi dans une autre ville"
     }
   },
   "sidebar": {
