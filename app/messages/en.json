@@ -314,7 +314,13 @@
     "multiScan": {
       "evenementsDetectes": "events detected",
       "selectionnes": "selected",
-      "instructionSelection": "Select the events to publish, then click Continue."
+      "instructionSelection": "Select the events to publish, then click Continue.",
+      "imageTitre": "Image for these events",
+      "garderAffiche": "Keep the poster for all {n}",
+      "garderAfficheAide": "Recommended · you can change it on any event",
+      "imageChacun": "A separate image for each",
+      "imageChacunAide": "You choose on each event",
+      "changerPourCeluiCi": "Change for this one"
     },
     "image": {
       "titre": "Your event would look even better with a photo.",

@@ -669,6 +669,10 @@ function AjouterEvenement() {
   const [modeSaisie, setModeSaisie]           = useState<'scan' | 'formulaire'>('scan')
   const [zoneGlisse, setZoneGlisse]           = useState(false)
   const [affiche, setAffiche]                 = useState<{ fichier: File; url: string } | null>(null)
+  // Affiche à plusieurs événements : même image pour tous (par défaut) ou une image pour chacun.
+  // L'affiche n'est envoyée qu'une fois ; son adresse est réutilisée pour les événements suivants.
+  const [imageMulti, setImageMulti]           = useState<'affiche' | 'chacun'>('affiche')
+  const [urlAfficheEnvoyee, setUrlAfficheEnvoyee] = useState<{ fichier: File; url: string } | null>(null)
   const [scanReconnu, setScanReconnu]         = useState<{ cle: string; valeur: string }[] | null>(null)
   const [sectionsOuvertes, setSectionsOuvertes] = useState<Record<IdSection, boolean>>({
     essentiel: true, date: true, lieu: true, image: true, visibilite: true,
@@ -864,7 +868,8 @@ function AjouterEvenement() {
     setEstRecurrent(false)
     setJoursRecurrence([])
     setSelectedType(null)
-    setImage(null)
+    const afficheCommune = imageMulti === 'affiche' && affiche && !typeMimeScan(affiche.fichier).includes('hei')
+    setImage(afficheCommune ? affiche.fichier : null)
     setImageUnsplash(null)
     setShowImageBloc(false)
     setImageBlocIgnore(false)
@@ -945,6 +950,7 @@ function AjouterEvenement() {
       return { fichier: file, url: URL.createObjectURL(file) }
     })
     setScanReconnu(null)
+    setImageMulti('affiche')
     setScanLoading(true)
     setScanMessage(null)
     try {
@@ -1315,7 +1321,9 @@ function AjouterEvenement() {
 
     let image_url: string | null = null
 
-    if (image) {
+    if (image && urlAfficheEnvoyee && urlAfficheEnvoyee.fichier === image) {
+      image_url = urlAfficheEnvoyee.url                    // affiche déjà envoyée pour un événement précédent
+    } else if (image) {
       const ext = image.name.split('.').pop()?.toLowerCase() || 'jpg'
       const safeName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
       const { data: uploadData, error: uploadError } = await supabase.storage
@@ -1323,6 +1331,7 @@ function AjouterEvenement() {
       if (!uploadError && uploadData) {
         const { data: urlData } = supabase.storage.from('evenements').getPublicUrl(uploadData.path)
         image_url = urlData.publicUrl
+        if (affiche && image === affiche.fichier) setUrlAfficheEnvoyee({ fichier: image, url: urlData.publicUrl })
       }
     } else if (imageUnsplash) {
       image_url = imageUnsplash.url
@@ -2052,6 +2061,35 @@ function AjouterEvenement() {
                 </div>
               ))}
             </div>
+            {affiche && !typeMimeScan(affiche.fichier).includes('hei') && (
+              <div style={{ borderTop: '1px dashed #E8E0D0', paddingTop: 12, marginBottom: 14 }}>
+                <p style={{ fontSize: 11, fontWeight: 800, color: '#8C5A40', textTransform: 'uppercase', letterSpacing: '0.05em', margin: '0 0 8px' }}>
+                  {t.ajouter.multiScan.imageTitre}
+                </p>
+                {([
+                  { cle: 'affiche' as const, titre: t.ajouter.multiScan.garderAffiche.replace('{n}', String(scanMultiSelected.size)), aide: t.ajouter.multiScan.garderAfficheAide },
+                  { cle: 'chacun' as const, titre: t.ajouter.multiScan.imageChacun, aide: t.ajouter.multiScan.imageChacunAide },
+                ]).map(o => (
+                  <label key={o.cle} style={{
+                    display: 'flex', gap: 10, alignItems: 'center', cursor: 'pointer', marginBottom: 6,
+                    border: `1px solid ${imageMulti === o.cle ? '#C8431A' : '#E8E0D0'}`,
+                    background: imageMulti === o.cle ? 'rgba(200,67,26,0.06)' : 'white',
+                    borderRadius: 12, padding: '8px 10px',
+                  }}>
+                    <input type="radio" name="image-multi" checked={imageMulti === o.cle} onChange={() => setImageMulti(o.cle)}
+                      style={{ accentColor: '#C8431A', flexShrink: 0 }} />
+                    {o.cle === 'affiche'
+                      // eslint-disable-next-line @next/next/no-img-element
+                      ? <img src={affiche.url} alt="" style={{ width: 34, height: 44, objectFit: 'cover', borderRadius: 6, flex: 'none' }} />
+                      : <span style={{ width: 34, height: 44, borderRadius: 6, border: '1.5px dashed #C9B79F', color: '#C9B79F', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, flex: 'none' }}>＋</span>}
+                    <span style={{ fontSize: 13, color: '#1A1410', lineHeight: 1.3 }}>
+                      {o.titre}
+                      <small style={{ display: 'block', fontSize: 11, color: '#8C5A40' }}>{o.aide}</small>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            )}
             <div style={{ display: 'flex', gap: 10 }}>
               <button
                 onClick={() => setScanMultiSelectMode(false)}
@@ -2537,6 +2575,27 @@ function AjouterEvenement() {
                 />
               )}
 
+              {scanMultiTotal > 1 && affiche && !typeMimeScan(affiche.fichier).includes('hei') && (
+                <div style={{ display: 'flex', gap: 10, alignItems: 'center', border: '1px solid #EFE3D2', borderRadius: 12, padding: 8, marginTop: 8, background: image === affiche.fichier ? '#FFF9F2' : 'white' }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={affiche.url} alt="" style={{ width: 48, height: 62, objectFit: 'cover', borderRadius: 8, flex: 'none', opacity: image === affiche.fichier ? 1 : 0.55 }} />
+                  {image === affiche.fichier ? (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'flex-start' }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 700, color: '#8C5A40', background: '#F7F2E8', borderRadius: 999, padding: '5px 10px' }}>✓ {t.ajouter.scanSimple.afficheUtilisee}</span>
+                      <button type="button" onClick={() => fileInputRef.current?.click()}
+                        style={{ background: 'none', border: 'none', padding: 0, color: '#C8431A', fontSize: 12, fontWeight: 700, cursor: 'pointer', textDecoration: 'underline' }}>
+                        {t.ajouter.multiScan.changerPourCeluiCi}
+                      </button>
+                    </div>
+                  ) : (
+                    <button type="button" onClick={() => { setImage(affiche.fichier); setImageUnsplash(null); setShowImageBloc(false) }}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: '#C8431A', background: 'rgba(200,67,26,0.06)', border: '1px solid rgba(200,67,26,0.35)', borderRadius: 999, padding: '7px 12px', cursor: 'pointer' }}>
+                      🖼 {t.ajouter.scanSimple.utiliserAffiche}
+                    </button>
+                  )}
+                </div>
+              )}
+
               {imageUnsplash && !image && (
                 <div style={{ position: 'relative', borderRadius: 10, overflow: 'hidden', border: '2px solid #8C5A40', marginTop: 8 }}>
                   <img src={imageUnsplash.thumb} alt="suggestion" style={{ width: '100%', height: 160, objectFit: 'cover', display: 'block' }} />
@@ -2564,7 +2623,7 @@ function AjouterEvenement() {
                 }}
               />
 
-              {image && (
+              {image && !(scanMultiTotal > 1 && affiche && image === affiche.fichier) && (
                 <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span style={{ color: '#8C5A40', fontSize: 12, fontWeight: 'bold' }}>✓ {image.name}</span>
                   <button type="button" onClick={() => setImage(null)} style={{ background: 'none', border: 'none', color: '#8C5A40', fontSize: 11, cursor: 'pointer', textDecoration: 'underline' }}>{t.ajouter.photoSupprimer}</button>
