@@ -61,6 +61,9 @@ export async function calculerStats(admin: SupabaseClient, userId: string): Prom
 
 const echapper = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
 
+/** Échappement HTML pour les e-mails construits ailleurs (ex. anniversaire de naissance). */
+export const echapperHtml = echapper
+
 /** Lien des préférences e-mail (consentement newsletter) : obligatoire dans tout e-mail promotionnel. */
 export const URL_PREFERENCES_EMAIL = `${URL_APP}/profil?tab=parametres`
 

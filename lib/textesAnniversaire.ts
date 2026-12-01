@@ -183,3 +183,54 @@ export function lignesNonContributeur(s: StatsAnniversaire, langue: Langue): str
   l.push(remplirA(t.membreDepuis, { date: dateLongue(s.inscrit_le, langue) }))
   return l
 }
+
+/** E-mail d'anniversaire de naissance (cron /api/cron/anniversaires), 5 langues.
+ *  Le prénom n'est jamais précédé d'un article ; sans prénom, titre sans nom. */
+export interface TextesEmailNaissance {
+  titre: string          // {nom}
+  titreSansNom: string
+  voeux: string
+  cadeau: string
+  points: string         // {n}
+  credites: string
+  message: string
+  bouton: string
+}
+
+export const TEXTES_EMAIL_NAISSANCE: Record<Langue, TextesEmailNaissance> = {
+  fr: {
+    titre: 'Joyeux anniversaire, {nom} !', titreSansNom: 'Joyeux anniversaire !',
+    voeux: 'Toute la communauté LOTBO te souhaite une belle journée 🇭🇹',
+    cadeau: "Cadeau d'anniversaire", points: '+{n} points', credites: 'crédités sur ton compte',
+    message: 'Continue à cartographier le monde avec nous. Tu fais partie de quelque chose de grand.',
+    bouton: 'Voir mon profil →',
+  },
+  en: {
+    titre: 'Happy birthday, {nom}!', titreSansNom: 'Happy birthday!',
+    voeux: 'The whole LOTBO community wishes you a wonderful day 🇭🇹',
+    cadeau: 'Birthday gift', points: '+{n} points', credites: 'added to your account',
+    message: 'Keep mapping the world with us. You are part of something big.',
+    bouton: 'See my profile →',
+  },
+  es: {
+    titre: '¡Feliz cumpleaños, {nom}!', titreSansNom: '¡Feliz cumpleaños!',
+    voeux: 'Toda la comunidad LOTBO te desea un día maravilloso 🇭🇹',
+    cadeau: 'Regalo de cumpleaños', points: '+{n} puntos', credites: 'acreditados en tu cuenta',
+    message: 'Sigue mapeando el mundo con nosotros. Formas parte de algo grande.',
+    bouton: 'Ver mi perfil →',
+  },
+  pt: {
+    titre: 'Feliz aniversário, {nom}!', titreSansNom: 'Feliz aniversário!',
+    voeux: 'Toda a comunidade LOTBO deseja a você um ótimo dia 🇭🇹',
+    cadeau: 'Presente de aniversário', points: '+{n} pontos', credites: 'creditados na sua conta',
+    message: 'Continue mapeando o mundo com a gente. Você faz parte de algo grande.',
+    bouton: 'Ver meu perfil →',
+  },
+  ht: {
+    titre: 'Bòn fèt, {nom} !', titreSansNom: 'Bòn fèt !',
+    voeux: 'Tout kominote LOTBO a swete w yon bèl jounen 🇭🇹',
+    cadeau: 'Kado fèt ou', points: '+{n} pwen', credites: 'ajoute sou kont ou',
+    message: 'Kontinye fè kat mond lan avèk nou. Ou fè pati yon bagay ki gwo.',
+    bouton: 'Gade pwofil mwen →',
+  },
+}

@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
-import { piedDesinscription } from '../../../../lib/anniversaireLotbo'
-import { langueAnniv } from '../../../../lib/textesAnniversaire'
+import { piedDesinscription, echapperHtml } from '../../../../lib/anniversaireLotbo'
+import { langueAnniv, remplirA, TEXTES_ANNIV, TEXTES_EMAIL_NAISSANCE } from '../../../../lib/textesAnniversaire'
+
+const POINTS_ANNIVERSAIRE = 50
 
 function verifierSecret(request: Request): boolean {
   return request.headers.get('x-internal-secret') === process.env.INTERNAL_API_SECRET
@@ -60,16 +62,16 @@ export async function POST(request: Request) {
     const email = emailMap[profil.id]
     if (!email) continue
 
-    const nom = profil.nom || 'Ami LOTBO'
+    const nom = (profil.nom ?? '').trim()
     const anneeNaissance = new Date(profil.date_naissance).getUTCFullYear()
     const age = today.getUTCFullYear() - anneeNaissance
 
     // Créditer +50 pts via transactions_points
     const { error: txErr } = await supabase.from('transactions_points').insert({
       user_id: profil.id,
-      points: 50,
+      points: POINTS_ANNIVERSAIRE,
       type: 'anniversaire',
-      description: `Joyeux anniversaire ! +50 pts — ${age} ans`,
+      description: `Joyeux anniversaire ! +${POINTS_ANNIVERSAIRE} pts — ${age} ans`,
     })
 
     if (!txErr) {
@@ -89,7 +91,10 @@ export async function POST(request: Request) {
     // Les 50 points restent crédités à tous.
     if (profil.consent_newsletter !== true || profil.suppression_demandee_at) continue
 
-    // Envoyer email Brevo
+    // Envoyer email Brevo, dans la langue du membre
+    const langue = langueAnniv(profil.langue_preference)
+    const t = TEXTES_EMAIL_NAISSANCE[langue]
+    const titre = nom ? remplirA(t.titre, { nom }) : t.titreSansNom
     await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
       headers: {
@@ -98,34 +103,35 @@ export async function POST(request: Request) {
       },
       body: JSON.stringify({
         sender: { name: 'LOTBO', email: 'hello@lotbo.app' },
-        to: [{ email, name: nom }],
-        subject: `🎂 Joyeux anniversaire ${nom} !`,
+        to: [{ email, name: nom || email }],
+        subject: `🎂 ${titre}`,
+        tags: ['anniversaire-naissance'],
         htmlContent: `
           <div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:24px;background:#F7F2E8;border-radius:16px">
             <div style="text-align:center;margin-bottom:24px">
               <span style="font-size:48px">🎂</span>
             </div>
-            <h2 style="color:#C8431A;text-align:center;margin-bottom:8px">Joyeux anniversaire, ${nom} !</h2>
+            <h2 style="color:#C8431A;text-align:center;margin-bottom:8px">${echapperHtml(titre)}</h2>
             <p style="color:#8C5A40;text-align:center;font-size:15px;margin-bottom:24px">
-              Toute la communauté LOTBO te souhaite une belle journée 🇭🇹
+              ${echapperHtml(t.voeux)}
             </p>
             <div style="background:white;border-radius:12px;padding:20px;text-align:center;margin-bottom:24px">
-              <p style="color:#8C5A40;font-size:13px;margin-bottom:8px">Cadeau d'anniversaire</p>
-              <p style="font-size:32px;font-weight:bold;color:#C8431A;margin:0">+50 points</p>
-              <p style="color:#8C5A40;font-size:12px;margin-top:4px">crédités sur ton compte</p>
+              <p style="color:#8C5A40;font-size:13px;margin-bottom:8px">${echapperHtml(t.cadeau)}</p>
+              <p style="font-size:32px;font-weight:bold;color:#C8431A;margin:0">${echapperHtml(remplirA(t.points, { n: POINTS_ANNIVERSAIRE }))}</p>
+              <p style="color:#8C5A40;font-size:12px;margin-top:4px">${echapperHtml(t.credites)}</p>
             </div>
             <p style="color:#8C5A40;font-size:13px;text-align:center;margin-bottom:24px">
-              Continue à cartographier le monde avec nous. Tu fais partie de quelque chose de grand.
+              ${echapperHtml(t.message)}
             </p>
             <div style="text-align:center">
               <a href="https://app.lotbo.app/profil" style="display:inline-block;background:#C8431A;color:white;padding:14px 32px;border-radius:999px;text-decoration:none;font-weight:bold;font-size:14px">
-                Voir mon profil →
+                ${echapperHtml(t.bouton)}
               </a>
             </div>
             <p style="color:#C0B8B0;font-size:11px;text-align:center;margin-top:24px">
-              LOTBO · Tous les événements, un seul endroit.
+              ${echapperHtml(TEXTES_ANNIV[langue].emailPied)}
             </p>
-            ${piedDesinscription(langueAnniv(profil.langue_preference))}
+            ${piedDesinscription(langue)}
           </div>
         `,
       }),
