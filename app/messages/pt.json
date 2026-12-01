@@ -314,7 +314,13 @@
     "multiScan": {
       "evenementsDetectes": "eventos detectados",
       "selectionnes": "selecionado(s)",
-      "instructionSelection": "Selecione os eventos a publicar, depois clique em Continuar."
+      "instructionSelection": "Selecione os eventos a publicar, depois clique em Continuar.",
+      "imageTitre": "Imagem destes eventos",
+      "garderAffiche": "Usar o cartaz para os {n}",
+      "garderAfficheAide": "Recomendado · você pode trocar em cada ficha",
+      "imageChacun": "Uma imagem para cada um",
+      "imageChacunAide": "Você escolhe em cada ficha",
+      "changerPourCeluiCi": "Trocar só neste"
     },
     "image": {
       "titre": "O seu evento ficaria ainda mais bonito com uma imagem.",

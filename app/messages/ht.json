@@ -314,7 +314,13 @@
     "multiScan": {
       "evenementsDetectes": "evènman detekte",
       "selectionnes": "seleksyone",
-      "instructionSelection": "Chwazi evènman ou vle pibliye yo, epi klike sou Kontinye."
+      "instructionSelection": "Chwazi evènman ou vle pibliye yo, epi klike sou Kontinye.",
+      "imageTitre": "Imaj pou evènman sa yo",
+      "garderAffiche": "Sèvi ak afich la pou {n} evènman yo",
+      "garderAfficheAide": "Rekòmande · w ap ka chanje l sou yon fich",
+      "imageChacun": "Yon imaj pou chak evènman",
+      "imageChacunAide": "W ap chwazi sou chak fich",
+      "changerPourCeluiCi": "Chanje pou sa a sèlman"
     },
     "image": {
       "titre": "Evènman ou a ta pi bèl ak yon imaj.",
