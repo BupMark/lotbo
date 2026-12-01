@@ -1226,7 +1226,39 @@
     "aEteNumeroUn": "Has been the #1 city {n} times",
     "partagerCelebration": "Share",
     "derniereFois": "Last time on {date}",
-    "voirLesAutres": "See the other {n}"
+    "voirLesAutres": "See the other {n}",
+    "languesOfficielles": "Official languages",
+    "meteoSource": "Weather: MET Norway",
+    "heureLocale": "Local time",
+    "memeHeure": "same time as you",
+    "avance": "{d} ahead of you",
+    "retard": "{d} behind you",
+    "dureeH": "{h}h",
+    "dureeHM": "{h}h {m}m",
+    "ressenti": "feels like {t}°",
+    "ciel": {
+      "degage": "Clear sky",
+      "beau": "Fair",
+      "partiel": "Partly cloudy",
+      "couvert": "Cloudy",
+      "brouillard": "Fog",
+      "pluieLegere": "Light rain",
+      "pluie": "Rain",
+      "pluieForte": "Heavy rain",
+      "averses": "Showers",
+      "neige": "Snow",
+      "neigeFondue": "Sleet",
+      "orage": "Thunderstorm"
+    },
+    "joursSemaine": [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ]
   },
   "pointFocal": {
     "pointFocalTitre": "Key part of the image",
@@ -1562,7 +1594,9 @@
         "aideLien": "Author and license are taken from Commons automatically.",
         "erreurLienCommons": "This link doesn't lead to a usable Commons photo (known license, JPG/PNG/WEBP).",
         "ouFichier": "or drop your own photo"
-      }
+      },
+      "languesCompleter": "Fill in official languages ({n})",
+      "languesEnCours": "Official languages… {faites}/{total}"
     },
     "doublons": {
       "analyse": "Looking for duplicates among upcoming events… (a few seconds)",

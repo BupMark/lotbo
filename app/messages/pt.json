@@ -1226,7 +1226,39 @@
     "aEteNumeroUn": "Já foi a cidade nº 1 {n} vezes",
     "partagerCelebration": "Compartilhar",
     "derniereFois": "Última vez em {date}",
-    "voirLesAutres": "Ver os outros {n}"
+    "voirLesAutres": "Ver os outros {n}",
+    "languesOfficielles": "Línguas oficiais",
+    "meteoSource": "Tempo: MET Norway",
+    "heureLocale": "Hora local",
+    "memeHeure": "mesmo horário que você",
+    "avance": "{d} à sua frente",
+    "retard": "{d} atrás de você",
+    "dureeH": "{h} h",
+    "dureeHM": "{h} h {m}",
+    "ressenti": "sensação {t}°",
+    "ciel": {
+      "degage": "Céu limpo",
+      "beau": "Tempo bom",
+      "partiel": "Parcialmente nublado",
+      "couvert": "Nublado",
+      "brouillard": "Nevoeiro",
+      "pluieLegere": "Chuva fraca",
+      "pluie": "Chuva",
+      "pluieForte": "Chuva forte",
+      "averses": "Pancadas de chuva",
+      "neige": "Neve",
+      "neigeFondue": "Chuva com neve",
+      "orage": "Trovoada"
+    },
+    "joursSemaine": [
+      "domingo",
+      "segunda-feira",
+      "terça-feira",
+      "quarta-feira",
+      "quinta-feira",
+      "sexta-feira",
+      "sábado"
+    ]
   },
   "pointFocal": {
     "pointFocalTitre": "Parte importante da imagem",
@@ -1562,7 +1594,9 @@
         "aideLien": "Autor e licença são obtidos do Commons automaticamente.",
         "erreurLienCommons": "Este link não leva a uma foto do Commons utilizável (licença conhecida, JPG/PNG/WEBP).",
         "ouFichier": "ou envie sua própria foto"
-      }
+      },
+      "languesCompleter": "Completar línguas oficiais ({n})",
+      "languesEnCours": "Línguas oficiais… {faites}/{total}"
     },
     "doublons": {
       "analyse": "Procurando duplicados entre os próximos eventos… (alguns segundos)",

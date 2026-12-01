@@ -45,13 +45,36 @@ export default function VillesAdmin({ filtre, jeton, ta, locale, onCompteurs }: 
   const [modale, setModale] = useState<Fiche | null>(null)
   const ensembleChangees = useMemo(() => new Set((changees ?? []).map(cleVille)), [changees])
   const recharger = () => setRechargement(n => n + 1)
+  const [sansLangues, setSansLangues] = useState(0)
+  const [langues, setLangues] = useState<{ faites: number; total: number } | null>(null)
+
+  // Compléter les langues officielles (Wikidata P37) des fiches existantes, par lots de 20
+  const completerLangues = async () => {
+    if (langues) return
+    const total = sansLangues
+    let faites = 0
+    setLangues({ faites, total })
+    for (let i = 0; i < 40; i++) {
+      const d = await fetch('/api/admin/villes-infos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${jeton}` },
+        body: JSON.stringify({ action: 'langues' }),
+      }).then(r => r.json()).catch(() => null) as { traitees?: number; faites?: number } | null
+      if (!d || !d.traitees || !d.faites) break
+      faites += d.faites
+      setLangues({ faites, total })
+    }
+    setLangues(null)
+    recharger()
+  }
 
   useEffect(() => {
     let annule = false
     fetch(`/api/admin/villes-infos?vue=${filtre}`, { headers: { Authorization: `Bearer ${jeton}` } })
       .then(r => r.json())
-      .then((d: { villes?: Fiche[]; compteurs?: { fiches: number; aVerifier: number }; error?: string }) => {
+      .then((d: { villes?: Fiche[]; compteurs?: { fiches: number; aVerifier: number }; sansLangues?: number; error?: string }) => {
         if (annule) return
+        if (typeof d.sansLangues === 'number') setSansLangues(d.sansLangues)
         if (!d.villes) { setErreur(d.error ?? tv.chargementImpossible); return }
         setVilles(d.villes)
         setErreur(null)
@@ -122,6 +145,9 @@ export default function VillesAdmin({ filtre, jeton, ta, locale, onCompteurs }: 
           <input value={q} onChange={e => setQ(e.target.value)} placeholder={tv.rechercher} aria-label={tv.rechercherAria}
             style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'transparent', fontSize: 14, color: '#1A1410' }} />
         </label>
+        {filtre === 'fiches' && (langues || sansLangues > 0) && (
+          bouton(langues ? remplir(tv.languesEnCours, langues) : remplir(tv.languesCompleter, { n: sansLangues }), () => { void completerLangues() })
+        )}
         <span style={{ fontSize: 12, color: '#8C5A40' }}>
           {filtre === 'sans-fiche' ? remplir(tv.sansFicheIntro, { n: villes.length }) : pluriel(visibles.length, tv.compte, locale)}
         </span>

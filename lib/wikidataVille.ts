@@ -31,6 +31,7 @@ export interface FicheVille {
   image_page: string | null
   image_auteur: string | null
   image_licence: string | null
+  langues_officielles: ParLangue
 }
 
 async function json<T>(url: string): Promise<T | null> {
@@ -180,6 +181,47 @@ async function resume(langue: LangueWiki, titre: string): Promise<string | null>
   return data.extract.length > 700 ? data.extract.slice(0, 697).replace(/\s+\S*$/, '') + '…' : data.extract
 }
 
+// Langues officielles (P37) : celles de la ville si Wikidata en donne, sinon celles du pays.
+// Seules les déclarations actuelles (sans date de fin P582) comptent.
+const cacheLanguesPays = new Map<string, string[]>()
+const languesActuelles = (e: Entite): string[] =>
+  Array.from(new Set(valeurs(e, 'P37').filter(c => !c.qualifiers?.P582)
+    .map(c => (c.mainsnak.datavalue!.value as { id?: string }).id).filter((id): id is string => !!id)))
+
+const majuscule = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1)
+
+async function libellesLangues(qids: string[]): Promise<ParLangue> {
+  if (!qids.length) return {}
+  const ents = await entites(qids.slice(0, 6), 'labels')
+  const res: ParLangue = {}
+  for (const l of LANGUES_WIKI) {
+    const noms = qids.map(q => ents[q]?.labels?.[l]?.value ?? ents[q]?.labels?.en?.value).filter((n): n is string => !!n)
+    if (noms.length) res[l] = noms.map(majuscule).join(', ')
+  }
+  return res
+}
+
+async function languesDe(e: Entite): Promise<ParLangue> {
+  let qids = languesActuelles(e)
+  if (!qids.length) {
+    const qPays = idsDe(e, 'P17')[0]
+    if (qPays) {
+      if (!cacheLanguesPays.has(qPays)) {
+        const pays = (await entites([qPays], 'claims'))[qPays]
+        cacheLanguesPays.set(qPays, pays ? languesActuelles(pays) : [])
+      }
+      qids = cacheLanguesPays.get(qPays) ?? []
+    }
+  }
+  return libellesLangues(qids)
+}
+
+/** Langues officielles seules (pour compléter les fiches existantes) */
+export async function languesOfficielles(qid: string): Promise<ParLangue | null> {
+  const e = (await entites([qid], 'claims'))[qid]
+  return e ? languesDe(e) : null
+}
+
 /** Construit la fiche d'une ville à partir de son élément Wikidata */
 export async function construireFiche(qid: string): Promise<FicheVille | null> {
   const e = (await entites([qid]))[qid]
@@ -218,6 +260,7 @@ export async function construireFiche(qid: string): Promise<FicheVille | null> {
   const image = typeof fichier === 'string' ? await imageCommons(fichier) : null
 
   const vide = (o: ParLangue) => (Object.keys(o).length ? o : null)
+  const langues = await languesDe(e)
   return {
     wikidata_id: qid,
     population: pop?.n ?? null,
@@ -232,6 +275,7 @@ export async function construireFiche(qid: string): Promise<FicheVille | null> {
     image_page: image?.page ?? null,
     image_auteur: image?.auteur ?? null,
     image_licence: image?.licence ?? null,
+    langues_officielles: langues,
   }
 }
 

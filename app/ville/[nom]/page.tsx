@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation'
 import { supabase } from '../../../lib/supabase'
 import SuivreVilleBouton from '../../../components/SuivreVilleBouton'
 import Icone3D from '../../../components/Icone3D'
+import MeteoVille, { type TextesMeteo } from '../../../components/MeteoVille'
 import { normaliserVille } from '../../../lib/normalisation'
 import { nomVilleAffiche } from '../../../lib/nomsVilles'
 import { getEventImage } from '../../../lib/fallbackImages'
@@ -34,7 +35,7 @@ interface PointVille {
   longitude: number | null
 }
 
-interface TextesVille {
+interface TextesVille extends TextesMeteo {
   aVenir: string
   passes: string
   lieux: string
@@ -67,6 +68,7 @@ interface TextesVille {
   voirLesAutres: string
   jours?: string[]
   mois?: string[]
+  languesOfficielles: string
 }
 
 type ParLangue = Partial<Record<Langue, string>>
@@ -83,6 +85,9 @@ interface FicheVille {
   image_page: string | null
   image_auteur: string | null
   image_licence: string | null
+  latitude: number | null
+  longitude: number | null
+  langues_officielles: ParLangue | null
 }
 
 /** Valeur dans la langue du visiteur, sinon français, sinon anglais */
@@ -178,13 +183,14 @@ function CarteEvenement({ ev, langue, t, passe }: { ev: EvenementCarte; langue: 
 }
 
 // Icônes au trait (couleur héritée), pour les chiffres de la fiche
-function Icone({ nom }: { nom: 'habitants' | 'aVenir' | 'passes' | 'lieux' | 'region' }) {
+function Icone({ nom }: { nom: 'habitants' | 'aVenir' | 'passes' | 'lieux' | 'region' | 'langues' }) {
   const traces: Record<typeof nom, React.ReactNode> = {
     habitants: <><circle cx="9" cy="8" r="3" /><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" /><circle cx="17" cy="9" r="2.5" /><path d="M15.5 14.2c2.9.4 5.5 2.6 5.5 5.8" /></>,
     aVenir: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></>,
     passes: <><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h5" /><path d="M12 8v4l3 2" /></>,
     lieux: <><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>,
     region: <><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" /><path d="M9 4v14M15 6v14" /></>,
+    langues: <><path d="M4 5h16v10H10l-4 4v-4H4z" /><path d="M8 9h8M8 12h5" /></>,
   }
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
@@ -231,7 +237,7 @@ export default function FicheVillePage() {
           .eq('statut', 'approuve').eq('ville', ville)
           .lt('date_debut', aujourdhui),
         supabase.from('villes_infos')
-          .select('pays, statut, population, population_annee, region, descriptions, extraits, liens_wikipedia, image_url, image_page, image_auteur, image_licence')
+          .select('pays, statut, population, population_annee, region, descriptions, extraits, liens_wikipedia, image_url, image_page, image_auteur, image_licence, latitude, longitude, langues_officielles')
           .eq('ville', ville).neq('statut', 'introuvable').limit(5),
         supabase.from('classement_villes_historique').select('ville, devenue_top_le, nb_evenements')
           .order('devenue_top_le', { ascending: false }).limit(1).maybeSingle(),
@@ -284,6 +290,7 @@ export default function FicheVillePage() {
   const memeNom = (a: string, b: string | null) => !!b && a.trim().toLowerCase() === b.trim().toLowerCase()
   const region = regionBrute && !memeNom(regionBrute.texte, pays) && !memeNom(regionBrute.texte, ville) ? regionBrute : null
   const description = enLangue(fiche?.descriptions ?? null, langue)
+  const languesOff = enLangue(fiche?.langues_officielles ?? null, langue)
   const formatNombre = (n: number) => new Intl.NumberFormat(LOCALES[langue]).format(n)
   const nbLieux = new Set(points.map(p => (p.lieu || '').trim().toLowerCase()).filter(Boolean)).size
   const c = centre(points)
@@ -291,6 +298,9 @@ export default function FicheVillePage() {
   const carteUrl = c && jeton
     ? `https://api.mapbox.com/styles/v1/mapbox/streets-v12/static/pin-s+C8431A(${c.lng.toFixed(4)},${c.lat.toFixed(4)})/${c.lng.toFixed(4)},${c.lat.toFixed(4)},11,0/600x300@2x?access_token=${jeton}`
     : null
+  // Météo et heure locale : coordonnées de la fiche Wikidata, sinon centre des événements
+  const posMeteo = fiche && typeof fiche.latitude === 'number' && typeof fiche.longitude === 'number'
+    ? { lat: fiche.latitude, lng: fiche.longitude } : c
   const lienCarte = c ? `/?lat=${c.lat.toFixed(4)}&lng=${c.lng.toFixed(4)}&zoom=12` : '/'
 
   return (
@@ -298,7 +308,9 @@ export default function FicheVillePage() {
       <style>{`
         .vp-wrap{padding:0 12px}
         .vp-hero{background:#1A1410;color:#F7F2E8}
-        .vp-hero-in{padding:22px 12px 16px}
+        .vp-hero-in{padding:22px 12px 16px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"kick" "nom" "desc" "meteo" "suivre"}
+        .vp-hero-in>.vp-kick{grid-area:kick}.vp-hero-in>.vp-nom{grid-area:nom}.vp-hero-in>.vp-desc{grid-area:desc}
+        .vp-suivre{grid-area:suivre;margin-top:12px}
         .vp-kick{font-size:12px;letter-spacing:.08em;color:#E8B49A;margin:0;text-transform:uppercase}
         .vp-nom{font-size:26px;font-weight:bold;margin:4px 0 10px;line-height:1.15}
         .vp-desc{font-size:14px;color:#F1E6D6;margin:0 0 14px;max-width:560px}
@@ -365,7 +377,9 @@ export default function FicheVillePage() {
         @media (min-width:768px){.vp-wrap{padding:0 32px}.vp-hero-in{padding-left:32px;padding-right:32px}.vp-credit{padding:0 32px 8px}}
         @media (min-width:900px){
           .vp-nom{font-size:40px}
-          .vp-hero-in{padding:44px 32px 26px}
+          .vp-hero-in{padding:44px 32px 26px;grid-template-columns:minmax(0,1fr) auto;column-gap:28px;align-items:end;
+            grid-template-areas:"kick meteo" "nom meteo" "desc meteo" "suivre meteo"}
+          .vp-suivre{margin-top:0}
           .vp-layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:24px;align-items:start;margin-top:20px}
           .vp-aside{position:sticky;top:16px;background:linear-gradient(160deg,#2C1E16 0%,#1A1410 100%);border-radius:18px;padding:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 30px rgba(26,20,16,.28)}
           .vp-aside .vp-boite{background:#2A211B;border-color:#3A2E26}
@@ -401,8 +415,11 @@ export default function FicheVillePage() {
           {pays && <p className="vp-kick">{pays}</p>}
           <h1 className="vp-nom">{nomAffiche}</h1>
           {description && <p className="vp-desc">{description.texte}</p>}
-          <SuivreVilleBouton ville={ville} pays={pays} variante="pilule"
-            libelles={{ suivre: t.suivre, suivie: t.suivie }} />
+          {posMeteo && <MeteoVille lat={posMeteo.lat} lng={posMeteo.lng} t={t} />}
+          <div className="vp-suivre">
+            <SuivreVilleBouton ville={ville} pays={pays} variante="pilule"
+              libelles={{ suivre: t.suivre, suivie: t.suivie }} />
+          </div>
         </div>
         {fiche?.image_url && (
           <p className="vp-credit">
@@ -444,6 +461,7 @@ export default function FicheVillePage() {
                   <div className="vp-chiffre"><Icone nom="lieux" /><b>{nbLieux}</b><span>{t.lieux}</span></div>
                 </div>
                 {region && <div className="vp-region"><Icone nom="region" /><div><span className="vp-region-k">{t.region}</span><b>{region.texte}</b></div></div>}
+                {languesOff && <div className="vp-region"><Icone nom="langues" /><div><span className="vp-region-k">{t.languesOfficielles}</span><b>{languesOff.texte}</b></div></div>}
                 {fiche && <p className="vp-source">{t.sourceDonnees}</p>}
               </div>
 

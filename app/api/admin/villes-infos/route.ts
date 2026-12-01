@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { verifierAdmin } from '../../../../lib/adminAuth'
 import { nomVersCodePays } from '../../../../lib/normalisation'
-import { trouverVille, construireFiche } from '../../../../lib/wikidataVille'
+import { trouverVille, construireFiche, languesOfficielles } from '../../../../lib/wikidataVille'
 import { copierDepuisCommons, estHebergee, supprimerImage } from '../../../../lib/photoVille'
 
 // 29 nov. 2026 — Remplit villes_infos (fiche de ville) depuis Wikidata,
@@ -37,6 +37,8 @@ export async function GET(request: Request) {
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   const { count: aVerifier } = await admin.from('villes_infos').select('id', { count: 'exact', head: true }).eq('statut', 'introuvable')
   const { count: fiches } = await admin.from('villes_infos').select('id', { count: 'exact', head: true }).neq('statut', 'introuvable')
+  const { count: sansLangues } = await admin.from('villes_infos').select('id', { count: 'exact', head: true })
+    .neq('statut', 'introuvable').not('wikidata_id', 'is', null).is('langues_officielles', null)
   return NextResponse.json({
     villes: (data ?? []).map(v => ({
       ville: v.ville, pays: v.pays, wikidata_id: v.wikidata_id, statut: v.statut, population: v.population,
@@ -45,6 +47,7 @@ export async function GET(request: Request) {
       langues: Object.keys((v.extraits as Record<string, string> | null) ?? {}), maj: v.maj,
     })),
     compteurs: { fiches: fiches ?? 0, aVerifier: aVerifier ?? 0 },
+    sansLangues: sansLangues ?? 0,
   })
 }
 
@@ -69,7 +72,7 @@ export async function POST(request: Request) {
     const acces = await verifierAdmin(request)
     if (!acces.ok) return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
   }
-  const corps = await request.json().catch(() => ({})) as { apercu?: boolean, limite?: number, ville?: string, pays?: string, qid?: string }
+  const corps = await request.json().catch(() => ({})) as { action?: string, apercu?: boolean, limite?: number, ville?: string, pays?: string, qid?: string }
   const apercu = corps.apercu !== false
   const limite = Math.min(Math.max(Number(corps.limite) || 4, 1), 6)
   const qidForce = corps.qid && /^Q\d+$/.test(corps.qid) ? corps.qid : null
@@ -79,6 +82,21 @@ export async function POST(request: Request) {
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
     { auth: { autoRefreshToken: false, persistSession: false } }
   )
+
+  // Compléter les langues officielles des fiches existantes, par lots de 20
+  if (corps.action === 'langues') {
+    const { data, error } = await admin.from('villes_infos').select('id, wikidata_id')
+      .neq('statut', 'introuvable').not('wikidata_id', 'is', null).is('langues_officielles', null).limit(20)
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    let faites = 0
+    for (const f of data ?? []) {
+      const langues = await languesOfficielles(f.wikidata_id as string)
+      if (!langues) continue                                   // Wikidata injoignable : on réessaiera
+      const { error: e } = await admin.from('villes_infos').update({ langues_officielles: langues }).eq('id', f.id)
+      if (!e) faites++
+    }
+    return NextResponse.json({ traitees: (data ?? []).length, faites })
+  }
 
   let cibles: Cible[]
   if (corps.ville && corps.pays) {

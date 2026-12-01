@@ -1209,15 +1209,6 @@
     "suivre": "Swiv vil sa a",
     "suivie": "W ap swiv vil la",
     "introuvable": "Pa gen evènman pou {ville}.",
-    "jours": [
-      "dim.",
-      "len.",
-      "mad.",
-      "mèk.",
-      "jed.",
-      "van.",
-      "sam."
-    ],
     "mois": [
       "janv.",
       "fevr.",
@@ -1249,7 +1240,39 @@
     "aEteNumeroUn": "Te premye vil nan klasman an {n} fwa",
     "partagerCelebration": "Pataje",
     "derniereFois": "Dènye fwa : {date}",
-    "voirLesAutres": "Gade {n} lòt yo"
+    "voirLesAutres": "Gade {n} lòt yo",
+    "languesOfficielles": "Lang ofisyèl",
+    "meteoSource": "Meteyo : MET Norway",
+    "heureLocale": "Lè lokal",
+    "memeHeure": "menm lè ak ou",
+    "avance": "{d} devan ou",
+    "retard": "{d} dèyè ou",
+    "dureeH": "{h} è",
+    "dureeHM": "{h} è {m}",
+    "ressenti": "santi tankou {t}°",
+    "ciel": {
+      "degage": "Syèl klè",
+      "beau": "Bèl tan",
+      "partiel": "Yon ti nyaj",
+      "couvert": "Syèl la kouvri",
+      "brouillard": "Bwouya",
+      "pluieLegere": "Ti lapli",
+      "pluie": "Lapli",
+      "pluieForte": "Gwo lapli",
+      "averses": "Lapli pa moman",
+      "neige": "Lanèj",
+      "neigeFondue": "Lanèj ak lapli",
+      "orage": "Loraj"
+    },
+    "joursSemaine": [
+      "dimanch",
+      "lendi",
+      "madi",
+      "mèkredi",
+      "jedi",
+      "vandredi",
+      "samdi"
+    ]
   },
   "pointFocal": {
     "pointFocalTitre": "Pati enpòtan nan imaj la",
@@ -1606,7 +1629,9 @@
         "aideLien": "Otè a ak lisans lan soti otomatikman sou Commons.",
         "erreurLienCommons": "Lyen sa a pa mennen sou yon foto Commons ou ka itilize (lisans konnen, JPG/PNG/WEBP).",
         "ouFichier": "oswa depoze pwòp foto pa w"
-      }
+      },
+      "languesCompleter": "Konplete lang ofisyèl yo ({n})",
+      "languesEnCours": "Lang ofisyèl… {faites}/{total}"
     },
     "doublons": {
       "analyse": "N ap chèche doublon nan evènman k ap vini yo… (kèk segond)",
