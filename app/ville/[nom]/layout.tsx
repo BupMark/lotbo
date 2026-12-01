@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: { params: Promise<{ nom: stri
   const nomAffiche = nomVilleAffiche(ville, 'fr')
   const lieu = pays ? `${nomAffiche}, ${pays}` : nomAffiche
 
-  if (!existe) return { title: `Événements à ${nomAffiche}`, robots: { index: false } }
+  if (!existe) return { title: `Événements à ${nomAffiche}`, robots: { index: false }, alternates: { canonical: null } }
 
   const resumeFiche = fiche?.descriptions?.fr ?? fiche?.descriptions?.en ?? null
   const agenda = nbAVenir > 0

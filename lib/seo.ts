@@ -26,16 +26,17 @@ interface OptionsPage {
 export function metaPage({ titre, description, chemin, image, type = 'website' }: OptionsPage): Metadata {
   const desc = couperDescription(description)
   const img = image ?? IMAGE_PARTAGE
+  const titreComplet = `${titre} | ${SITE}`
   return {
     title: titre,
     description: desc,
     alternates: { canonical: chemin },
-    openGraph: { title: titre, description: desc, url: chemin, siteName: SITE, type, locale: 'fr_FR', images: [img] },
-    twitter: { card: 'summary_large_image', site: '@Lotboapp', title: titre, description: desc, images: [img.url] },
+    openGraph: { title: titreComplet, description: desc, url: chemin, siteName: SITE, type, locale: 'fr_FR', images: [img] },
+    twitter: { card: 'summary_large_image', site: '@Lotboapp', title: titreComplet, description: desc, images: [img.url] },
   }
 }
 
 /** Page privée ou utilitaire (connexion, profil, formulaires internes) : titre propre, pas d'indexation */
 export function metaPrivee(titre: string): Metadata {
-  return { title: titre, robots: { index: false, follow: false } }
+  return { title: titre, robots: { index: false, follow: false }, alternates: { canonical: null } }
 }

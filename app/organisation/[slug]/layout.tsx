@@ -9,7 +9,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { data } = await supabase.from('organisations')
     .select('nom, slogan, description, ville, pays, logo_url, cover_url, suspendue').eq('slug', slug).maybeSingle()
   const o = data as { nom: string; slogan: string | null; description: string | null; ville: string | null; pays: string | null; logo_url: string | null; cover_url: string | null; suspendue: boolean | null } | null
-  if (!o || o.suspendue) return { title: 'Organisation', robots: { index: false } }
+  if (!o || o.suspendue) return { title: 'Organisation', robots: { index: false }, alternates: { canonical: null } }
   const lieu = [o.ville, o.pays].filter(Boolean).join(', ')
   const titre = [o.nom, lieu].filter(Boolean).join(' · ')
   const description = o.description || o.slogan || `Tous les événements de ${o.nom}${lieu ? ` (${lieu})` : ''} sur Lotbo : agenda, lieux et dates.`

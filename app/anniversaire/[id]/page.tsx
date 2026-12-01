@@ -9,7 +9,7 @@ import { TEXTES_ANNIV, remplirA, libellePalier } from '../../../lib/textesAnnive
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params
   const a = await chargerAnniversaire(id)
-  if (!a) return { title: 'LOTBO', robots: { index: false } }
+  if (!a) return { title: 'LOTBO', robots: { index: false }, alternates: { canonical: null } }
   const t = TEXTES_ANNIV[a.langue]
   const titre = remplirA(t.pageTitre, { prenom: a.stats.prenom, palier: libellePalier(a.palier, a.langue) })
   const image = `/anniversaire/${a.id}/image?format=og`
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     title: { absolute: `${titre} | Lotbo` },
     description: t.pageTexte,
     robots: { index: false },
-    alternates: { canonical: `/anniversaire/${a.id}` },
+    alternates: { canonical: null },
     openGraph: { title: titre, description: t.pageTexte, type: 'website', siteName: 'Lotbo', url: `/anniversaire/${a.id}`, images: [{ url: image, width: 1200, height: 630, alt: titre }] },
     twitter: { card: 'summary_large_image', site: '@Lotboapp', title: titre, description: t.pageTexte, images: [image] },
   }

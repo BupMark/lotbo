@@ -3,7 +3,7 @@ import { metaPage } from '../../lib/seo'
 
 export const metadata: Metadata = metaPage({
   titre: "Ansanm · la communauté qui enrichit l'agenda",
-  description: 'Ansanm réunit les contributeurs et enquêteurs de Lotbo : progression, classement, villes suivies et missions pour faire connaître les événements de ta ville.',
+  description: 'Ansanm réunit les contributeurs et enquêteurs de Lotbo : progression, classement et villes suivies pour faire connaître les événements de ta ville.',
   chemin: '/ansanm',
 })
 

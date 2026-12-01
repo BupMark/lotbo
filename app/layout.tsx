@@ -34,6 +34,8 @@ export const metadata: Metadata = {
   title: { default: "Lotbo · Tous les événements, un seul endroit", template: "%s | Lotbo" },
   description: "Découvre les événements autour de toi et partout dans le monde : concerts, festivals, expos, marchés, conférences. Gratuit, en 5 langues.",
   applicationName: "Lotbo",
+  // Canonique de l'accueil ; chaque page publique déclare la sienne, les pages privées l'annulent
+  alternates: { canonical: "/" },
   openGraph: {
     title: "Lotbo · Tous les événements, un seul endroit",
     description: "Découvre les événements autour de toi et partout dans le monde : concerts, festivals, expos, marchés, conférences.",

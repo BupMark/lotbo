@@ -68,14 +68,14 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const { id: segment } = await params
   const id = await idDepuisUrl(segment)
-  if (!id) return { title: { absolute: 'Événement introuvable · Lotbo' }, robots: { index: false } }
+  if (!id) return { title: { absolute: 'Événement introuvable · Lotbo' }, robots: { index: false }, alternates: { canonical: null } }
 
   const { ev, error } = await lireEvenement(id)
 
   if (!ev) {
     // Erreur réseau passagère : titre neutre, sans désindexer la page
-    if (error) return { title: { absolute: 'Événement · Lotbo' } }
-    return { title: { absolute: 'Événement introuvable · Lotbo' }, robots: { index: false } }
+    if (error) return { title: { absolute: 'Événement · Lotbo' }, alternates: { canonical: null } }
+    return { title: { absolute: 'Événement introuvable · Lotbo' }, robots: { index: false }, alternates: { canonical: null } }
   }
 
   const titre     = propre(ev.titre) || 'Événement'
