@@ -48,7 +48,7 @@ export async function GET(request: Request) {
     const fin = ajouterMois(now, -mois)
     const debut = new Date(fin.getTime() - FENETRE_JOURS * 86400000)
     const { data: profils } = await admin.from('profiles')
-      .select('id, created_at, visible_ansanm, langue_preference, suppression_demandee_at')
+      .select('id, created_at, visible_ansanm, langue_preference, suppression_demandee_at, consent_newsletter')
       .gte('created_at', debut.toISOString()).lte('created_at', fin.toISOString())
       .limit(2000)
 
@@ -66,7 +66,9 @@ export async function GET(request: Request) {
         const stats = await calculerStats(admin, p.id)
         if (stats) await admin.from('anniversaires_lotbo').update({ stats }).eq('id', id)
 
-        if (stats && !p.suppression_demandee_at) {
+        // E-mail promotionnel (avis juridique du 1er déc. 2026) : consentement newsletter requis.
+        // Sans consentement, l'anniversaire reste fêté dans l'app (fenêtre, carte, fil Ansanm).
+        if (stats && !p.suppression_demandee_at && p.consent_newsletter === true) {
           const { data: u } = await admin.auth.admin.getUserById(p.id)
           const email = u?.user?.email
           if (email && await envoyerEmailAnniversaire(email, id, palier, langue, stats)) {

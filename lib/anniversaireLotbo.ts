@@ -61,6 +61,15 @@ export async function calculerStats(admin: SupabaseClient, userId: string): Prom
 
 const echapper = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
 
+/** Lien des préférences e-mail (consentement newsletter) : obligatoire dans tout e-mail promotionnel. */
+export const URL_PREFERENCES_EMAIL = `${URL_APP}/profil?tab=parametres`
+
+/** Pied d'e-mail promotionnel : raison de l'envoi + lien pour ne plus recevoir ces e-mails. */
+export function piedDesinscription(langue: Langue): string {
+  const t = TEXTES_ANNIV[langue]
+  return `<p style="color:#8C7A6A;font-size:11px;text-align:center;margin-top:8px">${echapper(t.emailRaison)}<br><a href="${URL_PREFERENCES_EMAIL}" style="color:#8C7A6A">${echapper(t.emailDesinscription)}</a></p>`
+}
+
 /** E-mail d'anniversaire (Brevo). Renvoie true si Brevo l'a accepté. */
 export async function envoyerEmailAnniversaire(
   email: string, id: string, palier: string, langue: Langue, s: StatsAnniversaire
@@ -95,6 +104,7 @@ export async function envoyerEmailAnniversaire(
       <a href="${lien}?utm_source=email&utm_campaign=anniversaire" style="display:inline-block;background:#C8431A;color:#fff;padding:14px 28px;border-radius:999px;text-decoration:none;font-weight:bold;font-size:14px">${echapper(t.emailBouton)}</a>
     </div>
     <p style="color:#8C7A6A;font-size:11px;text-align:center;margin-top:24px">${echapper(t.emailPied)}</p>
+    ${piedDesinscription(langue)}
   </div>`
   const res = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',

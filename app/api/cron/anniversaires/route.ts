@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { piedDesinscription } from '../../../../lib/anniversaireLotbo'
+import { langueAnniv } from '../../../../lib/textesAnniversaire'
 
 function verifierSecret(request: Request): boolean {
   return request.headers.get('x-internal-secret') === process.env.INTERNAL_API_SECRET
@@ -26,8 +28,9 @@ export async function POST(request: Request) {
   // Récupérer tous les profils ayant une date_naissance
   const { data: profils, error } = await supabase
     .from('profiles')
-    .select('id, nom, date_naissance')
+    .select('id, nom, date_naissance, langue_preference, consent_newsletter, suppression_demandee_at')
     .not('date_naissance', 'is', null)
+    .limit(2000)
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 })
@@ -82,6 +85,10 @@ export async function POST(request: Request) {
       }).eq('id', profil.id)
     }
 
+    // E-mail promotionnel (avis juridique du 1er déc. 2026) : consentement newsletter requis.
+    // Les 50 points restent crédités à tous.
+    if (profil.consent_newsletter !== true || profil.suppression_demandee_at) continue
+
     // Envoyer email Brevo
     await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
@@ -118,6 +125,7 @@ export async function POST(request: Request) {
             <p style="color:#C0B8B0;font-size:11px;text-align:center;margin-top:24px">
               LOTBO · Tous les événements, un seul endroit.
             </p>
+            ${piedDesinscription(langueAnniv(profil.langue_preference))}
           </div>
         `,
       }),

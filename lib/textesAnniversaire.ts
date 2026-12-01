@@ -96,6 +96,8 @@ export interface TextesAnniv {
   emailMerci: string
   emailBouton: string
   emailPied: string
+  emailRaison: string           // pourquoi ce message (e-mail promotionnel)
+  emailDesinscription: string   // lien vers les préférences
 }
 
 export const TEXTES_ANNIV: Record<Langue, TextesAnniv> = {
@@ -107,7 +109,7 @@ export const TEXTES_ANNIV: Record<Langue, TextesAnniv> = {
     slogan: 'Tous les événements, un seul endroit', partager: 'Partager ma carte', telecharger: "Télécharger l'image", plusTard: 'Plus tard', copie: 'Lien copié',
     invitationTitre: 'Et si tu partageais ton premier événement ?', invitationTexte: 'Une affiche suffit : prends-la en photo, LOTBO remplit le reste. +10 points à la publication.', invitationBouton: 'Scanner une affiche',
     pageTitre: '{prenom} fête {palier} sur LOTBO', pageTexte: 'LOTBO réunit tous les événements autour de toi : concerts, fêtes, marchés, sport. Rejoins la communauté.', pageBouton: 'Découvrir LOTBO',
-    emailObjet: "C'est ton anniversaire LOTBO, {prenom}", emailEnsemble: 'ensemble sur LOTBO', emailMerci: 'Merci de faire vivre la carte des événements. Ta carte d’anniversaire t’attend.', emailBouton: 'Voir et partager ma carte', emailPied: 'LOTBO · Tous les événements, un seul endroit.',
+    emailObjet: "C'est ton anniversaire LOTBO, {prenom}", emailEnsemble: 'ensemble sur LOTBO', emailMerci: 'Merci de faire vivre la carte des événements. Ta carte d’anniversaire t’attend.', emailBouton: 'Voir et partager ma carte', emailPied: 'LOTBO · Tous les événements, un seul endroit.', emailRaison: 'Tu reçois cet e-mail parce que tu as accepté les nouvelles de LOTBO.', emailDesinscription: 'Ne plus recevoir ces e-mails',
   },
   en: {
     surtitre: 'LOTBO ANNIVERSARY', cestTonAnniv: "It's your LOTBO anniversary, {prenom}!", fete: '{prenom} celebrates', surLotbo: 'on LOTBO',
@@ -117,7 +119,7 @@ export const TEXTES_ANNIV: Record<Langue, TextesAnniv> = {
     slogan: 'All events, one place', partager: 'Share my card', telecharger: 'Download the image', plusTard: 'Later', copie: 'Link copied',
     invitationTitre: 'How about sharing your first event?', invitationTexte: 'A poster is enough: snap it, LOTBO fills in the rest. +10 points when it’s published.', invitationBouton: 'Scan a poster',
     pageTitre: '{prenom} celebrates {palier} on LOTBO', pageTexte: 'LOTBO brings together every event around you: concerts, parties, markets, sports. Join the community.', pageBouton: 'Discover LOTBO',
-    emailObjet: "It's your LOTBO anniversary, {prenom}", emailEnsemble: 'together on LOTBO', emailMerci: 'Thanks for keeping the events map alive. Your anniversary card is waiting for you.', emailBouton: 'See and share my card', emailPied: 'LOTBO · All events, one place.',
+    emailObjet: "It's your LOTBO anniversary, {prenom}", emailEnsemble: 'together on LOTBO', emailMerci: 'Thanks for keeping the events map alive. Your anniversary card is waiting for you.', emailBouton: 'See and share my card', emailPied: 'LOTBO · All events, one place.', emailRaison: 'You are receiving this email because you agreed to receive news from LOTBO.', emailDesinscription: 'Stop receiving these emails',
   },
   es: {
     surtitre: 'ANIVERSARIO LOTBO', cestTonAnniv: '¡Es tu aniversario LOTBO, {prenom}!', fete: '{prenom} celebra', surLotbo: 'en LOTBO',
@@ -127,7 +129,7 @@ export const TEXTES_ANNIV: Record<Langue, TextesAnniv> = {
     slogan: 'Todos los eventos, un solo lugar', partager: 'Compartir mi tarjeta', telecharger: 'Descargar la imagen', plusTard: 'Más tarde', copie: 'Enlace copiado',
     invitationTitre: '¿Y si compartes tu primer evento?', invitationTexte: 'Basta un cartel: hazle una foto y LOTBO completa el resto. +10 puntos al publicarlo.', invitationBouton: 'Escanear un cartel',
     pageTitre: '{prenom} celebra {palier} en LOTBO', pageTexte: 'LOTBO reúne todos los eventos a tu alrededor: conciertos, fiestas, mercados, deporte. Únete a la comunidad.', pageBouton: 'Descubrir LOTBO',
-    emailObjet: 'Es tu aniversario LOTBO, {prenom}', emailEnsemble: 'juntos en LOTBO', emailMerci: 'Gracias por dar vida al mapa de eventos. Tu tarjeta de aniversario te espera.', emailBouton: 'Ver y compartir mi tarjeta', emailPied: 'LOTBO · Todos los eventos, un solo lugar.',
+    emailObjet: 'Es tu aniversario LOTBO, {prenom}', emailEnsemble: 'juntos en LOTBO', emailMerci: 'Gracias por dar vida al mapa de eventos. Tu tarjeta de aniversario te espera.', emailBouton: 'Ver y compartir mi tarjeta', emailPied: 'LOTBO · Todos los eventos, un solo lugar.', emailRaison: 'Recibes este correo porque aceptaste recibir noticias de LOTBO.', emailDesinscription: 'Dejar de recibir estos correos',
   },
   pt: {
     surtitre: 'ANIVERSÁRIO LOTBO', cestTonAnniv: 'É o seu aniversário LOTBO, {prenom}!', fete: '{prenom} comemora', surLotbo: 'na LOTBO',
@@ -137,7 +139,7 @@ export const TEXTES_ANNIV: Record<Langue, TextesAnniv> = {
     slogan: 'Todos os eventos, um só lugar', partager: 'Compartilhar meu cartão', telecharger: 'Baixar a imagem', plusTard: 'Mais tarde', copie: 'Link copiado',
     invitationTitre: 'Que tal compartilhar seu primeiro evento?', invitationTexte: 'Basta um cartaz: tire uma foto e a LOTBO completa o resto. +10 pontos na publicação.', invitationBouton: 'Escanear um cartaz',
     pageTitre: '{prenom} comemora {palier} na LOTBO', pageTexte: 'A LOTBO reúne todos os eventos ao seu redor: shows, festas, feiras, esportes. Junte-se à comunidade.', pageBouton: 'Descobrir a LOTBO',
-    emailObjet: 'É o seu aniversário LOTBO, {prenom}', emailEnsemble: 'juntos na LOTBO', emailMerci: 'Obrigado por dar vida ao mapa de eventos. Seu cartão de aniversário está esperando.', emailBouton: 'Ver e compartilhar meu cartão', emailPied: 'LOTBO · Todos os eventos, um só lugar.',
+    emailObjet: 'É o seu aniversário LOTBO, {prenom}', emailEnsemble: 'juntos na LOTBO', emailMerci: 'Obrigado por dar vida ao mapa de eventos. Seu cartão de aniversário está esperando.', emailBouton: 'Ver e compartilhar meu cartão', emailPied: 'LOTBO · Todos os eventos, um só lugar.', emailRaison: 'Você recebe este e-mail porque aceitou receber novidades da LOTBO.', emailDesinscription: 'Deixar de receber estes e-mails',
   },
   ht: {
     surtitre: 'ANIVÈSÈ LOTBO', cestTonAnniv: 'Se anivèsè LOTBO ou, {prenom} !', fete: '{prenom} ap fete', surLotbo: 'sou LOTBO',
@@ -147,7 +149,7 @@ export const TEXTES_ANNIV: Record<Langue, TextesAnniv> = {
     slogan: 'Tout evènman yo, yon sèl kote', partager: 'Pataje kat mwen', telecharger: 'Telechaje imaj la', plusTard: 'Pita', copie: 'Lyen an kopye',
     invitationTitre: 'E si w ta pataje premye evènman w ?', invitationTexte: 'Yon afich ase : pran foto l, LOTBO ranpli rès la. +10 pwen lè l pibliye.', invitationBouton: 'Eskane yon afich',
     pageTitre: '{prenom} ap fete {palier} sou LOTBO', pageTexte: 'LOTBO rasanble tout evènman ki bò kote w : konsè, fèt, mache, espò. Antre nan kominote a.', pageBouton: 'Dekouvri LOTBO',
-    emailObjet: 'Se anivèsè LOTBO ou, {prenom}', emailEnsemble: 'ansanm sou LOTBO', emailMerci: 'Mèsi paske w fè kat evènman yo viv. Kat anivèsè w la ap tann ou.', emailBouton: 'Gade epi pataje kat mwen', emailPied: 'LOTBO · Tout evènman yo, yon sèl kote.',
+    emailObjet: 'Se anivèsè LOTBO ou, {prenom}', emailEnsemble: 'ansanm sou LOTBO', emailMerci: 'Mèsi paske w fè kat evènman yo viv. Kat anivèsè w la ap tann ou.', emailBouton: 'Gade epi pataje kat mwen', emailPied: 'LOTBO · Tout evènman yo, yon sèl kote.', emailRaison: 'Ou resevwa imèl sa a paske ou te aksepte resevwa nouvèl LOTBO.', emailDesinscription: 'Pa resevwa imèl sa yo ankò',
   },
 }
 
