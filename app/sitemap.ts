@@ -28,9 +28,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Événements depuis 60 jours (les pages passées restent utiles) et tous ceux à venir
   const depuis = new Date(Date.now() - 60 * 86400000).toISOString().slice(0, 10)
 
+  // Supabase renvoie au plus 5 000 lignes par requête : on lit les événements par pages (40 000 au plus)
+  const lireEvenements = async () => {
+    const tous: { id: string, titre: string | null }[] = []
+    for (let debut = 0; debut < 40000; debut += 5000) {
+      const page = await lire<{ id: string, titre: string | null }>(
+        `evenements?statut=eq.approuve&date=gte.${depuis}&select=id,titre&order=date.asc,id.asc&offset=${debut}&limit=5000`)
+      tous.push(...page)
+      if (page.length < 5000) break
+    }
+    return tous
+  }
+
   const [evenements, villes, organisations] = await Promise.all([
-    lire<{ id: string, titre: string | null, date: string | null }>(
-      `evenements?statut=eq.approuve&date=gte.${depuis}&select=id,titre,date&order=date.asc&limit=20000`),
+    lireEvenements(),
     lire<{ ville: string }>(`villes_infos?statut=neq.introuvable&select=ville&limit=5000`),
     lire<{ slug: string }>(`organisations?suspendue=not.is.true&slug=not.is.null&select=slug&limit=5000`),
   ])
