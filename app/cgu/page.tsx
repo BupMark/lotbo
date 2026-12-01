@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
+import { metaPage } from '../../lib/seo'
 
-export const metadata: Metadata = {
-  title: "Conditions Générales d'Utilisation · Lotbo",
-  description: "Conditions générales d'utilisation de la plateforme Lotbo, un produit de Bup Mark Ltd.",
-}
+export const metadata: Metadata = metaPage({
+  titre: "Conditions Générales d'Utilisation",
+  description: "Conditions générales d'utilisation de Lotbo, plateforme de découverte d'événements éditée par Bup Mark Ltd.",
+  chemin: '/cgu',
+})
 
 const s = {
   section: { marginBottom: 40 } as React.CSSProperties,

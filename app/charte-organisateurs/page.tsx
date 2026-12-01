@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
+import { metaPage } from '../../lib/seo'
 
-export const metadata: Metadata = {
-  title: "Charte des organisateurs · LOTBO",
-  description: "En publiant un événement en tant qu'organisateur sur LOTBO, vous vous engagez à respecter la présente charte.",
-}
+export const metadata: Metadata = metaPage({
+  titre: 'Charte des organisateurs',
+  description: 'Les engagements des organisateurs qui publient leurs événements sur Lotbo : exactitude, respect du public et des droits.',
+  chemin: '/charte-organisateurs',
+})
 
 const s = {
   section: { marginBottom: 40 } as React.CSSProperties,

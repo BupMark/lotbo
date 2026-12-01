@@ -30,8 +30,19 @@ const playfairDisplay = Playfair_Display({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://app.lotbo.app"),
-  title: "Lotbo — Tous les événements, un seul endroit",
-  description: "Découvre les événements autour de toi. Concerts, marchés, expos, conférences.",
+  // Titre de l'accueil ; les autres pages donnent le leur, mis en forme « <titre> | Lotbo »
+  title: { default: "Lotbo · Tous les événements, un seul endroit", template: "%s | Lotbo" },
+  description: "Découvre les événements autour de toi et partout dans le monde : concerts, festivals, expos, marchés, conférences. Gratuit, en 5 langues.",
+  applicationName: "Lotbo",
+  openGraph: {
+    title: "Lotbo · Tous les événements, un seul endroit",
+    description: "Découvre les événements autour de toi et partout dans le monde : concerts, festivals, expos, marchés, conférences.",
+    siteName: "Lotbo",
+    type: "website",
+    locale: "fr_FR",
+    images: [{ url: "/og-lotbo.jpg", width: 1200, height: 630, alt: "Lotbo · Tous les événements, un seul endroit." }],
+  },
+  twitter: { card: "summary_large_image", site: "@Lotboapp", images: ["/og-lotbo.jpg"] },
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,

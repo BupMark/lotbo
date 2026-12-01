@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
+import { metaPage } from '../../lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Politique de confidentialité · Lotbo',
-  description: 'Comment Lotbo collecte, utilise et protège vos données personnelles.',
-}
+export const metadata: Metadata = metaPage({
+  titre: 'Politique de confidentialité',
+  description: 'Comment Lotbo collecte, utilise et protège tes données personnelles, et comment exercer tes droits.',
+  chemin: '/politique-confidentialite',
+})
 
 const DONNEES_COLLECTEES = [
   {

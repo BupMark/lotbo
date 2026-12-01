@@ -1,4 +1,8 @@
+import type { Metadata } from 'next'
 import { createServerClient } from '@supabase/ssr'
+import { metaPrivee } from '../../../lib/seo'
+
+export const metadata: Metadata = metaPrivee('Tableau de bord enquêteur')
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 

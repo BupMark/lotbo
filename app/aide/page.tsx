@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
+import { metaPage } from '../../lib/seo'
 
-export const metadata: Metadata = {
-  title: "Aide · Lotbo",
-  description: "Centre d'aide LOTBO — guide complet pour visiteurs et organisateurs d'événements.",
-}
+export const metadata: Metadata = metaPage({
+  titre: 'Aide',
+  description: "Centre d'aide Lotbo : trouver un événement, publier avec Scan & Publie, gérer son compte et son organisation, badges et communauté Ansanm.",
+  chemin: '/aide',
+})
 
 const s = {
   section: { marginBottom: 56 } as React.CSSProperties,

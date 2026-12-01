@@ -1,3 +1,12 @@
+import type { Metadata } from 'next'
+import { metaPage } from '../../lib/seo'
+
+export const metadata: Metadata = metaPage({
+  titre: 'Supprimer mes données',
+  description: "Comment demander la suppression de ton compte Lotbo et de toutes tes données personnelles.",
+  chemin: '/supprimer-donnees',
+})
+
 export default function SupprimerDonnees() {
   return (
     <main style={{ minHeight: '100dvh', background: '#F7F2E8', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 16px' }}>
