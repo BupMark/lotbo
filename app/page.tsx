@@ -20,6 +20,7 @@ import { useLoyitaEtatVide } from '../lib/contexteLoyitaEtatVide'
 import { usePushPermission } from '../lib/usePushPermission'
 import PrePermissionModal from '../components/PrePermissionModal'
 import { celebrerPremiereFois } from '../lib/celebrerAction'
+import { MenuAjoutEntete } from '../components/ChoixAjout'
 
 mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN as string
 
@@ -302,7 +303,7 @@ export default function Home() {
           .select('role')
           .eq('id', data.session.user.id)
           .single()
-        setUserRole(prof?.role ?? data.session.user.user_metadata?.role ?? null)
+        setUserRole(prof?.role ?? null)   // profiles.role en base, jamais user_metadata
       }
     })
   }, [])
@@ -1599,7 +1600,7 @@ export default function Home() {
               )}
             </div>
             <NotifCloche userId={user?.id} />
-            <a href="/ajouter" className="lotbo-ajouter-header" style={{ background: '#C8431A', color: 'white', padding: '6px 12px', borderRadius: 999, fontSize: 12, fontWeight: 'bold', textDecoration: 'none', whiteSpace: 'nowrap', flexShrink: 0 }}>{t.nav.ajouter}</a>
+            <MenuAjoutEntete estAdmin={userRole === 'admin'} l={t.nav.choixAjout} libelle={t.nav.ajouter} className="lotbo-ajouter-header" style={{ background: '#C8431A', color: 'white', padding: '6px 12px', borderRadius: 999, fontSize: 12, fontWeight: 'bold', textDecoration: 'none', whiteSpace: 'nowrap', flexShrink: 0 }} />
           </div>
         </div>
 

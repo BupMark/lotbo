@@ -32,6 +32,16 @@
       "villesPopulaires": "Vil ki popilè yo",
       "categories": "Kategori",
       "voirEvenements": "Wè evènman yo"
+    },
+    "choixAjout": {
+      "ajouter": "Ajoute",
+      "titre": "Kisa ou vle ajoute ?",
+      "formulaire": "Fòmilè · Scan & Pibliye",
+      "formulaireSous": "Menm jan ak tout manm yo",
+      "agent": "Ajan kolèkt",
+      "agentSous": "Depoze epi ale, li fè rès la",
+      "badge": "ADMIN",
+      "fermer": "Fèmen"
     }
   },
   "carte": {
@@ -1361,7 +1371,8 @@
       },
       "groupes": {
         "Qualité": "Kalite",
-        "Propriété": "Pwopriyete"
+        "Propriété": "Pwopriyete",
+        "Extraction": "Ekstraksyon"
       }
     },
     "cadre": {
@@ -2047,7 +2058,9 @@
         "reessayer": "Eseye ankò",
         "relance": "Nou relanse l.",
         "nonReessayable": "Fichye a oswa tèks la efase : depoze l ankò."
-      }
+      },
+      "statutTravail": "Ap travay · {n} ap trete",
+      "statutRepos": "Ap repoze"
     }
   }
 }

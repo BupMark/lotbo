@@ -32,6 +32,16 @@
       "villesPopulaires": "Popular cities",
       "categories": "Categories",
       "voirEvenements": "See events"
+    },
+    "choixAjout": {
+      "ajouter": "Add",
+      "titre": "What do you want to add?",
+      "formulaire": "Form · Scan & Publish",
+      "formulaireSous": "Like all members",
+      "agent": "Collection agent",
+      "agentSous": "Drop and go, it does the rest",
+      "badge": "ADMIN",
+      "fermer": "Close"
     }
   },
   "carte": {
@@ -1347,7 +1357,8 @@
       },
       "groupes": {
         "Qualité": "Quality",
-        "Propriété": "Ownership"
+        "Propriété": "Ownership",
+        "Extraction": "Extraction"
       }
     },
     "cadre": {
@@ -2012,7 +2023,9 @@
         "reessayer": "Retry",
         "relance": "New attempt started.",
         "nonReessayable": "File or text deleted: drop it again."
-      }
+      },
+      "statutTravail": "Working · {n} in progress",
+      "statutRepos": "Idle"
     }
   }
 }

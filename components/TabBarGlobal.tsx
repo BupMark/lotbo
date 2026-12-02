@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase'
 import { useLangue } from '../lib/useLangue'
 import { getTraductions } from '../lib/i18n'
 import RechercheGlobale from './RechercheGlobale'
+import { BoutonAjoutTabbar } from './ChoixAjout'
 
 const EXCLUSIONS = ['/admin', '/login']
 
@@ -17,6 +18,7 @@ export default function TabBarGlobal() {
   const [nonLues, setNonLues] = useState(0)
   const [badgeAnsanm, setBadgeAnsanm] = useState(false)
   const [rechercheOuverte, setRechercheOuverte] = useState(false)
+  const [estAdmin, setEstAdmin] = useState(false)   // rôle lu en base (profiles.role), jamais user_metadata
   const fermerRecherche = useCallback(() => setRechercheOuverte(false), [])
 
   useEffect(() => {
@@ -24,6 +26,8 @@ export default function TabBarGlobal() {
       const uid = data.session?.user?.id ?? null
       setUserId(uid)
       if (uid) {
+        supabase.from('profiles').select('role').eq('id', uid).maybeSingle()
+          .then(({ data: prof }) => setEstAdmin(prof?.role === 'admin'))
         supabase
           .from('notifications')
           .select('id', { count: 'exact', head: true })
@@ -59,7 +63,7 @@ export default function TabBarGlobal() {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_, session) => {
       const uid = session?.user?.id ?? null
       setUserId(uid)
-      if (!uid) setNonLues(0)
+      if (!uid) { setNonLues(0); setEstAdmin(false) }
     })
     return () => subscription.unsubscribe()
   }, [])
@@ -97,15 +101,8 @@ export default function TabBarGlobal() {
         <span style={{ color: c(rechercheOuverte) }}>{t.nav.tabbar.recherche}</span>
       </button>
 
-      {/* Ajouter — FAB central */}
-      <a href="/ajouter" className="lotbo-tabbar-item" aria-label={t.nav.tabbar.ajouterAria}>
-        <div className="lotbo-tabbar-fab">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-            <path d="M12 5v14M5 12h14" stroke="white" strokeWidth="2.4" strokeLinecap="round"/>
-          </svg>
-        </div>
-        <span style={{ color: c(isAjout) }}>{t.nav.tabbar.ajouter}</span>
-      </a>
+      {/* Ajouter — FAB central (admin : choix formulaire / agent de collecte) */}
+      <BoutonAjoutTabbar estAdmin={estAdmin} l={t.nav.choixAjout} libelle={t.nav.tabbar.ajouter} aria={t.nav.tabbar.ajouterAria} actif={c(isAjout)} />
 
       {/* Ansanm — Communauté */}
       <a href="/ansanm" className="lotbo-tabbar-item" aria-label={t.nav.tabbar.ansanmAria}>

@@ -32,6 +32,16 @@
       "villesPopulaires": "Ciudades populares",
       "categories": "Categorías",
       "voirEvenements": "Ver los eventos"
+    },
+    "choixAjout": {
+      "ajouter": "Añadir",
+      "titre": "¿Qué quieres añadir?",
+      "formulaire": "Formulario · Escanear y Publicar",
+      "formulaireSous": "Como todos los miembros",
+      "agent": "Agente de recopilación",
+      "agentSous": "Deposita y sigue, él hace el resto",
+      "badge": "ADMIN",
+      "fermer": "Cerrar"
     }
   },
   "carte": {
@@ -1347,7 +1357,8 @@
       },
       "groupes": {
         "Qualité": "Calidad",
-        "Propriété": "Propiedad"
+        "Propriété": "Propiedad",
+        "Extraction": "Extracción"
       }
     },
     "cadre": {
@@ -2012,7 +2023,9 @@
         "reessayer": "Reintentar",
         "relance": "Nuevo intento iniciado.",
         "nonReessayable": "Archivo o texto eliminado: deposítalo de nuevo."
-      }
+      },
+      "statutTravail": "Trabajando · {n} en curso",
+      "statutRepos": "En espera"
     }
   }
 }

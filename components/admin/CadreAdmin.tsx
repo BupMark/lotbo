@@ -110,6 +110,8 @@ export default function CadreAdmin({ rubriques: toutesRubriques, rubrique, vue, 
   children: React.ReactNode
 }) {
   const rubriques = toutesRubriques.filter(r => !r.cachee)
+  const rubriquesRail = rubriques.filter(r => !r.separee)
+  const rubriquesSeparees = rubriques.filter(r => r.separee)
   const rubriquesBas = preferences.rubriquesBas.map(id => rubriques.find(r => r.id === id)).filter((r): r is RubriqueAdmin => !!r).slice(0, 4)
   const rubriquesPlus = rubriques.filter(r => !rubriquesBas.includes(r))
   const [q, setQ] = useState('')
@@ -143,6 +145,12 @@ export default function CadreAdmin({ rubriques: toutesRubriques, rubrique, vue, 
   const sousMenu = (classeVue: string) => (
     <>
       <p className="adm-sous-t">{libelleRubrique(rubrique, ta)}</p>
+      {rubrique.id === 'agent' && (
+        <p className="adm-sous-g" style={{ display: 'flex', alignItems: 'center', gap: 6, textTransform: 'none', letterSpacing: 0 }}>
+          <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: (compteurs.agentEnCours ?? 0) > 0 ? '#C8431A' : '#B9CFA0' }} />
+          {(compteurs.agentEnCours ?? 0) > 0 ? remplir(ta.agent.statutTravail, { n: compteurs.agentEnCours ?? 0 }) : ta.agent.statutRepos}
+        </p>
+      )}
       {rubrique.vues.map(v => {
         const n = compte(v)
         return (
@@ -176,7 +184,7 @@ export default function CadreAdmin({ rubriques: toutesRubriques, rubrique, vue, 
             <span style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 14, color: '#C9B79F', fontWeight: 'normal' }}>admin</span>
           </span>
         </Link>
-        {rubriques.map(r => (
+        {rubriquesRail.map(r => (
           <a key={r.id || 'accueil'} href={cheminDe(r)} className={`adm-it${r.id === rubrique.id ? ' on' : ''}`} aria-current={r.id === rubrique.id ? 'page' : undefined}
             onClick={e => { e.preventDefault(); onNaviguer(cheminDe(r)) }}>
             <Icone nom={r.icone} taille={20} />
@@ -185,6 +193,22 @@ export default function CadreAdmin({ rubriques: toutesRubriques, rubrique, vue, 
           </a>
         ))}
         <div style={{ flex: 1 }} />
+        {rubriquesSeparees.length > 0 && <div aria-hidden="true" style={{ height: 1, background: 'rgba(247,242,232,0.15)', margin: '6px 14px' }} />}
+        {rubriquesSeparees.map(r => {
+          const n = r.compteurRail ? compteurs[r.compteurRail] ?? 0 : 0
+          return (
+            <a key={r.id} href={cheminDe(r)} className={`adm-it${r.id === rubrique.id ? ' on' : ''}`} aria-current={r.id === rubrique.id ? 'page' : undefined}
+              onClick={e => { e.preventDefault(); onNaviguer(cheminDe(r)) }}>
+              <Icone nom={r.icone} taille={20} />
+              {n > 0 && (
+                <span aria-hidden="true" style={{ position: 'absolute', top: 5, left: 30, minWidth: 16, height: 16, padding: '0 4px', borderRadius: 999, background: '#C8431A', color: '#fff', fontSize: 10, fontWeight: 700, display: 'grid', placeItems: 'center', border: '1.5px solid var(--adm-rail)' }}>
+                  {n > 99 ? '99+' : n}
+                </span>
+              )}
+              <span className="adm-lb">{libelleRubrique(r, ta)}{n > 0 ? ` · ${n.toLocaleString(locale)}` : ''}</span>
+            </a>
+          )
+        })}
         {profilOuvert && (
           <div className="adm-profil-menu">
             <a href="/profil" className="adm-it" style={{ height: 36 }}><Icone nom="organisateur" taille={17} /><span className="adm-lb">{ta.cadre.monProfil}</span></a>

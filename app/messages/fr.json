@@ -32,6 +32,16 @@
       "villesPopulaires": "Villes populaires",
       "categories": "Catégories",
       "voirEvenements": "Voir les événements"
+    },
+    "choixAjout": {
+      "ajouter": "Ajouter",
+      "titre": "Que veux-tu ajouter ?",
+      "formulaire": "Formulaire · Scan & Publie",
+      "formulaireSous": "Comme tous les membres",
+      "agent": "Agent de collecte",
+      "agentSous": "Dépose et repars, il fait le reste",
+      "badge": "ADMIN",
+      "fermer": "Fermer"
     }
   },
   "carte": {
@@ -1347,7 +1357,8 @@
       },
       "groupes": {
         "Qualité": "Qualité",
-        "Propriété": "Propriété"
+        "Propriété": "Propriété",
+        "Extraction": "Extraction"
       }
     },
     "cadre": {
@@ -2012,7 +2023,9 @@
         "reessayer": "Réessayer",
         "relance": "Nouvel essai lancé.",
         "nonReessayable": "Fichier supprimé ou texte effacé : dépose-le de nouveau."
-      }
+      },
+      "statutTravail": "Au travail · {n} en cours",
+      "statutRepos": "En veille"
     }
   }
 }

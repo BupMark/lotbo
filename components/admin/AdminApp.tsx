@@ -306,6 +306,8 @@ export default function Admin() {
   const recevoirCompteurDoublons = useCallback((n: number) => setCompteurDoublons(n), [])
   const [compteursVilles, setCompteursVilles] = useState<Partial<Record<'fiches' | 'aVerifier' | 'sansFiche', number>>>({})
   const recevoirCompteursVilles = useCallback((c: Partial<Record<'fiches' | 'aVerifier' | 'sansFiche', number>>) => setCompteursVilles(p => ({ ...p, ...c })), [])
+  // Agent de collecte : compteurs du menu (fiches par statut, échecs, dépôts en cours)
+  const [compteursAgent, setCompteursAgent] = useState<Record<'pret' | 'a_completer' | 'doublon' | 'publie' | 'echec' | 'en_cours', number> | null>(null)
 
   // ── Counts exacts (indépendants de la liste chargée) ──────────────────────
   const [countTotal,     setCountTotal]     = useState(0)
@@ -1233,6 +1235,20 @@ export default function Admin() {
     evenements.filter(ev => matchStatutFn(ev) && matchTemporel(ev.date || ev.date_debut || '', f)).length
 
   // ─── Navigation : vue courante, compteurs, accueil ─────────────────────────
+  // Agent de collecte : compteurs chargés pour l'admin, rafraîchis chaque minute et à chaque vue de l'agent
+  useEffect(() => {
+    if (userRole !== 'admin' || !accessToken) return
+    const charger = () => {
+      fetch('/api/admin/collecte/compteurs', { headers: { Authorization: `Bearer ${jetonRef.current || accessToken}` } })
+        .then(r => (r.ok ? r.json() : null))
+        .then((c: Record<'pret' | 'a_completer' | 'doublon' | 'publie' | 'echec' | 'en_cours', number> | null) => { if (c) setCompteursAgent(c) })
+        .catch(() => {})
+    }
+    const premier = setTimeout(charger, 0)
+    const minuterie = setInterval(charger, 60000)
+    return () => { clearTimeout(premier); clearInterval(minuterie) }
+  }, [userRole, accessToken, onglet])
+
   const vueResolue = resoudreChemin(chemin, userRole)
   const enAttenteSig = signalements.filter(x => !x.traite_le).length
   const enAttenteRecl = reclamations.filter(r => r.statut === 'en_attente').length
@@ -1245,6 +1261,11 @@ export default function Admin() {
     doublons: compteurDoublons,
     scrapersEchecs: echecsScrapers,
     villesFiches: compteursVilles.fiches, villesSansFiche: compteursVilles.sansFiche, villesAVerifier: compteursVilles.aVerifier,
+    ...(compteursAgent ? {
+      agentPrets: compteursAgent.pret, agentACompleter: compteursAgent.a_completer, agentDoublons: compteursAgent.doublon,
+      agentEchecs: compteursAgent.echec, agentPublies: compteursAgent.publie, agentEnCours: compteursAgent.en_cours,
+      agentATraiter: compteursAgent.pret + compteursAgent.a_completer + compteursAgent.doublon,
+    } : {}),
     ...(compteursOrg ? { orgToutes: compteursOrg.toutes, orgVerifiees: compteursOrg.verifiees, orgSansProprietaire: compteursOrg['sans-proprietaire'], orgSuspendues: compteursOrg.suspendues } : {}),
   }
   const aTraiterParRubrique: Record<string, boolean> = {

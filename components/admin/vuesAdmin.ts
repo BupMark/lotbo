@@ -7,11 +7,12 @@ import type { TextesAdmin } from '../../lib/textesAdmin'
 export type OngletAdmin = 'accueil' | 'evenements' | 'signalements' | 'import' | 'utilisateurs' | 'reclamations'
   | 'reclamations_org' | 'candidatures' | 'propositions' | 'revision_geo' | 'organisations' | 'villes' | 'doublons' | 'scrapers' | 'parametres' | 'agent_deposer' | 'agent_file'
 export type StatutVue = 'en_attente' | 'approuve' | 'en_cours' | 'archive' | 'rejete' | 'hors_ligne' | 'tous'
-export type IconeRubrique = 'accueil' | 'date' | 'signaler' | 'equipe' | 'televerser' | 'culture' | 'lieu'
+export type IconeRubrique = 'accueil' | 'date' | 'signaler' | 'equipe' | 'televerser' | 'culture' | 'lieu' | 'scan'
 export type CleCompteur = 'enAttente' | 'approuves' | 'aVenir' | 'enCours' | 'archives' | 'horsLigne' | 'rejetes' | 'total' | 'revisionGeo' | 'propositions'
   | 'signalements' | 'reclamations' | 'reclamationsOrg' | 'membres' | 'candidatures' | 'sources'
   | 'orgToutes' | 'orgVerifiees' | 'orgSansProprietaire' | 'orgSuspendues'
   | 'villesFiches' | 'villesSansFiche' | 'villesAVerifier' | 'doublons' | 'scrapersEchecs'
+  | 'agentPrets' | 'agentACompleter' | 'agentDoublons' | 'agentEchecs' | 'agentPublies' | 'agentEnCours' | 'agentATraiter'
 
 export interface VueAdmin {
   slug: string
@@ -32,6 +33,8 @@ export interface RubriqueAdmin {
   vues: VueAdmin[]
   pourEnqueteur?: boolean
   cachee?: boolean         // pas dans le rail (ex. Paramètres, ouvert depuis le profil)
+  separee?: boolean        // isolée en bas du rail, sous un séparateur (ex. Agent de collecte)
+  compteurRail?: CleCompteur // pastille chiffrée sur l'entrée du rail
 }
 
 export const RUBRIQUES: RubriqueAdmin[] = [
@@ -86,14 +89,14 @@ export const RUBRIQUES: RubriqueAdmin[] = [
     ],
   },
   {
-    // Agent de collecte (1er déc. 2026) — étape 1 : dépôt. Espace séparé et autres vues à l'étape 3.
-    id: 'agent', libelle: 'Agent de collecte', libelleCourt: 'Agent', icone: 'televerser', vues: [
-      { slug: 'deposer', libelle: 'Déposer', onglet: 'agent_deposer' },
-      { slug: 'prets', libelle: 'Prêts', onglet: 'agent_file', filtre: 'pret' },
-      { slug: 'a-completer', libelle: 'À compléter', onglet: 'agent_file', filtre: 'a_completer' },
-      { slug: 'doublons', libelle: 'Doublons', onglet: 'agent_file', filtre: 'doublon' },
-      { slug: 'echecs', libelle: 'Échecs', onglet: 'agent_file', filtre: 'echec' },
-      { slug: 'publies', libelle: 'Publiés', onglet: 'agent_file', filtre: 'publie' },
+    // Agent de collecte (1er déc. 2026) : espace séparé en bas du rail, sous-menu Extraction (Tâches à l'étape 4)
+    id: 'agent', libelle: 'Agent de collecte', libelleCourt: 'Agent', icone: 'scan', separee: true, compteurRail: 'agentATraiter', vues: [
+      { slug: 'deposer', libelle: 'Déposer', onglet: 'agent_deposer', groupe: 'Extraction', compteur: 'agentEnCours' },
+      { slug: 'prets', libelle: 'Prêts', onglet: 'agent_file', filtre: 'pret', compteur: 'agentPrets' },
+      { slug: 'a-completer', libelle: 'À compléter', onglet: 'agent_file', filtre: 'a_completer', compteur: 'agentACompleter' },
+      { slug: 'doublons', libelle: 'Doublons', onglet: 'agent_file', filtre: 'doublon', compteur: 'agentDoublons' },
+      { slug: 'echecs', libelle: 'Échecs', onglet: 'agent_file', filtre: 'echec', compteur: 'agentEchecs' },
+      { slug: 'publies', libelle: 'Publiés', onglet: 'agent_file', filtre: 'publie', compteur: 'agentPublies' },
     ],
   },
   {
