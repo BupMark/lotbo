@@ -603,7 +603,8 @@
     "v_signaler": "Siyale",
     "v_reclamer": "Reklame òganizasyon sa a",
     "v_partagerSur": "Pataje sou",
-    "v_suivreTexte": "Swiv {nom} sou Lotbo"
+    "v_suivreTexte": "Swiv {nom} sou Lotbo",
+    "v_retour": "Retounen"
   },
   "organisations": {
     "titre": "Òganizasyon yo",
@@ -712,7 +713,7 @@
     },
     "organisation": {
       "creer": "🏢 Kreye yon òganizasyon",
-      "mesOrganisations": "Òganizasyon mwen yo"
+      "mesOrganisations": "Òganizasyon m"
     },
     "stats": {
       "total": "Total",

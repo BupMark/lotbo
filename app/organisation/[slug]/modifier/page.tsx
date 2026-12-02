@@ -170,36 +170,25 @@ export default function ModifierOrganisation() {
 
     const emailAChange = emailContact.trim() !== (emailContactOriginal || '')
 
-    const { error } = await supabase
-      .from('organisations')
-      .update({
-        nom:           nom.trim(),
-        slogan:        slogan.trim() || null,
-        description:   description.trim() || null,
-        telephone:     telephone.trim() || null,
-        ville:         ville.trim() || null,
-        pays:          pays.trim() || null,
-        site_web:      siteWeb.trim() || null,
-        email_contact: emailContact.trim() || null,
-        email_contact_verifie: emailAChange ? false : emailVerifie,
-        logo_url:      newLogoUrl,
-      })
-      .eq('id', orgId)
+    // Enregistrement côté serveur (droits vérifiés) : l'écriture directe pouvait échouer en silence
+    const { data: { session } } = await supabase.auth.getSession()
+    const res = await fetch(`/api/organisation/${orgId}/infos`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token ?? ''}` },
+      body: JSON.stringify({
+        nom, slogan, description, telephone, ville, pays,
+        site_web: siteWeb, email_contact: emailContact, logo_url: newLogoUrl ?? '',
+        categories: categoriesSelectionnees,
+      }),
+    })
+    const resultat: { error?: string } = await res.json().catch(() => ({}))
 
-    if (emailAChange) setEmailVerifie(false)
-
-    if (error) {
-      setErreur(error.message)
+    if (!res.ok) {
+      setErreur(resultat.error ?? t.organisation.erreurEnregistrement)
       setSubmitting(false)
       return
     }
-
-    await supabase.from('organisation_categories_liees').delete().eq('organisation_id', orgId)
-    if (categoriesSelectionnees.length > 0) {
-      await supabase.from('organisation_categories_liees').insert(
-        categoriesSelectionnees.map(categorie_id => ({ organisation_id: orgId, categorie_id }))
-      )
-    }
+    if (emailAChange) setEmailVerifie(false)
 
     router.push(`/organisation/${slug}`)
   }
