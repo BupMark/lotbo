@@ -353,7 +353,8 @@ export default function PageOrganisation() {
   const partagerOrg = async () => {
     void trackerPartage('natif')
     if (typeof navigator.share === 'function') {
-      try { await navigator.share({ title: org.nom, text: tv.v_suivreTexte.replace('{nom}', org.nom), url: urlOrgPartage }) } catch { /* annulé */ }
+      // Lien seul pour que l'aperçu s'affiche (même correction que la page événement)
+      try { await navigator.share({ title: org.nom, url: urlOrgPartage }) } catch { /* annulé */ }
       return
     }
     try {

@@ -1050,7 +1050,9 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
     setMenuGerer(false)
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
-        await navigator.share({ title: ev.titre, text: textePartage, url: urlPartage + '?utm_source=share&utm_medium=natif&utm_campaign=event' })
+        // Lien seul (titre + adresse) : Facebook, Messenger, iMessage… affichent alors la carte d'aperçu.
+        // Un texte en plus est collé avec le lien en texte brut ; le partage est déjà compté par trackerPartage.
+        await navigator.share({ title: ev.titre, url: urlPartage })
         trackerPartage('natif')
         return
       } catch {
