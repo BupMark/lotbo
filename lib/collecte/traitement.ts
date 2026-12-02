@@ -14,6 +14,8 @@ import { verifierDoublon } from '../deduplication'
 import { geocode } from '../geocodage'
 import { aliasVille, normaliserPays, normaliserVille, nomVersCodePays, villeDepuisQuartier } from '../normalisation'
 import { masquerTexte } from './masquage'
+import { categorieLotbo, etatFiche, VERIF_DECES } from './fiches'
+import { EVENT_TYPES } from '../typesEvenement'
 import { domaineDe, estDomaineInterdit, type CategorieSource } from './sources'
 
 export const BUCKET_COLLECTE = 'collecte'
@@ -48,6 +50,7 @@ interface FicheIA {
   prix: string | null
   lien_officiel: string | null
   source_nom: string | null
+  avis_deces: boolean
   champs_deduits: string[]
 }
 
@@ -67,10 +70,11 @@ RÈGLES D'EXTRACTION :
 - N'invente rien : un champ absent du document vaut null, sauf si tu peux le déduire avec certitude du document lui-même (ex. le pays d'après la ville).
 - "champs_deduits" liste les champs que tu as remplis par déduction et qui ne sont pas écrits dans le document.
 - "source_nom" : nom de l'organisation ou du média qui publie le document, s'il est visible ; sinon null.
-- "categorie" parmi : Concert, Festival, Conférence, Exposition, Formation, Tournoi, Culte, Assemblée, Inauguration, Célébration.
+- "categorie" : exactement l'une de ces valeurs, ou null : ${EVENT_TYPES.map(t => t.nom).join(' ; ')}.
+- "avis_deces" : true si le document est un avis de décès ou annonce des funérailles, sinon false.
 
 Réponds UNIQUEMENT avec ce JSON :
-{"evenements":[{"titre":string|null,"organisateur":string|null,"date_debut":string|null,"date_fin":string|null,"heure_debut":string|null,"lieu":string|null,"adresse":string|null,"ville":string|null,"pays":string|null,"description":string|null,"categorie":string|null,"prix":"gratuit"|"payant"|null,"lien_officiel":string|null,"source_nom":string|null,"champs_deduits":string[]}]}`
+{"evenements":[{"titre":string|null,"organisateur":string|null,"date_debut":string|null,"date_fin":string|null,"heure_debut":string|null,"lieu":string|null,"adresse":string|null,"ville":string|null,"pays":string|null,"description":string|null,"categorie":string|null,"prix":"gratuit"|"payant"|null,"lien_officiel":string|null,"source_nom":string|null,"avis_deces":boolean,"champs_deduits":string[]}]}`
 }
 
 function estObjet(v: unknown): v is Record<string, unknown> {
@@ -96,7 +100,7 @@ function lireFiches(brut: string): FicheIA[] {
     date_debut: chaine(e.date_debut), date_fin: chaine(e.date_fin), heure_debut: chaine(e.heure_debut),
     lieu: chaine(e.lieu), adresse: chaine(e.adresse), ville: chaine(e.ville), pays: chaine(e.pays),
     description: chaine(e.description), categorie: chaine(e.categorie), prix: chaine(e.prix),
-    lien_officiel: chaine(e.lien_officiel), source_nom: chaine(e.source_nom),
+    lien_officiel: chaine(e.lien_officiel), source_nom: chaine(e.source_nom), avis_deces: e.avis_deces === true,
     champs_deduits: Array.isArray(e.champs_deduits) ? e.champs_deduits.filter((c): c is string => typeof c === 'string') : [],
   }))
 }
@@ -183,9 +187,10 @@ async function preparerFiche(admin: SupabaseClient, depotId: string, rang: numbe
   const dateDebut = corrigerDate(f.date_debut, aujourdhui)
   const dateFin = corrigerDate(f.date_fin, aujourdhui)
 
+  const categorie = categorieLotbo(f.categorie, titre)
   const champs: Record<string, string | null> = {
     titre, description, lieu, ville, pays, organisateur, date_debut: dateDebut, date_fin: dateFin,
-    heure_debut: f.heure_debut, prix: f.prix, lien: f.lien_officiel, categorie: f.categorie,
+    heure_debut: f.heure_debut, prix: f.prix, lien: f.lien_officiel, categorie,
   }
   for (const [cle, valeur] of Object.entries(champs)) if (valeur) sources[cle] = { origine: origine(cle) }
 
@@ -204,9 +209,14 @@ async function preparerFiche(admin: SupabaseClient, depotId: string, rang: numbe
     }
   }
 
-  const manquants = ['titre', 'date_debut', 'ville', 'pays', 'lieu'].filter(c => !champs[c])
+  // Avis de décès : jamais publiable sans vérification humaine (avis juridique, point 8)
+  const etat = etatFiche({
+    titre, date_debut: dateDebut, ville, pays, lieu, latitude, longitude,
+    champs_manquants: f.avis_deces ? [VERIF_DECES] : [], statut: 'a_completer',
+  })
+  const manquants = etat.manquants
 
-  let statut: 'pret' | 'a_completer' | 'doublon' = manquants.length ? 'a_completer' : 'pret'
+  let statut: 'pret' | 'a_completer' | 'doublon' = etat.statut === 'pret' ? 'pret' : 'a_completer'
   let doublonId: string | null = null
   let similarite: number | null = null
   if (titre && dateDebut && latitude !== null && longitude !== null) {
@@ -222,7 +232,7 @@ async function preparerFiche(admin: SupabaseClient, depotId: string, rang: numbe
     depot_id: depotId, rang, statut,
     titre, description, date_debut: dateDebut, date_fin: dateFin, heure_debut: f.heure_debut,
     lieu, ville, pays, latitude, longitude, prix: f.prix, lien: f.lien_officiel,
-    organisateur, categorie: f.categorie, source_nom: nettoyer(f.source_nom),
+    organisateur, categorie, source_nom: nettoyer(f.source_nom),
     champs_sources: sources, champs_manquants: manquants, nb_masquages: masquages,
     doublon_id: doublonId, similarite,
   }

@@ -1338,7 +1338,12 @@
         "import/etat": "Scraper status",
         "import/sources": "Sources and import",
         "parametres/preferences": "Preferences",
-        "agent/deposer": "Drop"
+        "agent/deposer": "Drop",
+        "agent/prets": "Ready",
+        "agent/a-completer": "To complete",
+        "agent/doublons": "Duplicates",
+        "agent/echecs": "Failed",
+        "agent/publies": "Published"
       },
       "groupes": {
         "Qualité": "Quality",
@@ -1944,6 +1949,69 @@
         "erreur_ia": "AI unavailable, new attempt scheduled",
         "erreur_traitement": "Processing error",
         "lien_invalide": "Invalid link"
+      },
+      "file": {
+        "tout": "All ({n})",
+        "publierSelection": "Publish selection ({n})",
+        "aucune": "No entries here yet.",
+        "choisir": "Choose an entry from the list.",
+        "sansTitre": "Untitled",
+        "aCompleter": "To complete: {champs}",
+        "mention": "Published credit: {mention}",
+        "gratuit": "Free",
+        "payant": "Paid",
+        "champs": {
+          "titre": "Title",
+          "categorie": "Category",
+          "date_debut": "Start date",
+          "date_fin": "End date",
+          "heure_debut": "Time",
+          "lieu": "Venue",
+          "ville": "City",
+          "pays": "Country",
+          "prix": "Price",
+          "organisateur": "Organiser",
+          "lien": "Official link",
+          "source_nom": "Source name",
+          "description": "Description"
+        },
+        "manquants": {
+          "titre": "title",
+          "date_debut": "date",
+          "ville": "city",
+          "pays": "country",
+          "lieu": "venue",
+          "coordonnees": "coordinates (check venue, city and country)"
+        },
+        "origines": {
+          "source": "read in the document",
+          "ia": "inferred by AI",
+          "geocodage": "geocoding",
+          "admin": "corrected by you"
+        },
+        "image": {
+          "titre": "Event image",
+          "note": "The source poster is never published.",
+          "suggestions": "Suggestions",
+          "mienne": "My image",
+          "sans": "No image (category image)",
+          "affiche": "See source poster"
+        },
+        "ecarter": "Dismiss",
+        "enregistrer": "Save",
+        "publier": "Publish",
+        "enregistre": "Saved.",
+        "publie": "Published.",
+        "voirEvenement": "See event",
+        "erreurPublication": "Could not publish {n} entry(ies).",
+        "doublonTitre": "Already on LOTBO ({similarite}% similar)",
+        "pasDoublon": "Not a duplicate",
+        "voirExistant": "See existing event",
+        "decesAvert": "Death notice: check that it is a public event, with an identified organiser and no data about relatives.",
+        "decesVerifie": "I checked",
+        "reessayer": "Retry",
+        "relance": "New attempt started.",
+        "nonReessayable": "File or text deleted: drop it again."
       }
     }
   }

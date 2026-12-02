@@ -13,6 +13,7 @@ import OrganisationsAdmin, { type FiltreOrganisations } from './vues/Organisatio
 import VillesAdmin, { type FiltreVilles } from './vues/VillesAdmin'
 import DoublonsAdmin from './vues/DoublonsAdmin'
 import AgentDeposerAdmin from './vues/AgentDeposerAdmin'
+import AgentFileAdmin, { type VueAgent } from './vues/AgentFileAdmin'
 import ScrapersAdmin from './vues/ScrapersAdmin'
 import ParametresAdmin from './vues/ParametresAdmin'
 import EvenementsAdmin from './vues/EvenementsAdmin'
@@ -1363,6 +1364,10 @@ export default function Admin() {
 
         {onglet === 'agent_deposer' && accessToken && (
           <AgentDeposerAdmin jeton={accessToken} ta={ta} locale={locale} />
+        )}
+
+        {onglet === 'agent_file' && accessToken && (
+          <AgentFileAdmin key={vueResolue.vue?.filtre} jeton={accessToken} ta={ta} locale={locale} vue={(vueResolue.vue?.filtre ?? 'pret') as VueAgent} />
         )}
 
         {onglet === 'doublons' && accessToken && (

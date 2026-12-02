@@ -1338,7 +1338,12 @@
         "import/etat": "État des scrapers",
         "import/sources": "Sources et import",
         "parametres/preferences": "Préférences",
-        "agent/deposer": "Déposer"
+        "agent/deposer": "Déposer",
+        "agent/prets": "Prêts",
+        "agent/a-completer": "À compléter",
+        "agent/doublons": "Doublons",
+        "agent/echecs": "Échecs",
+        "agent/publies": "Publiés"
       },
       "groupes": {
         "Qualité": "Qualité",
@@ -1944,6 +1949,69 @@
         "erreur_ia": "IA indisponible, nouvel essai prévu",
         "erreur_traitement": "Erreur de traitement",
         "lien_invalide": "Lien invalide"
+      },
+      "file": {
+        "tout": "Tout ({n})",
+        "publierSelection": "Publier la sélection ({n})",
+        "aucune": "Aucune fiche ici pour l'instant.",
+        "choisir": "Choisis une fiche dans la liste.",
+        "sansTitre": "Sans titre",
+        "aCompleter": "À compléter : {champs}",
+        "mention": "Mention publiée : {mention}",
+        "gratuit": "Gratuit",
+        "payant": "Payant",
+        "champs": {
+          "titre": "Titre",
+          "categorie": "Catégorie",
+          "date_debut": "Date de début",
+          "date_fin": "Date de fin",
+          "heure_debut": "Heure",
+          "lieu": "Lieu",
+          "ville": "Ville",
+          "pays": "Pays",
+          "prix": "Prix",
+          "organisateur": "Organisateur",
+          "lien": "Lien officiel",
+          "source_nom": "Nom de la source",
+          "description": "Description"
+        },
+        "manquants": {
+          "titre": "titre",
+          "date_debut": "date",
+          "ville": "ville",
+          "pays": "pays",
+          "lieu": "lieu",
+          "coordonnees": "coordonnées (vérifie le lieu, la ville et le pays)"
+        },
+        "origines": {
+          "source": "lu dans le document",
+          "ia": "déduit par l'IA",
+          "geocodage": "géocodage",
+          "admin": "corrigé par toi"
+        },
+        "image": {
+          "titre": "Image de l'événement",
+          "note": "L'affiche source n'est jamais publiée.",
+          "suggestions": "Suggestions",
+          "mienne": "Mon image",
+          "sans": "Sans image (image de la catégorie)",
+          "affiche": "Voir l'affiche source"
+        },
+        "ecarter": "Écarter",
+        "enregistrer": "Enregistrer",
+        "publier": "Publier",
+        "enregistre": "Enregistré.",
+        "publie": "Publié.",
+        "voirEvenement": "Voir l'événement",
+        "erreurPublication": "Publication impossible pour {n} fiche(s).",
+        "doublonTitre": "Déjà sur LOTBO ({similarite} % de ressemblance)",
+        "pasDoublon": "Ce n'est pas un doublon",
+        "voirExistant": "Voir l'événement existant",
+        "decesAvert": "Avis de décès : vérifie qu'il s'agit d'un événement public, avec un organisateur identifié et sans données des proches.",
+        "decesVerifie": "J'ai vérifié",
+        "reessayer": "Réessayer",
+        "relance": "Nouvel essai lancé.",
+        "nonReessayable": "Fichier supprimé ou texte effacé : dépose-le de nouveau."
       }
     }
   }

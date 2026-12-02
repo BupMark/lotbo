@@ -1352,7 +1352,12 @@
         "import/etat": "Eta gratè yo (scraper)",
         "import/sources": "Sous ak enpòtasyon",
         "parametres/preferences": "Preferans",
-        "agent/deposer": "Depoze"
+        "agent/deposer": "Depoze",
+        "agent/prets": "Pare",
+        "agent/a-completer": "Pou konplete",
+        "agent/doublons": "An doub",
+        "agent/echecs": "Echwe",
+        "agent/publies": "Pibliye"
       },
       "groupes": {
         "Qualité": "Kalite",
@@ -1979,6 +1984,69 @@
         "erreur_ia": "IA a pa disponib, n ap eseye ankò",
         "erreur_traitement": "Erè pandan tretman an",
         "lien_invalide": "Lyen an pa bon"
+      },
+      "file": {
+        "tout": "Tout ({n})",
+        "publierSelection": "Pibliye sa yo chwazi ({n})",
+        "aucune": "Poko gen fich isit la.",
+        "choisir": "Chwazi yon fich nan lis la.",
+        "sansTitre": "San tit",
+        "aCompleter": "Pou konplete : {champs}",
+        "mention": "Mansyon ki pibliye : {mention}",
+        "gratuit": "Gratis",
+        "payant": "Peye",
+        "champs": {
+          "titre": "Tit",
+          "categorie": "Kategori",
+          "date_debut": "Dat kòmansman",
+          "date_fin": "Dat fen",
+          "heure_debut": "Lè",
+          "lieu": "Kote",
+          "ville": "Vil",
+          "pays": "Peyi",
+          "prix": "Pri",
+          "organisateur": "Òganizatè",
+          "lien": "Lyen ofisyèl",
+          "source_nom": "Non sous la",
+          "description": "Deskripsyon"
+        },
+        "manquants": {
+          "titre": "tit",
+          "date_debut": "dat",
+          "ville": "vil",
+          "pays": "peyi",
+          "lieu": "kote",
+          "coordonnees": "kowòdone (verifye kote a, vil la ak peyi a)"
+        },
+        "origines": {
+          "source": "li nan dokiman an",
+          "ia": "IA a dedui l",
+          "geocodage": "jeyokodaj",
+          "admin": "ou korije l"
+        },
+        "image": {
+          "titre": "Imaj evènman an",
+          "note": "Nou pa janm pibliye afich orijinal la.",
+          "suggestions": "Sijesyon",
+          "mienne": "Imaj pa m",
+          "sans": "San imaj (imaj kategori a)",
+          "affiche": "Gade afich orijinal la"
+        },
+        "ecarter": "Mete sou kote",
+        "enregistrer": "Anrejistre",
+        "publier": "Pibliye",
+        "enregistre": "Anrejistre.",
+        "publie": "Pibliye.",
+        "voirEvenement": "Gade evènman an",
+        "erreurPublication": "Nou pa t ka pibliye {n} fich.",
+        "doublonTitre": "Li deja sou LOTBO ({similarite} % sanblans)",
+        "pasDoublon": "Se pa yon doub",
+        "voirExistant": "Gade evènman ki la deja a",
+        "decesAvert": "Avi lanmò : verifye se yon evènman piblik, ak yon òganizatè yo konnen, san okenn done sou fanmi an.",
+        "decesVerifie": "Mwen verifye",
+        "reessayer": "Eseye ankò",
+        "relance": "Nou relanse l.",
+        "nonReessayable": "Fichye a oswa tèks la efase : depoze l ankò."
       }
     }
   }

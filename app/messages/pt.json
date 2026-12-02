@@ -1338,7 +1338,12 @@
         "import/etat": "Status dos scrapers",
         "import/sources": "Fontes e importação",
         "parametres/preferences": "Preferências",
-        "agent/deposer": "Enviar"
+        "agent/deposer": "Enviar",
+        "agent/prets": "Prontas",
+        "agent/a-completer": "A completar",
+        "agent/doublons": "Duplicadas",
+        "agent/echecs": "Falhas",
+        "agent/publies": "Publicadas"
       },
       "groupes": {
         "Qualité": "Qualidade",
@@ -1944,6 +1949,69 @@
         "erreur_ia": "IA indisponível, nova tentativa prevista",
         "erreur_traitement": "Erro de processamento",
         "lien_invalide": "Link inválido"
+      },
+      "file": {
+        "tout": "Todas ({n})",
+        "publierSelection": "Publicar a seleção ({n})",
+        "aucune": "Nenhuma ficha aqui ainda.",
+        "choisir": "Escolha uma ficha da lista.",
+        "sansTitre": "Sem título",
+        "aCompleter": "A completar: {champs}",
+        "mention": "Menção publicada: {mention}",
+        "gratuit": "Gratuito",
+        "payant": "Pago",
+        "champs": {
+          "titre": "Título",
+          "categorie": "Categoria",
+          "date_debut": "Data de início",
+          "date_fin": "Data de fim",
+          "heure_debut": "Horário",
+          "lieu": "Local",
+          "ville": "Cidade",
+          "pays": "País",
+          "prix": "Preço",
+          "organisateur": "Organizador",
+          "lien": "Link oficial",
+          "source_nom": "Nome da fonte",
+          "description": "Descrição"
+        },
+        "manquants": {
+          "titre": "título",
+          "date_debut": "data",
+          "ville": "cidade",
+          "pays": "país",
+          "lieu": "local",
+          "coordonnees": "coordenadas (confira local, cidade e país)"
+        },
+        "origines": {
+          "source": "lido no documento",
+          "ia": "deduzido pela IA",
+          "geocodage": "geocodificação",
+          "admin": "corrigido por você"
+        },
+        "image": {
+          "titre": "Imagem do evento",
+          "note": "O cartaz original nunca é publicado.",
+          "suggestions": "Sugestões",
+          "mienne": "Minha imagem",
+          "sans": "Sem imagem (imagem da categoria)",
+          "affiche": "Ver o cartaz original"
+        },
+        "ecarter": "Descartar",
+        "enregistrer": "Salvar",
+        "publier": "Publicar",
+        "enregistre": "Salvo.",
+        "publie": "Publicado.",
+        "voirEvenement": "Ver o evento",
+        "erreurPublication": "Não foi possível publicar {n} ficha(s).",
+        "doublonTitre": "Já está na LOTBO ({similarite} % de semelhança)",
+        "pasDoublon": "Não é duplicado",
+        "voirExistant": "Ver o evento existente",
+        "decesAvert": "Aviso de falecimento: confira se é um evento público, com organizador identificado e sem dados dos familiares.",
+        "decesVerifie": "Já conferi",
+        "reessayer": "Tentar de novo",
+        "relance": "Nova tentativa iniciada.",
+        "nonReessayable": "Arquivo ou texto apagado: envie de novo."
       }
     }
   }
