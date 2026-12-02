@@ -4,6 +4,7 @@ export const dynamic = 'force-dynamic'
 
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
+import { useEspaceGestion } from '../../../../lib/organisation/contexteGestion'
 import { supabase } from '../../../../lib/supabase'
 
 interface MembreRow {
@@ -63,6 +64,7 @@ const inputStyle: React.CSSProperties = {
 
 export default function PageMembres() {
   const params = useParams()
+  const integre = useEspaceGestion()
   const slug   = params?.slug as string
   const router = useRouter()
 
@@ -229,18 +231,20 @@ export default function PageMembres() {
   const waText = encodeURIComponent(`Rejoins ${orgNom} sur LOTBO 👉 https://app.lotbo.app/organisation/${slug}/rejoindre`)
 
   if (loading) return (
-    <main style={{ minHeight: '100dvh', background: '#F7F2E8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <main style={integre ? { display: 'flex', justifyContent: 'center', padding: 40 } : { minHeight: '100dvh', background: '#F7F2E8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <p style={{ color: '#8C5A40' }}>Chargement...</p>
     </main>
   )
 
   return (
-    <main style={{ minHeight: '100dvh', background: '#F7F2E8', color: '#1A1410' }}>
-      <div style={{ maxWidth: 540, margin: '0 auto', padding: '24px 16px 80px' }}>
+    <main style={integre ? { color: '#1A1410' } : { minHeight: '100dvh', background: '#F7F2E8', color: '#1A1410' }}>
+      <div style={{ maxWidth: 540, margin: integre ? 0 : '0 auto', padding: integre ? '8px 0 40px' : '24px 16px 80px' }}>
 
+        {!integre && (
         <a href={`/organisation/${slug}`} style={{ color: '#8C5A40', fontSize: 13, textDecoration: 'none', display: 'inline-block', marginBottom: 24 }}>
           ← Retour à l&apos;organisation
         </a>
+        )}
 
         <div style={{ marginBottom: 28 }}>
           <h1 style={{ fontSize: 22, fontWeight: 'bold', fontFamily: 'serif', fontStyle: 'italic', color: '#1A1410', marginBottom: 4 }}>

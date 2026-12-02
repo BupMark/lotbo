@@ -15,7 +15,6 @@ import { supabase } from '../../../lib/supabase'
 import { getSessionId } from '../../../lib/getSessionId'
 import ModalSignalerOrganisation from '../../../components/ModalSignalerOrganisation'
 import ModalReclamerOrganisation from '../../../components/ModalReclamerOrganisation'
-import ModalStatistiquesOrganisation from '../../../components/ModalStatistiquesOrganisation'
 import { useLangue } from '../../../lib/useLangue'
 import { getTraductions } from '../../../lib/i18n'
 import { celebrerPremiereFois, toastAmbiantLoyita } from '../../../lib/celebrerAction'
@@ -72,7 +71,6 @@ export default function PageOrganisation() {
   const [suivi, setSuivi]               = useState(false)
   const [suiviLoading, setSuiviLoading] = useState(false)
   const [lienCopie, setLienCopie]       = useState(false)
-  const [canManage, setCanManage]       = useState(false)
   const [monRole, setMonRole]           = useState<string | null>(null)
   const [isDesktop, setIsDesktop]       = useState(false)
   const [uploadingCover, setUploadingCover] = useState(false)
@@ -88,7 +86,6 @@ export default function PageOrganisation() {
   const [modalSignalerOuvert, setModalSignalerOuvert] = useState(false)
   const [disclaimerOuvert, setDisclaimerOuvert] = useState(false)
   const [modalReclamerOuvert, setModalReclamerOuvert] = useState(false)
-  const [modalStatsOuvert, setModalStatsOuvert] = useState(false)
   const [logoUrl, setLogoUrl]           = useState<string | null>(null)
 
   useEffect(() => {
@@ -132,7 +129,6 @@ export default function PageOrganisation() {
       .then(({ data }) => {
         setSuivi(!!data)
         const r = (data as { role?: string } | null)?.role ?? ''
-        setCanManage(['owner', 'admin'].includes(r))
         setMonRole(r || null)
       })
   }, [userId, org])
@@ -497,9 +493,7 @@ export default function PageOrganisation() {
           <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', background: '#fff', border: '1px solid #E8E0D0', borderRadius: 14, padding: '10px 12px', marginTop: 16 }}>
             <span style={{ fontSize: 13, color: '#8C5A40', marginRight: 6 }}>{tv.v_tuGeres}</span>
             <Link href={`/ajouter?organisation_id=${org.id}&organisateur=${encodeURIComponent(org.nom)}`} style={boutonPlein}>+ {tv.v_ajouter}</Link>
-            {(isOwner || monRole === 'admin') && <Link href={`/organisation/${slug}/membres`} style={bouton}><Icone nom="equipe" taille={15} />{tv.v_membres}</Link>}
-            {canManage && <button type="button" onClick={() => setModalStatsOuvert(true)} style={bouton}><Icone nom="stats" taille={15} />{tv.v_stats}</button>}
-            {isOwner && <Link href={`/organisation/${slug}/parametres`} style={bouton}><Icone nom="gerer" taille={15} />{tv.v_parametres}</Link>}
+            <Link href={`/organisation/${slug}/gerer`} style={bouton}><Icone nom="gerer" taille={15} />{t.organisation.gestion.gerer}</Link>
           </div>
         )}
 
@@ -589,7 +583,6 @@ export default function PageOrganisation() {
         </div>
       </div>
 
-      {modalStatsOuvert && <ModalStatistiquesOrganisation organisationId={org.id} onClose={() => setModalStatsOuvert(false)} />}
       {modalSignalerOuvert && <ModalSignalerOrganisation organisationId={org.id} onClose={() => setModalSignalerOuvert(false)} />}
       {modalReclamerOuvert && <ModalReclamerOrganisation organisationId={org.id} onClose={() => setModalReclamerOuvert(false)} />}
     </main>

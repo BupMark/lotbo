@@ -43,7 +43,7 @@ const LABELS_PERIODE: Record<Periode, string> = {
   tous: 'Tout',
 }
 
-export default function ModalStatistiquesOrganisation({ organisationId, onClose }: { organisationId: string; onClose: () => void }) {
+export default function ModalStatistiquesOrganisation({ organisationId, onClose, integre = false }: { organisationId: string; onClose?: () => void; integre?: boolean }) {
   const [loading, setLoading] = useState(true)
   const [stats, setStats] = useState<Stats | null>(null)
   const [erreur, setErreur] = useState('')
@@ -73,11 +73,11 @@ export default function ModalStatistiquesOrganisation({ organisationId, onClose 
 
   return (
     <>
-      <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(0,0,0,0.6)' }} />
-      <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 61, background: '#F7F2E8', borderRadius: '20px 20px 0 0', padding: '24px 20px 32px', maxHeight: '80vh', overflowY: 'auto' }}>
+      {!integre && <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(0,0,0,0.6)' }} />}
+      <div style={integre ? { padding: '8px 0 40px' } : { position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 61, background: '#F7F2E8', borderRadius: '20px 20px 0 0', padding: '24px 20px 32px', maxHeight: '80vh', overflowY: 'auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
           <h3 style={{ fontSize: 17, fontWeight: 'bold', color: '#1A1410', margin: 0 }}>📊 Statistiques</h3>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', fontSize: 22, color: '#8C5A40', cursor: 'pointer' }}>✕</button>
+          {!integre && <button onClick={onClose} style={{ background: 'none', border: 'none', fontSize: 22, color: '#8C5A40', cursor: 'pointer' }}>✕</button>}
         </div>
 
         <div style={{ display: 'flex', gap: 6, marginBottom: 20, flexWrap: 'wrap' }}>

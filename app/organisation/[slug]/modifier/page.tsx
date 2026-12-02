@@ -4,6 +4,7 @@ export const dynamic = 'force-dynamic'
 
 import { useEffect, useRef, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
+import { useEspaceGestion } from '../../../../lib/organisation/contexteGestion'
 import { supabase } from '../../../../lib/supabase'
 import { useLangue } from '../../../../lib/useLangue'
 import ModalSupprimerOrganisation from '../../../../components/ModalSupprimerOrganisation'
@@ -37,6 +38,7 @@ const labelStyle: React.CSSProperties = {
 
 export default function ModifierOrganisation() {
   const params  = useParams()
+  const integre = useEspaceGestion()
   const slug    = params?.slug as string
   const router  = useRouter()
   const fileRef = useRef<HTMLInputElement>(null)
@@ -46,6 +48,7 @@ export default function ModifierOrganisation() {
   const [loading, setLoading]           = useState(true)
   const [modalSuppressionOuvert, setModalSuppressionOuvert] = useState(false)
   const [submitting, setSubmitting]     = useState(false)
+  const [enregistre, setEnregistre]     = useState(false)
   const [erreur, setErreur]             = useState<string | null>(null)
   const [orgId, setOrgId]               = useState<string>('')
   const [userRole, setUserRole]         = useState<string>('')
@@ -153,6 +156,7 @@ export default function ModifierOrganisation() {
     if (!nom.trim() || !orgId) return
     setSubmitting(true)
     setErreur(null)
+    setEnregistre(false)
 
     let newLogoUrl = logoUrl
 
@@ -190,6 +194,7 @@ export default function ModifierOrganisation() {
     }
     if (emailAChange) setEmailVerifie(false)
 
+    if (integre) { setEnregistre(true); setSubmitting(false); return }
     router.push(`/organisation/${slug}`)
   }
 
@@ -223,18 +228,20 @@ export default function ModifierOrganisation() {
   const previewSrc = logoPreview ?? logoUrl ?? null
 
   if (loading) return (
-    <main style={{ minHeight: '100dvh', background: '#F7F2E8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <main style={integre ? { display: 'flex', justifyContent: 'center', padding: 40 } : { minHeight: '100dvh', background: '#F7F2E8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <p style={{ color: '#8C5A40' }}>Chargement...</p>
     </main>
   )
 
   return (
-    <main style={{ minHeight: '100dvh', background: '#F7F2E8', color: '#1A1410' }}>
-      <div style={{ maxWidth: 540, margin: '0 auto', padding: '24px 16px 80px' }}>
+    <main style={integre ? { color: '#1A1410' } : { minHeight: '100dvh', background: '#F7F2E8', color: '#1A1410' }}>
+      <div style={{ maxWidth: 540, margin: integre ? 0 : '0 auto', padding: integre ? '8px 0 40px' : '24px 16px 80px' }}>
 
+        {!integre && (
         <a href={`/organisation/${slug}`} style={{ color: '#8C5A40', fontSize: 13, textDecoration: 'none', display: 'inline-block', marginBottom: 24 }}>
           ← {t.evenement.retour}
         </a>
+        )}
 
         <div style={{ marginBottom: 28 }}>
           <h1 style={{ fontSize: 24, fontWeight: 'bold', fontFamily: 'serif', fontStyle: 'italic', color: '#1A1410', marginBottom: 6 }}>
@@ -355,6 +362,10 @@ export default function ModifierOrganisation() {
             )}
           </div>
 
+          {enregistre && (
+            <p role="status" style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold', background: 'white', border: '1px solid #E8E0D0', borderRadius: 10, padding: '12px 16px' }}>✓ {t.organisation.gestion.enregistre}</p>
+          )}
+
           {erreur && (
             <div style={{ background: 'rgba(180,40,40,0.1)', border: '1px solid rgba(180,40,40,0.3)', borderRadius: 10, padding: '12px 16px' }}>
               <p style={{ color: '#e57373', fontSize: 13 }}>❌ {erreur}</p>
@@ -362,9 +373,9 @@ export default function ModifierOrganisation() {
           )}
 
           <div style={{ display: 'flex', gap: 12 }}>
-            <a href={`/organisation/${slug}`} style={{ flex: 1, background: 'white', color: '#8C5A40', border: '1px solid #E8E0D0', borderRadius: 999, padding: '14px', fontSize: 14, fontWeight: 'bold', textDecoration: 'none', textAlign: 'center' }}>
+            {!integre && <a href={`/organisation/${slug}`} style={{ flex: 1, background: 'white', color: '#8C5A40', border: '1px solid #E8E0D0', borderRadius: 999, padding: '14px', fontSize: 14, fontWeight: 'bold', textDecoration: 'none', textAlign: 'center' }}>
               {t.organisation.modifier_annuler}
-            </a>
+            </a>}
             <button
               type="submit"
               disabled={submitting || !nom.trim()}

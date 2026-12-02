@@ -614,7 +614,68 @@
     "v_recadrerOrdinateur": "Òdinatè (yon ti jan pi laj)",
     "v_recadrerAnnuler": "Anile",
     "v_recadrerEnregistrer": "Anrejistre",
-    "v_recadrerErreur": "Nou pa t ka anrejistre imaj la. Eseye ankò."
+    "v_recadrerErreur": "Nou pa t ka anrejistre imaj la. Eseye ankò.",
+    "gestion": {
+      "gerer": "Jere",
+      "titre": "Jesyon",
+      "voirPage": "Gade paj piblik la",
+      "plus": "Plis",
+      "bientot": "Talè",
+      "chargement": "N ap chaje…",
+      "rail": {
+        "evenements": "Evènman",
+        "membres": "Manm",
+        "profil": "Pwofil",
+        "badges": "Badj",
+        "stats": "Estatistik",
+        "reglages": "Paramèt",
+        "facture": "Fakti",
+        "brand": "Mak",
+        "promouvoir": "Pwomosyon"
+      },
+      "vues": {
+        "a_venir": "Kap vini",
+        "en_cours": "Kap fèt",
+        "passes": "Pase"
+      },
+      "ajouter": "Ajoute yon evènman",
+      "aucun": "Pa gen evènman isit la.",
+      "voirPlus": "Wè plis",
+      "modifier": "Modifye",
+      "statuts": {
+        "approuve": "Pibliye",
+        "en_attente": "Ap tann",
+        "rejete": "Refize",
+        "hors_ligne": "Pa an liy"
+      },
+      "bientotTitre": "Talè konsa",
+      "bientotNote": "Fonksyon sa a poko disponib. Nou pa mande okenn peman.",
+      "bientotTexte": {
+        "facture": "Plan, mwayen peman ak fakti òganizasyon ou.",
+        "brand": "Vrè koulè mak ou sou paj ou. Pou kounye a, paj ou sèvi ak koulè LOTBO.",
+        "promouvoir": "Mete evènman ou yo an avan."
+      },
+      "badgeVerifie": "Badj verifye",
+      "verifieObtenu": "Òganizasyon ou gen badj verifye a.",
+      "verifieManque": "Poko : men sa ki manke.",
+      "criteres": {
+        "profil_complet": "Pwofil konplè (logo, deskripsyon, imèl verifye, sit entènèt)",
+        "evenements": "{n} / {seuil} evènman pibliye",
+        "anciennete": "Kont lan aktif depi omwen 30 jou",
+        "signalements": "Pa gen okenn siyalman k ap tann"
+      },
+      "profilTitre": "Pwofil òganizasyon an",
+      "profilItems": {
+        "logo": "Logo",
+        "description": "Deskripsyon",
+        "email_verifie": "Imèl kontak verifye",
+        "site_web": "Sit entènèt",
+        "categorie": "Omwen yon kategori",
+        "charte_organisateur": "Chat òganizatè yo aksepte (tout admin yo)"
+      },
+      "completer": "Konplete pwofil la",
+      "enregistre": "Anrejistre."
+    }
   },
   "organisations": {
     "titre": "Òganizasyon yo",

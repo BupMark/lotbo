@@ -614,7 +614,68 @@
     "v_recadrerOrdinateur": "Computer (a bit wider)",
     "v_recadrerAnnuler": "Cancel",
     "v_recadrerEnregistrer": "Save",
-    "v_recadrerErreur": "The image could not be saved. Try again."
+    "v_recadrerErreur": "The image could not be saved. Try again.",
+    "gestion": {
+      "gerer": "Manage",
+      "titre": "Management",
+      "voirPage": "See public page",
+      "plus": "More",
+      "bientot": "Soon",
+      "chargement": "Loading…",
+      "rail": {
+        "evenements": "Events",
+        "membres": "Members",
+        "profil": "Profile",
+        "badges": "Badges",
+        "stats": "Statistics",
+        "reglages": "Settings",
+        "facture": "Billing",
+        "brand": "Brand",
+        "promouvoir": "Promote"
+      },
+      "vues": {
+        "a_venir": "Upcoming",
+        "en_cours": "Ongoing",
+        "passes": "Past"
+      },
+      "ajouter": "Add an event",
+      "aucun": "No events here.",
+      "voirPlus": "See more",
+      "modifier": "Edit",
+      "statuts": {
+        "approuve": "Published",
+        "en_attente": "Pending",
+        "rejete": "Rejected",
+        "hors_ligne": "Offline"
+      },
+      "bientotTitre": "Coming soon",
+      "bientotNote": "This feature is not available yet. No payment is requested.",
+      "bientotTexte": {
+        "facture": "Plan, payment method and invoices for your organisation.",
+        "brand": "Your brand's own colours on your page. For now, your page uses LOTBO's colours.",
+        "promouvoir": "Promote your events."
+      },
+      "badgeVerifie": "Verified badge",
+      "verifieObtenu": "Your organisation has the verified badge.",
+      "verifieManque": "Not yet: here is what is missing.",
+      "criteres": {
+        "profil_complet": "Complete profile (logo, description, verified email, website)",
+        "evenements": "{n} / {seuil} published events",
+        "anciennete": "Account active for at least 30 days",
+        "signalements": "No pending reports"
+      },
+      "profilTitre": "Organisation profile",
+      "profilItems": {
+        "logo": "Logo",
+        "description": "Description",
+        "email_verifie": "Verified contact email",
+        "site_web": "Website",
+        "categorie": "At least one category",
+        "charte_organisateur": "Organiser charter accepted (all admins)"
+      },
+      "completer": "Complete the profile",
+      "enregistre": "Saved."
+    }
   },
   "organisations": {
     "titre": "Organizations",

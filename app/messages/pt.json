@@ -614,7 +614,68 @@
     "v_recadrerOrdinateur": "Computador (um pouco mais largo)",
     "v_recadrerAnnuler": "Cancelar",
     "v_recadrerEnregistrer": "Salvar",
-    "v_recadrerErreur": "Não foi possível salvar a imagem. Tente de novo."
+    "v_recadrerErreur": "Não foi possível salvar a imagem. Tente de novo.",
+    "gestion": {
+      "gerer": "Gerenciar",
+      "titre": "Gestão",
+      "voirPage": "Ver a página pública",
+      "plus": "Mais",
+      "bientot": "Em breve",
+      "chargement": "Carregando…",
+      "rail": {
+        "evenements": "Eventos",
+        "membres": "Membros",
+        "profil": "Perfil",
+        "badges": "Selos",
+        "stats": "Estatísticas",
+        "reglages": "Configurações",
+        "facture": "Faturamento",
+        "brand": "Marca",
+        "promouvoir": "Promover"
+      },
+      "vues": {
+        "a_venir": "Próximos",
+        "en_cours": "Em andamento",
+        "passes": "Passados"
+      },
+      "ajouter": "Adicionar um evento",
+      "aucun": "Nenhum evento aqui.",
+      "voirPlus": "Ver mais",
+      "modifier": "Editar",
+      "statuts": {
+        "approuve": "Publicado",
+        "en_attente": "Pendente",
+        "rejete": "Recusado",
+        "hors_ligne": "Fora do ar"
+      },
+      "bientotTitre": "Em breve",
+      "bientotNote": "Esta função ainda não está disponível. Nenhum pagamento é pedido.",
+      "bientotTexte": {
+        "facture": "Plano, forma de pagamento e faturas da sua organização.",
+        "brand": "As cores reais da sua marca na sua página. Por enquanto, sua página usa as cores da LOTBO.",
+        "promouvoir": "Destacar seus eventos."
+      },
+      "badgeVerifie": "Selo verificado",
+      "verifieObtenu": "Sua organização tem o selo verificado.",
+      "verifieManque": "Ainda não: veja o que falta.",
+      "criteres": {
+        "profil_complet": "Perfil completo (logo, descrição, e-mail verificado, site)",
+        "evenements": "{n} / {seuil} eventos publicados",
+        "anciennete": "Conta ativa há pelo menos 30 dias",
+        "signalements": "Nenhuma denúncia pendente"
+      },
+      "profilTitre": "Perfil da organização",
+      "profilItems": {
+        "logo": "Logo",
+        "description": "Descrição",
+        "email_verifie": "E-mail de contato verificado",
+        "site_web": "Site",
+        "categorie": "Pelo menos uma categoria",
+        "charte_organisateur": "Carta dos organizadores aceita (todos os admins)"
+      },
+      "completer": "Completar o perfil",
+      "enregistre": "Salvo."
+    }
   },
   "organisations": {
     "titre": "Organizações",

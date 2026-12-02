@@ -4,6 +4,7 @@ export const dynamic = 'force-dynamic'
 
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
+import { useEspaceGestion } from '../../../../lib/organisation/contexteGestion'
 import { supabase } from '../../../../lib/supabase'
 
 interface OrgForm {
@@ -30,6 +31,7 @@ const labelStyle: React.CSSProperties = {
 
 export default function PageParametresOrg() {
   const params = useParams()
+  const integre = useEspaceGestion()
   const router = useRouter()
   const slug   = params?.slug as string
 
@@ -123,19 +125,21 @@ export default function PageParametresOrg() {
       setForm(f => ({ ...f, [key]: e.target.value }))
 
   if (loading) return (
-    <main style={{ minHeight: '100dvh', background: '#F7F2E8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <main style={integre ? { display: 'flex', justifyContent: 'center', padding: 40 } : { minHeight: '100dvh', background: '#F7F2E8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <p style={{ color: '#8C5A40' }}>Chargement…</p>
     </main>
   )
 
   return (
-    <main style={{ minHeight: '100dvh', background: '#F7F2E8', padding: '24px 16px 80px' }}>
-      <div style={{ maxWidth: 600, margin: '0 auto' }}>
+    <main style={integre ? { padding: '8px 0 40px' } : { minHeight: '100dvh', background: '#F7F2E8', padding: '24px 16px 80px' }}>
+      <div style={{ maxWidth: 600, margin: integre ? 0 : '0 auto' }}>
 
         {/* Header */}
+        {!integre && (
         <a href={`/organisation/${slug}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#8C5A40', fontSize: 13, textDecoration: 'none', marginBottom: 20 }}>
           ← Retour à l&apos;organisation
         </a>
+        )}
         <h1 style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1410', marginBottom: 24 }}>
           ⚙️ Paramètres — {orgNom}
         </h1>

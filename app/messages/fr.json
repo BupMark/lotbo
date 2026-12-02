@@ -614,7 +614,68 @@
     "v_recadrerOrdinateur": "Ordinateur (un peu plus large)",
     "v_recadrerAnnuler": "Annuler",
     "v_recadrerEnregistrer": "Enregistrer",
-    "v_recadrerErreur": "L'image n'a pas pu être enregistrée. Réessaie."
+    "v_recadrerErreur": "L'image n'a pas pu être enregistrée. Réessaie.",
+    "gestion": {
+      "gerer": "Gérer",
+      "titre": "Gestion",
+      "voirPage": "Voir la page publique",
+      "plus": "Plus",
+      "bientot": "Bientôt",
+      "chargement": "Chargement…",
+      "rail": {
+        "evenements": "Événements",
+        "membres": "Membres",
+        "profil": "Profil",
+        "badges": "Badges",
+        "stats": "Statistiques",
+        "reglages": "Réglages",
+        "facture": "Facture",
+        "brand": "Brand",
+        "promouvoir": "Promouvoir"
+      },
+      "vues": {
+        "a_venir": "À venir",
+        "en_cours": "En cours",
+        "passes": "Passés"
+      },
+      "ajouter": "Ajouter un événement",
+      "aucun": "Aucun événement ici.",
+      "voirPlus": "Voir plus",
+      "modifier": "Modifier",
+      "statuts": {
+        "approuve": "Publié",
+        "en_attente": "En attente",
+        "rejete": "Refusé",
+        "hors_ligne": "Hors ligne"
+      },
+      "bientotTitre": "Bientôt disponible",
+      "bientotNote": "Cette fonction n'est pas encore disponible. Aucun paiement n'est demandé.",
+      "bientotTexte": {
+        "facture": "Plan, mode de paiement et factures de ton organisation.",
+        "brand": "Les vraies couleurs de ta marque sur ta page. Pour l'instant, ta page utilise les couleurs de LOTBO.",
+        "promouvoir": "Mettre tes événements en avant."
+      },
+      "badgeVerifie": "Badge vérifié",
+      "verifieObtenu": "Ton organisation a le badge vérifié.",
+      "verifieManque": "Pas encore : voici ce qu'il manque.",
+      "criteres": {
+        "profil_complet": "Profil complet (logo, description, e-mail vérifié, site web)",
+        "evenements": "{n} / {seuil} événements publiés",
+        "anciennete": "Compte actif depuis au moins 30 jours",
+        "signalements": "Aucun signalement en attente"
+      },
+      "profilTitre": "Profil de l'organisation",
+      "profilItems": {
+        "logo": "Logo",
+        "description": "Description",
+        "email_verifie": "E-mail de contact vérifié",
+        "site_web": "Site web",
+        "categorie": "Au moins une catégorie",
+        "charte_organisateur": "Charte des organisateurs acceptée (tous les admins)"
+      },
+      "completer": "Compléter le profil",
+      "enregistre": "Enregistré."
+    }
   },
   "organisations": {
     "titre": "Organisations",
