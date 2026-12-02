@@ -689,12 +689,14 @@
       "brouillonsVide": "Aucun brouillon. Dans le formulaire d'ajout, « Enregistrer comme brouillon » garde un événement pas encore prêt.",
       "continuer": "Continuer",
       "supprimer": "Supprimer",
-      "confirmer": "Confirmer la suppression",
+      "confirmer": "Supprimer définitivement",
       "expireDans": "Supprimé dans {n} jours",
       "expireDemain": "Supprimé demain",
       "sansTitre": "Sans titre",
       "modifieLe": "Modifié le {date}",
-      "noteBrouillons": "3 brouillons au plus. Un brouillon est supprimé 30 jours après sa création s'il n'est pas publié, avec un avertissement 7 jours puis 1 jour avant."
+      "noteBrouillons": "3 brouillons au plus. Un brouillon est supprimé 30 jours après sa création s'il n'est pas publié, avec un avertissement 7 jours puis 1 jour avant.",
+      "avertSuppression": "Ce brouillon sera supprimé définitivement. Il ne pourra pas être récupéré.",
+      "annuler": "Annuler"
     }
   },
   "organisations": {

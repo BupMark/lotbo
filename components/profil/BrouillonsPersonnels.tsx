@@ -55,7 +55,7 @@ export default function BrouillonsPersonnels() {
       {liste.map(b => {
         const proche = new Date(b.expire_le).getTime() - Date.now() < 7 * JOUR
         return (
-          <div key={b.id} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '10px 0', borderBottom: '1px solid #EFE7DA' }}>
+          <div key={b.id} style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', padding: '10px 0', borderBottom: '1px solid #EFE7DA' }}>
             {b.image_url
               ? <img src={b.image_url} alt="" style={{ width: 52, height: 52, objectFit: 'cover', borderRadius: 10, flexShrink: 0 }} />
               : <span aria-hidden="true" style={{ width: 52, height: 52, borderRadius: 10, background: '#EFE6D6', flexShrink: 0 }} />}
@@ -71,14 +71,20 @@ export default function BrouillonsPersonnels() {
                 style={{ display: 'inline-flex', alignItems: 'center', gap: 5, border: '1px solid #E0D5C4', borderRadius: 999, padding: '6px 11px', fontSize: 12, fontWeight: 600, color: '#1A1410', textDecoration: 'none', background: 'white' }}>
                 <Icone nom="modifier" taille={13} />{tg.continuer}
               </a>
-              {aConfirmer === b.id ? (
-                <button type="button" onClick={() => { void supprimer(b.id) }}
-                  style={{ background: '#C8431A', color: '#fff', border: 'none', borderRadius: 999, padding: '6px 11px', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>{tg.confirmer}</button>
-              ) : (
+              {aConfirmer !== b.id && (
                 <button type="button" onClick={() => setAConfirmer(b.id)} aria-label={`${tg.supprimer} : ${b.titre ?? tg.sansTitre}`}
                   style={{ background: 'white', color: '#8C5A40', border: '1px solid #E0D5C4', borderRadius: 999, padding: '6px 11px', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>{tg.supprimer}</button>
               )}
             </div>
+            {aConfirmer === b.id && (
+              <div role="alertdialog" aria-label={tg.supprimer} style={{ flexBasis: '100%', background: 'rgba(200,67,26,.08)', border: '1px solid rgba(200,67,26,.3)', borderRadius: 10, padding: '10px 12px', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <span style={{ flex: '1 1 200px', fontSize: 12, color: '#1A1410' }}>{tg.avertSuppression}</span>
+                <button type="button" onClick={() => setAConfirmer(null)}
+                  style={{ background: 'white', color: '#1A1410', border: '1px solid #E0D5C4', borderRadius: 999, padding: '6px 11px', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>{tg.annuler}</button>
+                <button type="button" onClick={() => { void supprimer(b.id) }}
+                  style={{ background: '#C8431A', color: '#fff', border: 'none', borderRadius: 999, padding: '6px 11px', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>{tg.confirmer}</button>
+              </div>
+            )}
           </div>
         )
       })}

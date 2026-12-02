@@ -689,12 +689,14 @@
       "brouillonsVide": "Nenhum rascunho. No formulário de adicionar, “Salvar como rascunho” guarda um evento que ainda não está pronto.",
       "continuer": "Continuar",
       "supprimer": "Excluir",
-      "confirmer": "Confirmar exclusão",
+      "confirmer": "Excluir definitivamente",
       "expireDans": "Excluído em {n} dias",
       "expireDemain": "Excluído amanhã",
       "sansTitre": "Sem título",
       "modifieLe": "Editado em {date}",
-      "noteBrouillons": "Até 3 rascunhos. Um rascunho é excluído 30 dias após a criação se não for publicado, com um aviso 7 dias e depois 1 dia antes."
+      "noteBrouillons": "Até 3 rascunhos. Um rascunho é excluído 30 dias após a criação se não for publicado, com um aviso 7 dias e depois 1 dia antes.",
+      "avertSuppression": "Este rascunho será excluído definitivamente. Não poderá ser recuperado.",
+      "annuler": "Cancelar"
     }
   },
   "organisations": {

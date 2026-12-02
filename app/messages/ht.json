@@ -689,12 +689,14 @@
       "brouillonsVide": "Pa gen bouyon. Nan fòmilè pou ajoute a, « Anrejistre kòm bouyon » kenbe yon evènman ki poko pare.",
       "continuer": "Kontinye",
       "supprimer": "Efase",
-      "confirmer": "Konfime efasman an",
+      "confirmer": "Efase nèt",
       "expireDans": "Ap efase nan {n} jou",
       "expireDemain": "Ap efase demen",
       "sansTitre": "San tit",
       "modifieLe": "Modifye {date}",
-      "noteBrouillons": "3 bouyon pou pi plis. Yon bouyon efase 30 jou apre yo kreye l si yo pa pibliye l, avèk yon avètisman 7 jou, apre sa 1 jou anvan."
+      "noteBrouillons": "3 bouyon pou pi plis. Yon bouyon efase 30 jou apre yo kreye l si yo pa pibliye l, avèk yon avètisman 7 jou, apre sa 1 jou anvan.",
+      "avertSuppression": "Bouyon sa a ap efase nèt. Yo p ap ka jwenn li ankò.",
+      "annuler": "Anile"
     }
   },
   "organisations": {

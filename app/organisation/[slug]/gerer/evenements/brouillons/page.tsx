@@ -106,18 +106,22 @@ export default function BrouillonsGestion() {
                   <Link href={`/ajouter?brouillon=${b.id}`} className="og-ev-modifier" aria-label={`${tg.continuer} : ${b.titre ?? tg.sansTitre}`}>
                     <Icone nom="modifier" taille={14} /><span>{tg.continuer}</span>
                   </Link>
-                  {aConfirmer === b.id ? (
-                    <button type="button" onClick={() => { void supprimer(b.id) }} disabled={enSuppression === b.id}
-                      style={{ background: '#C8431A', color: '#fff', border: 'none', borderRadius: 999, padding: '7px 12px', fontSize: 13, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}>
-                      {tg.confirmer}
-                    </button>
-                  ) : (
+                  {aConfirmer !== b.id && (
                     <button type="button" onClick={() => setAConfirmer(b.id)} aria-label={`${tg.supprimer} : ${b.titre ?? tg.sansTitre}`}
                       style={{ background: 'none', color: '#8C5A40', border: '1px solid #E8E0D0', borderRadius: 999, padding: '7px 12px', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
                       {tg.supprimer}
                     </button>
                   )}
                 </span>
+                {aConfirmer === b.id && (
+                  <div role="alertdialog" aria-label={tg.supprimer} className="og-ev-confirm" style={{ background: 'rgba(200,67,26,.08)', border: '1px solid rgba(200,67,26,.3)', borderRadius: 10, padding: '10px 12px', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 6 }}>
+                    <span style={{ flex: '1 1 220px', fontSize: 13, color: '#1A1410' }}>{tg.avertSuppression}</span>
+                    <button type="button" onClick={() => setAConfirmer(null)}
+                      style={{ background: 'white', color: '#1A1410', border: '1px solid #E8E0D0', borderRadius: 999, padding: '7px 12px', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{tg.annuler}</button>
+                    <button type="button" onClick={() => { void supprimer(b.id) }} disabled={enSuppression === b.id}
+                      style={{ background: '#C8431A', color: '#fff', border: 'none', borderRadius: 999, padding: '7px 12px', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{tg.confirmer}</button>
+                  </div>
+                )}
               </li>
             )
           })}

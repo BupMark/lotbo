@@ -689,12 +689,14 @@
       "brouillonsVide": "No hay borradores. En el formulario para añadir, «Guardar como borrador» conserva un evento que aún no está listo.",
       "continuer": "Continuar",
       "supprimer": "Eliminar",
-      "confirmer": "Confirmar la eliminación",
+      "confirmer": "Eliminar definitivamente",
       "expireDans": "Se elimina en {n} días",
       "expireDemain": "Se elimina mañana",
       "sansTitre": "Sin título",
       "modifieLe": "Modificado el {date}",
-      "noteBrouillons": "Hasta 3 borradores. Un borrador se elimina 30 días después de su creación si no se publica, con un aviso 7 días y luego 1 día antes."
+      "noteBrouillons": "Hasta 3 borradores. Un borrador se elimina 30 días después de su creación si no se publica, con un aviso 7 días y luego 1 día antes.",
+      "avertSuppression": "Este borrador se eliminará definitivamente. No se podrá recuperar.",
+      "annuler": "Cancelar"
     }
   },
   "organisations": {

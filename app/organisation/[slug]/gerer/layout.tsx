@@ -64,6 +64,7 @@ const CSS = `
 .og-ev-lieu, .og-ev-date-mobile { margin: 2px 0 0; font-size: 12px; color: #5C4A3E; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .og-ev-modifier { display: inline-flex; align-items: center; gap: 6px; color: #1A1410; border: 1px solid #E8E0D0; border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; }
 @media (max-width: 599px) { .og-ev-modifier span { display: none; } }
+.og-ev > .og-ev-confirm { grid-column: 1 / -1 !important; grid-row: auto !important; }
 @media (min-width: 900px) {
   .og-haut, .og-bas, .og-sous { display: none; }
   .og-rail { display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 60; width: 56px; background: #1A1410; overflow: hidden; transition: width .18s ease, box-shadow .18s ease; }

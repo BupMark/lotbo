@@ -689,12 +689,14 @@
       "brouillonsVide": "No drafts. In the add form, “Save as draft” keeps an event that isn't ready yet.",
       "continuer": "Continue",
       "supprimer": "Delete",
-      "confirmer": "Confirm deletion",
+      "confirmer": "Delete permanently",
       "expireDans": "Deleted in {n} days",
       "expireDemain": "Deleted tomorrow",
       "sansTitre": "Untitled",
       "modifieLe": "Edited on {date}",
-      "noteBrouillons": "Up to 3 drafts. A draft is deleted 30 days after it was created unless it is published, with a reminder 7 days and then 1 day before."
+      "noteBrouillons": "Up to 3 drafts. A draft is deleted 30 days after it was created unless it is published, with a reminder 7 days and then 1 day before.",
+      "avertSuppression": "This draft will be permanently deleted. It can't be recovered.",
+      "annuler": "Cancel"
     }
   },
   "organisations": {
