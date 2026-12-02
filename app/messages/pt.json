@@ -476,9 +476,9 @@
     },
     "enregistrerBrouillon": "Salvar como rascunho",
     "brouillonEnCours": "Salvando…",
-    "brouillonEnregistre": "Rascunho salvo. Ele será excluído em 30 dias se não for editado.",
+    "brouillonEnregistre": "Rascunho salvo. Ele será excluído 30 dias após a criação se não for publicado.",
     "brouillonTitreRequis": "Adicione pelo menos um título para salvar um rascunho.",
-    "brouillonLimite": "Você atingiu 50 rascunhos. Exclua um para salvar um novo.",
+    "brouillonLimite": "Você atingiu o limite de 3 rascunhos. Publique ou exclua um rascunho para salvar um novo.",
     "brouillonErreur": "Não foi possível salvar o rascunho. Tente de novo.",
     "brouillonRepris": "Rascunho retomado: complete-o e depois publique.",
     "brouillonsReprendre": "Retomar um rascunho"
@@ -694,7 +694,7 @@
       "expireDemain": "Excluído amanhã",
       "sansTitre": "Sem título",
       "modifieLe": "Editado em {date}",
-      "noteBrouillons": "Um rascunho é excluído 30 dias após a última edição. Aviso 7 dias e depois 1 dia antes."
+      "noteBrouillons": "Até 3 rascunhos. Um rascunho é excluído 30 dias após a criação se não for publicado, com um aviso 7 dias e depois 1 dia antes."
     }
   },
   "organisations": {

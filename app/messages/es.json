@@ -476,9 +476,9 @@
     },
     "enregistrerBrouillon": "Guardar como borrador",
     "brouillonEnCours": "Guardando…",
-    "brouillonEnregistre": "Borrador guardado. Se eliminará en 30 días si no se modifica.",
+    "brouillonEnregistre": "Borrador guardado. Se eliminará 30 días después de su creación si no se publica.",
     "brouillonTitreRequis": "Añade al menos un título para guardar un borrador.",
-    "brouillonLimite": "Llegaste a 50 borradores. Elimina uno para guardar uno nuevo.",
+    "brouillonLimite": "Llegaste al límite de 3 borradores. Publica o elimina un borrador para guardar uno nuevo.",
     "brouillonErreur": "No se pudo guardar el borrador. Inténtalo de nuevo.",
     "brouillonRepris": "Borrador recuperado: complétalo y luego publícalo.",
     "brouillonsReprendre": "Retomar un borrador"
@@ -694,7 +694,7 @@
       "expireDemain": "Se elimina mañana",
       "sansTitre": "Sin título",
       "modifieLe": "Modificado el {date}",
-      "noteBrouillons": "Un borrador se elimina 30 días después de su última modificación. Aviso 7 días y luego 1 día antes."
+      "noteBrouillons": "Hasta 3 borradores. Un borrador se elimina 30 días después de su creación si no se publica, con un aviso 7 días y luego 1 día antes."
     }
   },
   "organisations": {

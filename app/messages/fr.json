@@ -476,9 +476,9 @@
     },
     "enregistrerBrouillon": "Enregistrer comme brouillon",
     "brouillonEnCours": "Enregistrement…",
-    "brouillonEnregistre": "Brouillon enregistré. Il sera supprimé dans 30 jours s'il n'est pas modifié.",
+    "brouillonEnregistre": "Brouillon enregistré. Il sera supprimé 30 jours après sa création s'il n'est pas publié.",
     "brouillonTitreRequis": "Ajoute au moins un titre pour enregistrer un brouillon.",
-    "brouillonLimite": "Tu as atteint 50 brouillons. Supprimes-en un pour en enregistrer un nouveau.",
+    "brouillonLimite": "Limite de 3 brouillons atteinte. Publie ou supprime un brouillon pour en enregistrer un nouveau.",
     "brouillonErreur": "Le brouillon n'a pas pu être enregistré. Réessaie.",
     "brouillonRepris": "Brouillon repris : complète-le puis publie-le.",
     "brouillonsReprendre": "Reprendre un brouillon"
@@ -694,7 +694,7 @@
       "expireDemain": "Supprimé demain",
       "sansTitre": "Sans titre",
       "modifieLe": "Modifié le {date}",
-      "noteBrouillons": "Un brouillon est supprimé 30 jours après sa dernière modification. Avertissement 7 jours puis 1 jour avant."
+      "noteBrouillons": "3 brouillons au plus. Un brouillon est supprimé 30 jours après sa création s'il n'est pas publié, avec un avertissement 7 jours puis 1 jour avant."
     }
   },
   "organisations": {

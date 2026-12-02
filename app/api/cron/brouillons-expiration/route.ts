@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server'
 import { makeAdminClient } from '../../../../lib/adminAuth'
-import { TEXTES_AVERTISSEMENT, langueNotif, supprimerImageSiOrpheline } from '../../../../lib/brouillons'
+import { TEXTES_AVERTISSEMENT, envoyerEmailAvertissement, langueNotif, supprimerImageSiOrpheline } from '../../../../lib/brouillons'
 
-// Brouillons d'événements : avertissements J-7 et J-1 (notification dans l'app à l'auteur
-// et aux owner/admins de l'organisation), puis suppression 30 jours après la dernière modification.
-// Pas d'e-mail pour l'instant (accord de Handgod requis avant tout e-mail aux membres).
+// Brouillons d'événements : avertissements J-7 et J-1 (notification dans l'app + e-mail Brevo
+// à l'auteur et à tous les gestionnaires de l'organisation : owner, admin, éditeur), puis suppression
+// à la date d'expiration (plan gratuit : 30 jours après la création). Décision de Handgod, 2 déc. 2026.
 
 export const maxDuration = 60
 const PAR_PASSAGE = 300
@@ -50,10 +50,10 @@ async function avertir(admin: ReturnType<typeof makeAdminClient>, lignes: Ligne[
   if (lignes.length === 0) return 0
   const orgIds = [...new Set(lignes.map(l => l.organisation_id).filter((v): v is string => !!v))]
   const [{ data: orgs }, { data: membres }] = await Promise.all([
-    orgIds.length ? admin.from('organisations').select('id, slug, owner_id').in('id', orgIds) : Promise.resolve({ data: [] }),
-    orgIds.length ? admin.from('organisation_membres').select('org_id, user_id').in('org_id', orgIds).in('role', ['owner', 'admin']) : Promise.resolve({ data: [] }),
+    orgIds.length ? admin.from('organisations').select('id, slug, nom, owner_id').in('id', orgIds) : Promise.resolve({ data: [] }),
+    orgIds.length ? admin.from('organisation_membres').select('org_id, user_id').in('org_id', orgIds).in('role', ['owner', 'admin', 'editeur']) : Promise.resolve({ data: [] }),
   ])
-  const orgParId = new Map(((orgs ?? []) as { id: string; slug: string; owner_id: string | null }[]).map(o => [o.id, o]))
+  const orgParId = new Map(((orgs ?? []) as { id: string; slug: string; nom: string; owner_id: string | null }[]).map(o => [o.id, o]))
   const destinataires = (l: Ligne): string[] => {
     const ids = new Set<string>([l.user_id])
     if (l.organisation_id) {
@@ -81,6 +81,15 @@ async function avertir(admin: ReturnType<typeof makeAdminClient>, lignes: Ligne[
     })
     const { error } = await admin.from('notifications').insert(notifs)
     if (error) continue
+    // E-mails (un par destinataire, dans sa langue)
+    const nomOrg = l.organisation_id ? orgParId.get(l.organisation_id)?.nom ?? 'LOTBO' : 'LOTBO'
+    for (const uid of destinataires(l)) {
+      const { data: u } = await admin.auth.admin.getUserById(uid)
+      const email = u?.user?.email
+      if (!email) continue
+      const langue = langueDe.get(uid) ?? 'fr'
+      await envoyerEmailAvertissement(email, langue, quand, l.titre?.trim() || TEXTES_AVERTISSEMENT[langue].sansTitre, nomOrg, lien)
+    }
     const maj = quand === 'j1'
       ? { averti_j1_le: new Date().toISOString(), averti_j7_le: new Date().toISOString() }
       : { averti_j7_le: new Date().toISOString() }
