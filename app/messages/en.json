@@ -1353,12 +1353,17 @@
         "agent/a-completer": "To complete",
         "agent/doublons": "Duplicates",
         "agent/echecs": "Failed",
-        "agent/publies": "Published"
+        "agent/publies": "Published",
+        "agent/a-transferer": "To transfer",
+        "agent/scrapers-demandes": "Scrapers requested",
+        "agent/verif-juridique": "Legal check",
+        "agent/terminees": "Done"
       },
       "groupes": {
         "Qualité": "Quality",
         "Propriété": "Ownership",
-        "Extraction": "Extraction"
+        "Extraction": "Extraction",
+        "Tâches": "Tasks"
       }
     },
     "cadre": {
@@ -1959,7 +1964,8 @@
         "aucun_evenement": "No event found",
         "erreur_ia": "AI unavailable, new attempt scheduled",
         "erreur_traitement": "Processing error",
-        "lien_invalide": "Invalid link"
+        "lien_invalide": "Invalid link",
+        "cgu_interdit": "Site terms forbid extraction or aggregation"
       },
       "file": {
         "tout": "All ({n})",
@@ -2025,7 +2031,37 @@
         "nonReessayable": "File or text deleted: drop it again."
       },
       "statutTravail": "Working · {n} in progress",
-      "statutRepos": "Idle"
+      "statutRepos": "Idle",
+      "taches": {
+        "aucune": "No tasks here.",
+        "categorie": "Category",
+        "categorieA": "Category A · allowed",
+        "categorieB": "Category B · to check",
+        "categorieC": "Category C · forbidden",
+        "depots": [
+          "drop",
+          "drops"
+        ],
+        "raison": "Reason",
+        "interditC": "Source forbids it in its terms of use: nothing was read. Copy the details by hand (Form) or drop a screenshot.",
+        "interditCgu": "The analysis found a ban on extraction or aggregation in the site terms: the site moves to category C. Copy the details by hand or drop a screenshot.",
+        "avertissementIA": "Preliminary AI-generated analysis, not legal advice. The final decision is yours.",
+        "analyseEnCours": "Analysis in progress…",
+        "analyseTitre": "Preliminary analysis (AI)",
+        "refuser": "Refuse",
+        "verifJuridique": "Legal check",
+        "demanderScraper": "Request a scraper",
+        "terminer": "Close",
+        "envoyerDT": "Send to the tech team",
+        "envoyeBadge": "Sent to the tech team",
+        "resumeTitre": "Source to transfer",
+        "resumeAide": "Copy this summary and pass it to the tech team, then mark it as sent.",
+        "copier": "Copy",
+        "copie": "Copied.",
+        "marquerEnvoye": "Mark as sent",
+        "enregistre": "Decision saved.",
+        "journal": "Every decision is recorded in the admin log (site, analysis, decision, date)."
+      }
     }
   }
 }

@@ -1353,12 +1353,17 @@
         "agent/a-completer": "A completar",
         "agent/doublons": "Duplicadas",
         "agent/echecs": "Falhas",
-        "agent/publies": "Publicadas"
+        "agent/publies": "Publicadas",
+        "agent/a-transferer": "A transferir",
+        "agent/scrapers-demandes": "Scrapers solicitados",
+        "agent/verif-juridique": "Verif. jurídica",
+        "agent/terminees": "Concluídas"
       },
       "groupes": {
         "Qualité": "Qualidade",
         "Propriété": "Propriedade",
-        "Extraction": "Extração"
+        "Extraction": "Extração",
+        "Tâches": "Tarefas"
       }
     },
     "cadre": {
@@ -1959,7 +1964,8 @@
         "aucun_evenement": "Nenhum evento encontrado",
         "erreur_ia": "IA indisponível, nova tentativa prevista",
         "erreur_traitement": "Erro de processamento",
-        "lien_invalide": "Link inválido"
+        "lien_invalide": "Link inválido",
+        "cgu_interdit": "Os termos do site proíbem extração ou agregação"
       },
       "file": {
         "tout": "Todas ({n})",
@@ -2025,7 +2031,37 @@
         "nonReessayable": "Arquivo ou texto apagado: envie de novo."
       },
       "statutTravail": "Trabalhando · {n} em andamento",
-      "statutRepos": "Em espera"
+      "statutRepos": "Em espera",
+      "taches": {
+        "aucune": "Nenhuma tarefa aqui.",
+        "categorie": "Categoria",
+        "categorieA": "Categoria A · autorizada",
+        "categorieB": "Categoria B · a verificar",
+        "categorieC": "Categoria C · proibida",
+        "depots": [
+          "envio",
+          "envios"
+        ],
+        "raison": "Motivo",
+        "interditC": "A fonte proíbe nos termos de uso: nada foi lido. Copie os dados à mão (Formulário) ou envie uma captura.",
+        "interditCgu": "A análise encontrou uma proibição de extração ou agregação nos termos do site: o site passa para a categoria C. Copie os dados à mão ou envie uma captura.",
+        "avertissementIA": "Análise preliminar gerada por IA, não é um parecer jurídico. A decisão final é sua.",
+        "analyseEnCours": "Análise em andamento…",
+        "analyseTitre": "Análise preliminar (IA)",
+        "refuser": "Recusar",
+        "verifJuridique": "Verif. jurídica",
+        "demanderScraper": "Pedir um scraper",
+        "terminer": "Concluir",
+        "envoyerDT": "Enviar à direção técnica",
+        "envoyeBadge": "Enviado à direção técnica",
+        "resumeTitre": "Fonte a transferir",
+        "resumeAide": "Copie este resumo e envie à direção técnica; depois marque como enviado.",
+        "copier": "Copiar",
+        "copie": "Copiado.",
+        "marquerEnvoye": "Marcar como enviado",
+        "enregistre": "Decisão salva.",
+        "journal": "Cada decisão fica registrada no diário de administração (site, análise, decisão, data)."
+      }
     }
   }
 }

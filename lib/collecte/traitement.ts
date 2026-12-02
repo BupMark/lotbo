@@ -17,6 +17,7 @@ import { masquerTexte } from './masquage'
 import { categorieLotbo, etatFiche, VERIF_DECES } from './fiches'
 import { EVENT_TYPES } from '../typesEvenement'
 import { domaineDe, estDomaineInterdit, type CategorieSource } from './sources'
+import { analyserTache } from './analyseSite'
 
 export const BUCKET_COLLECTE = 'collecte'
 const MAX_ESSAIS = 3
@@ -141,7 +142,10 @@ async function rattacherTache(admin: SupabaseClient, domaine: string, categorie:
   if (existante) {
     await admin.from('collecte_taches').update({ nb_depots: (existante.nb_depots as number) + 1 }).eq('id', existante.id)
   } else {
-    await admin.from('collecte_taches').insert({ domaine, categorie_source: categorie, raison, nb_depots: 1 })
+    const { data: nouvelle } = await admin.from('collecte_taches')
+      .insert({ domaine, categorie_source: categorie, raison, nb_depots: 1 }).select('id').single()
+    // Catégorie B : analyse préliminaire (robots.txt + conditions seulement), une fois par site
+    if (nouvelle && categorie === 'B') await analyserTache(admin, nouvelle.id as string, domaine).catch(() => {})
   }
 }
 

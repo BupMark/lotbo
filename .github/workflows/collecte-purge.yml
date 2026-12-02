@@ -1,0 +1,18 @@
+name: Agent de collecte — purge des fichiers (72 h)
+
+# Avis juridique du 1er déc. 2026 (règle 2.3) : fichiers sources supprimés ≤ 72 h après décision.
+# Chaque heure à la minute 37, seuil de 71 h : rien ne reste au-delà de 72 h.
+on:
+  schedule:
+    - cron: '37 * * * *'
+  workflow_dispatch:
+
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Appel route collecte-purge
+        run: |
+          set -o pipefail
+          curl -f -s -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
+            "https://app.lotbo.app/api/cron/collecte-purge"

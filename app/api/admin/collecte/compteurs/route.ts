@@ -10,8 +10,11 @@ export async function GET(request: Request) {
     (await admin.from('collecte_evenements').select('id', { count: 'exact', head: true }).eq('statut', statut)).count ?? 0
   const depots = async (statuts: string[]) =>
     (await admin.from('collecte_depots').select('id', { count: 'exact', head: true }).in('statut', statuts)).count ?? 0
-  const [pret, a_completer, doublon, publie, echec, en_cours] = await Promise.all([
+  const taches = async (statut: string) =>
+    (await admin.from('collecte_taches').select('id', { count: 'exact', head: true }).eq('statut', statut)).count ?? 0
+  const [pret, a_completer, doublon, publie, echec, en_cours, a_transferer, scraper_demande, verif_juridique] = await Promise.all([
     fiches('pret'), fiches('a_completer'), fiches('doublon'), fiches('publie'), depots(['echec']), depots(['en_attente', 'en_cours']),
+    taches('a_transferer'), taches('scraper_demande'), taches('verif_juridique'),
   ])
-  return NextResponse.json({ pret, a_completer, doublon, publie, echec, en_cours })
+  return NextResponse.json({ pret, a_completer, doublon, publie, echec, en_cours, a_transferer, scraper_demande, verif_juridique })
 }

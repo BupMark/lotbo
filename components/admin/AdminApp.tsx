@@ -14,6 +14,7 @@ import VillesAdmin, { type FiltreVilles } from './vues/VillesAdmin'
 import DoublonsAdmin from './vues/DoublonsAdmin'
 import AgentDeposerAdmin from './vues/AgentDeposerAdmin'
 import AgentFileAdmin, { type VueAgent } from './vues/AgentFileAdmin'
+import AgentTachesAdmin, { type VueTaches } from './vues/AgentTachesAdmin'
 import ScrapersAdmin from './vues/ScrapersAdmin'
 import ParametresAdmin from './vues/ParametresAdmin'
 import EvenementsAdmin from './vues/EvenementsAdmin'
@@ -307,7 +308,7 @@ export default function Admin() {
   const [compteursVilles, setCompteursVilles] = useState<Partial<Record<'fiches' | 'aVerifier' | 'sansFiche', number>>>({})
   const recevoirCompteursVilles = useCallback((c: Partial<Record<'fiches' | 'aVerifier' | 'sansFiche', number>>) => setCompteursVilles(p => ({ ...p, ...c })), [])
   // Agent de collecte : compteurs du menu (fiches par statut, échecs, dépôts en cours)
-  const [compteursAgent, setCompteursAgent] = useState<Record<'pret' | 'a_completer' | 'doublon' | 'publie' | 'echec' | 'en_cours', number> | null>(null)
+  const [compteursAgent, setCompteursAgent] = useState<Record<'pret' | 'a_completer' | 'doublon' | 'publie' | 'echec' | 'en_cours' | 'a_transferer' | 'scraper_demande' | 'verif_juridique', number> | null>(null)
 
   // ── Counts exacts (indépendants de la liste chargée) ──────────────────────
   const [countTotal,     setCountTotal]     = useState(0)
@@ -1241,7 +1242,7 @@ export default function Admin() {
     const charger = () => {
       fetch('/api/admin/collecte/compteurs', { headers: { Authorization: `Bearer ${jetonRef.current || accessToken}` } })
         .then(r => (r.ok ? r.json() : null))
-        .then((c: Record<'pret' | 'a_completer' | 'doublon' | 'publie' | 'echec' | 'en_cours', number> | null) => { if (c) setCompteursAgent(c) })
+        .then((c: Record<'pret' | 'a_completer' | 'doublon' | 'publie' | 'echec' | 'en_cours' | 'a_transferer' | 'scraper_demande' | 'verif_juridique', number> | null) => { if (c) setCompteursAgent(c) })
         .catch(() => {})
     }
     const premier = setTimeout(charger, 0)
@@ -1265,6 +1266,7 @@ export default function Admin() {
       agentPrets: compteursAgent.pret, agentACompleter: compteursAgent.a_completer, agentDoublons: compteursAgent.doublon,
       agentEchecs: compteursAgent.echec, agentPublies: compteursAgent.publie, agentEnCours: compteursAgent.en_cours,
       agentATraiter: compteursAgent.pret + compteursAgent.a_completer + compteursAgent.doublon,
+      agentATransferer: compteursAgent.a_transferer, agentScrapers: compteursAgent.scraper_demande, agentVerifJuridique: compteursAgent.verif_juridique,
     } : {}),
     ...(compteursOrg ? { orgToutes: compteursOrg.toutes, orgVerifiees: compteursOrg.verifiees, orgSansProprietaire: compteursOrg['sans-proprietaire'], orgSuspendues: compteursOrg.suspendues } : {}),
   }
@@ -1385,6 +1387,10 @@ export default function Admin() {
 
         {onglet === 'agent_deposer' && accessToken && (
           <AgentDeposerAdmin jeton={accessToken} ta={ta} locale={locale} />
+        )}
+
+        {onglet === 'agent_taches' && accessToken && (
+          <AgentTachesAdmin key={vueResolue.vue?.filtre} jeton={accessToken} ta={ta} locale={locale} vue={(vueResolue.vue?.filtre ?? 'a_transferer') as VueTaches} />
         )}
 
         {onglet === 'agent_file' && accessToken && (

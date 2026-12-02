@@ -630,3 +630,8 @@ export async function scannerAffiche(params: ParamsScan): Promise<string> {
 export async function extraireEvenements(params: ParamsExtraction): Promise<string> {
   return fournisseur() === 'anthropic' ? extractionAnthropic(params) : extractionGemini(params)
 }
+
+/** Agent de collecte : analyse d'un texte (ex. robots.txt et conditions d'un site), réponse JSON. */
+export async function analyserTexteIA(prompt: string, texte: string): Promise<string> {
+  return extraireEvenements({ prompt, texte })
+}

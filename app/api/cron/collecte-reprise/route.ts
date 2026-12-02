@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { makeAdminClient } from '../../../../lib/adminAuth'
 import { traiterDepot, type IssueTraitement } from '../../../../lib/collecte/traitement'
+import { analyserTache } from '../../../../lib/collecte/analyseSite'
 
 // Agent de collecte : reprise horaire des dépôts en attente (2e et 3e essais, ou after() interrompu).
 export const maxDuration = 60
@@ -23,5 +24,10 @@ export async function GET(request: Request) {
 
   const issues: Record<IssueTraitement, number> = { traite: 0, echec: 0, reessai: 0, ignore: 0 }
   for (const { id } of data ?? []) issues[await traiterDepot(admin, id as string)]++
-  return NextResponse.json({ success: true, examines: (data ?? []).length, ...issues })
+  // Une analyse de site en retard par passage (échec réseau ou IA lors de la création de la tâche)
+  const { data: tache } = await admin.from('collecte_taches').select('id, domaine')
+    .eq('categorie_source', 'B').is('analyse_ia', null).eq('statut', 'a_transferer').limit(1).maybeSingle()
+  if (tache) await analyserTache(admin, tache.id as string, tache.domaine as string).catch(() => {})
+
+  return NextResponse.json({ success: true, examines: (data ?? []).length, ...issues, analyse: tache?.domaine ?? null })
 }

@@ -1367,12 +1367,17 @@
         "agent/a-completer": "Pou konplete",
         "agent/doublons": "An doub",
         "agent/echecs": "Echwe",
-        "agent/publies": "Pibliye"
+        "agent/publies": "Pibliye",
+        "agent/a-transferer": "Pou transfere",
+        "agent/scrapers-demandes": "Scraper mande",
+        "agent/verif-juridique": "Verifikasyon legal",
+        "agent/terminees": "Fini"
       },
       "groupes": {
         "Qualité": "Kalite",
         "Propriété": "Pwopriyete",
-        "Extraction": "Ekstraksyon"
+        "Extraction": "Ekstraksyon",
+        "Tâches": "Travay"
       }
     },
     "cadre": {
@@ -1994,7 +1999,8 @@
         "aucun_evenement": "Pa jwenn okenn evènman",
         "erreur_ia": "IA a pa disponib, n ap eseye ankò",
         "erreur_traitement": "Erè pandan tretman an",
-        "lien_invalide": "Lyen an pa bon"
+        "lien_invalide": "Lyen an pa bon",
+        "cgu_interdit": "Kondisyon sit la entèdi ekstraksyon oswa agregasyon"
       },
       "file": {
         "tout": "Tout ({n})",
@@ -2060,7 +2066,37 @@
         "nonReessayable": "Fichye a oswa tèks la efase : depoze l ankò."
       },
       "statutTravail": "Ap travay · {n} ap trete",
-      "statutRepos": "Ap repoze"
+      "statutRepos": "Ap repoze",
+      "taches": {
+        "aucune": "Pa gen travay isit la.",
+        "categorie": "Kategori",
+        "categorieA": "Kategori A · otorize",
+        "categorieB": "Kategori B · pou verifye",
+        "categorieC": "Kategori C · entèdi",
+        "depots": [
+          "depo",
+          "depo"
+        ],
+        "raison": "Rezon",
+        "interditC": "Kondisyon sit la entèdi sa : nou pa li anyen. Rekopye enfòmasyon yo alamen (Fòmilè) oswa depoze yon kapti ekran.",
+        "interditCgu": "Analiz la jwenn kondisyon sit la entèdi ekstraksyon oswa agregasyon : sit la pase nan kategori C. Rekopye enfòmasyon yo alamen oswa depoze yon kapti ekran.",
+        "avertissementIA": "Premye analiz IA a fè, se pa yon avi legal. Se ou ki pran dènye desizyon an.",
+        "analyseEnCours": "Analiz la ap fèt…",
+        "analyseTitre": "Premye analiz (IA)",
+        "refuser": "Refize",
+        "verifJuridique": "Verifikasyon legal",
+        "demanderScraper": "Mande yon scraper",
+        "terminer": "Fèmen",
+        "envoyerDT": "Voye bay direksyon teknik",
+        "envoyeBadge": "Voye bay direksyon teknik",
+        "resumeTitre": "Sous pou transfere",
+        "resumeAide": "Kopye rezime sa a epi voye l bay direksyon teknik, apre sa make l voye.",
+        "copier": "Kopye",
+        "copie": "Kopye.",
+        "marquerEnvoye": "Make l voye",
+        "enregistre": "Desizyon an anrejistre.",
+        "journal": "Chak desizyon anrejistre nan jounal administrasyon an (sit, analiz, desizyon, dat)."
+      }
     }
   }
 }

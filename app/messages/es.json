@@ -1353,12 +1353,17 @@
         "agent/a-completer": "Por completar",
         "agent/doublons": "Duplicados",
         "agent/echecs": "Fallos",
-        "agent/publies": "Publicadas"
+        "agent/publies": "Publicadas",
+        "agent/a-transferer": "Por transferir",
+        "agent/scrapers-demandes": "Scrapers solicitados",
+        "agent/verif-juridique": "Verif. jurídica",
+        "agent/terminees": "Terminadas"
       },
       "groupes": {
         "Qualité": "Calidad",
         "Propriété": "Propiedad",
-        "Extraction": "Extracción"
+        "Extraction": "Extracción",
+        "Tâches": "Tareas"
       }
     },
     "cadre": {
@@ -1959,7 +1964,8 @@
         "aucun_evenement": "Ningún evento encontrado",
         "erreur_ia": "IA no disponible, nuevo intento previsto",
         "erreur_traitement": "Error de procesamiento",
-        "lien_invalide": "Enlace no válido"
+        "lien_invalide": "Enlace no válido",
+        "cgu_interdit": "Las condiciones del sitio prohíben la extracción o la agregación"
       },
       "file": {
         "tout": "Todas ({n})",
@@ -2025,7 +2031,37 @@
         "nonReessayable": "Archivo o texto eliminado: deposítalo de nuevo."
       },
       "statutTravail": "Trabajando · {n} en curso",
-      "statutRepos": "En espera"
+      "statutRepos": "En espera",
+      "taches": {
+        "aucune": "No hay tareas aquí.",
+        "categorie": "Categoría",
+        "categorieA": "Categoría A · autorizada",
+        "categorieB": "Categoría B · por verificar",
+        "categorieC": "Categoría C · prohibida",
+        "depots": [
+          "depósito",
+          "depósitos"
+        ],
+        "raison": "Motivo",
+        "interditC": "La fuente lo prohíbe en sus condiciones de uso: no se leyó nada. Copia los datos a mano (Formulario) o deposita una captura.",
+        "interditCgu": "El análisis encontró una prohibición de extracción o agregación en las condiciones del sitio: el sitio pasa a categoría C. Copia los datos a mano o deposita una captura.",
+        "avertissementIA": "Análisis preliminar generado por IA, no es un dictamen jurídico. La decisión final es tuya.",
+        "analyseEnCours": "Análisis en curso…",
+        "analyseTitre": "Análisis preliminar (IA)",
+        "refuser": "Rechazar",
+        "verifJuridique": "Verif. jurídica",
+        "demanderScraper": "Pedir un scraper",
+        "terminer": "Cerrar",
+        "envoyerDT": "Enviar a la dirección técnica",
+        "envoyeBadge": "Enviado a la dirección técnica",
+        "resumeTitre": "Fuente por transferir",
+        "resumeAide": "Copia este resumen y pásalo a la dirección técnica; luego márcalo como enviado.",
+        "copier": "Copiar",
+        "copie": "Copiado.",
+        "marquerEnvoye": "Marcar como enviado",
+        "enregistre": "Decisión guardada.",
+        "journal": "Cada decisión queda registrada en el diario de administración (sitio, análisis, decisión, fecha)."
+      }
     }
   }
 }

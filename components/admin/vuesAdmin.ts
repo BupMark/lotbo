@@ -5,14 +5,14 @@
 import type { TextesAdmin } from '../../lib/textesAdmin'
 
 export type OngletAdmin = 'accueil' | 'evenements' | 'signalements' | 'import' | 'utilisateurs' | 'reclamations'
-  | 'reclamations_org' | 'candidatures' | 'propositions' | 'revision_geo' | 'organisations' | 'villes' | 'doublons' | 'scrapers' | 'parametres' | 'agent_deposer' | 'agent_file'
+  | 'reclamations_org' | 'candidatures' | 'propositions' | 'revision_geo' | 'organisations' | 'villes' | 'doublons' | 'scrapers' | 'parametres' | 'agent_deposer' | 'agent_file' | 'agent_taches'
 export type StatutVue = 'en_attente' | 'approuve' | 'en_cours' | 'archive' | 'rejete' | 'hors_ligne' | 'tous'
 export type IconeRubrique = 'accueil' | 'date' | 'signaler' | 'equipe' | 'televerser' | 'culture' | 'lieu' | 'scan'
 export type CleCompteur = 'enAttente' | 'approuves' | 'aVenir' | 'enCours' | 'archives' | 'horsLigne' | 'rejetes' | 'total' | 'revisionGeo' | 'propositions'
   | 'signalements' | 'reclamations' | 'reclamationsOrg' | 'membres' | 'candidatures' | 'sources'
   | 'orgToutes' | 'orgVerifiees' | 'orgSansProprietaire' | 'orgSuspendues'
   | 'villesFiches' | 'villesSansFiche' | 'villesAVerifier' | 'doublons' | 'scrapersEchecs'
-  | 'agentPrets' | 'agentACompleter' | 'agentDoublons' | 'agentEchecs' | 'agentPublies' | 'agentEnCours' | 'agentATraiter'
+  | 'agentPrets' | 'agentACompleter' | 'agentDoublons' | 'agentEchecs' | 'agentPublies' | 'agentEnCours' | 'agentATraiter' | 'agentATransferer' | 'agentScrapers' | 'agentVerifJuridique'
 
 export interface VueAdmin {
   slug: string
@@ -89,7 +89,7 @@ export const RUBRIQUES: RubriqueAdmin[] = [
     ],
   },
   {
-    // Agent de collecte (1er déc. 2026) : espace séparé en bas du rail, sous-menu Extraction (Tâches à l'étape 4)
+    // Agent de collecte (1er déc. 2026) : espace séparé en bas du rail, sous-menu Extraction et Tâches
     id: 'agent', libelle: 'Agent de collecte', libelleCourt: 'Agent', icone: 'scan', separee: true, compteurRail: 'agentATraiter', vues: [
       { slug: 'deposer', libelle: 'Déposer', onglet: 'agent_deposer', groupe: 'Extraction', compteur: 'agentEnCours' },
       { slug: 'prets', libelle: 'Prêts', onglet: 'agent_file', filtre: 'pret', compteur: 'agentPrets' },
@@ -97,6 +97,10 @@ export const RUBRIQUES: RubriqueAdmin[] = [
       { slug: 'doublons', libelle: 'Doublons', onglet: 'agent_file', filtre: 'doublon', compteur: 'agentDoublons' },
       { slug: 'echecs', libelle: 'Échecs', onglet: 'agent_file', filtre: 'echec', compteur: 'agentEchecs' },
       { slug: 'publies', libelle: 'Publiés', onglet: 'agent_file', filtre: 'publie', compteur: 'agentPublies' },
+      { slug: 'a-transferer', libelle: 'À transférer', onglet: 'agent_taches', filtre: 'a_transferer', groupe: 'Tâches', compteur: 'agentATransferer' },
+      { slug: 'scrapers-demandes', libelle: 'Scrapers demandés', onglet: 'agent_taches', filtre: 'scraper_demande', compteur: 'agentScrapers' },
+      { slug: 'verif-juridique', libelle: 'Vérif. juridique', onglet: 'agent_taches', filtre: 'verif_juridique', compteur: 'agentVerifJuridique' },
+      { slug: 'terminees', libelle: 'Terminées', onglet: 'agent_taches', filtre: 'terminee' },
     ],
   },
   {

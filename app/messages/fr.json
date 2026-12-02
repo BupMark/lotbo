@@ -1353,12 +1353,17 @@
         "agent/a-completer": "À compléter",
         "agent/doublons": "Doublons",
         "agent/echecs": "Échecs",
-        "agent/publies": "Publiés"
+        "agent/publies": "Publiés",
+        "agent/a-transferer": "À transférer",
+        "agent/scrapers-demandes": "Scrapers demandés",
+        "agent/verif-juridique": "Vérif. juridique",
+        "agent/terminees": "Terminées"
       },
       "groupes": {
         "Qualité": "Qualité",
         "Propriété": "Propriété",
-        "Extraction": "Extraction"
+        "Extraction": "Extraction",
+        "Tâches": "Tâches"
       }
     },
     "cadre": {
@@ -1959,7 +1964,8 @@
         "aucun_evenement": "Aucun événement trouvé",
         "erreur_ia": "IA indisponible, nouvel essai prévu",
         "erreur_traitement": "Erreur de traitement",
-        "lien_invalide": "Lien invalide"
+        "lien_invalide": "Lien invalide",
+        "cgu_interdit": "Conditions du site interdisant l'extraction ou l'agrégation"
       },
       "file": {
         "tout": "Tout ({n})",
@@ -2025,7 +2031,37 @@
         "nonReessayable": "Fichier supprimé ou texte effacé : dépose-le de nouveau."
       },
       "statutTravail": "Au travail · {n} en cours",
-      "statutRepos": "En veille"
+      "statutRepos": "En veille",
+      "taches": {
+        "aucune": "Aucune tâche ici.",
+        "categorie": "Catégorie",
+        "categorieA": "Catégorie A · autorisée",
+        "categorieB": "Catégorie B · à vérifier",
+        "categorieC": "Catégorie C · interdite",
+        "depots": [
+          "dépôt",
+          "dépôts"
+        ],
+        "raison": "Raison",
+        "interditC": "Source interdite par ses conditions d'utilisation : rien n'a été lu. Recopie les informations à la main (Formulaire) ou dépose une capture.",
+        "interditCgu": "L'analyse a trouvé une interdiction d'extraction ou d'agrégation dans les conditions du site : le site passe en catégorie C. Recopie les informations à la main ou dépose une capture.",
+        "avertissementIA": "Analyse préliminaire générée par IA, pas un avis juridique. La décision finale t'appartient.",
+        "analyseEnCours": "Analyse en cours…",
+        "analyseTitre": "Analyse préliminaire (IA)",
+        "refuser": "Refuser",
+        "verifJuridique": "Vérif. juridique",
+        "demanderScraper": "Demander un scraper",
+        "terminer": "Terminer",
+        "envoyerDT": "Envoyer à la direction technique",
+        "envoyeBadge": "Envoyé à la direction technique",
+        "resumeTitre": "Source à transférer",
+        "resumeAide": "Copie ce résumé et transmets-le à la direction technique, puis marque-le comme envoyé.",
+        "copier": "Copier",
+        "copie": "Copié.",
+        "marquerEnvoye": "Marquer comme envoyé",
+        "enregistre": "Décision enregistrée.",
+        "journal": "Chaque décision est enregistrée dans le journal admin (site, analyse, décision, date)."
+      }
     }
   }
 }
