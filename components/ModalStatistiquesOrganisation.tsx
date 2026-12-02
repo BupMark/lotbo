@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { Icone } from './IconesEvenement'
 
 interface EvenementStat {
   id: string
@@ -76,7 +77,7 @@ export default function ModalStatistiquesOrganisation({ organisationId, onClose,
       {!integre && <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(0,0,0,0.6)' }} />}
       <div style={integre ? { padding: '8px 0 40px', maxWidth: 1080 } : { position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 61, background: '#F7F2E8', borderRadius: '20px 20px 0 0', padding: '24px 20px 32px', maxHeight: '80vh', overflowY: 'auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-          <h3 style={{ fontSize: 17, fontWeight: 'bold', color: '#1A1410', margin: 0 }}>📊 Statistiques</h3>
+          <h3 style={{ fontSize: 17, fontWeight: 'bold', color: '#1A1410', margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}><Icone nom="stats" taille={18} />Statistiques</h3>
           {!integre && <button onClick={onClose} style={{ background: 'none', border: 'none', fontSize: 22, color: '#8C5A40', cursor: 'pointer' }}>✕</button>}
         </div>
 
@@ -106,23 +107,23 @@ export default function ModalStatistiquesOrganisation({ organisationId, onClose,
             <div style={{ display: 'grid', gridTemplateColumns: integre ? 'repeat(auto-fit, minmax(150px, 1fr))' : 'repeat(3, 1fr)', gap: 10, marginBottom: 20 }}>
               <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '14px 10px', textAlign: 'center' }}>
                 <p style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1410', marginBottom: 2 }}>{stats.nb_vues_total}</p>
-                <p style={{ fontSize: 10, color: '#8C5A40' }}>👁️ Vues</p>
+                <p style={{ fontSize: 10, color: '#8C5A40', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}><Icone nom="oeil" taille={12} />Vues</p>
               </div>
               <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '14px 10px', textAlign: 'center' }}>
                 <p style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1410', marginBottom: 2 }}>{stats.nb_partages_total}</p>
-                <p style={{ fontSize: 10, color: '#8C5A40' }}>🔗 Partages</p>
+                <p style={{ fontSize: 10, color: '#8C5A40', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}><Icone nom="partager" taille={12} />Partages</p>
               </div>
               <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '14px 10px', textAlign: 'center' }}>
                 <p style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1410', marginBottom: 2 }}>{stats.nb_favoris_total}</p>
-                <p style={{ fontSize: 10, color: '#8C5A40' }}>❤️ Favoris</p>
+                <p style={{ fontSize: 10, color: '#8C5A40', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}><Icone nom="jaime" taille={12} />Favoris</p>
               </div>
               <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '14px 10px', textAlign: 'center' }}>
                 <p style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1410', marginBottom: 2 }}>{stats.nb_participations_total}</p>
-                <p style={{ fontSize: 10, color: '#8C5A40' }}>🙋 Je serai là</p>
+                <p style={{ fontSize: 10, color: '#8C5A40', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}><Icone nom="coche" taille={12} />Je serai là</p>
               </div>
               <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '14px 10px', textAlign: 'center' }}>
                 <p style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1410', marginBottom: 2 }}>{stats.nb_commentaires_total}</p>
-                <p style={{ fontSize: 10, color: '#8C5A40' }}>💬 Commentaires</p>
+                <p style={{ fontSize: 10, color: '#8C5A40', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}><Icone nom="commentaire" taille={12} />Commentaires</p>
               </div>
             </div>
 
@@ -145,11 +146,11 @@ export default function ModalStatistiquesOrganisation({ organisationId, onClose,
               <div style={{ display: 'flex', gap: 10 }}>
                 <div style={{ flex: 1, background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '14px 10px', textAlign: 'center' }}>
                   <p style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1410', marginBottom: 2 }}>{stats.nb_vues_organisation}</p>
-                  <p style={{ fontSize: 10, color: '#8C5A40' }}>👁️ Vues de la fiche</p>
+                  <p style={{ fontSize: 10, color: '#8C5A40', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}><Icone nom="oeil" taille={12} />Vues de la fiche</p>
                 </div>
                 <div style={{ flex: 1, background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '14px 10px', textAlign: 'center' }}>
                   <p style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1410', marginBottom: 2 }}>{stats.nb_followers}</p>
-                  <p style={{ fontSize: 10, color: '#8C5A40' }}>👥 Followers</p>
+                  <p style={{ fontSize: 10, color: '#8C5A40', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}><Icone nom="equipe" taille={12} />Followers</p>
                 </div>
               </div>
             </div>
@@ -162,11 +163,11 @@ export default function ModalStatistiquesOrganisation({ organisationId, onClose,
                     <div key={ev.id} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 10, padding: '10px 14px' }}>
                       <p style={{ fontSize: 13, fontWeight: 'bold', color: '#1A1410', marginBottom: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{ev.titre}</p>
                       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                        <span style={{ fontSize: 11, color: '#8C5A40' }}>👁️ {ev.vues}</span>
-                        <span style={{ fontSize: 11, color: '#8C5A40' }}>🔗 {ev.partages}</span>
-                        <span style={{ fontSize: 11, color: '#8C5A40' }}>❤️ {ev.favoris}</span>
-                        <span style={{ fontSize: 11, color: '#8C5A40' }}>🙋 {ev.participations}</span>
-                        <span style={{ fontSize: 11, color: '#8C5A40' }}>💬 {ev.commentaires}</span>
+                        <span style={{ fontSize: 11, color: '#8C5A40', display: 'inline-flex', alignItems: 'center', gap: 3 }}><Icone nom="oeil" taille={12} />{ev.vues}</span>
+                        <span style={{ fontSize: 11, color: '#8C5A40', display: 'inline-flex', alignItems: 'center', gap: 3 }}><Icone nom="partager" taille={12} />{ev.partages}</span>
+                        <span style={{ fontSize: 11, color: '#8C5A40', display: 'inline-flex', alignItems: 'center', gap: 3 }}><Icone nom="jaime" taille={12} />{ev.favoris}</span>
+                        <span style={{ fontSize: 11, color: '#8C5A40', display: 'inline-flex', alignItems: 'center', gap: 3 }}><Icone nom="coche" taille={12} />{ev.participations}</span>
+                        <span style={{ fontSize: 11, color: '#8C5A40', display: 'inline-flex', alignItems: 'center', gap: 3 }}><Icone nom="commentaire" taille={12} />{ev.commentaires}</span>
                       </div>
                     </div>
                   ))}

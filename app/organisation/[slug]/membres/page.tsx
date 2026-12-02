@@ -332,35 +332,6 @@ export default function PageMembres() {
           </div>
         )}
 
-        {/* ── Transférer événements existants ──────────────────────────── */}
-        {mesEvenements.length > 0 && (
-          <div style={{ marginBottom: 32 }}>
-            <h2 style={{ fontSize: 11, fontWeight: 'bold', color: '#8C5A40', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 12 }}>
-              📅 Rattacher mes événements à cette organisation
-            </h2>
-            <p style={{ fontSize: 12, color: '#8C5A40', marginBottom: 12 }}>
-              Ces événements vous appartiennent et ne sont pas encore liés à une organisation.
-            </p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {mesEvenements.map(ev => (
-                <div key={ev.id} style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '12px 14px' }}>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ fontWeight: 'bold', fontSize: 13, color: '#1A1410', marginBottom: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ev.titre}</p>
-                    <p style={{ fontSize: 11, color: '#8C5A40' }}>📅 {ev.date_debut || ev.date}</p>
-                  </div>
-                  <button
-                    onClick={() => transfererEvenement(ev.id)}
-                    disabled={transferLoading === ev.id}
-                    style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 999, padding: '7px 14px', fontSize: 12, fontWeight: 'bold', cursor: transferLoading === ev.id ? 'default' : 'pointer', flexShrink: 0, opacity: transferLoading === ev.id ? 0.6 : 1 }}
-                  >
-                    {transferLoading === ev.id ? '...' : 'Rattacher'}
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
         </div>
         <div>
         {/* ── Lien partage WhatsApp ─────────────────────────────────────── */}
@@ -424,6 +395,39 @@ export default function PageMembres() {
           )}
         </div>
         </div>
+        </div>
+
+        {/* Pleine largeur sous les deux colonnes */}
+        <div style={{ marginTop: integre ? 24 : 0 }}>
+        {/* ── Transférer événements existants ──────────────────────────── */}
+        {mesEvenements.length > 0 && (
+          <div style={{ marginBottom: 32 }}>
+            <h2 style={{ fontSize: 11, fontWeight: 'bold', color: '#8C5A40', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 12 }}>
+              📅 Rattacher mes événements à cette organisation
+            </h2>
+            <p style={{ fontSize: 12, color: '#8C5A40', marginBottom: 12 }}>
+              Ces événements vous appartiennent et ne sont pas encore liés à une organisation.
+            </p>
+            <div style={integre ? { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 8 } : { display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {mesEvenements.map(ev => (
+                <div key={ev.id} style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '12px 14px' }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <p style={{ fontWeight: 'bold', fontSize: 13, color: '#1A1410', marginBottom: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ev.titre}</p>
+                    <p style={{ fontSize: 11, color: '#8C5A40' }}>📅 {ev.date_debut || ev.date}</p>
+                  </div>
+                  <button
+                    onClick={() => transfererEvenement(ev.id)}
+                    disabled={transferLoading === ev.id}
+                    style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 999, padding: '7px 14px', fontSize: 12, fontWeight: 'bold', cursor: transferLoading === ev.id ? 'default' : 'pointer', flexShrink: 0, opacity: transferLoading === ev.id ? 0.6 : 1 }}
+                  >
+                    {transferLoading === ev.id ? '...' : 'Rattacher'}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         </div>
 
       </div>

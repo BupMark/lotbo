@@ -20,17 +20,16 @@ interface Entree { cle: CleRail; chemin: string; icone: NomIcone; roles: RoleGes
 const ENTREES: Entree[] = [
   { cle: 'evenements', chemin: 'evenements', icone: 'date', roles: ['owner', 'admin', 'editeur'] },
   { cle: 'membres', chemin: 'membres', icone: 'equipe', roles: ['owner', 'admin'] },
-  { cle: 'profil', chemin: 'profil', icone: 'modifier', roles: ['owner', 'admin'] },
   { cle: 'badges', chemin: 'badges', icone: 'badge', roles: ['owner', 'admin', 'editeur'] },
   { cle: 'stats', chemin: 'statistiques', icone: 'stats', roles: ['owner', 'admin', 'editeur'] },
-  { cle: 'reglages', chemin: 'reglages', icone: 'gerer', roles: ['owner'] },
+  { cle: 'reglages', chemin: 'reglages', icone: 'gerer', roles: ['owner', 'admin'] },
   { cle: 'facture', chemin: 'facture', icone: 'formulaire', roles: ['owner', 'admin'], bientot: true },
   { cle: 'brand', chemin: 'brand', icone: 'art', roles: ['owner', 'admin', 'editeur'], bientot: true },
   { cle: 'promouvoir', chemin: 'promouvoir', icone: 'cible', roles: ['owner', 'admin', 'editeur'], bientot: true },
 ]
 
 // Barre du bas sur mobile : 4 entrées fixes + « Plus »
-const BAS: CleRail[] = ['evenements', 'membres', 'profil', 'badges']
+const BAS: CleRail[] = ['evenements', 'membres', 'reglages', 'badges']
 
 const CSS = `
 .og { min-height: 100dvh; background: #F7F2E8; color: #1A1410; }

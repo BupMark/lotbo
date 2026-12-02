@@ -7,7 +7,7 @@ type NomIcone = 'jaime' | 'signaler' | 'corriger' | 'reclamer' | 'partager' | 'g
   | 'nouveauMembre' | 'badge' | 'palier' | 'gateau' | 'cible' | 'trophee'
   | 'admin' | 'deconnexion' | 'favori' | 'retour'
   | 'tout' | 'festival' | 'musique' | 'art' | 'sport' | 'gastronomie' | 'culture' | 'conference' | 'autre' | 'recherche' | 'filtres'
-  | 'accueil' | 'appareil' | 'televerser' | 'oeil' | 'chevron' | 'coche' | 'formulaire' | 'scan' | 'globe'
+  | 'accueil' | 'appareil' | 'televerser' | 'oeil' | 'chevron' | 'coche' | 'formulaire' | 'scan' | 'globe' | 'commentaire'
 
 const TRAITS: Record<NomIcone, string[]> = {
   jaime: ['M19.5 12.572l-7.5 7.428l-7.5-7.428a5 5 0 1 1 7.5-6.566a5 5 0 1 1 7.5 6.572'],
@@ -58,6 +58,7 @@ const TRAITS: Record<NomIcone, string[]> = {
   coche: ['M5 12l5 5l10-10'],
   formulaire: ['M14 3v4a1 1 0 0 0 1 1h4', 'M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z', 'M9 13h6', 'M9 17h6'],
   scan: ['M4 7V6a2 2 0 0 1 2-2h2', 'M4 17v1a2 2 0 0 0 2 2h2', 'M16 4h2a2 2 0 0 1 2 2v1', 'M16 20h2a2 2 0 0 0 2-2v-1', 'M5 12h14'],
+  commentaire: ['M8 9h8', 'M8 13h6', 'M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12z'],
   carte: ['M15 8h.01', 'M3 6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z', 'M3 16l5-5c.928-.893 2.072-.893 3 0l5 5', 'M14 14l1-1c.928-.893 2.072-.893 3 0l3 3'],
 }
 

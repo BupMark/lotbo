@@ -58,7 +58,7 @@ export default function BadgesGestion() {
           ))}
         </ul>
         {(role === 'owner' || role === 'admin') && !Object.values(badges.profil).every(Boolean) && (
-          <Link href={`/organisation/${slug}/gerer/profil`}
+          <Link href={`/organisation/${slug}/gerer/reglages`}
             style={{ display: 'inline-block', margin: '12px 0 10px', background: '#C8431A', color: '#fff', borderRadius: 999, padding: '9px 16px', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
             {tg.completer}
           </Link>

@@ -93,6 +93,11 @@ export default function PageParametresOrg() {
   const handleSave = async () => {
     if (!orgId) return
     setSaving(true)
+    if (integre) {
+      try { await supabase.from('organisations').update({ visible: form.visible }).eq('id', orgId) } catch { /* colonne absente */ }
+      setSaving(false); setSaved(true); setTimeout(() => setSaved(false), 3000)
+      return
+    }
     await supabase.from('organisations').update({
       nom:           form.nom.trim(),
       slogan:        form.slogan.trim()        || null,
@@ -140,9 +145,9 @@ export default function PageParametresOrg() {
           ← Retour à l&apos;organisation
         </a>
         )}
-        <h1 style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1410', marginBottom: 24 }}>
+        {!integre && <h1 style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1410', marginBottom: 24 }}>
           ⚙️ Paramètres — {orgNom}
-        </h1>
+        </h1>}
 
         {/* ── Accès rapide (inutile dans l'espace Gérer) ── */}
         {!integre && <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 24 }}>
@@ -166,8 +171,8 @@ export default function PageParametresOrg() {
           </a>
         </div>}
 
-        {/* ── Informations ── */}
-        <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid #E8E0D0', marginBottom: 16 }}>
+        {/* ── Informations (dans l'espace Gérer, elles sont dans le profil au-dessus) ── */}
+        {!integre && <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid #E8E0D0', marginBottom: 16 }}>
           <h2 style={{ fontSize: 14, fontWeight: 'bold', color: '#1A1410', marginBottom: 16 }}>📋 Informations</h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div>
@@ -206,7 +211,7 @@ export default function PageParametresOrg() {
               <input value={form.telephone} onChange={set('telephone')} style={inputStyle} placeholder="+33 6 …" type="tel" />
             </div>
           </div>
-        </div>
+        </div>}
 
         {/* ── Visibilité ── */}
         <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid #E8E0D0', marginBottom: 16 }}>
@@ -233,8 +238,8 @@ export default function PageParametresOrg() {
           </p>
         )}
 
-        {/* ── Zone dangereuse ── */}
-        <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid rgba(200,67,26,0.3)', marginTop: 20 }}>
+        {/* ── Zone dangereuse (dans l'espace Gérer, la suppression est dans le profil) ── */}
+        {!integre && <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid rgba(200,67,26,0.3)', marginTop: 20 }}>
           <h2 style={{ fontSize: 14, fontWeight: 'bold', color: '#C8431A', marginBottom: 12 }}>⚠️ Zone dangereuse</h2>
           {!confirmerSuppr ? (
             <button onClick={() => setConfirmerSuppr(true)}
@@ -258,7 +263,7 @@ export default function PageParametresOrg() {
               </div>
             </div>
           )}
-        </div>
+        </div>}
 
       </div>
     </main>
