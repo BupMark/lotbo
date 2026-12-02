@@ -636,7 +636,21 @@
     "chargement": "Chargement…",
     "verifieeAlt": "Organisation vérifiée",
     "partager": "Partager",
-    "lienCopie": "Lien copié"
+    "lienCopie": "Lien copié",
+    "mesOrganisations": "Mes organisations",
+    "toutesOrganisations": "Toutes les organisations",
+    "roles": {
+      "owner": "Propriétaire",
+      "admin": "Admin",
+      "editeur": "Éditeur",
+      "membre": "Membre"
+    },
+    "aucuneMembre": "Tu n'es membre d'aucune organisation",
+    "aucuneMembreTexte": "Suis des organisations pour voir leurs événements, ou crée la tienne.",
+    "suivreDes": "Suivre des organisations",
+    "triRecommande": "Recommandé",
+    "presDeToi": "Près de toi · {villes}",
+    "plusSuivies": "Les plus suivies"
   },
   "invitation": {
     "bandeau": "Tu as été invité à rejoindre une organisation",

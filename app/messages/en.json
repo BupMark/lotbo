@@ -636,7 +636,21 @@
     "chargement": "Loading…",
     "verifieeAlt": "Verified organization",
     "partager": "Share",
-    "lienCopie": "Link copied"
+    "lienCopie": "Link copied",
+    "mesOrganisations": "My organisations",
+    "toutesOrganisations": "All organisations",
+    "roles": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "editeur": "Editor",
+      "membre": "Member"
+    },
+    "aucuneMembre": "You are not a member of any organisation",
+    "aucuneMembreTexte": "Follow organisations to see their events, or create your own.",
+    "suivreDes": "Follow organisations",
+    "triRecommande": "Recommended",
+    "presDeToi": "Near you · {villes}",
+    "plusSuivies": "Most followed"
   },
   "invitation": {
     "bandeau": "You've been invited to join an organization",

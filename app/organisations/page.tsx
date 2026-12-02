@@ -33,7 +33,11 @@ interface OrgListe {
   nbEvenements: number
 }
 
-type Tri = 'evenements' | 'az' | 'recentes'
+type Tri = 'recommande' | 'evenements' | 'az' | 'recentes'
+type RoleMembre = 'owner' | 'admin' | 'editeur' | 'membre'
+const RANG_ROLE: Record<RoleMembre, number> = { owner: 0, admin: 1, editeur: 2, membre: 3 }
+// Organisation officielle LOTBO : toujours en tête du tri recommandé
+const estLotbo = (o: { slug: string; nom: string }) => o.slug.toLowerCase() === 'lotbo' || o.nom.trim().toLowerCase() === 'lotbo'
 
 function getInitiales(nom: string): string {
   return nom.trim().split(/\s+/).map(n => n[0]).join('').toUpperCase().slice(0, 2) || 'OR'
@@ -56,7 +60,9 @@ export default function PageOrganisations() {
   const [lienCopie, setLienCopie] = useState<string | null>(null)
   const [q, setQ] = useState('')
   const [filtre, setFiltre] = useState<string>('toutes')        // 'toutes' | 'verifiees' | 'pays:<nom>'
-  const [tri, setTri] = useState<Tri>('evenements')
+  const [tri, setTri] = useState<Tri>('recommande')
+  const [mesRoles, setMesRoles] = useState<Map<string, RoleMembre>>(new Map())   // rôles qui donnent des droits (pas les abonnés)
+  const [villesSuivies, setVillesSuivies] = useState<string[]>([])
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setUserId(data.session?.user?.id ?? null))
@@ -93,9 +99,19 @@ export default function PageOrganisations() {
 
   useEffect(() => {
     if (!userId) return
-    supabase.from('organisation_membres').select('org_id').eq('user_id', userId)
-      .then(({ data }) => setSuivisIds(new Set((data ?? []).map((r: { org_id: string }) => r.org_id))))
+    supabase.from('organisation_membres').select('org_id, role').eq('user_id', userId).limit(2000)
+      .then(({ data }) => {
+        const lignes = (data ?? []) as { org_id: string; role: string }[]
+        setSuivisIds(new Set(lignes.map(r => r.org_id)))
+        setMesRoles(new Map(lignes.filter(r => r.role in RANG_ROLE).map(r => [r.org_id, r.role as RoleMembre])))
+      })
+    // « Près de toi » : villes suivies (le profil n'a pas de ville ; aucune demande de géolocalisation)
+    supabase.from('villes_suivies').select('ville').eq('user_id', userId).limit(50)
+      .then(({ data }) => setVillesSuivies(((data ?? []) as { ville: string }[]).map(r => r.ville)))
   }, [userId])
+
+  /** Rôle de la personne dans l'organisation (propriétaire déduit de owner_id) ; null si simple abonné ou rien. */
+  const roleDe = (o: OrgListe): RoleMembre | null => (userId && o.owner_id === userId ? 'owner' : mesRoles.get(o.id) ?? null)
 
   const toggleSuivi = async (org: OrgListe) => {
     if (!userId) { router.push('/login?redirect=/organisations'); return }
@@ -135,8 +151,31 @@ export default function PageOrganisations() {
       .sort((a, b) =>
         tri === 'az' ? a.nom.localeCompare(b.nom, langue)
         : tri === 'recentes' ? (b.created_at ?? '').localeCompare(a.created_at ?? '')
-        : b.nbEvenements - a.nbEvenements || b.nbFollowers - a.nbFollowers)
+        : tri === 'evenements' ? b.nbEvenements - a.nbEvenements || b.nbFollowers - a.nbFollowers
+        : b.nbFollowers - a.nbFollowers || b.nbEvenements - a.nbEvenements)
   }, [orgs, q, filtre, tri, langue])
+
+  // Mes organisations (propriétaire, admin, éditeur, membre), par droits, et les autres plus bas
+  const villesCles = useMemo(() => new Set(villesSuivies.map(v => v.trim().toLowerCase())), [villesSuivies])
+  const mesOrgs = useMemo(() => visibles.filter(o => roleDe(o) !== null)
+    .sort((a, b) => RANG_ROLE[roleDe(a) as RoleMembre] - RANG_ROLE[roleDe(b) as RoleMembre] || a.nom.localeCompare(b.nom, langue)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [visibles, mesRoles, userId, langue])
+  const autres = useMemo(() => visibles.filter(o => roleDe(o) === null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [visibles, mesRoles, userId])
+  const groupes = useMemo(() => {
+    if (tri !== 'recommande') return [{ cle: 'toutes', titre: null as string | null, liste: autres }]
+    const lotbo = autres.filter(estLotbo)
+    const reste = autres.filter(o => !estLotbo(o))
+    const proches = reste.filter(o => o.ville && villesCles.has(o.ville.trim().toLowerCase()))
+    const loin = reste.filter(o => !proches.includes(o))
+    return [
+      { cle: 'lotbo', titre: null as string | null, liste: lotbo },
+      { cle: 'proches', titre: t.presDeToi.replace('{villes}', villesSuivies.slice(0, 3).join(', ')), liste: proches },
+      { cle: 'populaires', titre: proches.length || lotbo.length ? t.plusSuivies : null, liste: loin },
+    ].filter(g => g.liste.length > 0)
+  }, [tri, autres, villesCles, villesSuivies, t.presDeToi, t.plusSuivies])
 
   const totalAVenir = orgs.reduce((s, o) => s + o.nbEvenements, 0)
   const totalAbonnes = orgs.reduce((s, o) => s + o.nbFollowers, 0)
@@ -195,6 +234,7 @@ export default function PageOrganisations() {
             {t.trier}
             <select value={tri} onChange={e => setTri(e.target.value as Tri)}
               style={{ border: '1px solid #D9C9B0', borderRadius: 999, padding: '6px 10px', background: '#fff', color: '#1A1410', fontSize: 13 }}>
+              <option value="recommande">{t.triRecommande}</option>
               <option value="evenements">{t.triEvenements}</option>
               <option value="az">{t.triAZ}</option>
               <option value="recentes">{t.triRecentes}</option>
@@ -210,8 +250,52 @@ export default function PageOrganisations() {
             {orgs.length === 0 ? t.aucune : t.aucunResultat}
           </div>
         ) : (
-          <div className="og-grille">
-            {visibles.map(org => {
+          <>
+            {/* Mes organisations, ou invitation si la personne n'est membre d'aucune */}
+            {userId && (mesOrgs.length > 0 ? (
+              <section id="mes-organisations" style={{ marginBottom: 22, scrollMarginTop: 16 }}>
+                <h2 style={{ fontSize: 18, fontWeight: 700, margin: '0 0 10px' }}>{t.mesOrganisations}</h2>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 8 }}>
+                  {mesOrgs.map(org => {
+                    const role = roleDe(org) as RoleMembre
+                    return (
+                      <Link key={org.id} href={`/organisation/${org.slug}`} className="l-carte"
+                        style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '10px 12px', textDecoration: 'none', color: 'inherit', minHeight: 56 }}>
+                        {org.logo_url
+                          // eslint-disable-next-line @next/next/no-img-element
+                          ? <img src={org.logo_url} alt="" style={{ width: 40, height: 40, borderRadius: 10, objectFit: 'cover', flex: 'none' }} />
+                          : <span style={{ width: 40, height: 40, borderRadius: 10, background: '#C8431A', color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 700, flex: 'none' }}>{getInitiales(org.nom)}</span>}
+                        <span style={{ flex: 1, minWidth: 0 }}>
+                          <b style={{ display: 'block', fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{org.nom}</b>
+                          <span style={{ fontSize: 12, color: '#8C5A40' }}>{[org.ville, t.aVenir.replace('{n}', org.nbEvenements.toLocaleString(locale))].filter(Boolean).join(' · ')}</span>
+                        </span>
+                        <span style={{ fontSize: 11, fontWeight: 700, borderRadius: 999, padding: '3px 9px', flex: 'none',
+                          ...(role === 'owner' ? { background: '#C8431A', color: '#fff' } : role === 'admin' ? { background: '#FBE3D6', color: '#9A3412' } : { background: '#EFE6D8', color: '#5C4A3E' }) }}>
+                          {t.roles[role]}
+                        </span>
+                      </Link>
+                    )
+                  })}
+                </div>
+              </section>
+            ) : filtre === 'toutes' && !q.trim() && (
+              <section id="mes-organisations" className="l-carte" style={{ marginBottom: 22, padding: '18px 16px', textAlign: 'center', border: '1px dashed #D8C8B2', scrollMarginTop: 16 }}>
+                <p style={{ margin: '0 0 4px', fontWeight: 700, fontSize: 15 }}>{t.aucuneMembre}</p>
+                <p style={{ margin: '0 0 12px', color: '#8C5A40', fontSize: 13 }}>{t.aucuneMembreTexte}</p>
+                <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
+                  <a href="#toutes-organisations" className="l-btn-clair" style={{ padding: '10px 16px', fontSize: 13 }}>{t.suivreDes}</a>
+                  <Link href="/organisation/creer" className="l-btn" style={{ padding: '10px 16px', fontSize: 13 }}>{t.creer}</Link>
+                </div>
+              </section>
+            ))}
+
+            <div id="toutes-organisations" style={{ scrollMarginTop: 16 }}>
+              {userId && mesOrgs.length > 0 && <h2 style={{ fontSize: 18, fontWeight: 700, margin: '0 0 10px' }}>{t.toutesOrganisations}</h2>}
+              {groupes.map(g => (
+                <div key={g.cle} style={{ marginBottom: 16 }}>
+                  {g.titre && <p style={{ margin: '0 0 8px', fontSize: 13, color: '#8C5A40', fontWeight: 600 }}>{g.titre}</p>}
+                  <div className="og-grille">
+                    {g.liste.map(org => {
               const estOwner = userId === org.owner_id
               const suivi = suivisIds.has(org.id)
               return (
@@ -249,8 +333,12 @@ export default function PageOrganisations() {
                   </div>
                 </article>
               )
-            })}
-          </div>
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
         )}
       </div>
     </main>

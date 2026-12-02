@@ -636,7 +636,21 @@
     "chargement": "Carregando…",
     "verifieeAlt": "Organização verificada",
     "partager": "Compartilhar",
-    "lienCopie": "Link copiado"
+    "lienCopie": "Link copiado",
+    "mesOrganisations": "Minhas organizações",
+    "toutesOrganisations": "Todas as organizações",
+    "roles": {
+      "owner": "Proprietário",
+      "admin": "Admin",
+      "editeur": "Editor",
+      "membre": "Membro"
+    },
+    "aucuneMembre": "Você não é membro de nenhuma organização",
+    "aucuneMembreTexte": "Siga organizações para ver os eventos delas, ou crie a sua.",
+    "suivreDes": "Seguir organizações",
+    "triRecommande": "Recomendado",
+    "presDeToi": "Perto de você · {villes}",
+    "plusSuivies": "As mais seguidas"
   },
   "invitation": {
     "bandeau": "Foste convidado a juntar-te a uma organização",

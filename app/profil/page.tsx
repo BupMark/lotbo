@@ -592,7 +592,7 @@ function ProfilInner() {
               {(rolesActifs.includes('organisateur') || nbOrga > 0) && (
                 <div style={{ margin: '12px 0 14px' }}>
                   <a
-                    href="/organisations"
+                    href="/organisations#mes-organisations"
                     style={{
                       display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
                       background: 'transparent', color: '#C8431A',

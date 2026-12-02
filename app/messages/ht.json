@@ -636,7 +636,21 @@
     "chargement": "Chajman…",
     "verifieeAlt": "Òganizasyon verifye",
     "partager": "Pataje",
-    "lienCopie": "Lyen an kopye"
+    "lienCopie": "Lyen an kopye",
+    "mesOrganisations": "Òganizasyon m",
+    "toutesOrganisations": "Tout òganizasyon yo",
+    "roles": {
+      "owner": "Pwopriyetè",
+      "admin": "Admin",
+      "editeur": "Editè",
+      "membre": "Manm"
+    },
+    "aucuneMembre": "Ou pa manm okenn òganizasyon",
+    "aucuneMembreTexte": "Swiv òganizasyon pou w wè evènman yo, oswa kreye pa w.",
+    "suivreDes": "Swiv òganizasyon",
+    "triRecommande": "Rekòmande",
+    "presDeToi": "Tou pre w · {villes}",
+    "plusSuivies": "Sa moun swiv plis yo"
   },
   "invitation": {
     "bandeau": "Yo envite ou pou rantre nan yon òganizasyon",
