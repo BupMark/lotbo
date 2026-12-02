@@ -634,8 +634,8 @@
         "promouvoir": "Pwomosyon"
       },
       "vues": {
-        "a_venir": "Kap vini",
-        "en_cours": "Kap fèt",
+        "a_venir": "Ap vini",
+        "en_cours": "Kounye a",
         "passes": "Pase"
       },
       "ajouter": "Ajoute yon evènman",
@@ -649,11 +649,11 @@
         "hors_ligne": "Pa an liy"
       },
       "bientotTitre": "Talè konsa",
-      "bientotNote": "Fonksyon sa a poko disponib. Nou pa mande okenn peman.",
+      "bientotNote": "Fonksyon sa a poko disponib. Nou pa mande okenn pèman.",
       "bientotTexte": {
-        "facture": "Plan, mwayen peman ak fakti òganizasyon ou.",
+        "facture": "Plan, mwayen pèman ak fakti òganizasyon ou.",
         "brand": "Vrè koulè mak ou sou paj ou. Pou kounye a, paj ou sèvi ak koulè LOTBO.",
-        "promouvoir": "Mete evènman ou yo an avan."
+        "promouvoir": "Mete evènman ou yo ann avan."
       },
       "badgeVerifie": "Badj verifye",
       "verifieObtenu": "Òganizasyon ou gen badj verifye a.",
