@@ -5,6 +5,7 @@ import EvenementClient from './EvenementClient'
 import { cache } from 'react'
 import tzLookup from '@photostructure/tz-lookup'
 import { estUuid, resoudreIdEvenement, urlEvenement } from '../../../lib/lienEvenement'
+import { sourcesIndexationInterdite } from '../../../lib/sourcesIndexation'
 
 // Client serveur : clé service si disponible (voit aussi les doublons fusionnés), sinon anonyme
 function clientServeur() {
@@ -22,7 +23,7 @@ interface EvenementSeo {
   heure_debut: string | null; heure_fin: string | null; fuseau_organisateur: string | null
   description: string | null; image_url: string | null; categorie: string | null
   ville: string | null; pays: string | null; latitude: number | null; longitude: number | null
-  prix: string | null; organisateur: string | null; lien: string | null
+  prix: string | null; organisateur: string | null; lien: string | null; source: string | null
 }
 
 // Une seule lecture de l'événement approuvé par requête (métadonnées + données structurées)
@@ -30,7 +31,7 @@ const lireEvenement = cache(async (id: string) => {
   const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!)
   const { data, error } = await supabase
     .from('evenements')
-    .select('titre, lieu, date, date_fin, heure_debut, heure_fin, fuseau_organisateur, description, image_url, categorie, ville, pays, latitude, longitude, prix, organisateur, lien')
+    .select('titre, lieu, date, date_fin, heure_debut, heure_fin, fuseau_organisateur, description, image_url, categorie, ville, pays, latitude, longitude, prix, organisateur, lien, source')
     .eq('id', id)
     .eq('statut', 'approuve')
     .maybeSingle()
@@ -101,8 +102,12 @@ export async function generateMetadata(
   const url = urlEvenement(id, ev.titre)
   const image = ev.image_url && /^https?:\/\//.test(ev.image_url) ? ev.image_url : null
 
+  // Source dont l'indexation est interdite (sources_reglages) : page visible, mais pas dans les moteurs
+  const interdite = !!ev.source && (await sourcesIndexationInterdite()).has(ev.source)
+
   return {
     title: { absolute: `${titreSeo} | Lotbo` },
+    ...(interdite ? { robots: { index: false, follow: false } } : {}),
     description,
     alternates: { canonical: url },
     openGraph: {

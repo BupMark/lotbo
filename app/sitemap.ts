@@ -1,8 +1,10 @@
 import type { MetadataRoute } from 'next'
 import { urlEvenement } from '../lib/lienEvenement'
+import { sourcesIndexationInterdite } from '../lib/sourcesIndexation'
 
 // 1er déc. 2026 — Plan du site : pages publiques, événements approuvés à venir et récents,
 // villes ayant une fiche, organisations actives. Régénéré toutes les heures.
+// Sans les événements des sources marquées « indexation_interdite » (sources_reglages).
 
 const BASE = 'https://app.lotbo.app'
 
@@ -30,21 +32,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Supabase renvoie au plus 5 000 lignes par requête : on lit les événements par pages (40 000 au plus)
   const lireEvenements = async () => {
-    const tous: { id: string, titre: string | null }[] = []
+    const tous: { id: string, titre: string | null, source: string | null }[] = []
     for (let debut = 0; debut < 40000; debut += 5000) {
-      const page = await lire<{ id: string, titre: string | null }>(
-        `evenements?statut=eq.approuve&date=gte.${depuis}&select=id,titre&order=date.asc,id.asc&offset=${debut}&limit=5000`)
+      const page = await lire<{ id: string, titre: string | null, source: string | null }>(
+        `evenements?statut=eq.approuve&date=gte.${depuis}&select=id,titre,source&order=date.asc,id.asc&offset=${debut}&limit=5000`)
       tous.push(...page)
       if (page.length < 5000) break
     }
     return tous
   }
 
-  const [evenements, villes, organisations] = await Promise.all([
+  const [tousEvenements, villes, organisations, interdites] = await Promise.all([
     lireEvenements(),
     lire<{ ville: string }>(`villes_infos?statut=neq.introuvable&select=ville&limit=5000`),
     lire<{ slug: string }>(`organisations?suspendue=not.is.true&slug=not.is.null&select=slug&limit=5000`),
+    sourcesIndexationInterdite(),
   ])
+  // Point 7 de la circulaire : sources dont l'indexation est interdite exclues du plan du site
+  const evenements = tousEvenements.filter(ev => !ev.source || !interdites.has(ev.source))
 
   const statiques: MetadataRoute.Sitemap = [
     { url: BASE, lastModified: maintenant, changeFrequency: 'hourly', priority: 1 },
