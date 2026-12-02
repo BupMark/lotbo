@@ -65,7 +65,7 @@ gcloud storage cp lotbo-$JOUR.tar.gz.gpg lotbo-$JOUR.sha256 gs://lotbo-sauvegard
 
 ```bash
 cd /tmp && gcloud storage cp gs://lotbo-sauvegardes/lotbo-$JOUR.tar.gz.gpg .
-gpg --decrypt lotbo-$JOUR.tar.gz.gpg | tar -tzf - | grep -c "storage/"   # nombre de fichiers ≈ 1 780
+gpg --decrypt lotbo-$JOUR.tar.gz.gpg | tar -tzf - | grep -c "storage/"   # nombre de fichiers ≈ 1 700
 gpg --decrypt lotbo-$JOUR.tar.gz.gpg | tar -xzf - $JOUR/base.dump -O | pg_restore --list | grep -c "TABLE DATA"
 rm -f /tmp/lotbo-$JOUR.tar.gz.gpg
 ```
