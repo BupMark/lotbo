@@ -40,6 +40,7 @@ import { BADGES_CONTRIBUTEUR, BADGES_ORGANISATEUR } from '../../lib/badges'
 import RechercheVilleSuivre from '../../components/RechercheVilleSuivre'
 import Icone3D, { type NomIcone3D } from '../../components/Icone3D'
 import CollectionBadges from '../../components/CollectionBadges'
+import BrouillonsPersonnels from '../../components/profil/BrouillonsPersonnels'
 
 // ── Système de badges ─────────────────────────────────────────────────────────
 const PALIERS_ANCIENNETE = [
@@ -68,7 +69,7 @@ function ProfilInner() {
   const [evenements, setEvenements] = useState<any[]>([])
   // Liste « Mes événements » (29 nov. 2026) : tri, statut, recherche, pagination
   const [triEv, setTriEv]           = useState<'recents' | 'anciens' | 'aVenir' | 'passes'>('recents')
-  const [statutEv, setStatutEv]     = useState<'tous' | 'approuve' | 'en_attente' | 'rejete' | 'hors_ligne'>('tous')
+  const [statutEv, setStatutEv]     = useState<'tous' | 'approuve' | 'en_attente' | 'rejete' | 'hors_ligne' | 'brouillon'>('tous')
   const [rechercheEv, setRechercheEv] = useState('')
   const [parPage, setParPage]       = useState(20)
   const [pageEv, setPageEv]         = useState(0)
@@ -782,6 +783,7 @@ function ProfilInner() {
                           <option value="en_attente">{t.profil.evenements.statutEnAttente}</option>
                           <option value="rejete">{t.profil.evenements.statutRejete}</option>
                           <option value="hors_ligne">{t.profil.evenements.statutHorsLigne}</option>
+                          <option value="brouillon">{t.organisation.gestion.brouillons}</option>
                         </select>
                         <label style={{ flex: '1 1 160px', display: 'flex', alignItems: 'center', gap: 6, background: 'white', border: '1px solid #E0D5C4', borderRadius: 999, padding: '6px 12px', color: '#8C5A40' }}>
                           <Icone nom="recherche" taille={15} />
@@ -793,7 +795,9 @@ function ProfilInner() {
                         </select>
                       </div>
 
-                      {tranche.length === 0 ? (
+                      {statutEv === 'brouillon' ? (
+                        <BrouillonsPersonnels />
+                      ) : tranche.length === 0 ? (
                         <p style={{ color: '#8C5A40', fontSize: 13, padding: '24px 0', textAlign: 'center' }}>{te.aucun}</p>
                       ) : (
                         <div>
