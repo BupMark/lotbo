@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { cheminApresInvitation } from '../../../../lib/organisation/destinationInvitation'
 
 async function envoyerEmail(to: string, subject: string, html: string): Promise<void> {
   await fetch('https://api.brevo.com/v3/smtp/email', {
@@ -114,7 +115,7 @@ export async function POST(request: Request) {
         type: 'organisation_ajout',
         titre: 'Tu as rejoint une organisation',
         message: `Tu es maintenant membre de ${orgRow.nom}.`,
-        lien: '/organisations',
+        lien: cheminApresInvitation(orgRow.slug, role),
         lu: false,
       }])
     }
@@ -130,7 +131,7 @@ export async function POST(request: Request) {
           Tu fais maintenant partie de <strong>${orgRow.nom}</strong> en tant que <strong>${role}</strong> sur LOTBO.
         </p>
         <div style="text-align:center;margin-bottom:24px">
-          <a href="https://app.lotbo.app/organisation/${orgRow.slug}"
+          <a href="https://app.lotbo.app${cheminApresInvitation(orgRow.slug, role)}"
              style="background:#C8431A;color:white;padding:12px 28px;border-radius:10px;text-decoration:none;font-weight:bold;font-size:14px;display:inline-block">
             Voir l'organisation →
           </a>

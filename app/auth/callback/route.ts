@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { lierEnqueteurSiEmailCorrespond } from '../../../lib/enqueteurLink'
 import { cheminInterne } from '../../../lib/redirection'
+import { cheminApresInvitation } from '../../../lib/organisation/destinationInvitation'
 
 // ── Helper : attribuer badge supporter si email trouvé ────────────────────────
 // SEC lot 6 — exécuté avec la clé service : la table supporters n'est plus
@@ -38,7 +39,7 @@ async function attribuerBadgeSupporter(
 }
 
 // ── Helper : accepter invitation organisation ─────────────────────────────────
-async function accepterInvitation(userId: string, token: string) {
+async function accepterInvitation(userId: string, token: string): Promise<string | null> {
   try {
     const supabaseAdmin = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -52,10 +53,11 @@ async function accepterInvitation(userId: string, token: string) {
       .eq('token', token)
       .maybeSingle()
 
-    if (!inv) return
+    if (!inv) return null
     const invRow = inv as { id: string; org_id: string; role: string; expire_le: string; statut: string }
 
-    if (invRow.statut !== 'en_attente' || new Date(invRow.expire_le) < new Date()) return
+    const { data: org } = await supabaseAdmin.from('organisations').select('slug').eq('id', invRow.org_id).maybeSingle()
+    const slug = (org as { slug: string } | null)?.slug ?? ''
 
     const { data: existing } = await supabaseAdmin
       .from('organisation_membres')
@@ -63,6 +65,11 @@ async function accepterInvitation(userId: string, token: string) {
       .eq('org_id', invRow.org_id)
       .eq('user_id', userId)
       .maybeSingle()
+
+    // Invitation déjà utilisée ou expirée : on ramène quand même vers l'organisation si la personne en est membre
+    if (invRow.statut !== 'en_attente' || new Date(invRow.expire_le) < new Date()) {
+      return existing ? cheminApresInvitation(slug, (existing as { role: string }).role) : null
+    }
 
     if (!existing) {
       await supabaseAdmin.from('organisation_membres').insert({
@@ -79,8 +86,10 @@ async function accepterInvitation(userId: string, token: string) {
       .eq('id', invRow.id)
 
     console.log(`[Invitation] ✅ Invitation acceptée org=${invRow.org_id} user=${userId}`)
+    return cheminApresInvitation(slug, existing ? (existing as { role: string }).role : invRow.role)
   } catch (error) {
     console.error('[Invitation] ❌ Erreur acceptation:', error)
+    return null
   }
 }
 
@@ -149,8 +158,10 @@ async function traiterSession(
     if (userEmail) await attribuerBadgeSupporter(supabase, userId, userEmail)
   }
 
+  // Après une invitation acceptée, retour vers l'organisation (sauf destination déjà demandée)
   if (invitation) {
-    await accepterInvitation(userId, invitation)
+    const versOrganisation = await accepterInvitation(userId, invitation)
+    if (versOrganisation && redirect === '/') redirect = versOrganisation
   }
 
   // FEAT-EMAIL-BIENVENUE-1 — envoi unique, peu importe le chemin d'inscription

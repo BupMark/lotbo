@@ -25,7 +25,7 @@ const ENTREES: Entree[] = [
   { cle: 'stats', chemin: 'statistiques', icone: 'stats', roles: ['owner', 'admin', 'editeur'] },
   { cle: 'reglages', chemin: 'reglages', icone: 'gerer', roles: ['owner'] },
   { cle: 'facture', chemin: 'facture', icone: 'formulaire', roles: ['owner', 'admin'], bientot: true },
-  { cle: 'brand', chemin: 'brand', icone: 'art', roles: ['owner', 'admin'], bientot: true },
+  { cle: 'brand', chemin: 'brand', icone: 'art', roles: ['owner', 'admin', 'editeur'], bientot: true },
   { cle: 'promouvoir', chemin: 'promouvoir', icone: 'cible', roles: ['owner', 'admin', 'editeur'], bientot: true },
 ]
 

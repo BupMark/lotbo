@@ -76,6 +76,8 @@ export default function Login() {
       supabase.auth.setSession({ access_token, refresh_token }).then(async ({ data, error }) => {
         if (!error && data.session) {
           window.history.replaceState(null, '', window.location.pathname + window.location.search)
+          const versOrganisation = await accepterInvitationSiPresente(data.session.access_token)
+          if (versOrganisation && getRedirect() === '/') { window.location.href = versOrganisation; return }
           const { data: prof } = await supabase
             .from('profiles')
             .select('role')
@@ -92,17 +94,30 @@ export default function Login() {
   }, [])
 
   // ── Accepter invitation en attente si token présent ────────────────────────
-  const accepterInvitationSiPresente = async (accessToken: string) => {
+  // Renvoie la page de l'organisation à ouvrir ensuite (espace « Gérer » ou vitrine)
+  const accepterInvitationSiPresente = async (accessToken: string): Promise<string | null> => {
     const stored = localStorage.getItem('lotbo_invitation_token')
-    if (!stored) return
+    if (!stored) return null
+    let destination: string | null = null
     try {
-      await fetch('/api/organisation/accepter-invitation', {
+      const res = await fetch('/api/organisation/accepter-invitation', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${accessToken}` },
         body: JSON.stringify({ token: stored }),
       })
+      if (res.ok) {
+        const json = await res.json() as { destination?: string }
+        destination = cheminInterne(json.destination ?? null)
+      }
     } catch {}
     localStorage.removeItem('lotbo_invitation_token')
+    return destination && destination !== '/' ? destination : null
+  }
+
+  // Paramètre d'invitation à transmettre au retour d'un fournisseur (Google, Facebook, Apple)
+  const paramInvitation = () => {
+    const stored = typeof window !== 'undefined' ? localStorage.getItem('lotbo_invitation_token') : null
+    return stored ? `&invitation=${encodeURIComponent(stored)}` : ''
   }
 
   // ── Sauvegarder les consentements dans profiles ────────────────────────────
@@ -152,7 +167,7 @@ export default function Login() {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(getRedirect())}`,
+        redirectTo: `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(getRedirect())}${paramInvitation()}`,
         queryParams: { access_type: 'offline', prompt: 'consent' },
       },
     })
@@ -166,7 +181,7 @@ export default function Login() {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'facebook',
       options: {
-        redirectTo: `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(getRedirect())}`,
+        redirectTo: `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(getRedirect())}${paramInvitation()}`,
       },
     })
     if (error) { setMessage('Erreur Facebook : ' + error.message); setMessageType('erreur'); setLoadingFacebook(false) }
@@ -179,7 +194,7 @@ export default function Login() {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'apple',
       options: {
-        redirectTo: `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(getRedirect())}`,
+        redirectTo: `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(getRedirect())}${paramInvitation()}`,
       },
     })
     if (error) { setMessage('Erreur Apple : ' + error.message); setMessageType('erreur'); setLoadingApple(false) }
@@ -203,7 +218,7 @@ export default function Login() {
       setMessage(error.message.includes('Anonymous') ? t.anonymous : error.message.includes('Invalid') ? t.invalid : t.default)
       setMessageType('erreur'); return
     }
-    if (data.session) await accepterInvitationSiPresente(data.session.access_token)
+    const versOrganisation = data.session ? await accepterInvitationSiPresente(data.session.access_token) : null
     if (data.session) {
       fetch('/api/enqueteur/lier-compte', { headers: { Authorization: `Bearer ${data.session.access_token}` } }).catch(() => {})
     }
@@ -219,6 +234,7 @@ export default function Login() {
     }
     const destination = getRedirect()
     if (destination !== '/') window.location.href = destination
+    else if (versOrganisation) window.location.href = versOrganisation
     else if (role === 'admin' || role === 'admin_enqueteur') window.location.href = '/admin'
     else window.location.href = '/'
   }
@@ -232,7 +248,7 @@ export default function Login() {
     if (!accepteCharte)      { setMessage("Tu dois accepter la charte des membres pour continuer."); setMessageType('erreur'); return }
     setLoading(true); setMessage('')
 
-    const invParam = invitationToken ? `&invitation=${invitationToken}` : ''
+    const invParam = invitationToken ? `&invitation=${encodeURIComponent(invitationToken)}` : ''
     const { data, error } = await supabase.auth.signUp({
       email, password,
       options: {
@@ -314,9 +330,14 @@ export default function Login() {
       }
 
       // Accepter invitation si session disponible (auto-confirm activé)
-      if (data.session) await accepterInvitationSiPresente(data.session.access_token)
+      const versOrganisation = data.session ? await accepterInvitationSiPresente(data.session.access_token) : null
       if (data.session) {
         fetch('/api/enqueteur/lier-compte', { headers: { Authorization: `Bearer ${data.session.access_token}` } }).catch(() => {})
+      }
+      if (versOrganisation) {
+        track('user_signed_up', { user_id: data.user.id, provider: 'email' })
+        window.location.href = versOrganisation
+        return
       }
     }
 

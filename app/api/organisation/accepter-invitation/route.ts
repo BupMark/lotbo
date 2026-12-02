@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { cheminApresInvitation } from '../../../../lib/organisation/destinationInvitation'
 
 export async function POST(request: Request) {
   const auth = request.headers.get('authorization')
@@ -41,14 +42,6 @@ export async function POST(request: Request) {
 
   const invRow = inv as { id: string; org_id: string; role: string; expire_le: string; statut: string; invite_par: string | null }
 
-  if (invRow.statut !== 'en_attente') {
-    return NextResponse.json({ error: 'Cette invitation a déjà été utilisée' }, { status: 410 })
-  }
-
-  if (new Date(invRow.expire_le) < new Date()) {
-    return NextResponse.json({ error: 'Invitation expirée' }, { status: 410 })
-  }
-
   // Récupérer le slug de l'organisation
   const { data: org } = await supabaseAdmin
     .from('organisations')
@@ -65,6 +58,17 @@ export async function POST(request: Request) {
     .eq('org_id', invRow.org_id)
     .eq('user_id', user.id)
     .maybeSingle()
+
+  // Déjà membre (invitation acceptée sur un autre appareil, double clic…) : on renvoie vers l'organisation
+  if (invRow.statut !== 'en_attente' || new Date(invRow.expire_le) < new Date()) {
+    if (existing) {
+      const r = (existing as { role: string }).role
+      return NextResponse.json({ success: true, org_slug: orgSlug, role: r, destination: cheminApresInvitation(orgSlug, r) })
+    }
+    return invRow.statut !== 'en_attente'
+      ? NextResponse.json({ error: 'Cette invitation a déjà été utilisée' }, { status: 410 })
+      : NextResponse.json({ error: 'Invitation expirée' }, { status: 410 })
+  }
 
   if (!existing) {
     const { error: insertError } = await supabaseAdmin
@@ -101,5 +105,6 @@ export async function POST(request: Request) {
     .update({ statut: 'acceptee' })
     .eq('id', invRow.id)
 
-  return NextResponse.json({ success: true, org_slug: orgSlug })
+  const role = existing ? (existing as { role: string }).role : invRow.role
+  return NextResponse.json({ success: true, org_slug: orgSlug, role, destination: cheminApresInvitation(orgSlug, role) })
 }
