@@ -53,6 +53,13 @@ export interface ParamsScan {
   prompt: string
 }
 
+/** Agent de collecte (admin) : un document (image ou PDF) et/ou un texte, réponse JSON. */
+export interface ParamsExtraction {
+  prompt: string
+  document?: { mimeType: string; base64: string }
+  texte?: string
+}
+
 export class IaIndisponibleError extends Error {
   constructor(message = 'Service IA indisponible') {
     super(message)
@@ -451,6 +458,24 @@ async function scanGemini(params: ParamsScan): Promise<string> {
   return texteDesParts(lireCandidat(donnees).parts)
 }
 
+async function extractionGemini(params: ParamsExtraction): Promise<string> {
+  const config = configGemini()
+  const parts: Objet[] = []
+  if (params.document) parts.push({ inlineData: { mimeType: params.document.mimeType, data: params.document.base64 } })
+  if (params.texte) parts.push({ text: `DOCUMENT TEXTE À ANALYSER :\n${params.texte}` })
+  parts.push({ text: params.prompt })
+  const donnees = await appelGemini(config, config.modeleScan, {
+    contents: [{ role: 'user', parts }],
+    generationConfig: {
+      maxOutputTokens: entierEnv('AI_MAX_TOKENS_SCAN', 8000),
+      temperature: 0,
+      responseMimeType: 'application/json',
+      ...blocReflexion(process.env.AI_THINKING_SCAN),
+    },
+  })
+  return texteDesParts(lireCandidat(donnees).parts)
+}
+
 // ---------------------------------------------------------------------------
 // Anthropic direct (comportement d'origine conservé)
 // ---------------------------------------------------------------------------
@@ -571,6 +596,24 @@ async function scanAnthropic(params: ParamsScan): Promise<string> {
   return estObjet(premier) ? (lireChaine(premier.text) ?? '') : ''
 }
 
+async function extractionAnthropic(params: ParamsExtraction): Promise<string> {
+  const contenu: Objet[] = []
+  if (params.document) {
+    contenu.push(params.document.mimeType === 'application/pdf'
+      ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: params.document.base64 } }
+      : { type: 'image', source: { type: 'base64', media_type: params.document.mimeType, data: params.document.base64 } })
+  }
+  if (params.texte) contenu.push({ type: 'text', text: `DOCUMENT TEXTE À ANALYSER :\n${params.texte}` })
+  contenu.push({ type: 'text', text: params.prompt })
+  const donnees = await appelAnthropic({
+    model: process.env.AI_MODEL_SCAN_ANTHROPIC ?? 'claude-haiku-4-5-20251001',
+    max_tokens: 8000,
+    messages: [{ role: 'user', content: contenu }],
+  })
+  const premier = lireTableau(donnees.content)[0]
+  return estObjet(premier) ? (lireChaine(premier.text) ?? '') : ''
+}
+
 // ---------------------------------------------------------------------------
 // Points d'entrée
 // ---------------------------------------------------------------------------
@@ -581,4 +624,9 @@ export async function chatIA(params: ParamsChat): Promise<ReponseChatIA> {
 
 export async function scannerAffiche(params: ParamsScan): Promise<string> {
   return fournisseur() === 'anthropic' ? scanAnthropic(params) : scanGemini(params)
+}
+
+/** Agent de collecte : extraction d'événements depuis une image, un PDF ou un texte. */
+export async function extraireEvenements(params: ParamsExtraction): Promise<string> {
+  return fournisseur() === 'anthropic' ? extractionAnthropic(params) : extractionGemini(params)
 }

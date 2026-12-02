@@ -1297,7 +1297,8 @@
         "organisations": "Organizações",
         "villes": "Cidades",
         "import": "Importação e scrapers",
-        "parametres": "Configurações de admin"
+        "parametres": "Configurações de admin",
+        "agent": "Agente de coleta"
       },
       "rubriquesCourt": {
         "accueil": "Início",
@@ -1307,7 +1308,8 @@
         "organisations": "Orgs",
         "villes": "Cidades",
         "import": "Importar",
-        "parametres": "Ajustes"
+        "parametres": "Ajustes",
+        "agent": "Agente"
       },
       "vues": {
         "evenements/en-attente": "Pendentes",
@@ -1335,7 +1337,8 @@
         "villes/a-verifier": "A verificar",
         "import/etat": "Status dos scrapers",
         "import/sources": "Fontes e importação",
-        "parametres/preferences": "Preferências"
+        "parametres/preferences": "Preferências",
+        "agent/deposer": "Enviar"
       },
       "groupes": {
         "Qualité": "Qualidade",
@@ -1897,6 +1900,51 @@
       "annuler": "Cancelar",
       "rejetEnCours": "Rejeitando…",
       "confirmerRejet": "Confirmar a rejeição"
+    },
+    "agent": {
+      "intro": "Envie cartazes, capturas, PDFs, links ou textos do WhatsApp. O agente processa tudo sozinho; volte quando quiser.",
+      "zoneFichiers": "Arraste ou cole imagens e PDFs aqui",
+      "choisir": "Escolher arquivos",
+      "lien": "Link de uma página de evento",
+      "ajouterLien": "Adicionar o link",
+      "texte": "Texto copiado (WhatsApp, mensagem…)",
+      "ajouterTexte": "Adicionar o texto",
+      "noteTexte": "Números e e-mails são ocultados antes de salvar.",
+      "noteLiens": "Os links ainda não são lidos: Facebook, Instagram, LinkedIn e WhatsApp vão para «A transferir», os outros sites aguardam a verificação dos seus termos.",
+      "flux": "Últimos envios",
+      "vide": "Nenhum envio ainda.",
+      "envoi": "Enviando…",
+      "actualiser": "Atualizar",
+      "erreurType": "Tipo não aceito (imagens ou PDF)",
+      "erreurTaille": "Arquivo muito pesado (15 MB no máx.)",
+      "erreur": "Envio impossível. Tente de novo.",
+      "fiches": [
+        "ficha",
+        "fichas"
+      ],
+      "statuts": {
+        "en_attente": "Na fila",
+        "en_cours": "Em andamento",
+        "traite": "Processado",
+        "echec": "Falha",
+        "suspendu": "Em espera",
+        "a_transferer": "A transferir"
+      },
+      "types": {
+        "image": "Imagem",
+        "pdf": "PDF",
+        "lien": "Link",
+        "texte": "Texto"
+      },
+      "raisons": {
+        "source_interdite": "A fonte proíbe nos termos de uso",
+        "cgu_a_verifier": "Termos do site a verificar",
+        "lecture_non_activee": "Leitura de links ainda não ativada",
+        "aucun_evenement": "Nenhum evento encontrado",
+        "erreur_ia": "IA indisponível, nova tentativa prevista",
+        "erreur_traitement": "Erro de processamento",
+        "lien_invalide": "Link inválido"
+      }
     }
   }
 }

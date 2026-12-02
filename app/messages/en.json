@@ -1297,7 +1297,8 @@
         "organisations": "Organisations",
         "villes": "Cities",
         "import": "Import and scrapers",
-        "parametres": "Admin settings"
+        "parametres": "Admin settings",
+        "agent": "Collection agent"
       },
       "rubriquesCourt": {
         "accueil": "Home",
@@ -1307,7 +1308,8 @@
         "organisations": "Orgs",
         "villes": "Cities",
         "import": "Import",
-        "parametres": "Settings"
+        "parametres": "Settings",
+        "agent": "Agent"
       },
       "vues": {
         "evenements/en-attente": "Pending",
@@ -1335,7 +1337,8 @@
         "villes/a-verifier": "To check",
         "import/etat": "Scraper status",
         "import/sources": "Sources and import",
-        "parametres/preferences": "Preferences"
+        "parametres/preferences": "Preferences",
+        "agent/deposer": "Drop"
       },
       "groupes": {
         "Qualité": "Quality",
@@ -1897,6 +1900,51 @@
       "annuler": "Cancel",
       "rejetEnCours": "Rejecting…",
       "confirmerRejet": "Confirm rejection"
+    },
+    "agent": {
+      "intro": "Drop posters, screenshots, PDFs, links or WhatsApp texts. The agent processes them on its own; come back whenever you like.",
+      "zoneFichiers": "Drag or paste images and PDFs here",
+      "choisir": "Choose files",
+      "lien": "Link to an event page",
+      "ajouterLien": "Add link",
+      "texte": "Copied text (WhatsApp, message…)",
+      "ajouterTexte": "Add text",
+      "noteTexte": "Phone numbers and emails are masked before saving.",
+      "noteLiens": "Links are not read yet: Facebook, Instagram, LinkedIn and WhatsApp go to “To transfer”, other sites wait until their terms are checked.",
+      "flux": "Latest drops",
+      "vide": "No drops yet.",
+      "envoi": "Sending…",
+      "actualiser": "Refresh",
+      "erreurType": "File type not accepted (images or PDF)",
+      "erreurTaille": "File too large (15 MB max.)",
+      "erreur": "Drop failed. Try again.",
+      "fiches": [
+        "entry",
+        "entries"
+      ],
+      "statuts": {
+        "en_attente": "Waiting",
+        "en_cours": "In progress",
+        "traite": "Processed",
+        "echec": "Failed",
+        "suspendu": "On hold",
+        "a_transferer": "To transfer"
+      },
+      "types": {
+        "image": "Image",
+        "pdf": "PDF",
+        "lien": "Link",
+        "texte": "Text"
+      },
+      "raisons": {
+        "source_interdite": "Source forbids it in its terms of use",
+        "cgu_a_verifier": "Site terms to check",
+        "lecture_non_activee": "Link reading not enabled yet",
+        "aucun_evenement": "No event found",
+        "erreur_ia": "AI unavailable, new attempt scheduled",
+        "erreur_traitement": "Processing error",
+        "lien_invalide": "Invalid link"
+      }
     }
   }
 }

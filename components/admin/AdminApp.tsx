@@ -12,6 +12,7 @@ import { type OngletAdmin, type CleCompteur, resoudreChemin, rubriquesPourRole }
 import OrganisationsAdmin, { type FiltreOrganisations } from './vues/OrganisationsAdmin'
 import VillesAdmin, { type FiltreVilles } from './vues/VillesAdmin'
 import DoublonsAdmin from './vues/DoublonsAdmin'
+import AgentDeposerAdmin from './vues/AgentDeposerAdmin'
 import ScrapersAdmin from './vues/ScrapersAdmin'
 import ParametresAdmin from './vues/ParametresAdmin'
 import EvenementsAdmin from './vues/EvenementsAdmin'
@@ -1358,6 +1359,10 @@ export default function Admin() {
 
         {onglet === 'scrapers' && accessToken && (
           <ScrapersAdmin jeton={accessToken} ta={ta} onEchecs={recevoirEchecs} />
+        )}
+
+        {onglet === 'agent_deposer' && accessToken && (
+          <AgentDeposerAdmin jeton={accessToken} ta={ta} locale={locale} />
         )}
 
         {onglet === 'doublons' && accessToken && (

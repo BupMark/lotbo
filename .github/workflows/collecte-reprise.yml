@@ -1,0 +1,17 @@
+name: Agent de collecte — reprise horaire
+
+# Reprend les dépôts en attente (2e et 3e essais) : chaque heure à la minute 23.
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+jobs:
+  reprise:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Appel route collecte-reprise
+        run: |
+          set -o pipefail
+          curl -f -s -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
+            "https://app.lotbo.app/api/cron/collecte-reprise"

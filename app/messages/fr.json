@@ -1297,7 +1297,8 @@
         "organisations": "Organisations",
         "villes": "Villes",
         "import": "Import et scrapers",
-        "parametres": "Paramètres admin"
+        "parametres": "Paramètres admin",
+        "agent": "Agent de collecte"
       },
       "rubriquesCourt": {
         "accueil": "Accueil",
@@ -1307,7 +1308,8 @@
         "organisations": "Orgas",
         "villes": "Villes",
         "import": "Import",
-        "parametres": "Réglages"
+        "parametres": "Réglages",
+        "agent": "Agent"
       },
       "vues": {
         "evenements/en-attente": "En attente",
@@ -1335,7 +1337,8 @@
         "villes/a-verifier": "À vérifier",
         "import/etat": "État des scrapers",
         "import/sources": "Sources et import",
-        "parametres/preferences": "Préférences"
+        "parametres/preferences": "Préférences",
+        "agent/deposer": "Déposer"
       },
       "groupes": {
         "Qualité": "Qualité",
@@ -1897,6 +1900,51 @@
       "annuler": "Annuler",
       "rejetEnCours": "Rejet en cours…",
       "confirmerRejet": "Confirmer le rejet"
+    },
+    "agent": {
+      "intro": "Dépose des affiches, captures, PDF, liens ou textes WhatsApp. L'agent les traite tout seul ; reviens quand tu veux.",
+      "zoneFichiers": "Glisse ou colle des images et des PDF ici",
+      "choisir": "Choisir des fichiers",
+      "lien": "Lien d'une page d'événement",
+      "ajouterLien": "Ajouter le lien",
+      "texte": "Texte copié (WhatsApp, message…)",
+      "ajouterTexte": "Ajouter le texte",
+      "noteTexte": "Les numéros et e-mails sont masqués avant l'enregistrement.",
+      "noteLiens": "Les liens ne sont pas encore lus : Facebook, Instagram, LinkedIn et WhatsApp passent en « À transférer », les autres sites attendent la vérification de leurs conditions.",
+      "flux": "Derniers dépôts",
+      "vide": "Aucun dépôt pour l'instant.",
+      "envoi": "Envoi…",
+      "actualiser": "Actualiser",
+      "erreurType": "Type non accepté (images ou PDF)",
+      "erreurTaille": "Fichier trop lourd (15 Mo max.)",
+      "erreur": "Dépôt impossible. Réessaie.",
+      "fiches": [
+        "fiche",
+        "fiches"
+      ],
+      "statuts": {
+        "en_attente": "En attente",
+        "en_cours": "En cours",
+        "traite": "Traité",
+        "echec": "Échec",
+        "suspendu": "Suspendu",
+        "a_transferer": "À transférer"
+      },
+      "types": {
+        "image": "Image",
+        "pdf": "PDF",
+        "lien": "Lien",
+        "texte": "Texte"
+      },
+      "raisons": {
+        "source_interdite": "Source interdite par ses conditions d'utilisation",
+        "cgu_a_verifier": "Conditions du site à vérifier",
+        "lecture_non_activee": "Lecture des liens pas encore activée",
+        "aucun_evenement": "Aucun événement trouvé",
+        "erreur_ia": "IA indisponible, nouvel essai prévu",
+        "erreur_traitement": "Erreur de traitement",
+        "lien_invalide": "Lien invalide"
+      }
     }
   }
 }

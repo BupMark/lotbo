@@ -1297,7 +1297,8 @@
         "organisations": "Organizaciones",
         "villes": "Ciudades",
         "import": "Importación y scrapers",
-        "parametres": "Ajustes de admin"
+        "parametres": "Ajustes de admin",
+        "agent": "Agente de recopilación"
       },
       "rubriquesCourt": {
         "accueil": "Inicio",
@@ -1307,7 +1308,8 @@
         "organisations": "Orgs",
         "villes": "Ciudades",
         "import": "Importar",
-        "parametres": "Ajustes"
+        "parametres": "Ajustes",
+        "agent": "Agente"
       },
       "vues": {
         "evenements/en-attente": "Pendientes",
@@ -1335,7 +1337,8 @@
         "villes/a-verifier": "Por revisar",
         "import/etat": "Estado de los scrapers",
         "import/sources": "Fuentes e importación",
-        "parametres/preferences": "Preferencias"
+        "parametres/preferences": "Preferencias",
+        "agent/deposer": "Depositar"
       },
       "groupes": {
         "Qualité": "Calidad",
@@ -1897,6 +1900,51 @@
       "annuler": "Cancelar",
       "rejetEnCours": "Rechazando…",
       "confirmerRejet": "Confirmar el rechazo"
+    },
+    "agent": {
+      "intro": "Deposita carteles, capturas, PDF, enlaces o textos de WhatsApp. El agente los procesa solo; vuelve cuando quieras.",
+      "zoneFichiers": "Arrastra o pega imágenes y PDF aquí",
+      "choisir": "Elegir archivos",
+      "lien": "Enlace a una página de evento",
+      "ajouterLien": "Añadir el enlace",
+      "texte": "Texto copiado (WhatsApp, mensaje…)",
+      "ajouterTexte": "Añadir el texto",
+      "noteTexte": "Los números y correos se ocultan antes de guardar.",
+      "noteLiens": "Los enlaces aún no se leen: Facebook, Instagram, LinkedIn y WhatsApp pasan a «Por transferir», los demás sitios esperan la verificación de sus condiciones.",
+      "flux": "Últimos depósitos",
+      "vide": "Aún no hay depósitos.",
+      "envoi": "Enviando…",
+      "actualiser": "Actualizar",
+      "erreurType": "Tipo no aceptado (imágenes o PDF)",
+      "erreurTaille": "Archivo demasiado pesado (15 MB máx.)",
+      "erreur": "No se pudo depositar. Inténtalo de nuevo.",
+      "fiches": [
+        "ficha",
+        "fichas"
+      ],
+      "statuts": {
+        "en_attente": "En espera",
+        "en_cours": "En curso",
+        "traite": "Procesado",
+        "echec": "Fallo",
+        "suspendu": "En pausa",
+        "a_transferer": "Por transferir"
+      },
+      "types": {
+        "image": "Imagen",
+        "pdf": "PDF",
+        "lien": "Enlace",
+        "texte": "Texto"
+      },
+      "raisons": {
+        "source_interdite": "La fuente lo prohíbe en sus condiciones de uso",
+        "cgu_a_verifier": "Condiciones del sitio por verificar",
+        "lecture_non_activee": "Lectura de enlaces aún no activada",
+        "aucun_evenement": "Ningún evento encontrado",
+        "erreur_ia": "IA no disponible, nuevo intento previsto",
+        "erreur_traitement": "Error de procesamiento",
+        "lien_invalide": "Enlace no válido"
+      }
     }
   }
 }

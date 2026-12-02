@@ -1311,7 +1311,8 @@
         "organisations": "Òganizasyon",
         "villes": "Vil",
         "import": "Enpòtasyon ak gratè",
-        "parametres": "Paramèt admin"
+        "parametres": "Paramèt admin",
+        "agent": "Ajan kolekt"
       },
       "rubriquesCourt": {
         "accueil": "Akèy",
@@ -1321,7 +1322,8 @@
         "organisations": "Òga",
         "villes": "Vil",
         "import": "Enpòte",
-        "parametres": "Paramèt"
+        "parametres": "Paramèt",
+        "agent": "Ajan"
       },
       "vues": {
         "evenements/en-attente": "K ap tann",
@@ -1349,7 +1351,8 @@
         "villes/a-verifier": "Pou verifye",
         "import/etat": "Eta gratè yo (scraper)",
         "import/sources": "Sous ak enpòtasyon",
-        "parametres/preferences": "Preferans"
+        "parametres/preferences": "Preferans",
+        "agent/deposer": "Depoze"
       },
       "groupes": {
         "Qualité": "Kalite",
@@ -1932,6 +1935,51 @@
       "annuler": "Anile",
       "rejetEnCours": "N ap rejte l…",
       "confirmerRejet": "Konfime rejè a"
+    },
+    "agent": {
+      "intro": "Depoze afich, kapti ekran, PDF, lyen oswa tèks WhatsApp. Ajan an trete yo poukont li ; tounen lè ou vle.",
+      "zoneFichiers": "Glise oswa kole imaj ak PDF isit la",
+      "choisir": "Chwazi fichye",
+      "lien": "Lyen yon paj evènman",
+      "ajouterLien": "Ajoute lyen an",
+      "texte": "Tèks ou kopye (WhatsApp, mesaj…)",
+      "ajouterTexte": "Ajoute tèks la",
+      "noteTexte": "Nou kache nimewo ak imèl yo anvan nou anrejistre tèks la.",
+      "noteLiens": "Nou poko li lyen yo : Facebook, Instagram, LinkedIn ak WhatsApp ale nan « Pou transfere », lòt sit yo ap tann nou verifye kondisyon yo.",
+      "flux": "Dènye depo yo",
+      "vide": "Poko gen depo.",
+      "envoi": "N ap voye…",
+      "actualiser": "Rafrechi",
+      "erreurType": "Tip fichye sa a pa aksepte (imaj oswa PDF)",
+      "erreurTaille": "Fichye a twò lou (15 Mo maksimòm)",
+      "erreur": "Depo a pa pase. Eseye ankò.",
+      "fiches": [
+        "fich",
+        "fich"
+      ],
+      "statuts": {
+        "en_attente": "Ap tann",
+        "en_cours": "Ap trete",
+        "traite": "Trete",
+        "echec": "Echwe",
+        "suspendu": "Sispann",
+        "a_transferer": "Pou transfere"
+      },
+      "types": {
+        "image": "Imaj",
+        "pdf": "PDF",
+        "lien": "Lyen",
+        "texte": "Tèks"
+      },
+      "raisons": {
+        "source_interdite": "Kondisyon sit la entèdi sa",
+        "cgu_a_verifier": "Pou verifye kondisyon sit la",
+        "lecture_non_activee": "Nou poko aktive lekti lyen yo",
+        "aucun_evenement": "Pa jwenn okenn evènman",
+        "erreur_ia": "IA a pa disponib, n ap eseye ankò",
+        "erreur_traitement": "Erè pandan tretman an",
+        "lien_invalide": "Lyen an pa bon"
+      }
     }
   }
 }

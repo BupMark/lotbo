@@ -5,7 +5,7 @@
 import type { TextesAdmin } from '../../lib/textesAdmin'
 
 export type OngletAdmin = 'accueil' | 'evenements' | 'signalements' | 'import' | 'utilisateurs' | 'reclamations'
-  | 'reclamations_org' | 'candidatures' | 'propositions' | 'revision_geo' | 'organisations' | 'villes' | 'doublons' | 'scrapers' | 'parametres'
+  | 'reclamations_org' | 'candidatures' | 'propositions' | 'revision_geo' | 'organisations' | 'villes' | 'doublons' | 'scrapers' | 'parametres' | 'agent_deposer'
 export type StatutVue = 'en_attente' | 'approuve' | 'en_cours' | 'archive' | 'rejete' | 'hors_ligne' | 'tous'
 export type IconeRubrique = 'accueil' | 'date' | 'signaler' | 'equipe' | 'televerser' | 'culture' | 'lieu'
 export type CleCompteur = 'enAttente' | 'approuves' | 'aVenir' | 'enCours' | 'archives' | 'horsLigne' | 'rejetes' | 'total' | 'revisionGeo' | 'propositions'
@@ -83,6 +83,12 @@ export const RUBRIQUES: RubriqueAdmin[] = [
     id: 'import', libelle: 'Import et scrapers', libelleCourt: 'Import', icone: 'televerser', vues: [
       { slug: 'etat', libelle: 'État des scrapers', onglet: 'scrapers', compteur: 'scrapersEchecs' },
       { slug: 'sources', libelle: 'Sources et import', onglet: 'import', compteur: 'sources' },
+    ],
+  },
+  {
+    // Agent de collecte (1er déc. 2026) — étape 1 : dépôt. Espace séparé et autres vues à l'étape 3.
+    id: 'agent', libelle: 'Agent de collecte', libelleCourt: 'Agent', icone: 'televerser', vues: [
+      { slug: 'deposer', libelle: 'Déposer', onglet: 'agent_deposer' },
     ],
   },
   {

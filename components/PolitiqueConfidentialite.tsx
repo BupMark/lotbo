@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
+import Link from 'next/link'
 import { useLangue } from '../lib/useLangue'
 import type { Langue } from '../lib/i18n'
 import {
@@ -82,8 +83,8 @@ function Bloc({ bloc }: { bloc: BlocConfidentialite }) {
 
 export default function PolitiqueConfidentialite() {
   const { langue: langueProfil, pret } = useLangue()
-  const [langue, setLangue] = useState<Langue>('fr')
-  useEffect(() => { if (pret) setLangue(langueProfil) }, [pret, langueProfil])
+  const [choix, setLangue] = useState<Langue | null>(null)
+  const langue: Langue = choix ?? (pret ? langueProfil : 'fr')
 
   const t = TEXTES_CONFIDENTIALITE[langue]
 
@@ -93,7 +94,7 @@ export default function PolitiqueConfidentialite() {
         background: NUIT, padding: '14px 20px', display: 'flex', alignItems: 'center',
         justifyContent: 'space-between', position: 'sticky', top: 0, zIndex: 10,
       }}>
-        <a href="/" style={{ color: '#E8E0D0', fontSize: 14, textDecoration: 'none', minHeight: 44, display: 'flex', alignItems: 'center' }}>‹ {t.retour}</a>
+        <Link href="/" style={{ color: '#E8E0D0', fontSize: 14, textDecoration: 'none', minHeight: 44, display: 'flex', alignItems: 'center' }}>‹ {t.retour}</Link>
         <span style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: 20, fontWeight: 700 }}>
           <span style={{ color: CREME }}>lot</span><span style={{ color: BRIQUE }}>bo</span>
         </span>
