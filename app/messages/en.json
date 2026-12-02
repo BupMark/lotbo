@@ -603,7 +603,8 @@
     "v_signaler": "Report",
     "v_reclamer": "Claim this organization",
     "v_partagerSur": "Share on",
-    "v_suivreTexte": "Follow {nom} on Lotbo"
+    "v_suivreTexte": "Follow {nom} on Lotbo",
+    "v_retour": "Back"
   },
   "organisations": {
     "titre": "Organizations",

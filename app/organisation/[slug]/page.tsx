@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic'
 
 import { cssUrl } from '../../../lib/cssUrl'
 import { useEffect, useRef, useState } from 'react'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Icone, LogoReseau } from '../../../components/IconesEvenement'
 import Icone3D from '../../../components/Icone3D'
@@ -55,6 +55,7 @@ function getInitiales(nom: string): string {
 }
 
 export default function PageOrganisation() {
+  const router = useRouter()
   const params     = useParams()
   const slug       = params?.slug as string
   const copieTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -406,6 +407,10 @@ export default function PageOrganisation() {
 
       {/* Couverture */}
       <div className="ov-cover" style={{ position: 'relative', background: coverUrl ? `#7A5C4A ${cssUrl(coverUrl)} ${coverPosition}/cover no-repeat` : 'linear-gradient(135deg, #C8431A 0%, #8C3A18 55%, #1A1410 100%)' }}>
+        <button type="button" onClick={() => { if (window.history.length > 1) router.back(); else router.push('/organisations') }}
+          style={{ position: 'absolute', top: 12, left: 12, display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 36, background: 'rgba(26,20,16,.6)', color: '#F7F2E8', border: '1px solid rgba(247,242,232,.4)', borderRadius: 999, padding: '6px 12px', fontSize: 13, cursor: 'pointer' }}>
+          <Icone nom="retour" taille={15} />{tv.v_retour}
+        </button>
         {isOwner && (
           <div style={{ position: 'absolute', top: 12, right: 12, display: 'flex', gap: 6 }}>
             {coverUrl && (
@@ -452,8 +457,11 @@ export default function PageOrganisation() {
                 </button>
               )}
             </h1>
-            <p style={{ margin: '4px 0 0', fontSize: 14, color: '#8C5A40' }}>
-              {[org.slogan, lieu, tv.v_nbAVenir.replace('{n}', evenements.length.toLocaleString(locale)), accorder(nbFollowers, tv.v_nbAbonnes)].filter(Boolean).join(' · ')}
+            {org.slogan && <p style={{ margin: '4px 0 0', fontSize: 14, color: '#5C4A3E' }}>{org.slogan}</p>}
+            <p style={{ margin: '6px 0 0', fontSize: 14, color: '#8C5A40', display: 'flex', gap: '4px 14px', flexWrap: 'wrap', alignItems: 'center' }}>
+              {lieu && <span style={{ display: 'inline-flex', gap: 5, alignItems: 'center' }}><Icone nom="lieu" taille={15} />{lieu}</span>}
+              <span style={{ display: 'inline-flex', gap: 5, alignItems: 'center' }}><Icone nom="date" taille={15} />{tv.v_nbAVenir.replace('{n}', evenements.length.toLocaleString(locale))}</span>
+              <span style={{ display: 'inline-flex', gap: 5, alignItems: 'center' }}><Icone nom="equipe" taille={15} />{accorder(nbFollowers, tv.v_nbAbonnes)}</span>
             </p>
           </div>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', paddingBottom: 6 }}>
@@ -465,7 +473,7 @@ export default function PageOrganisation() {
             )}
             <button type="button" onClick={partagerOrg} style={bouton}><Icone nom="partager" taille={15} />{lienCopie ? tv.v_lienCopie : tv.v_partager}</button>
             {org.email_contact && org.email_contact_verifie && <a href={`mailto:${org.email_contact}`} style={bouton} aria-label={tv.v_email}><Icone nom="email" taille={15} /></a>}
-            {siteWeb && <a href={siteWeb} target="_blank" rel="noopener noreferrer" style={bouton} aria-label={tv.v_site}><Icone nom="lien" taille={15} /></a>}
+            {siteWeb && <a href={siteWeb} target="_blank" rel="noopener noreferrer" style={bouton} aria-label={tv.v_site}><Icone nom="globe" taille={15} /></a>}
           </div>
         </div>
         {org.verified && disclaimerOuvert && (
@@ -504,14 +512,16 @@ export default function PageOrganisation() {
                 <p style={{ margin: 0, color: '#F7F2E8', fontWeight: 700 }}>{tv.v_contact}</p>
                 {org.telephone && <a href={`tel:${org.telephone}`} style={{ color: '#E8DCCB', textDecoration: 'none', display: 'flex', gap: 8, alignItems: 'center' }}><Icone nom="appareil" taille={15} />{org.telephone}</a>}
                 {org.email_contact && org.email_contact_verifie && <a href={`mailto:${org.email_contact}`} style={{ color: '#E8DCCB', textDecoration: 'none', display: 'flex', gap: 8, alignItems: 'center', wordBreak: 'break-all' }}><Icone nom="email" taille={15} />{org.email_contact}</a>}
-                {siteWeb && <a href={siteWeb} target="_blank" rel="noopener noreferrer" style={{ color: '#E8DCCB', textDecoration: 'none', display: 'flex', gap: 8, alignItems: 'center', wordBreak: 'break-all' }}><Icone nom="lien" taille={15} />{siteWeb.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a>}
+                {siteWeb && <a href={siteWeb} target="_blank" rel="noopener noreferrer" style={{ color: '#E8DCCB', textDecoration: 'none', display: 'flex', gap: 8, alignItems: 'center', wordBreak: 'break-all' }}><Icone nom="globe" taille={15} />{siteWeb.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a>}
               </div>
             )}
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
               <span style={{ fontSize: 12, color: '#C9B79F' }}>{tv.v_partagerSur}</span>
+              <span style={{ display: 'inline-flex', gap: 12, alignItems: 'center', background: '#F7F2E8', borderRadius: 999, padding: '6px 12px' }}>
               <a href={urlWhatsappOrg} target="_blank" rel="noopener noreferrer" onClick={() => trackerPartage('whatsapp')} aria-label="WhatsApp" style={{ color: '#E8DCCB', display: 'inline-flex' }}><LogoReseau reseau="whatsapp" taille={18} /></a>
               <a href={urlFacebookOrg} target="_blank" rel="noopener noreferrer" onClick={() => trackerPartage('facebook')} aria-label="Facebook" style={{ color: '#E8DCCB', display: 'inline-flex' }}><LogoReseau reseau="facebook" taille={18} /></a>
               <a href={urlXOrg} target="_blank" rel="noopener noreferrer" onClick={() => trackerPartage('x')} aria-label="X" style={{ color: '#E8DCCB', display: 'inline-flex' }}><LogoReseau reseau="x" taille={18} /></a>
+              </span>
             </div>
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', borderTop: '1px solid #3A2E26', paddingTop: 10 }}>
               <button type="button" onClick={() => setModalSignalerOuvert(true)} style={lienDiscret}>{tv.v_signaler}</button>

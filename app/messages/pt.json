@@ -603,7 +603,8 @@
     "v_signaler": "Denunciar",
     "v_reclamer": "Reivindicar esta organização",
     "v_partagerSur": "Compartilhar no",
-    "v_suivreTexte": "Siga {nom} na Lotbo"
+    "v_suivreTexte": "Siga {nom} na Lotbo",
+    "v_retour": "Voltar"
   },
   "organisations": {
     "titre": "Organizações",
