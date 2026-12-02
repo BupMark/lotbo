@@ -711,7 +711,8 @@
       "candidatureValideeEnLiaison": "¡Tu candidatura fue aprobada! Vuelve a iniciar sesión para activar tu insignia."
     },
     "organisation": {
-      "creer": "🏢 Crear una organización"
+      "creer": "🏢 Crear una organización",
+      "mesOrganisations": "Mis organizaciones"
     },
     "stats": {
       "total": "Total",

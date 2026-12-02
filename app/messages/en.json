@@ -711,7 +711,8 @@
       "candidatureValideeEnLiaison": "Your application is approved! Log back in to activate your badge."
     },
     "organisation": {
-      "creer": "🏢 Create an organization"
+      "creer": "🏢 Create an organization",
+      "mesOrganisations": "My organisations"
     },
     "stats": {
       "total": "Total",

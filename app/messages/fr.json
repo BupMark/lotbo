@@ -711,7 +711,8 @@
       "candidatureValideeEnLiaison": "Ta candidature est validée ! Reconnecte-toi pour activer ton badge."
     },
     "organisation": {
-      "creer": "🏢 Créer une organisation"
+      "creer": "🏢 Créer une organisation",
+      "mesOrganisations": "Mes organisations"
     },
     "stats": {
       "total": "Total",

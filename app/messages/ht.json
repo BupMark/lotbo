@@ -711,7 +711,8 @@
       "candidatureValideeEnLiaison": "Kandidati ou aksepte ! Rekonekte pou aktive badj ou a."
     },
     "organisation": {
-      "creer": "🏢 Kreye yon òganizasyon"
+      "creer": "🏢 Kreye yon òganizasyon",
+      "mesOrganisations": "Òganizasyon mwen yo"
     },
     "stats": {
       "total": "Total",

@@ -386,7 +386,7 @@ export default function PageOrganisation() {
         .ov-pad{padding-left:12px;padding-right:12px}
         .ov-id{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-top:-42px}
         .ov-logo{width:88px;height:88px}
-        .ov-corps{display:flex;flex-direction:column-reverse;gap:16px}
+        .ov-corps{display:flex;flex-direction:column;gap:16px}
         .ov-grille{display:grid;grid-template-columns:1fr;gap:12px}
         .ov-carte{background:#fff;border:1px solid #E8E0D0;border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:box-shadow .15s}
         .ov-carte:hover{box-shadow:0 8px 22px rgba(26,20,16,.10)}
