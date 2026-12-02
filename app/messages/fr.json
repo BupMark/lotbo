@@ -1467,7 +1467,8 @@
         "agent/a-transferer": "À transférer",
         "agent/scrapers-demandes": "Scrapers demandés",
         "agent/verif-juridique": "Vérif. juridique",
-        "agent/terminees": "Terminées"
+        "agent/terminees": "Terminées",
+        "import/audit-sources": "Audit des sources"
       },
       "groupes": {
         "Qualité": "Qualité",
@@ -2172,6 +2173,44 @@
         "enregistre": "Décision enregistrée.",
         "journal": "Chaque décision est enregistrée dans le journal admin (site, analyse, décision, date)."
       }
+    },
+    "auditSources": {
+      "vue": "Audit des sources",
+      "titre": "Audit des sources",
+      "sousTitre": "T-JURIDIQUE-5 · conditions d'utilisation et robots.txt",
+      "statuts": {
+        "a_faire": "À faire",
+        "conforme": "Conforme",
+        "a_risque": "À risque",
+        "interdite": "Interdite"
+      },
+      "nonIndexees": "Non indexées",
+      "colSource": "Source",
+      "colEvenements": "Événements",
+      "colStatut": "Statut",
+      "colIndexee": "Indexée",
+      "oui": "Oui",
+      "non": "Non",
+      "cgu": "Lien des conditions d'utilisation",
+      "robots": "Lien du robots.txt",
+      "analyseTitre": "Analyse préliminaire IA",
+      "lancer": "Lancer l'analyse",
+      "enCours": "Analyse en cours…",
+      "analyseInterdit": "L'analyse signale une interdiction possible d'extraction ou d'agrégation.",
+      "ajouterNote": "Ajouter à la note",
+      "avertissement": "L'analyse IA n'est pas un avis juridique. La décision reste humaine et est enregistrée dans le journal admin.",
+      "decision": "Décision",
+      "indexation": "Indexation interdite",
+      "indexationAide": "Retire les événements de cette source du plan du site et met leurs pages en noindex. Le scraper n'est pas arrêté.",
+      "note": "Note d'audit (clause, date de lecture, contact…)",
+      "dernierAudit": "Dernier audit : {date}",
+      "jamais": "Dernier audit : jamais",
+      "enregistrer": "Enregistrer la décision",
+      "enregistre": "Décision enregistrée",
+      "erreur": "Enregistrement impossible. Réessaie.",
+      "erreurAnalyse": "Analyse impossible pour ce site.",
+      "aucune": "Aucune source dans ce filtre.",
+      "tous": "Toutes"
     }
   }
 }

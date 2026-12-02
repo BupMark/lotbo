@@ -15,6 +15,7 @@ import DoublonsAdmin from './vues/DoublonsAdmin'
 import AgentDeposerAdmin from './vues/AgentDeposerAdmin'
 import AgentFileAdmin, { type VueAgent } from './vues/AgentFileAdmin'
 import AgentTachesAdmin, { type VueTaches } from './vues/AgentTachesAdmin'
+import AuditSourcesAdmin from './vues/AuditSourcesAdmin'
 import ScrapersAdmin from './vues/ScrapersAdmin'
 import ParametresAdmin from './vues/ParametresAdmin'
 import EvenementsAdmin from './vues/EvenementsAdmin'
@@ -308,6 +309,7 @@ export default function Admin() {
   const [compteursVilles, setCompteursVilles] = useState<Partial<Record<'fiches' | 'aVerifier' | 'sansFiche', number>>>({})
   const recevoirCompteursVilles = useCallback((c: Partial<Record<'fiches' | 'aVerifier' | 'sansFiche', number>>) => setCompteursVilles(p => ({ ...p, ...c })), [])
   // Agent de collecte : compteurs du menu (fiches par statut, échecs, dépôts en cours)
+  const [sourcesAFaire, setSourcesAFaire] = useState<number | null>(null)
   const [compteursAgent, setCompteursAgent] = useState<Record<'pret' | 'a_completer' | 'doublon' | 'publie' | 'echec' | 'en_cours' | 'a_transferer' | 'scraper_demande' | 'verif_juridique', number> | null>(null)
 
   // ── Counts exacts (indépendants de la liste chargée) ──────────────────────
@@ -1250,6 +1252,18 @@ export default function Admin() {
     return () => { clearTimeout(premier); clearInterval(minuterie) }
   }, [userRole, accessToken, onglet])
 
+  // Audit des sources (T-JURIDIQUE-5) : compteur du sous-menu
+  useEffect(() => {
+    if (userRole !== 'admin' || !accessToken) return
+    const minuterie = setTimeout(() => {
+      fetch('/api/admin/sources-audit?compteur=1', { headers: { Authorization: `Bearer ${jetonRef.current || accessToken}` } })
+        .then(r => (r.ok ? r.json() : null))
+        .then((c: { a_faire: number } | null) => { if (c) setSourcesAFaire(c.a_faire) })
+        .catch(() => {})
+    }, 0)
+    return () => clearTimeout(minuterie)
+  }, [userRole, accessToken])
+
   const vueResolue = resoudreChemin(chemin, userRole)
   const enAttenteSig = signalements.filter(x => !x.traite_le).length
   const enAttenteRecl = reclamations.filter(r => r.statut === 'en_attente').length
@@ -1261,6 +1275,7 @@ export default function Admin() {
     membres: countMembres, candidatures: candidatures.length, sources: statsImport.length,
     doublons: compteurDoublons,
     scrapersEchecs: echecsScrapers,
+    ...(sourcesAFaire !== null ? { sourcesAFaire } : {}),
     villesFiches: compteursVilles.fiches, villesSansFiche: compteursVilles.sansFiche, villesAVerifier: compteursVilles.aVerifier,
     ...(compteursAgent ? {
       agentPrets: compteursAgent.pret, agentACompleter: compteursAgent.a_completer, agentDoublons: compteursAgent.doublon,
@@ -1387,6 +1402,10 @@ export default function Admin() {
 
         {onglet === 'agent_deposer' && accessToken && (
           <AgentDeposerAdmin jeton={accessToken} ta={ta} locale={locale} />
+        )}
+
+        {onglet === 'audit_sources' && accessToken && (
+          <AuditSourcesAdmin jeton={accessToken} ta={ta} locale={locale} onAFaire={setSourcesAFaire} />
         )}
 
         {onglet === 'agent_taches' && accessToken && (

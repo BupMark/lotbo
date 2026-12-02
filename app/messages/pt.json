@@ -1467,7 +1467,8 @@
         "agent/a-transferer": "A transferir",
         "agent/scrapers-demandes": "Scrapers solicitados",
         "agent/verif-juridique": "Verif. jurídica",
-        "agent/terminees": "Concluídas"
+        "agent/terminees": "Concluídas",
+        "import/audit-sources": "Auditoria de fontes"
       },
       "groupes": {
         "Qualité": "Qualidade",
@@ -2172,6 +2173,44 @@
         "enregistre": "Decisão salva.",
         "journal": "Cada decisão fica registrada no diário de administração (site, análise, decisão, data)."
       }
+    },
+    "auditSources": {
+      "vue": "Auditoria de fontes",
+      "titre": "Auditoria de fontes",
+      "sousTitre": "T-JURIDIQUE-5 · termos de uso e robots.txt",
+      "statuts": {
+        "a_faire": "A fazer",
+        "conforme": "Conforme",
+        "a_risque": "Em risco",
+        "interdite": "Proibida"
+      },
+      "nonIndexees": "Não indexadas",
+      "colSource": "Fonte",
+      "colEvenements": "Eventos",
+      "colStatut": "Status",
+      "colIndexee": "Indexada",
+      "oui": "Sim",
+      "non": "Não",
+      "cgu": "Link dos termos de uso",
+      "robots": "Link do robots.txt",
+      "analyseTitre": "Análise preliminar de IA",
+      "lancer": "Iniciar a análise",
+      "enCours": "Analisando…",
+      "analyseInterdit": "A análise aponta uma possível proibição de extração ou agregação.",
+      "ajouterNote": "Adicionar à nota",
+      "avertissement": "A análise de IA não é um parecer jurídico. A decisão continua humana e é registrada no diário de administração.",
+      "decision": "Decisão",
+      "indexation": "Indexação proibida",
+      "indexationAide": "Retira os eventos desta fonte do mapa do site e marca suas páginas como noindex. O scraper não é parado.",
+      "note": "Nota de auditoria (cláusula, data de leitura, contato…)",
+      "dernierAudit": "Última auditoria: {date}",
+      "jamais": "Última auditoria: nunca",
+      "enregistrer": "Salvar a decisão",
+      "enregistre": "Decisão salva",
+      "erreur": "Não foi possível salvar. Tente de novo.",
+      "erreurAnalyse": "Não é possível analisar este site.",
+      "aucune": "Nenhuma fonte neste filtro.",
+      "tous": "Todas"
     }
   }
 }

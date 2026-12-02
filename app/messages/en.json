@@ -1467,7 +1467,8 @@
         "agent/a-transferer": "To transfer",
         "agent/scrapers-demandes": "Scrapers requested",
         "agent/verif-juridique": "Legal check",
-        "agent/terminees": "Done"
+        "agent/terminees": "Done",
+        "import/audit-sources": "Source audit"
       },
       "groupes": {
         "Qualité": "Quality",
@@ -2172,6 +2173,44 @@
         "enregistre": "Decision saved.",
         "journal": "Every decision is recorded in the admin log (site, analysis, decision, date)."
       }
+    },
+    "auditSources": {
+      "vue": "Source audit",
+      "titre": "Source audit",
+      "sousTitre": "T-JURIDIQUE-5 · terms of use and robots.txt",
+      "statuts": {
+        "a_faire": "To do",
+        "conforme": "Compliant",
+        "a_risque": "At risk",
+        "interdite": "Forbidden"
+      },
+      "nonIndexees": "Not indexed",
+      "colSource": "Source",
+      "colEvenements": "Events",
+      "colStatut": "Status",
+      "colIndexee": "Indexed",
+      "oui": "Yes",
+      "non": "No",
+      "cgu": "Terms of use link",
+      "robots": "robots.txt link",
+      "analyseTitre": "Preliminary AI analysis",
+      "lancer": "Run the analysis",
+      "enCours": "Analysing…",
+      "analyseInterdit": "The analysis flags a possible ban on extraction or aggregation.",
+      "ajouterNote": "Add to the note",
+      "avertissement": "The AI analysis is not legal advice. The decision stays human and is recorded in the admin log.",
+      "decision": "Decision",
+      "indexation": "Indexing forbidden",
+      "indexationAide": "Removes this source's events from the sitemap and sets their pages to noindex. The scraper is not stopped.",
+      "note": "Audit note (clause, date read, contact…)",
+      "dernierAudit": "Last audit: {date}",
+      "jamais": "Last audit: never",
+      "enregistrer": "Save the decision",
+      "enregistre": "Decision saved",
+      "erreur": "Couldn't save. Try again.",
+      "erreurAnalyse": "Analysis isn't possible for this site.",
+      "aucune": "No source in this filter.",
+      "tous": "All"
     }
   }
 }

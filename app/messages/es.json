@@ -1467,7 +1467,8 @@
         "agent/a-transferer": "Por transferir",
         "agent/scrapers-demandes": "Scrapers solicitados",
         "agent/verif-juridique": "Verif. jurídica",
-        "agent/terminees": "Terminadas"
+        "agent/terminees": "Terminadas",
+        "import/audit-sources": "Auditoría de fuentes"
       },
       "groupes": {
         "Qualité": "Calidad",
@@ -2172,6 +2173,44 @@
         "enregistre": "Decisión guardada.",
         "journal": "Cada decisión queda registrada en el diario de administración (sitio, análisis, decisión, fecha)."
       }
+    },
+    "auditSources": {
+      "vue": "Auditoría de fuentes",
+      "titre": "Auditoría de fuentes",
+      "sousTitre": "T-JURIDIQUE-5 · condiciones de uso y robots.txt",
+      "statuts": {
+        "a_faire": "Pendiente",
+        "conforme": "Conforme",
+        "a_risque": "En riesgo",
+        "interdite": "Prohibida"
+      },
+      "nonIndexees": "No indexadas",
+      "colSource": "Fuente",
+      "colEvenements": "Eventos",
+      "colStatut": "Estado",
+      "colIndexee": "Indexada",
+      "oui": "Sí",
+      "non": "No",
+      "cgu": "Enlace de las condiciones de uso",
+      "robots": "Enlace del robots.txt",
+      "analyseTitre": "Análisis preliminar de IA",
+      "lancer": "Lanzar el análisis",
+      "enCours": "Analizando…",
+      "analyseInterdit": "El análisis señala una posible prohibición de extracción o agregación.",
+      "ajouterNote": "Añadir a la nota",
+      "avertissement": "El análisis de IA no es un dictamen jurídico. La decisión sigue siendo humana y se registra en el diario de administración.",
+      "decision": "Decisión",
+      "indexation": "Indexación prohibida",
+      "indexationAide": "Retira los eventos de esta fuente del mapa del sitio y marca sus páginas como noindex. El scraper no se detiene.",
+      "note": "Nota de auditoría (cláusula, fecha de lectura, contacto…)",
+      "dernierAudit": "Última auditoría: {date}",
+      "jamais": "Última auditoría: nunca",
+      "enregistrer": "Guardar la decisión",
+      "enregistre": "Decisión guardada",
+      "erreur": "No se pudo guardar. Inténtalo de nuevo.",
+      "erreurAnalyse": "No es posible analizar este sitio.",
+      "aucune": "Ninguna fuente en este filtro.",
+      "tous": "Todas"
     }
   }
 }

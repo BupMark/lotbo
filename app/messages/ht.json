@@ -1481,7 +1481,8 @@
         "agent/a-transferer": "Pou transfere",
         "agent/scrapers-demandes": "Scraper mande",
         "agent/verif-juridique": "Verifikasyon legal",
-        "agent/terminees": "Fini"
+        "agent/terminees": "Fini",
+        "import/audit-sources": "Odit sous yo"
       },
       "groupes": {
         "Qualité": "Kalite",
@@ -2207,6 +2208,44 @@
         "enregistre": "Desizyon an anrejistre.",
         "journal": "Chak desizyon anrejistre nan jounal administrasyon an (sit, analiz, desizyon, dat)."
       }
+    },
+    "auditSources": {
+      "vue": "Odit sous yo",
+      "titre": "Odit sous yo",
+      "sousTitre": "T-JURIDIQUE-5 · kondisyon itilizasyon ak robots.txt",
+      "statuts": {
+        "a_faire": "Pou fè",
+        "conforme": "Konfòm",
+        "a_risque": "Gen risk",
+        "interdite": "Entèdi"
+      },
+      "nonIndexees": "Pa endekse",
+      "colSource": "Sous",
+      "colEvenements": "Evènman",
+      "colStatut": "Estati",
+      "colIndexee": "Endekse",
+      "oui": "Wi",
+      "non": "Non",
+      "cgu": "Lyen kondisyon itilizasyon yo",
+      "robots": "Lyen robots.txt la",
+      "analyseTitre": "Premye analiz IA",
+      "lancer": "Lanse analiz la",
+      "enCours": "Analiz la ap fèt…",
+      "analyseInterdit": "Analiz la siyale yon entèdiksyon posib pou ekstrè oswa rasanble done.",
+      "ajouterNote": "Ajoute nan nòt la",
+      "avertissement": "Analiz IA a pa yon avi jiridik. Desizyon an rete pou moun pran l, epi li anrejistre nan jounal admin lan.",
+      "decision": "Desizyon",
+      "indexation": "Endeksasyon entèdi",
+      "indexationAide": "Retire evènman sous sa a nan plan sit la epi mete paj yo an noindex. Scraper a pa kanpe.",
+      "note": "Nòt odit (kloz, dat lekti, kontak…)",
+      "dernierAudit": "Dènye odit : {date}",
+      "jamais": "Dènye odit : janm",
+      "enregistrer": "Anrejistre desizyon an",
+      "enregistre": "Desizyon an anrejistre",
+      "erreur": "Nou pa t ka anrejistre. Eseye ankò.",
+      "erreurAnalyse": "Nou pa ka analize sit sa a.",
+      "aucune": "Pa gen sous nan filtè sa a.",
+      "tous": "Tout"
     }
   }
 }
