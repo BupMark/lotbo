@@ -16,9 +16,11 @@ import { getTraductions } from '../../lib/i18n'
 import { cssUrl } from '../../lib/cssUrl'
 import Icone3D from '../../components/Icone3D'
 import type fr from '../messages/fr.json'
+import CreditPhotosCommons from '../../components/CreditPhotosCommons'
+import type { CreditPhoto } from '../../lib/creditCommons'
 
 interface Membre { id: string; nom: string | null; photo_url: string | null; points_total: number; niveau: string }
-interface Ville { ville: string; pays: string | null; evenements: number; photo: string | null }
+interface Ville { ville: string; pays: string | null; evenements: number; photo: string | null; credit: CreditPhoto | null }
 interface Marche { cle: string; nom: string; photo: string | null; valeur: string; lien?: string }
 
 const LOCALES = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES', pt: 'pt-BR', ht: 'fr-HT' } as const
@@ -31,7 +33,7 @@ function Avatar({ nom, photo, taille, bord }: { nom: string; photo: string | nul
     : <div style={{ ...style, background: '#C8431A', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: Math.round(taille * 0.36) }}>{getInitiales(nom)}</div>
 }
 
-function Podium({ marches }: { marches: Marche[] }) {
+function Podium({ marches, pied }: { marches: Marche[]; pied?: React.ReactNode }) {
   const [premier, deuxieme, troisieme] = marches
   const ordre = [
     { m: deuxieme, rang: 2, haut: 64, degrade: 'linear-gradient(180deg,#C9C3B8,#8A8478)', av: 50 },
@@ -53,6 +55,7 @@ function Podium({ marches }: { marches: Marche[] }) {
           </Link>
         ))}
       </div>
+      {pied}
     </div>
   )
 }
@@ -229,7 +232,12 @@ export default function Classement() {
             </div>
           ) : (
             <div className="cl-corps">
-              <aside className="cl-aside"><Podium marches={marchesVilles} /></aside>
+              <aside className="cl-aside"><Podium marches={marchesVilles} pied={
+                <CreditPhotosCommons
+                  credits={(villes ?? []).slice(0, 3).filter(v => v.photo && v.credit).map(v => v.credit as CreditPhoto)}
+                  libelle={tr.villePage.creditPhotos} couleur="#C9B79F" lien="#F1E6D6"
+                  style={{ marginTop: 10, paddingTop: 8, borderTop: '1px solid rgba(255,255,255,.1)' }} />
+              } /></aside>
               <section style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
                 {villes.slice(3).map((v, i) => ligne(<>
                   <b style={{ width: 28, textAlign: 'right', color: '#8C5A40', flex: 'none' }}>{nb(i + 4)}</b>

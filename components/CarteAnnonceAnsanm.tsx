@@ -7,6 +7,7 @@
 
 import { cssUrl } from '../lib/cssUrl'
 import { getEventImage } from '../lib/fallbackImages'
+import { type CreditPhoto, texteCredit } from '../lib/creditCommons'
 
 export interface ApercuEvenementAnnonce {
   id: string
@@ -22,10 +23,12 @@ interface Props {
   nombre: number
   evenements: ApercuEvenementAnnonce[]
   photoVille: string | null
+  creditPhoto?: CreditPhoto | null
+  libellePhoto?: string
   textes: { annonceUn: string, annoncePlusieurs: string, voirEvenements: string, voirEvenement: string }
 }
 
-export default function CarteAnnonceAnsanm({ href, ville, nombre, evenements, photoVille, textes }: Props) {
+export default function CarteAnnonceAnsanm({ href, ville, nombre, evenements, photoVille, creditPhoto, libellePhoto, textes }: Props) {
   const titre = nombre > 1 ? textes.annoncePlusieurs.replace('{n}', String(nombre)) : textes.annonceUn
   const [chiffre, ...reste] = titre.split(' ')
   const categories = Array.from(new Set(evenements.map(e => e.categorie).filter((c): c is string => !!c))).slice(0, 3)
@@ -38,6 +41,7 @@ export default function CarteAnnonceAnsanm({ href, ville, nombre, evenements, ph
         .caa{display:block;container-type:inline-size}
         .caa-c{position:relative;display:grid;grid-template-columns:1fr;background:#FBF1E6;border:1px solid #EBD9C3;border-radius:16px;overflow:hidden;animation:caa-in .5s ease-out both}
         .caa-v{position:relative;height:104px;background:#C8431A center/cover no-repeat}
+        .caa-cr{position:absolute;left:0;right:0;bottom:0;z-index:1;background:rgba(26,20,16,.65);color:#F1E6D6;font-size:10px;line-height:1.3;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .caa-v.sans{background:linear-gradient(135deg,#C8431A,#8C3A18)}
         .caa-b{position:absolute;top:10px;left:10px;z-index:2;background:#C8431A;color:#fff;border:2px solid #FBF1E6;border-radius:12px;padding:4px 9px;font-size:15px;font-weight:bold;animation:caa-pop .6s .15s ease-out both}
         .caa-e{position:absolute;right:12px;top:54px;width:150px;height:84px;z-index:2}
@@ -66,6 +70,11 @@ export default function CarteAnnonceAnsanm({ href, ville, nombre, evenements, ph
       <div className="caa-c">
         <div className={photoVille ? 'caa-v' : 'caa-v sans'} style={photoVille ? { backgroundImage: `${cssUrl(photoVille)}` } : undefined}>
           <span className="caa-b">+{nombre}</span>
+          {photoVille && creditPhoto && (
+            <span className="caa-cr" title={`${libellePhoto ?? 'Photo'} : ${texteCredit(creditPhoto)} · Wikimedia Commons`}>
+              {libellePhoto ?? 'Photo'} : {texteCredit(creditPhoto) || 'Wikimedia Commons'}
+            </span>
+          )}
         </div>
         <div className="caa-t">
           <p className="caa-h"><b>{chiffre}</b> {reste.join(' ')}</p>

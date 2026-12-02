@@ -85,6 +85,7 @@ interface FicheVille {
   image_page: string | null
   image_auteur: string | null
   image_licence: string | null
+  image_source: string | null
   latitude: number | null
   longitude: number | null
   langues_officielles: ParLangue | null
@@ -237,7 +238,7 @@ export default function FicheVillePage() {
           .eq('statut', 'approuve').eq('ville', ville)
           .lt('date_debut', aujourdhui),
         supabase.from('villes_infos')
-          .select('pays, statut, population, population_annee, region, descriptions, extraits, liens_wikipedia, image_url, image_page, image_auteur, image_licence, latitude, longitude, langues_officielles')
+          .select('pays, statut, population, population_annee, region, descriptions, extraits, liens_wikipedia, image_url, image_page, image_auteur, image_licence, image_source, latitude, longitude, langues_officielles')
           .eq('ville', ville).neq('statut', 'introuvable').limit(5),
         supabase.from('classement_villes_historique').select('ville, devenue_top_le, nb_evenements')
           .order('devenue_top_le', { ascending: false }).limit(1).maybeSingle(),
@@ -421,7 +422,7 @@ export default function FicheVillePage() {
               libelles={{ suivre: t.suivre, suivie: t.suivie }} />
           </div>
         </div>
-        {fiche?.image_url && (
+        {fiche?.image_url && fiche.image_source !== 'manuelle' && (
           <p className="vp-credit">
             📷 {t.creditPhoto} : {fiche.image_auteur ? `${fiche.image_auteur} · ` : ''}{fiche.image_licence} ·{' '}
             <a href={fiche.image_page || 'https://commons.wikimedia.org'} target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>

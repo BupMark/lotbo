@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { CHAMPS_CREDIT, creditDepuisFiche, type FicheCredit } from '../../../../lib/creditCommons'
 
 // GET /api/classement/villes — villes classées par nombre d'événements à venir (30 nov. 2026)
 // Réponse mise en cache une heure. Photo : fiche villes_infos (bucket « villes »).
@@ -30,12 +31,14 @@ export async function GET() {
 
   const villes = [...compte.values()].sort((a, b) => b.n - a.n)
   const top = villes.slice(0, 50)
-  const { data: fiches } = await admin.from('villes_infos').select('ville, image_url')
+  const { data: fiches } = await admin.from('villes_infos').select(`ville, image_url, ${CHAMPS_CREDIT}`)
     .in('ville', top.map(v => v.ville)).not('image_url', 'is', null).limit(200)
-  const photos = new Map(((fiches ?? []) as { ville: string; image_url: string }[]).map(f => [f.ville, f.image_url]))
+  const lignes = (fiches ?? []) as ({ ville: string; image_url: string } & FicheCredit)[]
+  const photos = new Map(lignes.map(f => [f.ville, f.image_url]))
+  const credits = new Map(lignes.map(f => [f.ville, creditDepuisFiche(f.ville, f)]))
 
   return NextResponse.json({
     total: villes.length,
-    villes: top.map(v => ({ ville: v.ville, pays: v.pays, evenements: v.n, photo: photos.get(v.ville) ?? null })),
+    villes: top.map(v => ({ ville: v.ville, pays: v.pays, evenements: v.n, photo: photos.get(v.ville) ?? null, credit: credits.get(v.ville) ?? null })),
   }, { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=600' } })
 }

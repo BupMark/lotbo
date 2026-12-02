@@ -14,6 +14,7 @@ import MenuLateralAnsanm from '../../components/MenuLateralAnsanm'
 import { BADGES_CONTRIBUTEUR, BADGES_ORGANISATEUR } from '../../lib/badges'
 import VillesSuiviesAnsanm from '../../components/VillesSuiviesAnsanm'
 import { normaliserVille } from '../../lib/normalisation'
+import { CHAMPS_CREDIT, creditDepuisFiche, type CreditPhoto, type FicheCredit } from '../../lib/creditCommons'
 
 interface StatsGlobales {
   total: number
@@ -135,6 +136,7 @@ export default function AnsanmPage() {
   // Cartes d'annonce (29 nov. 2026) : affiches des événements et photos des villes
   const [apercusEv, setApercusEv] = useState<Record<string, ApercuEvenementAnnonce>>({})
   const [photosVilles, setPhotosVilles] = useState<Record<string, string>>({})
+  const [creditsVilles, setCreditsVilles] = useState<Record<string, CreditPhoto>>({})
   const [accordeonOuvert, setAccordeonOuvert] = useState(false)
   const [loadingFil, setLoadingFil] = useState(true)
 
@@ -248,17 +250,27 @@ export default function AnsanmPage() {
     Promise.all([
       ids.length ? supabase.from('evenements').select('id, image_url, categorie, image_focus_x, image_focus_y').in('id', ids).limit(200) : Promise.resolve({ data: [] }),
       // Le fil garde le nom saisi à l'approbation ; la fiche porte le nom normalisé → on cherche les deux
-      villes.length ? supabase.from('villes_infos').select('ville, image_url').in('ville', Array.from(new Set(villes.flatMap(v => [v, normaliserVille(v)])))).not('image_url', 'is', null).limit(400) : Promise.resolve({ data: [] }),
+      villes.length ? supabase.from('villes_infos').select(`ville, image_url, ${CHAMPS_CREDIT}`).in('ville', Array.from(new Set(villes.flatMap(v => [v, normaliserVille(v)])))).not('image_url', 'is', null).limit(400) : Promise.resolve({ data: [] }),
     ]).then(([evs, vis]) => {
       if (annule) return
       const carteEv: Record<string, ApercuEvenementAnnonce> = {}
       for (const e of (evs.data || []) as ApercuEvenementAnnonce[]) carteEv[e.id] = e
       const carteVi: Record<string, string> = {}
       const parNom: Record<string, string> = {}
-      for (const v of (vis.data || []) as { ville: string, image_url: string }[]) parNom[v.ville] = v.image_url
-      for (const v of villes) { const img = parNom[v] ?? parNom[normaliserVille(v)]; if (img) carteVi[v] = img }
+      const creditParNom: Record<string, CreditPhoto> = {}
+      for (const v of (vis.data || []) as ({ ville: string, image_url: string } & FicheCredit)[]) {
+        parNom[v.ville] = v.image_url
+        const c = creditDepuisFiche(v.ville, v)
+        if (c) creditParNom[v.ville] = c
+      }
+      const carteCr: Record<string, CreditPhoto> = {}
+      for (const v of villes) {
+        const img = parNom[v] ?? parNom[normaliserVille(v)]; if (img) carteVi[v] = img
+        const cr = creditParNom[v] ?? creditParNom[normaliserVille(v)]; if (cr) carteCr[v] = cr
+      }
       setApercusEv(carteEv)
       setPhotosVilles(carteVi)
+      setCreditsVilles(carteCr)
     })
     return () => { annule = true }
   }, [filEvenements, filAutres])
@@ -666,6 +678,8 @@ export default function AnsanmPage() {
                               nombre={Math.max(entree.count || ids.length || 1, 1)}
                               evenements={ids.slice(0, 3).map(id => apercusEv[id]).filter((e): e is ApercuEvenementAnnonce => !!e)}
                               photoVille={entree.ville ? photosVilles[entree.ville] ?? null : null}
+                              creditPhoto={entree.ville ? creditsVilles[entree.ville] ?? null : null}
+                              libellePhoto={t.villePage.creditPhoto}
                               textes={t.ansanm.annonce}
                             />
                           )
@@ -700,6 +714,8 @@ export default function AnsanmPage() {
                           entree={entree}
                           href={entree.celebration_ville && entree.ville ? `/ville/${encodeURIComponent(entree.ville)}?numero1=1` : null}
                           photoVille={entree.ville ? photosVilles[entree.ville] ?? null : null}
+                              creditPhoto={entree.ville ? creditsVilles[entree.ville] ?? null : null}
+                              libellePhoto={t.villePage.creditPhoto}
                           textes={t.ansanm.fil}
                         />
                       ))}

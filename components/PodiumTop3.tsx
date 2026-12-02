@@ -5,6 +5,8 @@ import { supabase } from '../lib/supabase'
 import { NIVEAUX, getInitiales } from '../lib/classementUtils'
 import { calculerNiveau } from '../lib/points'
 import { getTraductions, type Langue } from '../lib/i18n'
+import { CHAMPS_CREDIT, creditDepuisFiche, type CreditPhoto, type FicheCredit } from '../lib/creditCommons'
+import CreditPhotosCommons from './CreditPhotosCommons'
 
 // Podium du classement (29 nov. 2026) : fond sombre, photo du n° 1 en filigrane,
 // largeur contenue (plus d'étirement sur grand écran), marches proportionnées.
@@ -19,6 +21,7 @@ export default function PodiumTop3({ top3, isDesktop, langue = 'fr' }: PodiumTop
   const t = getTraductions(langue)
   // Filigrane : photo du n° 1, sinon photo de la ville n° 1 du moment (fiche de ville)
   const [photoVilleTop, setPhotoVilleTop] = useState<string | null>(null)
+  const [creditVilleTop, setCreditVilleTop] = useState<CreditPhoto | null>(null)
   const photoMembre = top3[0]?.photo_url || null
   useEffect(() => {
     if (photoMembre) return
@@ -27,8 +30,11 @@ export default function PodiumTop3({ top3, isDesktop, langue = 'fr' }: PodiumTop
       .then(async ({ data }) => {
         const ville = (data as { ville?: string } | null)?.ville
         if (!ville) return
-        const { data: fiche } = await supabase.from('villes_infos').select('image_url').eq('ville', ville).not('image_url', 'is', null).limit(1).maybeSingle()
-        if (!annule) setPhotoVilleTop((fiche as { image_url?: string } | null)?.image_url ?? null)
+        const { data: fiche } = await supabase.from('villes_infos').select(`image_url, ${CHAMPS_CREDIT}`).eq('ville', ville).not('image_url', 'is', null).limit(1).maybeSingle()
+        const f = fiche as ({ image_url?: string } & FicheCredit) | null
+        if (annule) return
+        setPhotoVilleTop(f?.image_url ?? null)
+        setCreditVilleTop(f ? creditDepuisFiche(ville, f) : null)
       })
     return () => { annule = true }
   }, [photoMembre])
@@ -85,6 +91,11 @@ export default function PodiumTop3({ top3, isDesktop, langue = 'fr' }: PodiumTop
             )
           })}
         </div>
+        {/* Crédit Commons quand le filigrane est la photo de la ville n° 1 */}
+        {!photoMembre && photoVilleTop && creditVilleTop && (
+          <CreditPhotosCommons credits={[creditVilleTop]} libelle={t.villePage.creditPhoto} couleur="#C9B79F" lien="#F1E6D6"
+            style={{ justifyContent: 'flex-end', padding: '6px 0 8px' }} />
+        )}
       </div>
     </div>
   )

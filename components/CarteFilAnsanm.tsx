@@ -8,6 +8,7 @@
 import { cssUrl } from '../lib/cssUrl'
 import { Icone } from './IconesEvenement'
 import { getInitiales } from '../lib/classementUtils'
+import { type CreditPhoto, texteCredit } from '../lib/creditCommons'
 
 export interface PersonneFil { prenom: string, photo_url: string | null }
 
@@ -50,8 +51,8 @@ function Avatar({ p, taille }: { p: PersonneFil, taille: number }) {
   )
 }
 
-export default function CarteFilAnsanm({ entree, href, photoVille, textes }: {
-  entree: EntreeFilAutre, href: string | null, photoVille: string | null, textes: TextesFil
+export default function CarteFilAnsanm({ entree, href, photoVille, creditPhoto, libellePhoto, textes }: {
+  entree: EntreeFilAutre, href: string | null, photoVille: string | null, creditPhoto?: CreditPhoto | null, libellePhoto?: string, textes: TextesFil
 }) {
   const st = STYLES[entree.type] ?? { icone: 'badge' as const, fond: '#F1E6DC', couleur: '#8C5A40' }
   const personnes = entree.personnes ?? []
@@ -78,6 +79,11 @@ export default function CarteFilAnsanm({ entree, href, photoVille, textes }: {
         <>
           <span style={{ position: 'absolute', inset: 0, backgroundImage: `${cssUrl(photoVille)}`, backgroundSize: 'cover', backgroundPosition: 'center', opacity: 0.35 }} />
           <span style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(26,20,16,.92) 35%, rgba(26,20,16,.55))' }} />
+          {creditPhoto && (
+            <span style={{ position: 'absolute', right: 8, bottom: 3, zIndex: 1, maxWidth: '60%', fontSize: 10, color: '#C9B79F', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {libellePhoto ?? 'Photo'} : {texteCredit(creditPhoto) || 'Wikimedia Commons'} · Commons
+            </span>
+          )}
         </>
       )}
       <div style={{ position: 'relative', flex: 'none' }}>

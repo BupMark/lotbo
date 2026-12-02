@@ -1392,7 +1392,8 @@
       "Thursday",
       "Friday",
       "Saturday"
-    ]
+    ],
+    "creditPhotos": "Photos"
   },
   "pointFocal": {
     "pointFocalTitre": "Key part of the image",

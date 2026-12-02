@@ -1392,7 +1392,8 @@
       "jueves",
       "viernes",
       "sábado"
-    ]
+    ],
+    "creditPhotos": "Fotos"
   },
   "pointFocal": {
     "pointFocalTitre": "Parte importante de la imagen",
