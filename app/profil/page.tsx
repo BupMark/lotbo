@@ -588,11 +588,11 @@ function ProfilInner() {
                 </div>
               </div>
 
-              {/* Bouton Créer une organisation — visible si organisateur ou nbOrga > 0 */}
+              {/* Bouton Mes organisations (1er déc. 2026, remplace « Créer une organisation ») — visible si organisateur ou nbOrga > 0 */}
               {(rolesActifs.includes('organisateur') || nbOrga > 0) && (
                 <div style={{ margin: '12px 0 14px' }}>
                   <a
-                    href="/organisation/creer"
+                    href="/organisations"
                     style={{
                       display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
                       background: 'transparent', color: '#C8431A',
@@ -601,7 +601,7 @@ function ProfilInner() {
                       textDecoration: 'none',
                     }}
                   >
-                    <Icone nom="culture" taille={16} />{sansEmoji(t.profil.organisation.creer)}
+                    <Icone nom="culture" taille={16} />{t.profil.organisation.mesOrganisations}
                   </a>
                 </div>
               )}

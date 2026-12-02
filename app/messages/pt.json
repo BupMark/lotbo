@@ -711,7 +711,8 @@
       "candidatureValideeEnLiaison": "Sua candidatura foi aprovada! Faça login novamente para ativar seu emblema."
     },
     "organisation": {
-      "creer": "🏢 Criar uma organização"
+      "creer": "🏢 Criar uma organização",
+      "mesOrganisations": "Minhas organizações"
     },
     "stats": {
       "total": "Total",
