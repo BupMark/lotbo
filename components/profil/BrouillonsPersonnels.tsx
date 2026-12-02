@@ -16,6 +16,7 @@ export default function BrouillonsPersonnels() {
   const { langue } = useLangue()
   const tg = (getTraductions(langue) as typeof fr).organisation.gestion
   const [liste, setListe] = useState<BrouillonPerso[] | null>(null)
+  const [maintenant] = useState(() => Date.now())
   const [aConfirmer, setAConfirmer] = useState<string | null>(null)
 
   useEffect(() => {
@@ -45,7 +46,7 @@ export default function BrouillonsPersonnels() {
   const locale = langue === 'ht' ? 'fr' : langue
   const date = (d: string) => new Date(d).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
   const expiration = (iso: string) => {
-    const n = Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / JOUR))
+    const n = Math.max(0, Math.ceil((new Date(iso).getTime() - maintenant) / JOUR))
     return n <= 1 ? tg.expireDemain : tg.expireDans.replace('{n}', String(n))
   }
 
@@ -53,7 +54,7 @@ export default function BrouillonsPersonnels() {
     <div>
       <p style={{ color: '#8C5A40', fontSize: 12, margin: '4px 0 8px' }}>{tg.noteBrouillons}</p>
       {liste.map(b => {
-        const proche = new Date(b.expire_le).getTime() - Date.now() < 7 * JOUR
+        const proche = new Date(b.expire_le).getTime() - maintenant < 7 * JOUR
         return (
           <div key={b.id} style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', padding: '10px 0', borderBottom: '1px solid #EFE7DA' }}>
             {b.image_url

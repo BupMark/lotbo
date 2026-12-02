@@ -27,6 +27,7 @@ export default function BrouillonsGestion() {
   const tg = (getTraductions(langue) as typeof fr).organisation.gestion
   const [brouillons, setBrouillons] = useState<BrouillonListe[]>([])
   const [chargement, setChargement] = useState(true)
+  const [maintenant] = useState(() => Date.now())
   const [aConfirmer, setAConfirmer] = useState<string | null>(null)
   const [enSuppression, setEnSuppression] = useState<string | null>(null)
 
@@ -61,7 +62,7 @@ export default function BrouillonsGestion() {
   const locale = langue === 'ht' ? 'fr' : langue
   const formatDate = (d: string) => new Date(d).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })
   const expiration = (iso: string) => {
-    const n = Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / JOUR))
+    const n = Math.max(0, Math.ceil((new Date(iso).getTime() - maintenant) / JOUR))
     return n <= 1 ? tg.expireDemain : tg.expireDans.replace('{n}', String(n))
   }
 
@@ -85,7 +86,7 @@ export default function BrouillonsGestion() {
       {brouillons.length > 0 && (
         <ul className="og-table" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
           {brouillons.map(b => {
-            const proche = new Date(b.expire_le).getTime() - Date.now() < 7 * JOUR
+            const proche = new Date(b.expire_le).getTime() - maintenant < 7 * JOUR
             return (
               <li key={b.id} className="og-ev">
                 {b.image_url
