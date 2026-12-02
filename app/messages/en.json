@@ -473,7 +473,15 @@
       "aChanger": "to change",
       "aVerifier": "to check",
       "publierAutreVille": "Also publish in another city"
-    }
+    },
+    "enregistrerBrouillon": "Save as draft",
+    "brouillonEnCours": "Saving…",
+    "brouillonEnregistre": "Draft saved. It will be deleted in 30 days if it isn't edited.",
+    "brouillonTitreRequis": "Add at least a title to save a draft.",
+    "brouillonLimite": "You have reached 50 drafts. Delete one to save a new one.",
+    "brouillonErreur": "The draft couldn't be saved. Try again.",
+    "brouillonRepris": "Draft resumed: complete it, then publish it.",
+    "brouillonsReprendre": "Resume a draft"
   },
   "sidebar": {
     "alune": "Featured",
@@ -676,7 +684,17 @@
       "completer": "Complete the profile",
       "enregistre": "Saved.",
       "colDate": "Date",
-      "colStatut": "Status"
+      "colStatut": "Status",
+      "brouillons": "Drafts",
+      "brouillonsVide": "No drafts. In the add form, “Save as draft” keeps an event that isn't ready yet.",
+      "continuer": "Continue",
+      "supprimer": "Delete",
+      "confirmer": "Confirm deletion",
+      "expireDans": "Deleted in {n} days",
+      "expireDemain": "Deleted tomorrow",
+      "sansTitre": "Untitled",
+      "modifieLe": "Edited on {date}",
+      "noteBrouillons": "A draft is deleted 30 days after its last edit. Reminder 7 days and then 1 day before."
     }
   },
   "organisations": {

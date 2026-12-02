@@ -1,0 +1,17 @@
+name: Brouillons d'événements — avertissements et suppression (30 jours)
+
+# Une fois par jour : avertissements J-7 et J-1, puis suppression des brouillons expirés.
+on:
+  schedule:
+    - cron: '43 13 * * *'
+  workflow_dispatch:
+
+jobs:
+  expiration:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Appel route brouillons-expiration
+        run: |
+          set -o pipefail
+          curl -f -s -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
+            "https://app.lotbo.app/api/cron/brouillons-expiration"

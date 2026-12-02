@@ -473,7 +473,15 @@
       "aChanger": "a trocar",
       "aVerifier": "a verificar",
       "publierAutreVille": "Publicar também em outra cidade"
-    }
+    },
+    "enregistrerBrouillon": "Salvar como rascunho",
+    "brouillonEnCours": "Salvando…",
+    "brouillonEnregistre": "Rascunho salvo. Ele será excluído em 30 dias se não for editado.",
+    "brouillonTitreRequis": "Adicione pelo menos um título para salvar um rascunho.",
+    "brouillonLimite": "Você atingiu 50 rascunhos. Exclua um para salvar um novo.",
+    "brouillonErreur": "Não foi possível salvar o rascunho. Tente de novo.",
+    "brouillonRepris": "Rascunho retomado: complete-o e depois publique.",
+    "brouillonsReprendre": "Retomar um rascunho"
   },
   "sidebar": {
     "alune": "Destaques",
@@ -676,7 +684,17 @@
       "completer": "Completar o perfil",
       "enregistre": "Salvo.",
       "colDate": "Data",
-      "colStatut": "Status"
+      "colStatut": "Status",
+      "brouillons": "Rascunhos",
+      "brouillonsVide": "Nenhum rascunho. No formulário de adicionar, “Salvar como rascunho” guarda um evento que ainda não está pronto.",
+      "continuer": "Continuar",
+      "supprimer": "Excluir",
+      "confirmer": "Confirmar exclusão",
+      "expireDans": "Excluído em {n} dias",
+      "expireDemain": "Excluído amanhã",
+      "sansTitre": "Sem título",
+      "modifieLe": "Editado em {date}",
+      "noteBrouillons": "Um rascunho é excluído 30 dias após a última edição. Aviso 7 dias e depois 1 dia antes."
     }
   },
   "organisations": {

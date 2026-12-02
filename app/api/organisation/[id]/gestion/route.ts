@@ -23,7 +23,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const base = () => admin.from('evenements').select('id', { count: 'exact', head: true }).eq('organisation_id', id).is('parent_id', null)
   const compter = async (f: (q: ReturnType<typeof base>) => ReturnType<typeof base>) => (await f(base())).count ?? 0
 
-  const [aVenir, enCours, passes, approuves, signalements, categories, admins] = await Promise.all([
+  const [aVenir, enCours, passes, approuves, signalements, categories, admins, brouillons] = await Promise.all([
     compter(q => q.gt('date_debut', aujourdhui)),
     compter(q => q.lte('date_debut', aujourdhui).or(`date_fin.gte.${aujourdhui},and(date_fin.is.null,date_debut.eq.${aujourdhui})`)),
     compter(q => q.lt('date_debut', aujourdhui).or(`date_fin.lt.${aujourdhui},date_fin.is.null`)),
@@ -31,6 +31,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     admin.from('signalements').select('id', { count: 'exact', head: true }).eq('organisation_id', id).eq('statut', 'nouveau').then(r => r.count ?? 0),
     admin.from('organisation_categories_liees').select('organisation_id', { count: 'exact', head: true }).eq('organisation_id', id).then(r => r.count ?? 0),
     admin.from('organisation_membres').select('user_id').eq('org_id', id).in('role', ['owner', 'admin']).then(r => (r.data ?? []).map(m => m.user_id as string)),
+    admin.from('evenements_brouillons').select('id', { count: 'exact', head: true }).eq('organisation_id', id).then(r => r.count ?? 0),
   ])
   const ids = [...new Set([...admins, org.owner_id as string | undefined].filter((v): v is string => !!v))]
   const { data: profils } = ids.length ? await admin.from('profiles').select('charte_organisateur').in('id', ids) : { data: [] }
@@ -44,7 +45,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   return NextResponse.json({
     role,
     org: { id: org.id, nom: org.nom, slug: org.slug, logo_url: org.logo_url },
-    compteurs: { a_venir: aVenir, en_cours: enCours, passes },
+    compteurs: { a_venir: aVenir, en_cours: enCours, passes, brouillons },
     badges: {
       verifie: !!org.verified,
       profil,

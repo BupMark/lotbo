@@ -16,7 +16,7 @@ export type VueEvenements = 'a_venir' | 'en_cours' | 'passes'
 export interface DonneesGestion {
   role: RoleGestion
   org: { id: string; nom: string; slug: string; logo_url: string | null }
-  compteurs: Record<VueEvenements, number>
+  compteurs: Record<VueEvenements, number> & { brouillons: number }
   badges: {
     verifie: boolean
     profil: { logo: boolean; description: boolean; email_verifie: boolean; site_web: boolean; categorie: boolean; charte_organisateur: boolean }

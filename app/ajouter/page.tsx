@@ -692,6 +692,11 @@ function AjouterEvenement() {
   // Copie d'un événement pour une autre ville (?dupliquer=<id>) : image de l'original réutilisée
   const [copie, setCopie]                     = useState<{ titre: string } | null>(null)
   const [imageCopie, setImageCopie]           = useState<string | null>(null)
+  // Brouillons (2 déc. 2026) : enregistrés côté serveur, supprimés 30 jours après la dernière modification
+  const [brouillonId, setBrouillonId]         = useState<string | null>(null)
+  const [brouillonEtat, setBrouillonEtat]     = useState<'repos' | 'enregistrement' | 'enregistre' | 'repris'>('repos')
+  const [brouillonErreur, setBrouillonErreur] = useState<string | null>(null)
+  const [mesBrouillons, setMesBrouillons]     = useState<{ id: string, titre: string | null, updated_at: string }[]>([])
   const [estRecurrent, setEstRecurrent]           = useState(false)
   const [typeRecurrence, setTypeRecurrence]       = useState<'quotidien' | 'hebdomadaire' | 'mensuel' | 'annuel'>('hebdomadaire')
   const [joursRecurrence, setJoursRecurrence]     = useState<string[]>([])
@@ -809,6 +814,52 @@ function AjouterEvenement() {
     const orgNomParam = searchParams.get('organisateur')
     if (orgIdParam) setOrgSelectionnee(orgIdParam)
     if (orgNomParam) setForm(f => ({ ...f, organisateur: orgNomParam }))
+  }, [searchParams])
+
+  // Brouillon : reprise via ?brouillon=… ; sinon, liste de mes brouillons à reprendre
+  useEffect(() => {
+    const idBrouillon = searchParams.get('brouillon')
+    let annule = false
+    ;(async () => {
+      const { data: { session } } = await supabase.auth.getSession()
+      if (!session || annule) return
+      const entetes = { Authorization: `Bearer ${session.access_token}` }
+      if (!idBrouillon || !/^[0-9a-f-]{36}$/i.test(idBrouillon)) {
+        const res = await fetch('/api/brouillons', { headers: entetes }).catch(() => null)
+        const json = res && res.ok ? await res.json() as { brouillons?: { id: string, titre: string | null, updated_at: string }[] } : null
+        if (!annule) setMesBrouillons(json?.brouillons ?? [])
+        return
+      }
+      const res = await fetch(`/api/brouillons/${idBrouillon}`, { headers: entetes }).catch(() => null)
+      if (!res || !res.ok || annule) return
+      const { brouillon } = await res.json() as { brouillon: { id: string, organisation_id: string | null, image_url: string | null, donnees: Record<string, unknown> } }
+      const d = brouillon.donnees as Partial<{
+        form: typeof form, selectedType: number | null, selectedThemes: number[], multiJours: boolean, touteJournee: boolean,
+        coordsPin: Coords | null, visibilite: 'public' | 'discret' | 'prive', soumisEnTantQue: 'organisateur' | 'contributeur',
+        estRecurrent: boolean, typeRecurrence: 'quotidien' | 'hebdomadaire' | 'mensuel' | 'annuel', joursRecurrence: string[],
+        finRecurrenceType: 'date' | 'occurrences' | 'sans_fin', finRecurrenceDate: string, finRecurrenceNb: number,
+      }>
+      if (d.form) setForm(f => ({ ...f, ...d.form }))
+      if (typeof d.selectedType === 'number') setSelectedType(d.selectedType)
+      if (Array.isArray(d.selectedThemes)) setSelectedThemes(d.selectedThemes.filter((x): x is number => typeof x === 'number'))
+      if (typeof d.multiJours === 'boolean') setMultiJours(d.multiJours)
+      if (typeof d.touteJournee === 'boolean') setTouteJournee(d.touteJournee)
+      if (d.coordsPin && typeof d.coordsPin.latitude === 'number' && typeof d.coordsPin.longitude === 'number') setCoordsPin(d.coordsPin)
+      if (d.visibilite === 'public' || d.visibilite === 'discret' || d.visibilite === 'prive') setVisibilite(d.visibilite)
+      if (d.soumisEnTantQue === 'organisateur' || d.soumisEnTantQue === 'contributeur') setSoumisEnTantQue(d.soumisEnTantQue)
+      if (typeof d.estRecurrent === 'boolean') setEstRecurrent(d.estRecurrent)
+      if (d.typeRecurrence) setTypeRecurrence(d.typeRecurrence)
+      if (Array.isArray(d.joursRecurrence)) setJoursRecurrence(d.joursRecurrence.filter((x): x is string => typeof x === 'string'))
+      if (d.finRecurrenceType) setFinRecurrenceType(d.finRecurrenceType)
+      if (typeof d.finRecurrenceDate === 'string') setFinRecurrenceDate(d.finRecurrenceDate)
+      if (typeof d.finRecurrenceNb === 'number') setFinRecurrenceNb(d.finRecurrenceNb)
+      if (brouillon.organisation_id) setOrgSelectionnee(brouillon.organisation_id)
+      if (brouillon.image_url && /^https?:\/\//.test(brouillon.image_url)) setImageCopie(brouillon.image_url)
+      setBrouillonId(brouillon.id)
+      setBrouillonEtat('repris')
+      setModeSaisie('formulaire')
+    })()
+    return () => { annule = true }
   }, [searchParams])
 
   // Dupliquer : formulaire pré-rempli depuis l'original ; ville, lieu et position restent à saisir
@@ -1346,6 +1397,53 @@ function AjouterEvenement() {
     }
   }
 
+  const enregistrerBrouillon = async () => {
+    setBrouillonErreur(null)
+    if (!form.titre.trim()) { setBrouillonErreur(t.ajouter.brouillonTitreRequis); return }
+    const { data: { session } } = await supabase.auth.getSession()
+    if (!session) { window.location.href = '/login?redirect=/ajouter'; return }
+    setBrouillonEtat('enregistrement')
+
+    // Image : envoyée une seule fois, puis gardée comme image du brouillon
+    let image_url: string | null = imageUnsplash?.url ?? imageCopie ?? null
+    if (image) {
+      if (urlAfficheEnvoyee && urlAfficheEnvoyee.fichier === image) {
+        image_url = urlAfficheEnvoyee.url
+      } else {
+        const ext = image.name.split('.').pop()?.toLowerCase() || 'jpg'
+        const safeName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
+        const { data: up, error: errUp } = await supabase.storage.from('evenements').upload(safeName, image, { upsert: true })
+        if (!errUp && up) {
+          image_url = supabase.storage.from('evenements').getPublicUrl(up.path).data.publicUrl
+          setUrlAfficheEnvoyee({ fichier: image, url: image_url })
+        }
+      }
+    }
+
+    const res = await fetch('/api/brouillons', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+      body: JSON.stringify({
+        id: brouillonId ?? undefined,
+        organisation_id: orgSelectionnee || null,
+        titre: form.titre, date_debut: form.date || null, ville: form.ville || null, image_url,
+        donnees: {
+          form, selectedType, selectedThemes, multiJours, touteJournee, coordsPin, visibilite, soumisEnTantQue,
+          estRecurrent, typeRecurrence, joursRecurrence, finRecurrenceType, finRecurrenceDate, finRecurrenceNb,
+        },
+      }),
+    }).catch(() => null)
+    if (!res || !res.ok) {
+      const json = res ? await res.json().catch(() => ({})) as { error?: string } : {}
+      setBrouillonErreur(json.error === 'limite' ? t.ajouter.brouillonLimite : t.ajouter.brouillonErreur)
+      setBrouillonEtat('repos')
+      return
+    }
+    const { brouillon } = await res.json() as { brouillon: { id: string } }
+    setBrouillonId(brouillon.id)
+    setBrouillonEtat('enregistre')
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!selectedType) { alert(t.ajouter.erreurType); return }
@@ -1473,6 +1571,13 @@ function AjouterEvenement() {
 
     setLoading(false)
     if (error) { alert('Erreur: ' + error.message); return }
+
+    // Publié : le brouillon n'a plus lieu d'être (l'image reste, elle sert à l'événement)
+    if (brouillonId) {
+      fetch(`/api/brouillons/${brouillonId}`, { method: 'DELETE', headers: { Authorization: `Bearer ${session.access_token}` } }).catch(() => {})
+      setBrouillonId(null)
+      setBrouillonEtat('repos')
+    }
 
     // Thèmes — Option A : un enfant coché remplace son parent dans
     // le stockage (le parent reste déductible via parent_id à la lecture)
@@ -2177,6 +2282,29 @@ function AjouterEvenement() {
           }}
           style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
 
+          {brouillonEtat === 'repris' && (
+            <p role="status" style={{ margin: 0, background: '#fff', border: '1px solid #E8E0D0', borderRadius: 12, padding: '10px 14px', fontSize: 13, color: '#1A1410' }}>
+              {t.ajouter.brouillonRepris}
+            </p>
+          )}
+
+          {!brouillonId && mesBrouillons.length > 0 && (
+            <details style={{ background: '#fff', border: '1px solid #E8E0D0', borderRadius: 12, padding: '10px 14px' }}>
+              <summary style={{ cursor: 'pointer', fontSize: 14, fontWeight: 700, color: '#1A1410' }}>
+                {t.ajouter.brouillonsReprendre} ({mesBrouillons.length})
+              </summary>
+              <ul style={{ listStyle: 'none', padding: 0, margin: '8px 0 0', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                {mesBrouillons.slice(0, 20).map(b => (
+                  <li key={b.id}>
+                    <a href={`/ajouter?brouillon=${b.id}`} style={{ display: 'block', padding: '8px 10px', borderRadius: 8, background: '#F7F2E8', color: '#1A1410', textDecoration: 'none', fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {b.titre?.trim() || t.organisation.gestion.sansTitre}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+
           {copie && (
             <div style={{ background: 'linear-gradient(160deg,#C8431A,#8C3A18)', color: '#F7F2E8', borderRadius: 14, padding: '12px 16px', marginBottom: 4 }}>
               <p style={{ margin: 0, fontWeight: 700, fontSize: 14 }}>⧉ {t.ajouter.copie.bandeauTitre.replace('{titre}', copie.titre)}</p>
@@ -2777,6 +2905,18 @@ function AjouterEvenement() {
                   : t.ajouter.publier
             }
           </button>
+          {scanMultiTotal <= 1 && (
+            <button type="button" onClick={() => { void enregistrerBrouillon() }} disabled={brouillonEtat === 'enregistrement' || loading}
+              style={{ width: '100%', marginTop: 8, background: 'white', color: '#1A1410', fontWeight: 'bold', padding: '12px', borderRadius: 12, border: '1px solid #E8E0D0', fontSize: 14, cursor: brouillonEtat === 'enregistrement' ? 'wait' : 'pointer' }}>
+              {brouillonEtat === 'enregistrement' ? t.ajouter.brouillonEnCours : t.ajouter.enregistrerBrouillon}
+            </button>
+          )}
+          {brouillonEtat === 'enregistre' && (
+            <p role="status" style={{ margin: '8px 0 0', fontSize: 13, color: '#1A1410', textAlign: 'center' }}>✓ {t.ajouter.brouillonEnregistre}</p>
+          )}
+          {brouillonErreur && (
+            <p role="alert" style={{ margin: '8px 0 0', fontSize: 13, color: '#C8431A', textAlign: 'center' }}>{brouillonErreur}</p>
+          )}
           </div>
 
         </form>

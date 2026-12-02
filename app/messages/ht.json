@@ -473,7 +473,15 @@
       "aChanger": "pou chanje",
       "aVerifier": "pou verifye",
       "publierAutreVille": "Pibliye l nan yon lòt vil tou"
-    }
+    },
+    "enregistrerBrouillon": "Anrejistre kòm bouyon",
+    "brouillonEnCours": "N ap anrejistre…",
+    "brouillonEnregistre": "Bouyon an anrejistre. L ap efase nan 30 jou si yo pa modifye l.",
+    "brouillonTitreRequis": "Mete omwen yon tit pou anrejistre yon bouyon.",
+    "brouillonLimite": "Ou rive nan 50 bouyon. Efase youn pou anrejistre yon lòt.",
+    "brouillonErreur": "Nou pa t ka anrejistre bouyon an. Eseye ankò.",
+    "brouillonRepris": "Bouyon an rekòmanse : konplete l, apre sa pibliye l.",
+    "brouillonsReprendre": "Repran yon bouyon"
   },
   "sidebar": {
     "alune": "An avan",
@@ -676,7 +684,17 @@
       "completer": "Konplete pwofil la",
       "enregistre": "Anrejistre.",
       "colDate": "Dat",
-      "colStatut": "Estati"
+      "colStatut": "Estati",
+      "brouillons": "Bouyon",
+      "brouillonsVide": "Pa gen bouyon. Nan fòmilè pou ajoute a, « Anrejistre kòm bouyon » kenbe yon evènman ki poko pare.",
+      "continuer": "Kontinye",
+      "supprimer": "Efase",
+      "confirmer": "Konfime efasman an",
+      "expireDans": "Ap efase nan {n} jou",
+      "expireDemain": "Ap efase demen",
+      "sansTitre": "San tit",
+      "modifieLe": "Modifye {date}",
+      "noteBrouillons": "Yon bouyon efase 30 jou apre dènye fwa yo modifye l. Avètisman 7 jou, apre sa 1 jou anvan."
     }
   },
   "organisations": {

@@ -86,6 +86,8 @@ const CSS = `
   .og-panneau-t { margin: 0 0 10px 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #8C5A40; }
   .og-panneau a { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 8px; color: #3D2F25; font-size: 14px; text-decoration: none; margin-bottom: 2px; }
   .og-panneau a:hover { background: rgba(255,255,255,.6); }
+  .og-panneau a.og-sep { margin-top: 12px; position: relative; }
+  .og-panneau a.og-sep::before { content: ''; position: absolute; left: 6px; right: 6px; top: -7px; border-top: 1px solid #E8E0D0; }
   .og-panneau a.on { background: #fff; color: #1A1410; font-weight: 700; box-shadow: inset 3px 0 #C8431A; }
   .og-contenu { padding: 28px 40px 56px; }
   .og-deux { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
@@ -159,7 +161,12 @@ export default function LayoutGestionOrganisation({ children }: { children: Reac
       aria-current={actuel === 'evenements' && vueActuelle === v.url ? 'page' : undefined}>
       {tg.vues[v.vue]} <span className="og-nb">{donnees.compteurs[v.vue]}</span>
     </Link>
-  ))
+  )).concat(
+    <Link key="brouillons" href={`${base}/evenements/brouillons`} className={`og-sep${actuel === 'evenements' && vueActuelle === 'brouillons' ? ' on' : ''}`}
+      aria-current={actuel === 'evenements' && vueActuelle === 'brouillons' ? 'page' : undefined}>
+      {tg.brouillons} <span className="og-nb">{donnees.compteurs.brouillons}</span>
+    </Link>
+  )
 
   return (
     <ContexteDonneesGestion.Provider value={donnees}>

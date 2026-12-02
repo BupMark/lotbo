@@ -473,7 +473,15 @@
       "aChanger": "à changer",
       "aVerifier": "à vérifier",
       "publierAutreVille": "Publier aussi dans une autre ville"
-    }
+    },
+    "enregistrerBrouillon": "Enregistrer comme brouillon",
+    "brouillonEnCours": "Enregistrement…",
+    "brouillonEnregistre": "Brouillon enregistré. Il sera supprimé dans 30 jours s'il n'est pas modifié.",
+    "brouillonTitreRequis": "Ajoute au moins un titre pour enregistrer un brouillon.",
+    "brouillonLimite": "Tu as atteint 50 brouillons. Supprimes-en un pour en enregistrer un nouveau.",
+    "brouillonErreur": "Le brouillon n'a pas pu être enregistré. Réessaie.",
+    "brouillonRepris": "Brouillon repris : complète-le puis publie-le.",
+    "brouillonsReprendre": "Reprendre un brouillon"
   },
   "sidebar": {
     "alune": "À la une",
@@ -676,7 +684,17 @@
       "completer": "Compléter le profil",
       "enregistre": "Enregistré.",
       "colDate": "Date",
-      "colStatut": "Statut"
+      "colStatut": "Statut",
+      "brouillons": "Brouillons",
+      "brouillonsVide": "Aucun brouillon. Dans le formulaire d'ajout, « Enregistrer comme brouillon » garde un événement pas encore prêt.",
+      "continuer": "Continuer",
+      "supprimer": "Supprimer",
+      "confirmer": "Confirmer la suppression",
+      "expireDans": "Supprimé dans {n} jours",
+      "expireDemain": "Supprimé demain",
+      "sansTitre": "Sans titre",
+      "modifieLe": "Modifié le {date}",
+      "noteBrouillons": "Un brouillon est supprimé 30 jours après sa dernière modification. Avertissement 7 jours puis 1 jour avant."
     }
   },
   "organisations": {

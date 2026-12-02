@@ -473,7 +473,15 @@
       "aChanger": "por cambiar",
       "aVerifier": "por verificar",
       "publierAutreVille": "Publicar también en otra ciudad"
-    }
+    },
+    "enregistrerBrouillon": "Guardar como borrador",
+    "brouillonEnCours": "Guardando…",
+    "brouillonEnregistre": "Borrador guardado. Se eliminará en 30 días si no se modifica.",
+    "brouillonTitreRequis": "Añade al menos un título para guardar un borrador.",
+    "brouillonLimite": "Llegaste a 50 borradores. Elimina uno para guardar uno nuevo.",
+    "brouillonErreur": "No se pudo guardar el borrador. Inténtalo de nuevo.",
+    "brouillonRepris": "Borrador recuperado: complétalo y luego publícalo.",
+    "brouillonsReprendre": "Retomar un borrador"
   },
   "sidebar": {
     "alune": "Destacados",
@@ -676,7 +684,17 @@
       "completer": "Completar el perfil",
       "enregistre": "Guardado.",
       "colDate": "Fecha",
-      "colStatut": "Estado"
+      "colStatut": "Estado",
+      "brouillons": "Borradores",
+      "brouillonsVide": "No hay borradores. En el formulario para añadir, «Guardar como borrador» conserva un evento que aún no está listo.",
+      "continuer": "Continuar",
+      "supprimer": "Eliminar",
+      "confirmer": "Confirmar la eliminación",
+      "expireDans": "Se elimina en {n} días",
+      "expireDemain": "Se elimina mañana",
+      "sansTitre": "Sin título",
+      "modifieLe": "Modificado el {date}",
+      "noteBrouillons": "Un borrador se elimina 30 días después de su última modificación. Aviso 7 días y luego 1 día antes."
     }
   },
   "organisations": {
