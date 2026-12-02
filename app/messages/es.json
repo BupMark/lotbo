@@ -604,7 +604,17 @@
     "v_reclamer": "Reclamar esta organización",
     "v_partagerSur": "Compartir en",
     "v_suivreTexte": "Sigue a {nom} en Lotbo",
-    "v_retour": "Volver"
+    "v_retour": "Volver",
+    "v_recadrerBouton": "Recortar",
+    "v_recadrerTitre": "Recortar la portada",
+    "v_recadrerGlisser": "Arrastra la imagen para colocarla en el marco",
+    "v_recadrerZoom": "Zoom",
+    "v_recadrerApercu": "Vista previa",
+    "v_recadrerTelephone": "Teléfono",
+    "v_recadrerOrdinateur": "Ordenador (un poco más ancho)",
+    "v_recadrerAnnuler": "Cancelar",
+    "v_recadrerEnregistrer": "Guardar",
+    "v_recadrerErreur": "No se pudo guardar la imagen. Inténtalo de nuevo."
   },
   "organisations": {
     "titre": "Organizaciones",

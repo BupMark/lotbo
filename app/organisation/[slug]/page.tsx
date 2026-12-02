@@ -8,6 +8,7 @@ import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Icone, LogoReseau } from '../../../components/IconesEvenement'
 import Icone3D from '../../../components/Icone3D'
+import RecadrageCouverture from '../../../components/RecadrageCouverture'
 import { getEventImage } from '../../../lib/fallbackImages'
 import { cheminEvenement } from '../../../lib/lienEvenement'
 import { supabase } from '../../../lib/supabase'
@@ -82,7 +83,7 @@ export default function PageOrganisation() {
   const [passesOuvert, setPassesOuvert]           = useState(false)
   const [passesLoading, setPassesLoading]         = useState(false)
   const [passesCharges, setPassesCharges]         = useState(false)
-  const [coverPosition, setCoverPosition] = useState<'top' | 'center' | 'bottom'>('center')
+  const [aRecadrer, setARecadrer] = useState<File | string | null>(null)   // nouvelle image ou couverture actuelle
   const [uploadingLogo, setUploadingLogo] = useState(false)
   const [modalSignalerOuvert, setModalSignalerOuvert] = useState(false)
   const [disclaimerOuvert, setDisclaimerOuvert] = useState(false)
@@ -253,31 +254,35 @@ export default function PageOrganisation() {
     }
   }
 
-  const handleUploadCover = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Couverture : le fichier choisi passe d'abord par la fenêtre de recadrage (3:1, 1 500 × 500)
+  const handleUploadCover = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (!file || !org) return
+    if (file) setARecadrer(file)
+    e.target.value = ''
+  }
+
+  const enregistrerCouverture = async (image: Blob) => {
+    if (!org) return
     setUploadingCover(true)
     try {
-      const ext = file.name.split('.').pop()
-      const path = `${org.id}/cover.${ext}`
-      const { error: upErr } = await supabase.storage
-        .from('covers-organisations')
-        .upload(path, file, { upsert: true })
+      // Nouveau nom à chaque fois : pas d'ancienne version servie par le cache
+      const path = `${org.id}/cover-${Date.now()}.webp`
+      const { error: upErr } = await supabase.storage.from('covers-organisations').upload(path, image, { contentType: 'image/webp' })
       if (upErr) throw upErr
-      const { data: { publicUrl } } = supabase.storage
-        .from('covers-organisations')
-        .getPublicUrl(path)
-      await supabase
-        .from('organisations')
-        .update({ cover_url: publicUrl })
-        .eq('id', org.id)
+      const { data: { publicUrl } } = supabase.storage.from('covers-organisations').getPublicUrl(path)
+      // Enregistrement côté serveur (droits vérifiés) : l'écriture directe pouvait échouer en silence
+      const { data: { session } } = await supabase.auth.getSession()
+      const res = await fetch(`/api/organisation/${org.id}/infos`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token ?? ''}` },
+        body: JSON.stringify({ cover_url: publicUrl }),
+      })
+      if (!res.ok) throw new Error('enregistrement')
       setCoverUrl(publicUrl)
       setOrg(prev => (prev ? { ...prev, cover_url: publicUrl } : prev))
-    } catch (err) {
-      console.error('Erreur upload cover:', err)
+      setARecadrer(null)
     } finally {
       setUploadingCover(false)
-      e.target.value = ''
     }
   }
 
@@ -405,8 +410,15 @@ export default function PageOrganisation() {
         </div>
       )}
 
+      {aRecadrer && (
+        <RecadrageCouverture source={aRecadrer} onAnnuler={() => setARecadrer(null)} onEnregistrer={enregistrerCouverture}
+          t={{ titre: tv.v_recadrerTitre, glisser: tv.v_recadrerGlisser, zoom: tv.v_recadrerZoom, apercu: tv.v_recadrerApercu,
+            telephone: tv.v_recadrerTelephone, ordinateur: tv.v_recadrerOrdinateur, annuler: tv.v_recadrerAnnuler,
+            enregistrer: tv.v_recadrerEnregistrer, erreur: tv.v_recadrerErreur }} />
+      )}
+
       {/* Couverture */}
-      <div className="ov-cover" style={{ position: 'relative', background: coverUrl ? `#7A5C4A ${cssUrl(coverUrl)} ${coverPosition}/cover no-repeat` : 'linear-gradient(135deg, #C8431A 0%, #8C3A18 55%, #1A1410 100%)' }}>
+      <div className="ov-cover" style={{ position: 'relative', background: coverUrl ? `#7A5C4A ${cssUrl(coverUrl)} center/cover no-repeat` : 'linear-gradient(135deg, #C8431A 0%, #8C3A18 55%, #1A1410 100%)' }}>
         <button type="button" onClick={() => { if (window.history.length > 1) router.back(); else router.push('/organisations') }}
           style={{ position: 'absolute', top: 12, left: 12, display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 36, background: 'rgba(26,20,16,.6)', color: '#F7F2E8', border: '1px solid rgba(247,242,232,.4)', borderRadius: 999, padding: '6px 12px', fontSize: 13, cursor: 'pointer' }}>
           <Icone nom="retour" taille={15} />{tv.v_retour}
@@ -414,12 +426,10 @@ export default function PageOrganisation() {
         {isOwner && (
           <div style={{ position: 'absolute', top: 12, right: 12, display: 'flex', gap: 6 }}>
             {coverUrl && (
-              <select value={coverPosition} onChange={e => setCoverPosition(e.target.value as 'top' | 'center' | 'bottom')} aria-label={tv.v_couverture}
-                style={{ background: 'rgba(26,20,16,.6)', color: '#F7F2E8', border: '1px solid rgba(247,242,232,.4)', borderRadius: 999, padding: '6px 10px', fontSize: 12 }}>
-                <option value="top">{tv.v_haut}</option>
-                <option value="center">{tv.v_centre}</option>
-                <option value="bottom">{tv.v_bas}</option>
-              </select>
+              <button type="button" onClick={() => setARecadrer(coverUrl)}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 36, background: 'rgba(26,20,16,.6)', color: '#F7F2E8', border: '1px solid rgba(247,242,232,.4)', borderRadius: 999, padding: '6px 12px', fontSize: 12, cursor: 'pointer' }}>
+                <Icone nom="scan" taille={14} />{tv.v_recadrerBouton}
+              </button>
             )}
             <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(26,20,16,.6)', color: '#F7F2E8', border: '1px solid rgba(247,242,232,.4)', borderRadius: 999, padding: '6px 12px', fontSize: 12, cursor: uploadingCover ? 'wait' : 'pointer' }}>
               <Icone nom="appareil" taille={14} />{uploadingCover ? '…' : tv.v_couverture}

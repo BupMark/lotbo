@@ -604,7 +604,17 @@
     "v_reclamer": "Reivindicar esta organização",
     "v_partagerSur": "Compartilhar no",
     "v_suivreTexte": "Siga {nom} na Lotbo",
-    "v_retour": "Voltar"
+    "v_retour": "Voltar",
+    "v_recadrerBouton": "Recortar",
+    "v_recadrerTitre": "Recortar a capa",
+    "v_recadrerGlisser": "Arraste a imagem para posicioná-la no quadro",
+    "v_recadrerZoom": "Zoom",
+    "v_recadrerApercu": "Pré-visualização",
+    "v_recadrerTelephone": "Celular",
+    "v_recadrerOrdinateur": "Computador (um pouco mais largo)",
+    "v_recadrerAnnuler": "Cancelar",
+    "v_recadrerEnregistrer": "Salvar",
+    "v_recadrerErreur": "Não foi possível salvar a imagem. Tente de novo."
   },
   "organisations": {
     "titre": "Organizações",

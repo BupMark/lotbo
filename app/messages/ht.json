@@ -604,7 +604,17 @@
     "v_reclamer": "Reklame òganizasyon sa a",
     "v_partagerSur": "Pataje sou",
     "v_suivreTexte": "Swiv {nom} sou Lotbo",
-    "v_retour": "Retounen"
+    "v_retour": "Retounen",
+    "v_recadrerBouton": "Koupe",
+    "v_recadrerTitre": "Koupe imaj kouvèti a",
+    "v_recadrerGlisser": "Glise imaj la pou w mete l nan kad la",
+    "v_recadrerZoom": "Zoom",
+    "v_recadrerApercu": "Apèsi",
+    "v_recadrerTelephone": "Telefòn",
+    "v_recadrerOrdinateur": "Òdinatè (yon ti jan pi laj)",
+    "v_recadrerAnnuler": "Anile",
+    "v_recadrerEnregistrer": "Anrejistre",
+    "v_recadrerErreur": "Nou pa t ka anrejistre imaj la. Eseye ankò."
   },
   "organisations": {
     "titre": "Òganizasyon yo",

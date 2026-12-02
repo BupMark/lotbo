@@ -6,7 +6,7 @@ import { makeAdminClient, verifierUtilisateurConnecte } from '../../../../../lib
 // sécurité refusaient la ligne, Supabase ne renvoyait aucune erreur et rien n'était enregistré.
 // Ici les droits sont vérifiés côté serveur, puis l'écriture passe par la clé service.
 
-const TEXTES = ['nom', 'slogan', 'description', 'telephone', 'ville', 'pays', 'site_web', 'email_contact', 'logo_url'] as const
+const TEXTES = ['nom', 'slogan', 'description', 'telephone', 'ville', 'pays', 'site_web', 'email_contact', 'logo_url', 'cover_url'] as const
 const LONGUEUR_MAX: Record<string, number> = { nom: 120, slogan: 200, description: 5000 }
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -37,6 +37,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   }
   if ('nom' in maj && !maj.nom) return NextResponse.json({ error: 'Le nom est obligatoire' }, { status: 400 })
   if (typeof maj.logo_url === 'string' && !/^https:\/\//.test(maj.logo_url)) delete maj.logo_url
+  if (typeof maj.cover_url === 'string' && !/^https:\/\//.test(maj.cover_url)) delete maj.cover_url
   // Changer l'e-mail de contact annule sa vérification
   if ('email_contact' in maj && maj.email_contact !== (org.email_contact ?? null)) maj.email_contact_verifie = false
 

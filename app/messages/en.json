@@ -604,7 +604,17 @@
     "v_reclamer": "Claim this organization",
     "v_partagerSur": "Share on",
     "v_suivreTexte": "Follow {nom} on Lotbo",
-    "v_retour": "Back"
+    "v_retour": "Back",
+    "v_recadrerBouton": "Crop",
+    "v_recadrerTitre": "Crop the cover",
+    "v_recadrerGlisser": "Drag the image to place it in the frame",
+    "v_recadrerZoom": "Zoom",
+    "v_recadrerApercu": "Preview",
+    "v_recadrerTelephone": "Phone",
+    "v_recadrerOrdinateur": "Computer (a bit wider)",
+    "v_recadrerAnnuler": "Cancel",
+    "v_recadrerEnregistrer": "Save",
+    "v_recadrerErreur": "The image could not be saved. Try again."
   },
   "organisations": {
     "titre": "Organizations",
