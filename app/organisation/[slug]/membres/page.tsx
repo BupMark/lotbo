@@ -238,7 +238,7 @@ export default function PageMembres() {
 
   return (
     <main style={integre ? { color: '#1A1410' } : { minHeight: '100dvh', background: '#F7F2E8', color: '#1A1410' }}>
-      <div style={{ maxWidth: 540, margin: integre ? 0 : '0 auto', padding: integre ? '8px 0 40px' : '24px 16px 80px' }}>
+      <div style={{ maxWidth: integre ? 1080 : 540, margin: integre ? 0 : '0 auto', padding: integre ? '8px 0 40px' : '24px 16px 80px' }}>
 
         {!integre && (
         <a href={`/organisation/${slug}`} style={{ color: '#8C5A40', fontSize: 13, textDecoration: 'none', display: 'inline-block', marginBottom: 24 }}>
@@ -253,6 +253,8 @@ export default function PageMembres() {
           <p style={{ color: '#8C5A40', fontSize: 14 }}>{orgNom}</p>
         </div>
 
+        <div className={integre ? 'og-deux' : undefined}>
+        <div>
         {/* ── Liste membres actuels ─────────────────────────────────────── */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 24 }}>
           {membres.length === 0 && (
@@ -359,6 +361,8 @@ export default function PageMembres() {
           </div>
         )}
 
+        </div>
+        <div>
         {/* ── Lien partage WhatsApp ─────────────────────────────────────── */}
         <a
           href={`https://wa.me/?text=${waText}`}
@@ -418,6 +422,8 @@ export default function PageMembres() {
               </p>
             </div>
           )}
+        </div>
+        </div>
         </div>
 
       </div>

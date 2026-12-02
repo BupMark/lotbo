@@ -674,7 +674,9 @@
         "charte_organisateur": "Carta dos organizadores aceita (todos os admins)"
       },
       "completer": "Completar o perfil",
-      "enregistre": "Salvo."
+      "enregistre": "Salvo.",
+      "colDate": "Data",
+      "colStatut": "Status"
     }
   },
   "organisations": {

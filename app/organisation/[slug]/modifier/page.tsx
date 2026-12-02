@@ -235,7 +235,7 @@ export default function ModifierOrganisation() {
 
   return (
     <main style={integre ? { color: '#1A1410' } : { minHeight: '100dvh', background: '#F7F2E8', color: '#1A1410' }}>
-      <div style={{ maxWidth: 540, margin: integre ? 0 : '0 auto', padding: integre ? '8px 0 40px' : '24px 16px 80px' }}>
+      <div style={{ maxWidth: integre ? 1000 : 540, margin: integre ? 0 : '0 auto', padding: integre ? '8px 0 40px' : '24px 16px 80px' }}>
 
         {!integre && (
         <a href={`/organisation/${slug}`} style={{ color: '#8C5A40', fontSize: 13, textDecoration: 'none', display: 'inline-block', marginBottom: 24 }}>
@@ -250,14 +250,14 @@ export default function ModifierOrganisation() {
           <p style={{ color: '#8C5A40', fontSize: 14 }}>{t.organisation.modifier_soustitre}</p>
         </div>
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <form onSubmit={handleSubmit} className={integre ? 'og-form' : undefined} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
 
           <div>
             <label style={labelStyle}>{t.organisation.creer_nom} *</label>
             <input type="text" value={nom} onChange={e => setNom(e.target.value)} required maxLength={80} style={inputStyle} />
           </div>
 
-          <div>
+          <div className="og-plein">
             <label style={labelStyle}>{t.organisation.modifier_logo}</label>
             <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
               {previewSrc ? (
@@ -275,12 +275,12 @@ export default function ModifierOrganisation() {
             </div>
           </div>
 
-          <div>
+          <div className="og-plein">
             <label style={labelStyle}>{t.organisation.creer_description}</label>
             <textarea value={description} onChange={e => setDescription(e.target.value)} maxLength={400} rows={3} style={{ ...inputStyle, resize: 'vertical' }} />
           </div>
 
-          <div>
+          <div className="og-plein">
             <label style={labelStyle}>{t.organisation.creer_categories}</label>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {categoriesDisponibles.map(cat => {
@@ -363,16 +363,16 @@ export default function ModifierOrganisation() {
           </div>
 
           {enregistre && (
-            <p role="status" style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold', background: 'white', border: '1px solid #E8E0D0', borderRadius: 10, padding: '12px 16px' }}>✓ {t.organisation.gestion.enregistre}</p>
+            <p role="status" className="og-plein" style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold', background: 'white', border: '1px solid #E8E0D0', borderRadius: 10, padding: '12px 16px' }}>✓ {t.organisation.gestion.enregistre}</p>
           )}
 
           {erreur && (
-            <div style={{ background: 'rgba(180,40,40,0.1)', border: '1px solid rgba(180,40,40,0.3)', borderRadius: 10, padding: '12px 16px' }}>
+            <div className="og-plein" style={{ background: 'rgba(180,40,40,0.1)', border: '1px solid rgba(180,40,40,0.3)', borderRadius: 10, padding: '12px 16px' }}>
               <p style={{ color: '#e57373', fontSize: 13 }}>❌ {erreur}</p>
             </div>
           )}
 
-          <div style={{ display: 'flex', gap: 12 }}>
+          <div className="og-plein" style={{ display: 'flex', gap: 12 }}>
             {!integre && <a href={`/organisation/${slug}`} style={{ flex: 1, background: 'white', color: '#8C5A40', border: '1px solid #E8E0D0', borderRadius: 999, padding: '14px', fontSize: 14, fontWeight: 'bold', textDecoration: 'none', textAlign: 'center' }}>
               {t.organisation.modifier_annuler}
             </a>}
@@ -387,8 +387,8 @@ export default function ModifierOrganisation() {
 
         </form>
 
-        {/* ── Gérer les membres ─────────────────────────────────────────── */}
-        <div style={{ marginTop: 32 }}>
+        {/* ── Gérer les membres (déjà dans le rail de l'espace Gérer) ─── */}
+        {!integre && <div style={{ marginTop: 32 }}>
           <a
             href={`/organisation/${slug}/membres`}
             style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '14px 18px', textDecoration: 'none', color: '#1A1410' }}
@@ -399,7 +399,7 @@ export default function ModifierOrganisation() {
             </div>
             <span style={{ color: '#8C5A40', fontSize: 18 }}>→</span>
           </a>
-        </div>
+        </div>}
 
         {/* ── Supprimer l'organisation (owner uniquement) ─────────────── */}
         {userRole === 'owner' && (

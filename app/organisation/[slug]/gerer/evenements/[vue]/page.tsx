@@ -73,10 +73,9 @@ export default function ListeEvenementsGestion() {
 
   return (
     <div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
-        <h1 style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 24, margin: 0 }}>
-          {tg.rail.evenements} · {tg.vues[vue]}
-        </h1>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
+        <h1 style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 24, margin: 0 }}>{tg.vues[vue]}</h1>
+        <span style={{ color: '#8C5A40', fontSize: 14, marginRight: 'auto' }}>{donnees.compteurs[vue]}</span>
         <Link href={`/ajouter?organisation_id=${donnees.org.id}&organisateur=${encodeURIComponent(donnees.org.nom)}`}
           style={{ background: '#C8431A', color: '#fff', borderRadius: 999, padding: '9px 16px', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
           + {tg.ajouter}
@@ -87,34 +86,41 @@ export default function ListeEvenementsGestion() {
         <p style={{ color: '#8C5A40', background: '#fff', border: '1px solid #E8E0D0', borderRadius: 12, padding: '20px 16px', textAlign: 'center' }}>{tg.aucun}</p>
       )}
 
-      <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {evenements.map(e => {
-          const cle = (e.statut && e.statut in COULEUR_STATUT ? e.statut : 'en_attente') as CleStatut
-          const lieu = [e.lieu, e.ville].filter(Boolean).join(', ')
-          return (
-            <li key={e.id} style={{ display: 'flex', gap: 12, alignItems: 'center', background: '#fff', border: '1px solid #E8E0D0', borderRadius: 14, padding: 10 }}>
-              {e.image_url
-                ? <img src={e.image_url} alt="" style={{ width: 64, height: 64, borderRadius: 10, objectFit: 'cover', flex: 'none' }} />
-                : <span style={{ width: 64, height: 64, borderRadius: 10, background: '#EFE6D6', flex: 'none' }} aria-hidden="true" />}
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <Link href={`/evenement/${e.id}`} style={{ color: '#1A1410', fontWeight: 700, fontSize: 15, textDecoration: 'none', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {e.titre}
-                </Link>
-                <p style={{ margin: '3px 0 6px', fontSize: 12, color: '#5C4A3E', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {formatDate(e.date_debut)}{e.date_fin && e.date_fin !== e.date_debut ? ` → ${formatDate(e.date_fin)}` : ''}{lieu ? ` · ${lieu}` : ''}
-                </p>
-                <span style={{ fontSize: 11, fontWeight: 700, borderRadius: 999, padding: '2px 8px', background: COULEUR_STATUT[cle].fond, color: COULEUR_STATUT[cle].texte }}>
-                  {tg.statuts[cle]}
-                </span>
-              </div>
-              <Link href={`/evenement/${e.id}/modifier`} aria-label={`${tg.modifier} : ${e.titre}`}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flex: 'none', color: '#1A1410', border: '1px solid #E8E0D0', borderRadius: 999, padding: '7px 12px', fontSize: 13, fontWeight: 600, textDecoration: 'none' }}>
-                <Icone nom="modifier" taille={14} /><span className="og-txt-modifier">{tg.modifier}</span>
-              </Link>
-            </li>
-          )
-        })}
-      </ul>
+      {evenements.length > 0 && (
+        <div className="og-table">
+          <div className="og-ev og-ev-tete" aria-hidden="true">
+            <span /><span>{tg.rail.evenements}</span><span>{tg.colDate}</span><span>{tg.colStatut}</span><span />
+          </div>
+          <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+            {evenements.map(e => {
+              const cle = (e.statut && e.statut in COULEUR_STATUT ? e.statut : 'en_attente') as CleStatut
+              const lieu = [e.lieu, e.ville].filter(Boolean).join(', ')
+              const date = `${formatDate(e.date_debut)}${e.date_fin && e.date_fin !== e.date_debut ? ` → ${formatDate(e.date_fin)}` : ''}`
+              return (
+                <li key={e.id} className="og-ev">
+                  {e.image_url
+                    ? <img src={e.image_url} alt="" className="og-ev-img" />
+                    : <span className="og-ev-img" aria-hidden="true" />}
+                  <div style={{ minWidth: 0 }}>
+                    <Link href={`/evenement/${e.id}`} className="og-ev-titre">{e.titre}</Link>
+                    {lieu && <p className="og-ev-lieu">{lieu}</p>}
+                    <p className="og-ev-date-mobile">{date}</p>
+                  </div>
+                  <span className="og-ev-date">{date}</span>
+                  <span className="og-ev-statut">
+                    <span style={{ fontSize: 11, fontWeight: 700, borderRadius: 999, padding: '2px 8px', whiteSpace: 'nowrap', background: COULEUR_STATUT[cle].fond, color: COULEUR_STATUT[cle].texte }}>
+                      {tg.statuts[cle]}
+                    </span>
+                  </span>
+                  <Link href={`/evenement/${e.id}/modifier`} aria-label={`${tg.modifier} : ${e.titre}`} className="og-ev-modifier">
+                    <Icone nom="modifier" taille={14} /><span>{tg.modifier}</span>
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      )}
 
       {chargement && <p style={{ color: '#8C5A40', textAlign: 'center', padding: 20 }}>{tg.chargement}</p>}
       {!chargement && suite && (

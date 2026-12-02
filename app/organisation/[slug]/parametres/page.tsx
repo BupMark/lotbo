@@ -132,7 +132,7 @@ export default function PageParametresOrg() {
 
   return (
     <main style={integre ? { padding: '8px 0 40px' } : { minHeight: '100dvh', background: '#F7F2E8', padding: '24px 16px 80px' }}>
-      <div style={{ maxWidth: 600, margin: integre ? 0 : '0 auto' }}>
+      <div style={{ maxWidth: integre ? 760 : 600, margin: integre ? 0 : '0 auto' }}>
 
         {/* Header */}
         {!integre && (
@@ -144,8 +144,8 @@ export default function PageParametresOrg() {
           ⚙️ Paramètres — {orgNom}
         </h1>
 
-        {/* ── Accès rapide ── */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 24 }}>
+        {/* ── Accès rapide (inutile dans l'espace Gérer) ── */}
+        {!integre && <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 24 }}>
           <a href={`/organisation/${slug}/modifier`} style={{
             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8,
             background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: '20px 12px',
@@ -164,7 +164,7 @@ export default function PageParametresOrg() {
             <span style={{ fontSize: 13, fontWeight: 'bold', color: '#C8431A' }}>Gérer les membres</span>
             <span style={{ fontSize: 11, color: '#8C5A40', textAlign: 'center' }}>Rôles et invitations</span>
           </a>
-        </div>
+        </div>}
 
         {/* ── Informations ── */}
         <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid #E8E0D0', marginBottom: 16 }}>

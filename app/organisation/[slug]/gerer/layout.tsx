@@ -34,13 +34,13 @@ const BAS: CleRail[] = ['evenements', 'membres', 'profil', 'badges']
 
 const CSS = `
 .og { min-height: 100dvh; background: #F7F2E8; color: #1A1410; }
-.og-rail { display: none; }
-.og-haut { background: #1A1410; color: #F7F2E8; display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
+.og-rail, .og-panneau, .og-entete { display: none; }
+.og-haut { position: sticky; top: 0; z-index: 40; height: 52px; background: #1A1410; color: #F7F2E8; display: flex; align-items: center; gap: 10px; padding: 0 14px; }
 .og-haut a { color: #F7F2E8; text-decoration: none; }
-.og-logo { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; background: #2A211B; flex: none; }
+.og-logo { width: 30px; height: 30px; border-radius: 8px; object-fit: cover; background: #C8431A; flex: none; display: inline-block; }
 .og-nom { font-weight: 700; font-size: 15px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
 .og-voir { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #C9B79F !important; white-space: nowrap; }
-.og-contenu { padding: 16px 16px 96px; max-width: 760px; }
+.og-contenu { padding: 16px 16px 96px; min-width: 0; flex: 1; }
 .og-sous { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 16px; }
 .og-sous a { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; background: #fff; border: 1px solid #E8E0D0; color: #5C4A3E; font-size: 13px; font-weight: 600; text-decoration: none; }
 .og-sous a.on { background: #1A1410; border-color: #1A1410; color: #F7F2E8; }
@@ -54,21 +54,51 @@ const CSS = `
 .og-plus a { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 10px; color: #1A1410; text-decoration: none; font-size: 15px; font-weight: 600; }
 .og-plus a.on { background: #fff; }
 .og-badge-bientot { margin-left: auto; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; background: #EFE6D6; color: #8C5A40; border-radius: 999px; padding: 2px 8px; }
+.og-deux > * { min-width: 0; }
+.og-table { background: #fff; border: 1px solid #E8E0D0; border-radius: 14px; overflow: hidden; }
+.og-ev { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; grid-template-areas: "img txt mod" "img st mod"; column-gap: 12px; row-gap: 4px; align-items: center; padding: 10px 12px; border-bottom: 1px solid #F0E8DA; }
+.og-table li:last-child .og-ev, .og-table li.og-ev:last-child { border-bottom: none; }
+.og-ev > :nth-child(1) { grid-area: img; } .og-ev > :nth-child(2) { grid-area: txt; } .og-ev-statut { grid-area: st; } .og-ev-modifier { grid-area: mod; }
+.og-ev-tete, .og-ev-date { display: none; }
+.og-ev-img { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; background: #EFE6D6; display: block; }
+.og-ev-titre { color: #1A1410; font-weight: 700; font-size: 15px; text-decoration: none; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.og-ev-lieu, .og-ev-date-mobile { margin: 2px 0 0; font-size: 12px; color: #5C4A3E; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.og-ev-modifier { display: inline-flex; align-items: center; gap: 6px; color: #1A1410; border: 1px solid #E8E0D0; border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+@media (max-width: 599px) { .og-ev-modifier span { display: none; } }
 @media (min-width: 900px) {
-  .og { display: flex; align-items: flex-start; }
-  .og-rail { display: flex; flex-direction: column; position: sticky; top: 0; height: 100dvh; width: 232px; flex: none; background: #1A1410; padding: 14px 10px; overflow-y: auto; }
-  .og-rail-org { display: flex; align-items: center; gap: 10px; padding: 4px 8px 14px; border-bottom: 1px solid rgba(255,255,255,.08); margin-bottom: 10px; color: #F7F2E8; }
-  .og-it { display: flex; align-items: center; gap: 12px; padding: 10px 10px; border-radius: 10px; color: #C9B79F; font-size: 14px; font-weight: 600; text-decoration: none; }
+  .og-haut, .og-bas, .og-sous { display: none; }
+  .og-rail { display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 60; width: 56px; background: #1A1410; overflow: hidden; transition: width .18s ease, box-shadow .18s ease; }
+  .og-rail:hover, .og-rail:focus-within { width: 212px; box-shadow: 8px 0 24px rgba(0,0,0,.25); }
+  .og-rail-org { height: 56px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 13px; color: #F7F2E8; white-space: nowrap; border-bottom: 1px solid rgba(255,255,255,.08); margin-bottom: 6px; }
+  .og-it { display: flex; align-items: center; gap: 14px; height: 42px; flex: none; padding: 0 18px; color: #C9B79F; font-size: 13px; font-weight: 600; white-space: nowrap; text-decoration: none; }
   .og-it:hover { color: #F7F2E8; background: rgba(255,255,255,.05); }
   .og-it.on { color: #F7F2E8; background: rgba(200,67,26,.28); box-shadow: inset 3px 0 #C8431A; }
-  .og-it-sous { padding: 7px 10px 7px 42px; font-size: 13px; }
+  .og-it svg { flex: none; }
+  .og-lb { opacity: 0; transition: opacity .12s; display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+  .og-rail:hover .og-lb, .og-rail:focus-within .og-lb { opacity: 1; }
   .og-rail .og-badge-bientot { background: rgba(255,255,255,.08); color: #C9B79F; }
-  .og-rail-bas { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.08); }
-  .og-droite { flex: 1; min-width: 0; }
-  .og-haut, .og-bas { display: none; }
-  .og-contenu { padding: 28px 32px 48px; }
-  .og-sous { display: none; }
+  .og-rail-bas { margin-top: auto; border-top: 1px solid rgba(255,255,255,.08); padding: 6px 0; }
+  .og-droite { margin-left: 56px; }
+  .og-entete { position: sticky; top: 0; z-index: 40; height: 52px; background: #1A1410; color: #F7F2E8; display: flex; align-items: center; gap: 10px; padding: 0 24px; }
+  .og-entete a { color: #C9B79F; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; margin-left: auto; white-space: nowrap; }
+  .og-entete a:hover { color: #F7F2E8; }
+  .og-corps { display: flex; align-items: flex-start; }
+  .og-panneau { display: block; position: sticky; top: 52px; width: 216px; flex: none; height: calc(100dvh - 52px); overflow-y: auto; background: #F2EBDD; border-right: 1px solid #E8E0D0; padding: 16px 10px; }
+  .og-panneau-t { margin: 0 0 10px 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #8C5A40; }
+  .og-panneau a { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 8px; color: #3D2F25; font-size: 14px; text-decoration: none; margin-bottom: 2px; }
+  .og-panneau a:hover { background: rgba(255,255,255,.6); }
+  .og-panneau a.on { background: #fff; color: #1A1410; font-weight: 700; box-shadow: inset 3px 0 #C8431A; }
+  .og-contenu { padding: 28px 40px 56px; }
+  .og-deux { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .og-form { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; row-gap: 20px; }
+  .og-form > .og-plein { grid-column: 1 / -1; }
+  .og-ev { grid-template-columns: 56px minmax(0, 1fr) 190px 120px auto; grid-template-areas: none; }
+  .og-ev > * { grid-area: auto !important; }
+  .og-ev-tete { display: grid; padding: 8px 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #8C5A40; background: #FBF7EF; border-bottom: 1px solid #E8E0D0; }
+  .og-ev-date { display: block; font-size: 13px; color: #3D2F25; }
+  .og-ev-date-mobile { display: none; }
 }
+@media (prefers-reduced-motion: reduce) { .og-rail, .og-lb { transition: none; } }
 `
 
 export default function LayoutGestionOrganisation({ children }: { children: React.ReactNode }) {
@@ -138,27 +168,22 @@ export default function LayoutGestionOrganisation({ children }: { children: Reac
         <div className="og">
           <style>{CSS}</style>
 
-          {/* Rail (ordinateur) */}
+          {/* Rail (ordinateur) : icônes, déployé au survol comme l'admin */}
           <nav className="og-rail" aria-label={tg.titre}>
             <div className="og-rail-org">
               {logo}
-              <span className="og-nom">{donnees.org.nom}</span>
+              <span className="og-lb og-nom">{donnees.org.nom}</span>
             </div>
             {entrees.map(e => (
-              <div key={e.cle}>
-                <Link href={lien(e)} className={`og-it${actuel === e.chemin ? ' on' : ''}`} aria-current={actuel === e.chemin ? 'page' : undefined}>
-                  <Icone nom={e.icone} taille={18} />{tg.rail[e.cle]}{bientot(e)}
-                </Link>
-                {e.cle === 'evenements' && VUES_URL.map(v => (
-                  <Link key={v.url} href={`${base}/evenements/${v.url}`}
-                    className={`og-it og-it-sous${actuel === 'evenements' && vueActuelle === v.url ? ' on' : ''}`}>
-                    {tg.vues[v.vue]} <span className="og-nb" style={{ marginLeft: 'auto' }}>{donnees.compteurs[v.vue]}</span>
-                  </Link>
-                ))}
-              </div>
+              <Link key={e.cle} href={lien(e)} className={`og-it${actuel === e.chemin ? ' on' : ''}`} aria-current={actuel === e.chemin ? 'page' : undefined} aria-label={tg.rail[e.cle]}>
+                <Icone nom={e.icone} taille={20} />
+                <span className="og-lb">{tg.rail[e.cle]}{bientot(e)}</span>
+              </Link>
             ))}
             <div className="og-rail-bas">
-              <Link href={`/organisation/${slug}`} className="og-it"><Icone nom="oeil" taille={18} />{tg.voirPage}</Link>
+              <Link href={`/organisation/${slug}`} className="og-it" aria-label={tg.voirPage}>
+                <Icone nom="oeil" taille={20} /><span className="og-lb">{tg.voirPage}</span>
+              </Link>
             </div>
           </nav>
 
@@ -171,9 +196,24 @@ export default function LayoutGestionOrganisation({ children }: { children: Reac
               <Link href={`/organisation/${slug}`} className="og-voir"><Icone nom="oeil" taille={15} />{tg.voirPage}</Link>
             </header>
 
-            <div className="og-contenu">
-              {actuel === 'evenements' && <nav className="og-sous" aria-label={tg.rail.evenements}>{sousMenu}</nav>}
-              {children}
+            {/* Barre du haut (ordinateur) */}
+            <header className="og-entete">
+              <span className="og-nom">{donnees.org.nom}</span>
+              <Link href={`/organisation/${slug}`}><Icone nom="oeil" taille={15} />{tg.voirPage}</Link>
+            </header>
+
+            <div className="og-corps">
+              {/* Sous-menu (ordinateur) : seulement pour les rubriques qui en ont un */}
+              {actuel === 'evenements' && (
+                <nav className="og-panneau" aria-label={tg.rail.evenements}>
+                  <p className="og-panneau-t">{tg.rail.evenements}</p>
+                  {sousMenu}
+                </nav>
+              )}
+              <div className="og-contenu">
+                {actuel === 'evenements' && <nav className="og-sous" aria-label={tg.rail.evenements}>{sousMenu}</nav>}
+                {children}
+              </div>
             </div>
           </div>
 

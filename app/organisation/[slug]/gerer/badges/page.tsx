@@ -30,12 +30,13 @@ export default function BadgesGestion() {
   if (!donnees) return null
   const { badges, role } = donnees
   const c = badges.criteres
-  const carte = { background: '#fff', border: '1px solid #E8E0D0', borderRadius: 16, padding: '18px 18px 8px', marginBottom: 16, maxWidth: 560 }
+  const carte = { background: '#fff', border: '1px solid #E8E0D0', borderRadius: 16, padding: '18px 18px 8px', marginBottom: 16 }
 
   return (
     <div>
       <h1 style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 24, margin: '0 0 16px' }}>{tg.rail.badges}</h1>
 
+      <div className="og-deux" style={{ maxWidth: 1080 }}>
       <section style={carte}>
         <h2 style={{ fontSize: 16, margin: '0 0 4px' }}>{tg.badgeVerifie}</h2>
         <p style={{ fontSize: 13, color: badges.verifie ? '#1A1410' : '#8C5A40', margin: '0 0 6px' }}>
@@ -63,6 +64,7 @@ export default function BadgesGestion() {
           </Link>
         )}
       </section>
+      </div>
     </div>
   )
 }

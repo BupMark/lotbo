@@ -674,7 +674,9 @@
         "charte_organisateur": "Chat òganizatè yo aksepte (tout admin yo)"
       },
       "completer": "Konplete pwofil la",
-      "enregistre": "Anrejistre."
+      "enregistre": "Anrejistre.",
+      "colDate": "Dat",
+      "colStatut": "Estati"
     }
   },
   "organisations": {

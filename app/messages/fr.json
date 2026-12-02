@@ -674,7 +674,9 @@
         "charte_organisateur": "Charte des organisateurs acceptée (tous les admins)"
       },
       "completer": "Compléter le profil",
-      "enregistre": "Enregistré."
+      "enregistre": "Enregistré.",
+      "colDate": "Date",
+      "colStatut": "Statut"
     }
   },
   "organisations": {
