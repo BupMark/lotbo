@@ -43,6 +43,9 @@ const CSS_PROFIL = `
 .pf-deux{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:18px}
 .pf-av{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;background:#C8431A;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
 .pf-nom{font-weight:700;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-liste{display:grid;grid-template-columns:minmax(0,1fr);column-gap:28px}
+.pf-cartes{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.pf-reglages{display:flex;flex-direction:column;gap:24px}
 .pf-tm-moi{display:flex;align-items:center;gap:12px;padding:4px 10px 14px;color:#F7F2E8;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:8px}
 @media (min-width:900px){
   .pf-rail{display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;z-index:60;width:56px;background:#1A1410;overflow:hidden;transition:width .18s ease,box-shadow .18s ease}
@@ -60,6 +63,9 @@ const CSS_PROFIL = `
   .pf-haut{padding:0 28px}
   .pf-contenu{padding:28px 40px 110px;max-width:1180px;margin:0}
   .pf-deux{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+  .pf-liste{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .pf-cartes{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+  .pf-reglages{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
 }
 @media (prefers-reduced-motion:reduce){.pf-rail,.pf-lb{transition:none}}
 `
@@ -756,7 +762,7 @@ function ProfilInner() {
             )}
 
             {onglet === 'parametres' && (
-              <div style={{ maxWidth: 680 }}>
+              <div style={{ maxWidth: 560, marginBottom: 24 }}>
             {/* 🎂 Anniversaire */}
             <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: 20, marginBottom: 24 }}>
               <h3 style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold', marginBottom: 12 }}>{t.anniversaire.titre}</h3>
@@ -869,7 +875,7 @@ function ProfilInner() {
                       ) : tranche.length === 0 ? (
                         <p style={{ color: '#8C5A40', fontSize: 13, padding: '24px 0', textAlign: 'center' }}>{te.aucun}</p>
                       ) : (
-                        <div>
+                        <div className="pf-liste">
                           {tranche.map((ev: EvMien) => {
                             const s = statutLabel(ev.statut)
                             return (
@@ -1048,7 +1054,7 @@ function ProfilInner() {
             {/* ── Onglet Favoris ── */}
             {/* ── Onglet Paramètres ── */}
             {onglet === 'parametres' && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+              <div className="pf-reglages">
 
                 {/* Infos perso */}
                 <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid #E8E0D0' }}>
@@ -1325,7 +1331,7 @@ function ProfilInner() {
                     <a href="/" style={{ display: 'inline-block', marginTop: 20, background: '#C8431A', color: 'white', borderRadius: 999, padding: '10px 24px', fontSize: 13, fontWeight: 'bold', textDecoration: 'none' }}>{t.profil.favoris.explorer}</a>
                   </div>
                 ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  <div className="pf-cartes">
                     {favorisEvs.map((ev: any) => (
                       <div key={ev.id} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 14, display: 'flex', gap: 12, alignItems: 'flex-start' }}>
                         <img src={getEventImage(ev.image_url, ev.categorie)} alt={ev.titre} style={{ width: 60, height: 60, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }} onError={(e) => { if (ev.image_url) { (e.target as HTMLImageElement).style.display = 'none'; return; } const img = e.target as HTMLImageElement; const fb = getEventImage(null, ev.categorie); if (img.src !== fb) img.src = fb; else img.style.display = 'none' }} />
