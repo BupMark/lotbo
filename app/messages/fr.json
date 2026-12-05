@@ -639,7 +639,8 @@
         "reglages": "Réglages",
         "facture": "Facture",
         "brand": "Brand",
-        "promouvoir": "Promouvoir"
+        "promouvoir": "Promouvoir",
+        "apercu": "Aperçu"
       },
       "vues": {
         "a_venir": "À venir",
@@ -697,7 +698,32 @@
       "noteBrouillons": "3 brouillons au plus. Un brouillon est supprimé 30 jours après sa création s'il n'est pas publié, avec un avertissement 7 jours puis 1 jour avant.",
       "avertSuppression": "Ce brouillon sera supprimé définitivement. Il ne pourra pas être récupéré.",
       "annuler": "Annuler",
-      "menu": "Menu"
+      "menu": "Menu",
+      "apercu": {
+        "bienvenue": "Bienvenue dans ton espace",
+        "bonRetour": "Bon retour",
+        "sous": "Voici où en est ton organisation.",
+        "tonRole": "Ton rôle : {role}",
+        "verifie": "Vérifiée",
+        "nonVerifie": "Pas encore vérifiée",
+        "progressionVerifie": "Badge vérifié : {n} / 4 critères",
+        "verifieOk": "Badge vérifié obtenu",
+        "voirCriteres": "Voir les critères",
+        "prochains": "Prochains événements",
+        "aucunProchain": "Aucun événement à venir.",
+        "voirTout": "Voir tout",
+        "voirBrouillons": "Voir les brouillons",
+        "msgPremier": "Ton organisation n'a pas encore d'événement. Publie le premier : il apparaîtra sur la carte et sur ta page.",
+        "msgBrouillons1": "Un brouillon t'attend. Termine-le avant qu'il expire.",
+        "msgBrouillonsN": "{n} brouillons t'attendent. Termine-les avant qu'ils expirent.",
+        "msgAucunAVenir": "Rien de prévu pour l'instant. Ajoute ton prochain événement pour garder ta page vivante.",
+        "msgProfil": "Complète le profil de l'organisation : c'est une étape vers le badge vérifié.",
+        "msgEvts1": "Encore 1 événement publié et ce critère du badge vérifié sera rempli.",
+        "msgEvtsN": "Encore {n} événements publiés et ce critère du badge vérifié sera rempli.",
+        "msgBravo": "Ton organisation a le badge vérifié. Continue de publier : ta communauté compte sur toi !",
+        "msgAVenir1": "Ta page est vivante : 1 événement à venir. Pense à le partager.",
+        "msgAVenirN": "Ta page est vivante : {n} événements à venir. Pense à les partager."
+      }
     }
   },
   "organisations": {

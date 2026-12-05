@@ -639,7 +639,8 @@
         "reglages": "Paramèt",
         "facture": "Fakti",
         "brand": "Mak",
-        "promouvoir": "Pwomosyon"
+        "promouvoir": "Pwomosyon",
+        "apercu": "Apèsi"
       },
       "vues": {
         "a_venir": "Ap vini",
@@ -697,7 +698,32 @@
       "noteBrouillons": "3 bouyon pou pi plis. Yon bouyon efase 30 jou apre yo kreye l si yo pa pibliye l, avèk yon avètisman 7 jou, apre sa 1 jou anvan.",
       "avertSuppression": "Bouyon sa a ap efase nèt. Yo p ap ka jwenn li ankò.",
       "annuler": "Anile",
-      "menu": "Meni"
+      "menu": "Meni",
+      "apercu": {
+        "bienvenue": "Byenvini nan espas ou",
+        "bonRetour": "Bon retou",
+        "sous": "Men kote òganizasyon ou rive.",
+        "tonRole": "Wòl ou: {role}",
+        "verifie": "Verifye",
+        "nonVerifie": "Poko verifye",
+        "progressionVerifie": "Badj verifye: {n} / 4 kritè",
+        "verifieOk": "Badj verifye a jwenn",
+        "voirCriteres": "Wè kritè yo",
+        "prochains": "Pwochen evènman yo",
+        "aucunProchain": "Pa gen okenn evènman k ap vini.",
+        "voirTout": "Wè tout",
+        "voirBrouillons": "Wè bouyon yo",
+        "msgPremier": "Òganizasyon ou poko gen evènman. Pibliye premye a: l ap parèt sou kat la ak sou paj ou.",
+        "msgBrouillons1": "Gen yon bouyon k ap tann ou. Fini l anvan li ekspire.",
+        "msgBrouillonsN": "Gen {n} bouyon k ap tann ou. Fini yo anvan yo ekspire.",
+        "msgAucunAVenir": "Pa gen anyen ki pwograme kounye a. Ajoute pwochen evènman ou pou paj ou rete vivan.",
+        "msgProfil": "Konplete pwofil òganizasyon an: se yon etap pou jwenn badj verifye a.",
+        "msgEvts1": "Pibliye 1 lòt evènman epi kritè sa a pou badj verifye a ap ranpli.",
+        "msgEvtsN": "Pibliye {n} lòt evènman epi kritè sa a pou badj verifye a ap ranpli.",
+        "msgBravo": "Òganizasyon ou gen badj verifye a. Kontinye pibliye: kominote w ap konte sou ou!",
+        "msgAVenir1": "Paj ou vivan: gen 1 evènman k ap vini. Pa bliye pataje l.",
+        "msgAVenirN": "Paj ou vivan: gen {n} evènman k ap vini. Pa bliye pataje yo."
+      }
     }
   },
   "organisations": {

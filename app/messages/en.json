@@ -639,7 +639,8 @@
         "reglages": "Settings",
         "facture": "Billing",
         "brand": "Brand",
-        "promouvoir": "Promote"
+        "promouvoir": "Promote",
+        "apercu": "Overview"
       },
       "vues": {
         "a_venir": "Upcoming",
@@ -697,7 +698,32 @@
       "noteBrouillons": "Up to 3 drafts. A draft is deleted 30 days after it was created unless it is published, with a reminder 7 days and then 1 day before.",
       "avertSuppression": "This draft will be permanently deleted. It can't be recovered.",
       "annuler": "Cancel",
-      "menu": "Menu"
+      "menu": "Menu",
+      "apercu": {
+        "bienvenue": "Welcome to your space",
+        "bonRetour": "Welcome back",
+        "sous": "Here's where your organization stands.",
+        "tonRole": "Your role: {role}",
+        "verifie": "Verified",
+        "nonVerifie": "Not verified yet",
+        "progressionVerifie": "Verified badge: {n} / 4 criteria",
+        "verifieOk": "Verified badge earned",
+        "voirCriteres": "See the criteria",
+        "prochains": "Upcoming events",
+        "aucunProchain": "No upcoming events.",
+        "voirTout": "See all",
+        "voirBrouillons": "See drafts",
+        "msgPremier": "Your organization has no events yet. Publish the first one: it will show on the map and on your page.",
+        "msgBrouillons1": "A draft is waiting for you. Finish it before it expires.",
+        "msgBrouillonsN": "{n} drafts are waiting for you. Finish them before they expire.",
+        "msgAucunAVenir": "Nothing planned right now. Add your next event to keep your page alive.",
+        "msgProfil": "Complete the organization's profile: it's a step toward the verified badge.",
+        "msgEvts1": "1 more published event and this verified-badge criterion will be met.",
+        "msgEvtsN": "{n} more published events and this verified-badge criterion will be met.",
+        "msgBravo": "Your organization has the verified badge. Keep publishing: your community is counting on you!",
+        "msgAVenir1": "Your page is alive: 1 upcoming event. Remember to share it.",
+        "msgAVenirN": "Your page is alive: {n} upcoming events. Remember to share them."
+      }
     }
   },
   "organisations": {

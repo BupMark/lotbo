@@ -639,7 +639,8 @@
         "reglages": "Configurações",
         "facture": "Faturamento",
         "brand": "Marca",
-        "promouvoir": "Promover"
+        "promouvoir": "Promover",
+        "apercu": "Visão geral"
       },
       "vues": {
         "a_venir": "Próximos",
@@ -697,7 +698,32 @@
       "noteBrouillons": "Até 3 rascunhos. Um rascunho é excluído 30 dias após a criação se não for publicado, com um aviso 7 dias e depois 1 dia antes.",
       "avertSuppression": "Este rascunho será excluído definitivamente. Não poderá ser recuperado.",
       "annuler": "Cancelar",
-      "menu": "Menu"
+      "menu": "Menu",
+      "apercu": {
+        "bienvenue": "Boas-vindas ao seu espaço",
+        "bonRetour": "Que bom te ver de novo",
+        "sous": "Veja como está sua organização.",
+        "tonRole": "Sua função: {role}",
+        "verifie": "Verificada",
+        "nonVerifie": "Ainda não verificada",
+        "progressionVerifie": "Selo verificado: {n} / 4 critérios",
+        "verifieOk": "Selo verificado obtido",
+        "voirCriteres": "Ver os critérios",
+        "prochains": "Próximos eventos",
+        "aucunProchain": "Nenhum evento futuro.",
+        "voirTout": "Ver tudo",
+        "voirBrouillons": "Ver rascunhos",
+        "msgPremier": "Sua organização ainda não tem eventos. Publique o primeiro: ele aparecerá no mapa e na sua página.",
+        "msgBrouillons1": "Um rascunho espera por você. Termine-o antes que expire.",
+        "msgBrouillonsN": "{n} rascunhos esperam por você. Termine-os antes que expirem.",
+        "msgAucunAVenir": "Nada previsto por enquanto. Adicione seu próximo evento para manter sua página viva.",
+        "msgProfil": "Complete o perfil da organização: é um passo rumo ao selo verificado.",
+        "msgEvts1": "Mais 1 evento publicado e este critério do selo verificado será cumprido.",
+        "msgEvtsN": "Mais {n} eventos publicados e este critério do selo verificado será cumprido.",
+        "msgBravo": "Sua organização tem o selo verificado. Continue publicando: sua comunidade conta com você!",
+        "msgAVenir1": "Sua página está viva: 1 evento futuro. Lembre-se de compartilhá-lo.",
+        "msgAVenirN": "Sua página está viva: {n} eventos futuros. Lembre-se de compartilhá-los."
+      }
     }
   },
   "organisations": {

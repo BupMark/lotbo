@@ -639,7 +639,8 @@
         "reglages": "Ajustes",
         "facture": "Facturación",
         "brand": "Marca",
-        "promouvoir": "Promocionar"
+        "promouvoir": "Promocionar",
+        "apercu": "Resumen"
       },
       "vues": {
         "a_venir": "Próximos",
@@ -697,7 +698,32 @@
       "noteBrouillons": "Hasta 3 borradores. Un borrador se elimina 30 días después de su creación si no se publica, con un aviso 7 días y luego 1 día antes.",
       "avertSuppression": "Este borrador se eliminará definitivamente. No se podrá recuperar.",
       "annuler": "Cancelar",
-      "menu": "Menú"
+      "menu": "Menú",
+      "apercu": {
+        "bienvenue": "Bienvenido a tu espacio",
+        "bonRetour": "Qué bueno verte",
+        "sous": "Así va tu organización.",
+        "tonRole": "Tu rol: {role}",
+        "verifie": "Verificada",
+        "nonVerifie": "Aún no verificada",
+        "progressionVerifie": "Insignia verificada: {n} / 4 criterios",
+        "verifieOk": "Insignia verificada obtenida",
+        "voirCriteres": "Ver los criterios",
+        "prochains": "Próximos eventos",
+        "aucunProchain": "No hay eventos próximos.",
+        "voirTout": "Ver todo",
+        "voirBrouillons": "Ver borradores",
+        "msgPremier": "Tu organización aún no tiene eventos. Publica el primero: aparecerá en el mapa y en tu página.",
+        "msgBrouillons1": "Un borrador te espera. Termínalo antes de que caduque.",
+        "msgBrouillonsN": "{n} borradores te esperan. Termínalos antes de que caduquen.",
+        "msgAucunAVenir": "Nada previsto por ahora. Añade tu próximo evento para mantener viva tu página.",
+        "msgProfil": "Completa el perfil de la organización: es un paso hacia la insignia verificada.",
+        "msgEvts1": "1 evento publicado más y este criterio de la insignia verificada se cumplirá.",
+        "msgEvtsN": "{n} eventos publicados más y este criterio de la insignia verificada se cumplirá.",
+        "msgBravo": "Tu organización tiene la insignia verificada. Sigue publicando: ¡tu comunidad cuenta contigo!",
+        "msgAVenir1": "Tu página está viva: 1 evento próximo. No olvides compartirlo.",
+        "msgAVenirN": "Tu página está viva: {n} eventos próximos. No olvides compartirlos."
+      }
     }
   },
   "organisations": {

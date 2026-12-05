@@ -20,7 +20,7 @@ export interface BadgeApercu { id: string; emoji: string; label: string; or?: bo
 const CLE_BIENVENUE = 'lotbo_profil_bienvenue_vu'
 const CLE_SON = 'lotbo_apercu_son_session'
 
-const CSS = `
+export const CSS_APERCU = `
 .ap-bv span{display:inline-block;opacity:0;transform:translateY(8px);transition:opacity .35s ease,transform .35s ease}
 .ap-bv span.v{opacity:1;transform:none}
 .ap-k{background:#fff;border:1px solid #E8E0D0;border-radius:14px;padding:14px}
@@ -115,7 +115,7 @@ export default function ApercuProfil({ t, statuts, locale, nom, publies, enAtten
 
   return (
     <section>
-      <style>{CSS}</style>
+      <style>{CSS_APERCU}</style>
       <h1 className="ap-bv" aria-label={titre.join(' ')} style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 26, margin: 0, minHeight: 32 }}>
         {titre.map((m, i) => <span key={i} aria-hidden="true" className={i < mots ? 'v' : ''}>{m}&nbsp;</span>)}
       </h1>

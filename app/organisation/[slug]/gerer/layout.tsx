@@ -19,6 +19,7 @@ type CleRail = keyof typeof fr.organisation.gestion.rail
 interface Entree { cle: CleRail; chemin: string; icone: NomIcone; roles: RoleGestion[]; bientot?: boolean }
 
 const ENTREES: Entree[] = [
+  { cle: 'apercu', chemin: 'apercu', icone: 'accueil', roles: ['owner', 'admin', 'editeur'] },
   { cle: 'evenements', chemin: 'evenements', icone: 'date', roles: ['owner', 'admin', 'editeur'] },
   { cle: 'membres', chemin: 'membres', icone: 'equipe', roles: ['owner', 'admin'] },
   { cle: 'badges', chemin: 'badges', icone: 'badge', roles: ['owner', 'admin', 'editeur'] },
@@ -127,7 +128,7 @@ export default function LayoutGestionOrganisation({ children }: { children: Reac
 
   const base = `/organisation/${slug}/gerer`
   const segment = pathname.slice(base.length + 1).split('/')
-  const actuel = segment[0] || 'evenements'
+  const actuel = segment[0] || 'apercu'
   const vueActuelle = segment[1] ?? 'a-venir'
 
   if (!donnees) {
