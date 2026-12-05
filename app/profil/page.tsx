@@ -2,7 +2,7 @@
 
 export const dynamic = 'force-dynamic'
 
-import { useEffect, useState, Suspense } from 'react'
+import { useCallback, useEffect, useState, Suspense } from 'react'
 import { supabase } from '../../lib/supabase'
 import { getEventImage } from '../../lib/fallbackImages'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -19,6 +19,50 @@ import { Icone } from '../../components/IconesEvenement'
 
 // Retire l'émoji de tête d'un libellé (« ⚙️ Admin » → « Admin »)
 const sansEmoji = (txt: string) => txt.replace(/^[^\p{L}\p{N}]+/u, '')
+
+type Onglet = 'apercu' | 'evenements' | 'badges' | 'favoris' | 'parametres'
+// Rubriques du rail du profil (5 déc. 2026, tableau de bord comme l'admin)
+type NomIconeProfil = Parameters<typeof Icone>[0]['nom']
+const RUBRIQUES_PROFIL: ({ id: Onglet; icone: NomIconeProfil } | { id: 'organisations'; icone: NomIconeProfil })[] = [
+  { id: 'apercu', icone: 'stats' },
+  { id: 'evenements', icone: 'date' },
+  { id: 'badges', icone: 'badge' },
+  { id: 'favoris', icone: 'favori' },
+  { id: 'organisations', icone: 'culture' },
+  { id: 'parametres', icone: 'gerer' },
+]
+
+const CSS_PROFIL = `
+.pf{min-height:100dvh;background:#F7F2E8;color:#1A1410}
+.pf-rail{display:none}
+.pf-haut{position:sticky;top:0;z-index:40;height:56px;background:#1A1410;color:#F7F2E8;display:flex;align-items:center;gap:8px;padding:0 12px}
+.pf-menu{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-left:-8px;background:none;border:none;color:#F7F2E8;cursor:pointer}
+.pf-titre{flex:1;min-width:0;font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-deco{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;background:none;border:none;color:#C9B79F;cursor:pointer}
+.pf-contenu{padding:18px 16px 110px;max-width:760px;margin:0 auto}
+.pf-deux{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:18px}
+.pf-av{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;background:#C8431A;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.pf-nom{font-weight:700;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-tm-moi{display:flex;align-items:center;gap:12px;padding:4px 10px 14px;color:#F7F2E8;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:8px}
+@media (min-width:900px){
+  .pf-rail{display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;z-index:60;width:56px;background:#1A1410;overflow:hidden;transition:width .18s ease,box-shadow .18s ease}
+  .pf-rail:hover,.pf-rail:focus-within{width:220px;box-shadow:8px 0 24px rgba(0,0,0,.25)}
+  .pf-rail-moi{height:60px;flex:none;display:flex;align-items:center;gap:12px;padding:0 11px;color:#F7F2E8;white-space:nowrap;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:6px}
+  .pf-it{display:flex;align-items:center;gap:14px;height:44px;flex:none;padding:0 18px;color:#C9B79F;font:inherit;font-size:14px;font-weight:600;white-space:nowrap;text-decoration:none;background:none;border:none;cursor:pointer;text-align:left;width:100%}
+  .pf-it:hover{color:#F7F2E8;background:rgba(255,255,255,.05)}
+  .pf-it.on{color:#F7F2E8;background:rgba(200,67,26,.28);box-shadow:inset 3px 0 #C8431A}
+  .pf-it svg{flex:none}
+  .pf-lb{opacity:0;transition:opacity .12s}
+  .pf-rail:hover .pf-lb,.pf-rail:focus-within .pf-lb{opacity:1}
+  .pf-rail-bas{margin-top:auto;border-top:1px solid rgba(255,255,255,.08);padding:6px 0 70px}
+  .pf-droite{margin-left:56px}
+  .pf-menu{display:none}
+  .pf-haut{padding:0 28px}
+  .pf-contenu{padding:28px 40px 110px;max-width:1180px;margin:0}
+  .pf-deux{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+}
+@media (prefers-reduced-motion:reduce){.pf-rail,.pf-lb{transition:none}}
+`
 
 // Événement de « Mes événements » (champs utilisés par la liste paginée)
 interface EvMien {
@@ -41,6 +85,8 @@ import RechercheVilleSuivre from '../../components/RechercheVilleSuivre'
 import Icone3D, { type NomIcone3D } from '../../components/Icone3D'
 import CollectionBadges from '../../components/CollectionBadges'
 import BrouillonsPersonnels from '../../components/profil/BrouillonsPersonnels'
+import ApercuProfil from '../../components/profil/ApercuProfil'
+import TiroirMobile from '../../components/TiroirMobile'
 
 // ── Système de badges ─────────────────────────────────────────────────────────
 const PALIERS_ANCIENNETE = [
@@ -64,7 +110,7 @@ function getProchainBadge(nb: number, badges: typeof BADGES_CONTRIBUTEUR) {
 function ProfilInner() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const tabParam = searchParams.get('tab') as 'evenements' | 'badges' | 'favoris' | 'parametres' | null
+  const tabParam = searchParams.get('tab')
   const [user, setUser] = useState<any>(null)
   const [evenements, setEvenements] = useState<any[]>([])
   // Liste « Mes événements » (29 nov. 2026) : tri, statut, recherche, pagination
@@ -81,7 +127,14 @@ function ProfilInner() {
   const [photoUrl, setPhotoUrl] = useState<string | null>(null)
   const [badgeSelectionne, setBadgeSelectionne] = useState<{ emoji: string; label: string; desc: string; id: string } | null>(null)
   const [uploadingPhoto, setUploadingPhoto] = useState(false)
-  const [onglet, setOnglet]         = useState<'evenements' | 'badges' | 'favoris' | 'parametres'>(tabParam === 'favoris' || tabParam === 'badges' || tabParam === 'parametres' ? tabParam : 'evenements')
+  const [onglet, setOnglet]         = useState<Onglet>(tabParam === 'favoris' || tabParam === 'badges' || tabParam === 'parametres' || tabParam === 'evenements' ? tabParam : 'apercu')
+  const [tiroir, setTiroir]         = useState(false)
+  const fermerTiroir = useCallback(() => setTiroir(false), [])
+  const choisirRubrique = (r: Onglet) => {
+    setOnglet(r)
+    try { window.history.replaceState(null, '', r === 'apercu' ? '/profil' : `/profil?tab=${r}`) } catch { /* sans effet */ }
+    window.scrollTo({ top: 0 })
+  }
   const [favorisEvs, setFavorisEvs] = useState<any[]>([])
   const [rangGlobal, setRangGlobal] = useState<number | null>(null)
   const [ecartRang, setEcartRang] = useState<{ points: number; rang: number } | null>(null)
@@ -413,46 +466,74 @@ function ProfilInner() {
     : 0
 
   const nomAffiche = profile?.nom || user?.email?.split('@')[0] || 'Utilisateur'
+  // Prochain badge de contributeur pour l'Aperçu (libellé traduit, seuil précédent pour le pourcentage)
+  const prochainDef = getProchainBadge(nbContrib, BADGES_CONTRIBUTEUR)
+  const prochainBadgeApercu = prochainDef ? {
+    label: badgesContributeurTraduits.find(b => b.id === prochainDef.id)?.label ?? prochainDef.label,
+    seuil: prochainDef.seuil,
+    seuilPrecedent: badgeContribActuel?.seuil ?? 0,
+  } : null
   const initiales = nomAffiche.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2)
 
   return (
     <main style={{ minHeight: '100dvh', background: '#F7F2E8', color: '#1A1410' }}>
       {/* Même largeur que la vue liste des événements : pleine largeur, marges 32 px puis 48 px dès 1280 px */}
-      <style>{`@media (min-width: 1280px) { .profil-conteneur { padding-left: 48px !important; padding-right: 48px !important; } }`}</style>
-      <div className="profil-conteneur" style={{ maxWidth: isDesktop ? 'none' : 680, margin: '0 auto', padding: isDesktop ? '32px 32px 64px' : '32px 16px 64px' }}>
-
-        {/* Header (29 nov. 2026) : icônes sur mobile, plus de libellés qui passent à la ligne */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: isDesktop ? 10 : 6, marginBottom: isDesktop ? 32 : 18 }}>
-          <a href="/" aria-label={t.profil.header.retourCarte} style={{ color: '#8C5A40', display: 'inline-flex', alignItems: 'center', gap: 6, textDecoration: 'none', fontSize: 13 }}>
-            <Icone nom="retour" taille={18} />{isDesktop ? t.profil.header.retourCarte.replace('←', '').trim() : ''}
-          </a>
-          <div style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 22, fontWeight: 'bold', marginLeft: isDesktop ? 12 : 4 }}>
-            <span style={{ color: '#1A1410' }}>lot</span><span style={{ color: '#C8431A' }}>bo</span>
+      <style>{CSS_PROFIL}</style>
+      <div className="pf">
+        {/* Rail (ordinateur), comme l'admin : icônes, déployé au survol */}
+        <nav className="pf-rail" aria-label={t.profil.rubriques.menu}>
+          <div className="pf-rail-moi">
+            {photoUrl ? <img src={photoUrl} alt="" className="pf-av" /> : <span className="pf-av" aria-hidden="true">{initiales}</span>}
+            <span className="pf-lb pf-nom">{nomAffiche}</span>
           </div>
-          <div style={{ marginLeft: 'auto', display: 'flex', gap: isDesktop ? 10 : 4, alignItems: 'center' }}>
-            {isAdmin && (
-              <a href="/admin" title={t.profil.header.admin} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#FBF1E6', color: '#8C5A40', padding: isDesktop ? '7px 13px' : 8, borderRadius: 999, fontSize: 12, fontWeight: 'bold', textDecoration: 'none' }}>
-                <Icone nom="admin" taille={17} />{isDesktop && t.profil.header.admin.replace(/^\W+/, '')}
-              </a>
-            )}
-            <NotifCloche userId={user?.id} />
-            <button onClick={handleLogout} title={t.profil.header.deconnexion} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'transparent', color: '#A8573A', border: '1px solid #E8C9BC', borderRadius: 999, padding: isDesktop ? '6px 13px' : 7, fontSize: 12, cursor: 'pointer' }}>
-              <Icone nom="deconnexion" taille={17} />{isDesktop && t.profil.header.deconnexion}
+          {RUBRIQUES_PROFIL.map(r => r.id === 'organisations' ? (
+            <a key={r.id} href="/organisations#mes-organisations" className="pf-it" aria-label={t.profil.rubriques[r.id]}>
+              <Icone nom={r.icone} taille={20} /><span className="pf-lb">{t.profil.rubriques[r.id]}</span>
+            </a>
+          ) : (
+            <button key={r.id} type="button" className={`pf-it${onglet === r.id ? ' on' : ''}`} aria-current={onglet === r.id ? 'page' : undefined} aria-label={t.profil.rubriques[r.id]} onClick={() => choisirRubrique(r.id)}>
+              <Icone nom={r.icone} taille={20} /><span className="pf-lb">{t.profil.rubriques[r.id]}</span>
             </button>
+          ))}
+          <div className="pf-rail-bas">
+            {isAdmin && (
+              <a href="/admin" className="pf-it" aria-label={sansEmoji(t.profil.header.admin)}><Icone nom="admin" taille={20} /><span className="pf-lb">{sansEmoji(t.profil.header.admin)}</span></a>
+            )}
+            <button type="button" className="pf-it" onClick={handleLogout} aria-label={t.profil.header.deconnexion}><Icone nom="deconnexion" taille={20} /><span className="pf-lb">{t.profil.header.deconnexion}</span></button>
           </div>
-        </div>
+        </nav>
 
-        {/* ── Layout 2 colonnes desktop ── */}
-        <div style={{
-          display: isDesktop ? 'grid' : 'block',
-          gridTemplateColumns: isDesktop ? '340px minmax(0, 1fr)' : undefined,
-          gap: isDesktop ? 32 : 0,
-          alignItems: 'start',
-        }}>
+        <div className="pf-droite">
+          {/* Barre du haut : ☰ sur mobile (tiroir comme Gmail), titre de la rubrique, cloche */}
+          <header className="pf-haut">
+            <button type="button" className="pf-menu" onClick={() => setTiroir(true)} aria-label={t.profil.rubriques.menu} aria-expanded={tiroir}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+            </button>
+            <span className="pf-titre">{t.profil.rubriques[onglet]}</span>
+            <NotifCloche userId={user?.id} />
+            <button type="button" className="pf-deco" onClick={handleLogout} title={t.profil.header.deconnexion} aria-label={t.profil.header.deconnexion}><Icone nom="deconnexion" taille={18} /></button>
+          </header>
 
-          {/* ── COLONNE GAUCHE — Profil + Stats ── */}
-          <div style={{ position: isDesktop ? 'sticky' : 'static', top: isDesktop ? 24 : 'auto' }}>
-
+          <div className="pf-contenu">
+            {/* ── Aperçu (5 déc. 2026) ── */}
+            {onglet === 'apercu' && (
+              <>
+                <ApercuProfil
+                  t={t.profil.apercu}
+                  statuts={t.organisation.gestion.statuts}
+                  locale={langue === 'ht' ? 'fr' : langue}
+                  nom={nomAffiche.split(' ')[0]}
+                  publies={nbApprouves}
+                  enAttente={nbEnAttente}
+                  points={pointsReel ?? profile?.points_total ?? 0}
+                  favoris={favorisEvs.length}
+                  rang={rangGlobal}
+                  nbContrib={nbContrib}
+                  prochain={prochainBadgeApercu}
+                  activites={evenements.slice(0, 3).map(e => ({ id: e.id, titre: e.titre, statut: e.statut }))}
+                />
+                <div className="pf-deux">
+                  <div>
             {/* Carte profil */}
             <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: 24, marginBottom: 16 }}>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 16, marginBottom: 20 }}>
@@ -623,43 +704,8 @@ function ProfilInner() {
               </div>
             </div>
 
-            {/* 🎂 Anniversaire */}
-            <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: 20, marginBottom: 24 }}>
-              <h3 style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold', marginBottom: 12 }}>{t.anniversaire.titre}</h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div>
-                  <label style={{ color: '#8C5A40', fontSize: 12, display: 'block', marginBottom: 4 }}>{t.anniversaire.date_naissance}</label>
-                  <input
-                    type="date"
-                    value={dateNaissance}
-                    onChange={e => setDateNaissance(e.target.value)}
-                    style={{ width: '100%', background: 'white', border: '1px solid #E8E0D0', borderRadius: 8, padding: '8px 12px', color: '#1A1410', fontSize: 14, outline: 'none', boxSizing: 'border-box' }}
-                  />
-                </div>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
-                  <input
-                    type="checkbox"
-                    checked={anniversairePublic}
-                    onChange={e => setAnniversairePublic(e.target.checked)}
-                    style={{ accentColor: '#C8431A', width: 16, height: 16, flexShrink: 0 }}
-                  />
-                  <span style={{ color: '#8C5A40', fontSize: 12 }}>{t.anniversaire.anniversaire_public}</span>
-                </label>
-                <button
-                  onClick={handleSaveBirthday}
-                  disabled={savingBirthday}
-                  style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 8, padding: '8px 16px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer', opacity: savingBirthday ? 0.7 : 1 }}
-                >
-                  {savingBirthday ? t.anniversaire.enregistrement : t.anniversaire.enregistrer}
-                </button>
-                {birthdaySaved && (
-                  <p style={{ color: '#5C4A3E', fontSize: 12, fontWeight: 'bold', marginTop: 6 }}>
-                    {t.anniversaire.dateEnregistree}
-                  </p>
-                )}
-              </div>
-            </div>
-
+                  </div>
+                  <div>
             {/* 🔗 Parrainage */}
             {profile?.referral_code && (
               <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: 20, marginBottom: 24 }}>
@@ -704,29 +750,52 @@ function ProfilInner() {
                 </div>
               </div>
             )}
-          </div>
+                  </div>
+                </div>
+              </>
+            )}
 
-          {/* ── COLONNE DROITE — Onglets + Contenu ── */}
-          <div style={{ minWidth: 0 }}>
-
-            {/* Onglets : icône + soulignement brique */}
-            <div style={{ display: 'flex', gap: 2, marginBottom: 16, overflowX: 'auto', scrollbarWidth: 'none', borderBottom: '1px solid #E8DFD1' }}>
-              {([
-                { id: 'evenements', label: t.profil.onglets.evenements, icone: 'date' },
-                { id: 'badges', label: t.profil.onglets.badges, icone: 'badge' },
-                { id: 'favoris', label: t.profil.onglets.favoris, icone: 'favori' },
-                { id: 'parametres', label: t.profil.onglets.parametres, icone: 'gerer' },
-              ] as const).map(o => (
-                <button key={o.id} onClick={() => setOnglet(o.id)} style={{
-                  flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap',
-                  padding: '10px 12px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer', background: 'none', border: 'none',
-                  borderBottom: onglet === o.id ? '2px solid #C8431A' : '2px solid transparent', marginBottom: -1,
-                  color: onglet === o.id ? '#C8431A' : '#8C5A40',
-                }}>
-                  <Icone nom={o.icone} taille={16} />{o.label.replace(/^[^\p{L}]+/u, '')}
+            {onglet === 'parametres' && (
+              <div style={{ maxWidth: 680 }}>
+            {/* 🎂 Anniversaire */}
+            <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: 20, marginBottom: 24 }}>
+              <h3 style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold', marginBottom: 12 }}>{t.anniversaire.titre}</h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div>
+                  <label style={{ color: '#8C5A40', fontSize: 12, display: 'block', marginBottom: 4 }}>{t.anniversaire.date_naissance}</label>
+                  <input
+                    type="date"
+                    value={dateNaissance}
+                    onChange={e => setDateNaissance(e.target.value)}
+                    style={{ width: '100%', background: 'white', border: '1px solid #E8E0D0', borderRadius: 8, padding: '8px 12px', color: '#1A1410', fontSize: 14, outline: 'none', boxSizing: 'border-box' }}
+                  />
+                </div>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={anniversairePublic}
+                    onChange={e => setAnniversairePublic(e.target.checked)}
+                    style={{ accentColor: '#C8431A', width: 16, height: 16, flexShrink: 0 }}
+                  />
+                  <span style={{ color: '#8C5A40', fontSize: 12 }}>{t.anniversaire.anniversaire_public}</span>
+                </label>
+                <button
+                  onClick={handleSaveBirthday}
+                  disabled={savingBirthday}
+                  style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 8, padding: '8px 16px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer', opacity: savingBirthday ? 0.7 : 1 }}
+                >
+                  {savingBirthday ? t.anniversaire.enregistrement : t.anniversaire.enregistrer}
                 </button>
-              ))}
+                {birthdaySaved && (
+                  <p style={{ color: '#5C4A3E', fontSize: 12, fontWeight: 'bold', marginTop: 6 }}>
+                    {t.anniversaire.dateEnregistree}
+                  </p>
+                )}
+              </div>
             </div>
+
+              </div>
+            )}
 
             {/* ── Onglet Événements ── */}
             {onglet === 'evenements' && (
@@ -1274,10 +1343,21 @@ function ProfilInner() {
                 {user?.id && <RechercheVilleSuivre userId={user.id} />}
               </div>
             )}
-
           </div>
         </div>
 
+        <TiroirMobile ouvert={tiroir} onFermer={fermerTiroir} titre={t.profil.rubriques.menu}
+          entete={<div className="pf-tm-moi">{photoUrl ? <img src={photoUrl} alt="" className="pf-av" /> : <span className="pf-av" aria-hidden="true">{initiales}</span>}<span className="pf-nom">{nomAffiche}</span></div>}>
+          {RUBRIQUES_PROFIL.map(r => r.id === 'organisations' ? (
+            <a key={r.id} href="/organisations#mes-organisations" onClick={fermerTiroir}><Icone nom={r.icone} taille={20} />{t.profil.rubriques[r.id]}</a>
+          ) : (
+            <a key={r.id} href={`/profil?tab=${r.id}`} className={onglet === r.id ? 'on' : ''} aria-current={onglet === r.id ? 'page' : undefined}
+              onClick={e => { e.preventDefault(); choisirRubrique(r.id); fermerTiroir() }}>
+              <Icone nom={r.icone} taille={20} />{t.profil.rubriques[r.id]}
+            </a>
+          ))}
+          {isAdmin && (<><div className="tm-sep" /><a href="/admin"><Icone nom="admin" taille={20} />{sansEmoji(t.profil.header.admin)}</a></>)}
+        </TiroirMobile>
       </div>
       {badgeSelectionne && (
         <CarteBadge

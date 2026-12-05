@@ -696,7 +696,8 @@
       "modifieLe": "Modificado el {date}",
       "noteBrouillons": "Hasta 3 borradores. Un borrador se elimina 30 días después de su creación si no se publica, con un aviso 7 días y luego 1 día antes.",
       "avertSuppression": "Este borrador se eliminará definitivamente. No se podrá recuperar.",
-      "annuler": "Cancelar"
+      "annuler": "Cancelar",
+      "menu": "Menú"
     }
   },
   "organisations": {
@@ -1112,6 +1113,41 @@
       "precedents": "Anteriores",
       "suivants": "Siguientes",
       "sur": "de"
+    },
+    "rubriques": {
+      "apercu": "Resumen",
+      "evenements": "Mis eventos",
+      "badges": "Insignias",
+      "favoris": "Favoritos",
+      "organisations": "Organizaciones",
+      "parametres": "Ajustes",
+      "menu": "Menú"
+    },
+    "apercu": {
+      "bienvenue": "Bienvenido, {nom}",
+      "bonRetour": "Qué bueno verte, {nom}",
+      "sousBienvenue": "Nos alegra recibirte en LOTBO",
+      "sousBonRetour": "Nos alegra verte de nuevo",
+      "publies": "eventos publicados",
+      "points": "puntos",
+      "favoris": "favoritos",
+      "rang": "en la clasificación",
+      "prochainBadge": "Próxima insignia: {badge}",
+      "restant1": "{pct} % · falta 1 evento",
+      "restantN": "{pct} % · faltan {n} eventos",
+      "tousObtenus": "Tienes todas las insignias de colaborador.",
+      "activites": "Actividad reciente",
+      "aucuneActivite": "Todavía no hay actividad.",
+      "assistant": "Asistente IA de LOTBO",
+      "ajouter": "Añadir un evento",
+      "plusTard": "Más tarde",
+      "msgPremier": "Publica tu primer evento: fotografía un cartel y Scan & Publie rellena el formulario por ti.",
+      "msgEnAttente": "Eventos en revisión: {n}. Recibirás una notificación en cuanto se publiquen.",
+      "msgProche1": "Solo falta 1 evento para la insignia {badge}. ¡Ya casi!",
+      "msgProcheN": "Solo faltan {n} eventos para la insignia {badge}. ¡Ya casi!",
+      "msgProgression1": "Próximo objetivo: la insignia {badge}. Falta 1 evento.",
+      "msgProgressionN": "Próximo objetivo: la insignia {badge}. Faltan {n} eventos.",
+      "msgTous": "Tienes todas las insignias de colaborador. ¡Gracias por dar vida a tu ciudad en LOTBO!"
     }
   },
   "consent": {

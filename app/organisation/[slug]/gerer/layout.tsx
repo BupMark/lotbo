@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useParams, usePathname, useRouter } from 'next/navigation'
 import { supabase } from '../../../../lib/supabase'
@@ -8,6 +8,7 @@ import { useLangue } from '../../../../lib/useLangue'
 import { getTraductions } from '../../../../lib/i18n'
 import type fr from '../../../messages/fr.json'
 import { Icone } from '../../../../components/IconesEvenement'
+import TiroirMobile from '../../../../components/TiroirMobile'
 import {
   ContexteDonneesGestion, ContexteEspaceGestion, type DonneesGestion, type RoleGestion, VUES_URL,
 } from '../../../../lib/organisation/contexteGestion'
@@ -28,9 +29,6 @@ const ENTREES: Entree[] = [
   { cle: 'promouvoir', chemin: 'promouvoir', icone: 'cible', roles: ['owner', 'admin', 'editeur'], bientot: true },
 ]
 
-// Barre du bas sur mobile : 4 entrées fixes + « Plus »
-const BAS: CleRail[] = ['evenements', 'membres', 'reglages', 'badges']
-
 const CSS = `
 .og { min-height: 100dvh; background: #F7F2E8; color: #1A1410; }
 .og-rail, .og-panneau, .og-entete { display: none; }
@@ -44,14 +42,8 @@ const CSS = `
 .og-sous a { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; background: #fff; border: 1px solid #E8E0D0; color: #5C4A3E; font-size: 13px; font-weight: 600; text-decoration: none; }
 .og-sous a.on { background: #1A1410; border-color: #1A1410; color: #F7F2E8; }
 .og-nb { font-size: 11px; opacity: .75; }
-.og-bas { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: #1A1410; display: flex; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
-.og-bas a, .og-bas button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: none; color: #C9B79F; font-size: 11px; font-weight: 600; text-decoration: none; padding: 4px 0; cursor: pointer; }
-.og-bas .on { color: #F7F2E8; }
-.og-bas .on svg { color: #C8431A; }
-.og-plus-fond { position: fixed; inset: 0; z-index: 55; background: rgba(0,0,0,.5); }
-.og-plus { position: fixed; left: 0; right: 0; bottom: 0; z-index: 56; background: #F7F2E8; border-radius: 20px 20px 0 0; padding: 14px 12px calc(20px + env(safe-area-inset-bottom)); }
-.og-plus a { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 10px; color: #1A1410; text-decoration: none; font-size: 15px; font-weight: 600; }
-.og-plus a.on { background: #fff; }
+.og-menu { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: -10px; background: none; border: none; color: #F7F2E8; cursor: pointer; }
+.og-tm-org { display: flex; align-items: center; gap: 12px; padding: 4px 10px 14px; color: #F7F2E8; border-bottom: 1px solid rgba(255,255,255,.08); margin-bottom: 8px; }
 .og-badge-bientot { margin-left: auto; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; background: #EFE6D6; color: #8C5A40; border-radius: 999px; padding: 2px 8px; }
 .og-deux > * { min-width: 0; }
 .og-table { background: #fff; border: 1px solid #E8E0D0; border-radius: 14px; overflow: hidden; }
@@ -66,7 +58,7 @@ const CSS = `
 @media (max-width: 599px) { .og-ev-modifier span { display: none; } }
 .og-ev > .og-ev-confirm { grid-column: 1 / -1 !important; grid-row: auto !important; }
 @media (min-width: 900px) {
-  .og-haut, .og-bas, .og-sous { display: none; }
+  .og-haut, .og-sous { display: none; }
   .og-rail { display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 60; width: 56px; background: #1A1410; overflow: hidden; transition: width .18s ease, box-shadow .18s ease; }
   .og-rail:hover, .og-rail:focus-within { width: 212px; box-shadow: 8px 0 24px rgba(0,0,0,.25); }
   .og-rail-org { height: 56px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 13px; color: #F7F2E8; white-space: nowrap; border-bottom: 1px solid rgba(255,255,255,.08); margin-bottom: 6px; }
@@ -112,7 +104,8 @@ export default function LayoutGestionOrganisation({ children }: { children: Reac
   const tr = getTraductions(langue) as typeof fr
   const tg = tr.organisation.gestion
   const [donnees, setDonnees] = useState<DonneesGestion | null>(null)
-  const [plusOuvert, setPlusOuvert] = useState(false)
+  const [tiroir, setTiroir] = useState(false)
+  const fermerTiroir = useCallback(() => setTiroir(false), [])
 
   useEffect(() => {
     let actif = true
@@ -147,9 +140,6 @@ export default function LayoutGestionOrganisation({ children }: { children: Reac
   }
 
   const entrees = ENTREES.filter(e => e.roles.includes(donnees.role))
-  const bas = entrees.filter(e => BAS.includes(e.cle))
-  const autres = entrees.filter(e => !BAS.includes(e.cle))
-  const plusActif = autres.some(e => e.chemin === actuel)
 
   const lien = (e: Entree) => `${base}/${e.chemin}${e.cle === 'evenements' ? '/a-venir' : ''}`
   const bientot = (e: Entree) => e.bientot ? <span className="og-badge-bientot">{tg.bientot}</span> : null
@@ -197,7 +187,9 @@ export default function LayoutGestionOrganisation({ children }: { children: Reac
           <div className="og-droite">
             {/* Barre du haut (mobile) */}
             <header className="og-haut">
-              <Link href={`/organisation/${slug}`} aria-label={tg.voirPage} style={{ display: 'inline-flex' }}><Icone nom="retour" taille={20} /></Link>
+              <button type="button" className="og-menu" onClick={() => setTiroir(true)} aria-label={tg.menu} aria-expanded={tiroir}>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+              </button>
               {logo}
               <span className="og-nom">{donnees.org.nom}</span>
               <Link href={`/organisation/${slug}`} className="og-voir"><Icone nom="oeil" taille={15} />{tg.voirPage}</Link>
@@ -224,32 +216,26 @@ export default function LayoutGestionOrganisation({ children }: { children: Reac
             </div>
           </div>
 
-          {/* Barre du bas (mobile) */}
-          <nav className="og-bas" aria-label={tg.titre}>
-            {bas.map(e => (
-              <Link key={e.cle} href={lien(e)} className={actuel === e.chemin ? 'on' : ''} aria-current={actuel === e.chemin ? 'page' : undefined}>
-                <Icone nom={e.icone} taille={20} />{tg.rail[e.cle]}
-              </Link>
-            ))}
-            {autres.length > 0 && (
-              <button type="button" className={plusActif ? 'on' : ''} onClick={() => setPlusOuvert(true)} aria-expanded={plusOuvert}>
-                <Icone nom="filtres" taille={20} />{tg.plus}
-              </button>
-            )}
-          </nav>
-
-          {plusOuvert && (
-            <>
-              <div className="og-plus-fond" onClick={() => setPlusOuvert(false)} />
-              <div className="og-plus" role="dialog" aria-label={tg.plus}>
-                {autres.map(e => (
-                  <Link key={e.cle} href={lien(e)} className={actuel === e.chemin ? 'on' : ''} onClick={() => setPlusOuvert(false)}>
-                    <Icone nom={e.icone} taille={20} />{tg.rail[e.cle]}{bientot(e)}
+          {/* Tiroir (mobile), comme Gmail ; la barre du bas LOTBO reste */}
+          <TiroirMobile ouvert={tiroir} onFermer={fermerTiroir} titre={tg.titre}
+            entete={<div className="og-tm-org">{logo}<span className="og-nom">{donnees.org.nom}</span></div>}>
+            {entrees.map(e => (
+              <div key={e.cle}>
+                <Link href={lien(e)} className={actuel === e.chemin && e.cle !== 'evenements' ? 'on' : ''} aria-current={actuel === e.chemin ? 'page' : undefined} onClick={fermerTiroir}>
+                  <Icone nom={e.icone} taille={20} />{tg.rail[e.cle]}{bientot(e)}
+                </Link>
+                {e.cle === 'evenements' && [...VUES_URL.map(v => ({ url: v.url, libelle: tg.vues[v.vue], nb: donnees.compteurs[v.vue] })), { url: 'brouillons', libelle: tg.brouillons, nb: donnees.compteurs.brouillons }].map(v => (
+                  <Link key={v.url} href={`${base}/evenements/${v.url}`} onClick={fermerTiroir}
+                    className={`tm-sous${actuel === 'evenements' && vueActuelle === v.url ? ' on' : ''}`}
+                    aria-current={actuel === 'evenements' && vueActuelle === v.url ? 'page' : undefined}>
+                    {v.libelle}<span className="tm-nb">{v.nb}</span>
                   </Link>
                 ))}
               </div>
-            </>
-          )}
+            ))}
+            <div className="tm-sep" />
+            <Link href={`/organisation/${slug}`} onClick={fermerTiroir}><Icone nom="oeil" taille={20} />{tg.voirPage}</Link>
+          </TiroirMobile>
         </div>
       </ContexteEspaceGestion.Provider>
     </ContexteDonneesGestion.Provider>

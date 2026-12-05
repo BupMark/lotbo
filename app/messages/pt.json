@@ -696,7 +696,8 @@
       "modifieLe": "Editado em {date}",
       "noteBrouillons": "Até 3 rascunhos. Um rascunho é excluído 30 dias após a criação se não for publicado, com um aviso 7 dias e depois 1 dia antes.",
       "avertSuppression": "Este rascunho será excluído definitivamente. Não poderá ser recuperado.",
-      "annuler": "Cancelar"
+      "annuler": "Cancelar",
+      "menu": "Menu"
     }
   },
   "organisations": {
@@ -1112,6 +1113,41 @@
       "precedents": "Anteriores",
       "suivants": "Próximos",
       "sur": "de"
+    },
+    "rubriques": {
+      "apercu": "Visão geral",
+      "evenements": "Meus eventos",
+      "badges": "Selos",
+      "favoris": "Favoritos",
+      "organisations": "Organizações",
+      "parametres": "Configurações",
+      "menu": "Menu"
+    },
+    "apercu": {
+      "bienvenue": "Boas-vindas, {nom}",
+      "bonRetour": "Que bom te ver de novo, {nom}",
+      "sousBienvenue": "Que alegria receber você na LOTBO",
+      "sousBonRetour": "Que bom ter você de volta",
+      "publies": "eventos publicados",
+      "points": "pontos",
+      "favoris": "favoritos",
+      "rang": "no ranking",
+      "prochainBadge": "Próximo selo: {badge}",
+      "restant1": "{pct}% · falta 1 evento",
+      "restantN": "{pct}% · faltam {n} eventos",
+      "tousObtenus": "Você conquistou todos os selos de colaborador.",
+      "activites": "Atividade recente",
+      "aucuneActivite": "Nenhuma atividade por enquanto.",
+      "assistant": "Assistente de IA da LOTBO",
+      "ajouter": "Adicionar um evento",
+      "plusTard": "Mais tarde",
+      "msgPremier": "Publique seu primeiro evento: fotografe um cartaz e o Scan & Publie preenche o formulário para você.",
+      "msgEnAttente": "Eventos em análise: {n}. Você receberá uma notificação assim que forem publicados.",
+      "msgProche1": "Falta só 1 evento para o selo {badge}. Você está quase lá!",
+      "msgProcheN": "Faltam só {n} eventos para o selo {badge}. Você está quase lá!",
+      "msgProgression1": "Próxima meta: o selo {badge}. Falta 1 evento.",
+      "msgProgressionN": "Próxima meta: o selo {badge}. Faltam {n} eventos.",
+      "msgTous": "Você tem todos os selos de colaborador. Obrigado por dar vida à sua cidade na LOTBO!"
     }
   },
   "consent": {

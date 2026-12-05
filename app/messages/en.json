@@ -696,7 +696,8 @@
       "modifieLe": "Edited on {date}",
       "noteBrouillons": "Up to 3 drafts. A draft is deleted 30 days after it was created unless it is published, with a reminder 7 days and then 1 day before.",
       "avertSuppression": "This draft will be permanently deleted. It can't be recovered.",
-      "annuler": "Cancel"
+      "annuler": "Cancel",
+      "menu": "Menu"
     }
   },
   "organisations": {
@@ -1112,6 +1113,41 @@
       "precedents": "Previous",
       "suivants": "Next",
       "sur": "of"
+    },
+    "rubriques": {
+      "apercu": "Overview",
+      "evenements": "My events",
+      "badges": "Badges",
+      "favoris": "Favourites",
+      "organisations": "Organisations",
+      "parametres": "Settings",
+      "menu": "Menu"
+    },
+    "apercu": {
+      "bienvenue": "Welcome, {nom}",
+      "bonRetour": "Welcome back, {nom}",
+      "sousBienvenue": "Glad to have you on LOTBO",
+      "sousBonRetour": "Good to see you again",
+      "publies": "events published",
+      "points": "points",
+      "favoris": "favourites",
+      "rang": "in the ranking",
+      "prochainBadge": "Next badge: {badge}",
+      "restant1": "{pct}% · 1 more event",
+      "restantN": "{pct}% · {n} more events",
+      "tousObtenus": "You've earned every contributor badge.",
+      "activites": "Recent activity",
+      "aucuneActivite": "No activity yet.",
+      "assistant": "LOTBO AI Assistant",
+      "ajouter": "Add an event",
+      "plusTard": "Later",
+      "msgPremier": "Publish your first event: take a photo of a poster and Scan & Publie fills in the form for you.",
+      "msgEnAttente": "Events awaiting review: {n}. You'll get a notification as soon as they're published.",
+      "msgProche1": "Just 1 more event for the {badge} badge. You're almost there!",
+      "msgProcheN": "Just {n} more events for the {badge} badge. You're almost there!",
+      "msgProgression1": "Next goal: the {badge} badge. 1 more event.",
+      "msgProgressionN": "Next goal: the {badge} badge. {n} more events.",
+      "msgTous": "You have every contributor badge. Thanks for bringing your city to life on LOTBO!"
     }
   },
   "consent": {

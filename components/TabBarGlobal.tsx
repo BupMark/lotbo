@@ -68,7 +68,7 @@ export default function TabBarGlobal() {
     return () => subscription.unsubscribe()
   }, [])
 
-  if (EXCLUSIONS.some(p => pathname.startsWith(p)) || /^\/organisation\/[^/]+\/gerer(\/|$)/.test(pathname)) return null
+  if (EXCLUSIONS.some(p => pathname.startsWith(p))) return null
 
   const isHome   = pathname === '/'
   const isAjout  = pathname.startsWith('/ajouter')

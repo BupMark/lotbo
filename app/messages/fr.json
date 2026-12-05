@@ -696,7 +696,8 @@
       "modifieLe": "Modifié le {date}",
       "noteBrouillons": "3 brouillons au plus. Un brouillon est supprimé 30 jours après sa création s'il n'est pas publié, avec un avertissement 7 jours puis 1 jour avant.",
       "avertSuppression": "Ce brouillon sera supprimé définitivement. Il ne pourra pas être récupéré.",
-      "annuler": "Annuler"
+      "annuler": "Annuler",
+      "menu": "Menu"
     }
   },
   "organisations": {
@@ -1112,6 +1113,41 @@
       "precedents": "Précédents",
       "suivants": "Suivants",
       "sur": "sur"
+    },
+    "rubriques": {
+      "apercu": "Aperçu",
+      "evenements": "Mes événements",
+      "badges": "Badges",
+      "favoris": "Favoris",
+      "organisations": "Organisations",
+      "parametres": "Paramètres",
+      "menu": "Menu"
+    },
+    "apercu": {
+      "bienvenue": "Bienvenue, {nom}",
+      "bonRetour": "Bon retour, {nom}",
+      "sousBienvenue": "Content de t'accueillir sur LOTBO",
+      "sousBonRetour": "Content de te revoir",
+      "publies": "événements publiés",
+      "points": "points",
+      "favoris": "favoris",
+      "rang": "au classement",
+      "prochainBadge": "Prochain badge : {badge}",
+      "restant1": "{pct} % · encore 1 événement",
+      "restantN": "{pct} % · encore {n} événements",
+      "tousObtenus": "Tu as obtenu tous les badges de contributeur.",
+      "activites": "Dernières activités",
+      "aucuneActivite": "Aucune activité pour l'instant.",
+      "assistant": "Assistant IA LOTBO",
+      "ajouter": "Ajouter un événement",
+      "plusTard": "Plus tard",
+      "msgPremier": "Publie ton premier événement : photographie une affiche, et Scan & Publie remplit le formulaire pour toi.",
+      "msgEnAttente": "Événements en attente de vérification : {n}. Tu recevras une notification dès leur publication.",
+      "msgProche1": "Plus qu'un événement pour le badge {badge}. Tu y es presque !",
+      "msgProcheN": "Plus que {n} événements pour le badge {badge}. Tu y es presque !",
+      "msgProgression1": "Prochain objectif : le badge {badge}. Encore 1 événement.",
+      "msgProgressionN": "Prochain objectif : le badge {badge}. Encore {n} événements.",
+      "msgTous": "Tu as tous les badges de contributeur. Merci de faire vivre ta ville sur LOTBO !"
     }
   },
   "consent": {

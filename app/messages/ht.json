@@ -696,7 +696,8 @@
       "modifieLe": "Modifye {date}",
       "noteBrouillons": "3 bouyon pou pi plis. Yon bouyon efase 30 jou apre yo kreye l si yo pa pibliye l, avèk yon avètisman 7 jou, apre sa 1 jou anvan.",
       "avertSuppression": "Bouyon sa a ap efase nèt. Yo p ap ka jwenn li ankò.",
-      "annuler": "Anile"
+      "annuler": "Anile",
+      "menu": "Meni"
     }
   },
   "organisations": {
@@ -1112,6 +1113,41 @@
       "precedents": "Anvan",
       "suivants": "Apre",
       "sur": "sou"
+    },
+    "rubriques": {
+      "apercu": "Apèsi",
+      "evenements": "Evènman m yo",
+      "badges": "Badj",
+      "favoris": "Favori",
+      "organisations": "Òganizasyon",
+      "parametres": "Paramèt",
+      "menu": "Meni"
+    },
+    "apercu": {
+      "bienvenue": "Byenvini, {nom}",
+      "bonRetour": "Bon retou, {nom}",
+      "sousBienvenue": "Nou kontan resevwa ou sou LOTBO",
+      "sousBonRetour": "Nou kontan wè ou ankò",
+      "publies": "evènman pibliye",
+      "points": "pwen",
+      "favoris": "favori",
+      "rang": "nan klasman an",
+      "prochainBadge": "Pwochen badj : {badge}",
+      "restant1": "{pct} % · rete 1 evènman",
+      "restantN": "{pct} % · rete {n} evènman",
+      "tousObtenus": "Ou jwenn tout badj kontribitè yo.",
+      "activites": "Dènye aktivite yo",
+      "aucuneActivite": "Poko gen aktivite.",
+      "assistant": "Asistan IA LOTBO",
+      "ajouter": "Ajoute yon evènman",
+      "plusTard": "Pita",
+      "msgPremier": "Pibliye premye evènman ou : pran foto yon afich, epi Scan & Publie ap ranpli fòmilè a pou ou.",
+      "msgEnAttente": "Evènman k ap tann verifikasyon : {n}. W ap resevwa yon notifikasyon depi yo pibliye.",
+      "msgProche1": "Rete 1 sèl evènman pou badj sa a : {badge}. Ou prèske rive !",
+      "msgProcheN": "Rete {n} evènman pou badj sa a : {badge}. Ou prèske rive !",
+      "msgProgression1": "Pwochen objektif : badj {badge}. Rete 1 evènman.",
+      "msgProgressionN": "Pwochen objektif : badj {badge}. Rete {n} evènman.",
+      "msgTous": "Ou gen tout badj kontribitè yo. Mèsi paske w ap fè vil ou viv sou LOTBO !"
     }
   },
   "consent": {
