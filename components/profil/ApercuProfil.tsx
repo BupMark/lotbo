@@ -15,6 +15,7 @@ type TextesApercu = typeof fr.profil.apercu
 type Statuts = typeof fr.organisation.gestion.statuts
 
 interface Activite { id: string; titre: string | null; statut: string }
+export interface BadgeApercu { id: string; emoji: string; label: string; or?: boolean }
 
 const CLE_BIENVENUE = 'lotbo_profil_bienvenue_vu'
 const CLE_SON = 'lotbo_apercu_son_session'
@@ -36,13 +37,20 @@ const CSS = `
 @keyframes ap-respire{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 .ap-li{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #F0E8DA;font-size:13px;color:#1A1410}
 .ap-li:first-of-type{border-top:none}
+.ap-bdg{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 8px}
+.ap-b{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;font-size:11px;color:#5C4A3E;text-align:center;opacity:0;transform:scale(.6)}
+.ap-b.v{animation:ap-pop .5s cubic-bezier(.2,1.4,.4,1) forwards}
+.ap-b i{font-style:normal;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;background:radial-gradient(circle at 30% 25%,#F3E9DF,#E8DCCB 60%,#CDB9A0)}
+.ap-b.or i{background:radial-gradient(circle at 30% 25%,#FFF3C4,#E9C85A 50%,#B8901C);animation:ap-brille 2.6s ease-in-out 1s infinite}
+@keyframes ap-pop{to{opacity:1;transform:none}}
+@keyframes ap-brille{0%,100%{box-shadow:0 0 0 rgba(212,168,32,0)}50%{box-shadow:0 0 12px rgba(212,168,32,.75)}}
 @media (min-width:700px){.ap-g4{grid-template-columns:repeat(4,minmax(0,1fr))}.ap-g2{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
-@media (prefers-reduced-motion:reduce){.ap-bv span,.ap-bulle,.ap-prog div{transition:none}.ap-blob{animation:none}}
+@media (prefers-reduced-motion:reduce){.ap-bv span,.ap-bulle,.ap-prog div{transition:none}.ap-blob,.ap-b.or i{animation:none}.ap-b{opacity:1;transform:none}.ap-b.v{animation:none}}
 `
 
 const remplir = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''))
 
-export default function ApercuProfil({ t, statuts, locale, nom, publies, enAttente, points, favoris, rang, nbContrib, prochain, activites }: {
+export default function ApercuProfil({ t, statuts, locale, nom, publies, enAttente, points, favoris, rang, nbContrib, prochain, activites, badges, onVoirBadges }: {
   t: TextesApercu
   statuts: Statuts
   locale: string
@@ -55,6 +63,8 @@ export default function ApercuProfil({ t, statuts, locale, nom, publies, enAtten
   nbContrib: number
   prochain: { label: string; seuil: number; seuilPrecedent: number } | null
   activites: Activite[]
+  badges: BadgeApercu[]
+  onVoirBadges: () => void
 }) {
   // Première visite de l'Aperçu sur cet appareil : « Bienvenue », sinon « Bon retour »
   const [premiere] = useState(() => {
@@ -109,6 +119,22 @@ export default function ApercuProfil({ t, statuts, locale, nom, publies, enAtten
         {titre.map((m, i) => <span key={i} aria-hidden="true" className={i < mots ? 'v' : ''}>{m}&nbsp;</span>)}
       </h1>
       <p style={{ color: '#8C5A40', margin: '4px 0 16px', fontSize: 14 }}>{premiere ? t.sousBienvenue : t.sousBonRetour}</p>
+
+      {badges.length > 0 && (
+        <div className="ap-k" style={{ marginBottom: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 6 }}>
+            <p style={{ fontWeight: 700, margin: 0, fontSize: 14 }}>{t.tesBadges} · {badges.length}</p>
+            <button type="button" onClick={onVoirBadges} style={{ background: 'none', border: 'none', color: '#C8431A', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>{t.voirTous}</button>
+          </div>
+          <div className="ap-bdg">
+            {badges.map((b, i) => (
+              <span key={b.id} className={`ap-b${b.or ? ' or' : ''}${visible ? ' v' : ''}`} style={{ animationDelay: `${0.15 + i * 0.09}s` }}>
+                <i aria-hidden="true">{b.emoji}</i>{b.label}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="ap-g4">
         <div className="ap-k"><b><CompteurAnime valeur={publies} locale={locale} /></b><small>{t.publies}</small></div>

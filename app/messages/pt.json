@@ -1147,7 +1147,9 @@
       "msgProcheN": "Faltam só {n} eventos para o selo {badge}. Você está quase lá!",
       "msgProgression1": "Próxima meta: o selo {badge}. Falta 1 evento.",
       "msgProgressionN": "Próxima meta: o selo {badge}. Faltam {n} eventos.",
-      "msgTous": "Você tem todos os selos de colaborador. Obrigado por dar vida à sua cidade na LOTBO!"
+      "msgTous": "Você tem todos os selos de colaborador. Obrigado por dar vida à sua cidade na LOTBO!",
+      "tesBadges": "Seus selos",
+      "voirTous": "Ver todos"
     }
   },
   "consent": {

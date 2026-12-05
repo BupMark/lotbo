@@ -1147,7 +1147,9 @@
       "msgProcheN": "Rete {n} evènman pou badj sa a : {badge}. Ou prèske rive !",
       "msgProgression1": "Pwochen objektif : badj {badge}. Rete 1 evènman.",
       "msgProgressionN": "Pwochen objektif : badj {badge}. Rete {n} evènman.",
-      "msgTous": "Ou gen tout badj kontribitè yo. Mèsi paske w ap fè vil ou viv sou LOTBO !"
+      "msgTous": "Ou gen tout badj kontribitè yo. Mèsi paske w ap fè vil ou viv sou LOTBO !",
+      "tesBadges": "Badj ou yo",
+      "voirTous": "Wè tout"
     }
   },
   "consent": {

@@ -1147,7 +1147,9 @@
       "msgProcheN": "Plus que {n} événements pour le badge {badge}. Tu y es presque !",
       "msgProgression1": "Prochain objectif : le badge {badge}. Encore 1 événement.",
       "msgProgressionN": "Prochain objectif : le badge {badge}. Encore {n} événements.",
-      "msgTous": "Tu as tous les badges de contributeur. Merci de faire vivre ta ville sur LOTBO !"
+      "msgTous": "Tu as tous les badges de contributeur. Merci de faire vivre ta ville sur LOTBO !",
+      "tesBadges": "Tes badges",
+      "voirTous": "Voir tous"
     }
   },
   "consent": {

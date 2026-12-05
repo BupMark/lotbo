@@ -472,6 +472,13 @@ function ProfilInner() {
     : 0
 
   const nomAffiche = profile?.nom || user?.email?.split('@')[0] || 'Utilisateur'
+  // Badges obtenus pour l'Aperçu : les plus hauts d'abord (contributeur, organisateur, spéciaux) ; les deux derniers paliers de chaque grille en or
+  const badgesApercu = [
+    ...badgesContributeurTraduits.filter(b => nbContrib >= b.seuil).map((b, i, l) => ({ id: `c-${b.id}`, emoji: b.emoji, label: b.label, or: i >= l.length - 2, seuil: b.seuil })),
+    ...badgesOrganisateurTraduits.filter(b => nbOrga >= b.seuil).map((b, i, l) => ({ id: `o-${b.id}`, emoji: b.emoji, label: b.label, or: i >= l.length - 2, seuil: b.seuil })),
+  ].sort((a, b) => b.seuil - a.seuil).map(({ seuil: _s, ...b }) => b)
+  if (hasPioneerScan) badgesApercu.unshift({ id: 'pioneer_scan', emoji: '📸', label: t.profil.badges.speciaux.pioneerScan.label, or: true })
+  if (hasWikiBadge) badgesApercu.unshift({ id: 'contributeur_wikimedia', emoji: '🌐', label: t.profil.badges.speciaux.wikiContrib.label, or: false })
   // Prochain badge de contributeur pour l'Aperçu (libellé traduit, seuil précédent pour le pourcentage)
   const prochainDef = getProchainBadge(nbContrib, BADGES_CONTRIBUTEUR)
   const prochainBadgeApercu = prochainDef ? {
@@ -537,6 +544,8 @@ function ProfilInner() {
                   nbContrib={nbContrib}
                   prochain={prochainBadgeApercu}
                   activites={evenements.slice(0, 3).map(e => ({ id: e.id, titre: e.titre, statut: e.statut }))}
+                  badges={badgesApercu}
+                  onVoirBadges={() => choisirRubrique('badges')}
                 />
                 <div className="pf-deux">
                   <div>

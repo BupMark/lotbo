@@ -1147,7 +1147,9 @@
       "msgProcheN": "Solo faltan {n} eventos para la insignia {badge}. ¡Ya casi!",
       "msgProgression1": "Próximo objetivo: la insignia {badge}. Falta 1 evento.",
       "msgProgressionN": "Próximo objetivo: la insignia {badge}. Faltan {n} eventos.",
-      "msgTous": "Tienes todas las insignias de colaborador. ¡Gracias por dar vida a tu ciudad en LOTBO!"
+      "msgTous": "Tienes todas las insignias de colaborador. ¡Gracias por dar vida a tu ciudad en LOTBO!",
+      "tesBadges": "Tus insignias",
+      "voirTous": "Ver todas"
     }
   },
   "consent": {
