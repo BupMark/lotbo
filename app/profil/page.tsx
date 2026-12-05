@@ -20,7 +20,7 @@ import { Icone } from '../../components/IconesEvenement'
 // Retire l'émoji de tête d'un libellé (« ⚙️ Admin » → « Admin »)
 const sansEmoji = (txt: string) => txt.replace(/^[^\p{L}\p{N}]+/u, '')
 
-type Onglet = 'apercu' | 'evenements' | 'badges' | 'favoris' | 'parametres'
+type Onglet = 'apercu' | 'evenements' | 'badges' | 'favoris' | 'parrainage' | 'parametres'
 // Rubriques du rail du profil (5 déc. 2026, tableau de bord comme l'admin)
 type NomIconeProfil = Parameters<typeof Icone>[0]['nom']
 const RUBRIQUES_PROFIL: ({ id: Onglet; icone: NomIconeProfil } | { id: 'organisations'; icone: NomIconeProfil })[] = [
@@ -28,6 +28,7 @@ const RUBRIQUES_PROFIL: ({ id: Onglet; icone: NomIconeProfil } | { id: 'organisa
   { id: 'evenements', icone: 'date' },
   { id: 'badges', icone: 'badge' },
   { id: 'favoris', icone: 'favori' },
+  { id: 'parrainage', icone: 'inviter' },
   { id: 'organisations', icone: 'culture' },
   { id: 'parametres', icone: 'gerer' },
 ]
@@ -92,6 +93,7 @@ import Icone3D, { type NomIcone3D } from '../../components/Icone3D'
 import CollectionBadges from '../../components/CollectionBadges'
 import BrouillonsPersonnels from '../../components/profil/BrouillonsPersonnels'
 import ApercuProfil from '../../components/profil/ApercuProfil'
+import ParrainageFilleuls from '../../components/profil/ParrainageFilleuls'
 import TiroirMobile from '../../components/TiroirMobile'
 
 // ── Système de badges ─────────────────────────────────────────────────────────
@@ -133,7 +135,7 @@ function ProfilInner() {
   const [photoUrl, setPhotoUrl] = useState<string | null>(null)
   const [badgeSelectionne, setBadgeSelectionne] = useState<{ emoji: string; label: string; desc: string; id: string } | null>(null)
   const [uploadingPhoto, setUploadingPhoto] = useState(false)
-  const [onglet, setOnglet]         = useState<Onglet>(tabParam === 'favoris' || tabParam === 'badges' || tabParam === 'parametres' || tabParam === 'evenements' ? tabParam : 'apercu')
+  const [onglet, setOnglet]         = useState<Onglet>(tabParam === 'favoris' || tabParam === 'badges' || tabParam === 'parametres' || tabParam === 'evenements' || tabParam === 'parrainage' ? tabParam : 'apercu')
   const [tiroir, setTiroir]         = useState(false)
   const fermerTiroir = useCallback(() => setTiroir(false), [])
   const choisirRubrique = (r: Onglet) => {
@@ -546,9 +548,7 @@ function ProfilInner() {
                   activites={evenements.slice(0, 3).map(e => ({ id: e.id, titre: e.titre, statut: e.statut }))}
                   badges={badgesApercu}
                   onVoirBadges={() => choisirRubrique('badges')}
-                />
-                <div className="pf-deux">
-                  <div>
+                  entete={<>
             {/* Carte profil */}
             <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: 24, marginBottom: 16 }}>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 16, marginBottom: 20 }}>
@@ -719,8 +719,15 @@ function ProfilInner() {
               </div>
             </div>
 
-                  </div>
-                  <div>
+                  </>}
+                />
+              </>
+            )}
+
+            {/* ── Parrainage (5 déc. 2026) : lien, filleuls, statistiques ── */}
+            {onglet === 'parrainage' && (
+              <div className="pf-deux" style={{ marginTop: 0 }}>
+                <div>
             {/* 🔗 Parrainage */}
             {profile?.referral_code && (
               <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: 20, marginBottom: 24 }}>
@@ -765,52 +772,14 @@ function ProfilInner() {
                 </div>
               </div>
             )}
-                  </div>
                 </div>
-              </>
-            )}
-
-            {onglet === 'parametres' && (
-              <div style={{ maxWidth: 560, marginBottom: 24 }}>
-            {/* 🎂 Anniversaire */}
-            <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: 20, marginBottom: 24 }}>
-              <h3 style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold', marginBottom: 12 }}>{t.anniversaire.titre}</h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <div>
-                  <label style={{ color: '#8C5A40', fontSize: 12, display: 'block', marginBottom: 4 }}>{t.anniversaire.date_naissance}</label>
-                  <input
-                    type="date"
-                    value={dateNaissance}
-                    onChange={e => setDateNaissance(e.target.value)}
-                    style={{ width: '100%', background: 'white', border: '1px solid #E8E0D0', borderRadius: 8, padding: '8px 12px', color: '#1A1410', fontSize: 14, outline: 'none', boxSizing: 'border-box' }}
-                  />
+                  {user?.id && <ParrainageFilleuls userId={user.id} t={t.profil.parrainagePage} locale={langue === 'ht' ? 'fr' : langue} />}
                 </div>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
-                  <input
-                    type="checkbox"
-                    checked={anniversairePublic}
-                    onChange={e => setAnniversairePublic(e.target.checked)}
-                    style={{ accentColor: '#C8431A', width: 16, height: 16, flexShrink: 0 }}
-                  />
-                  <span style={{ color: '#8C5A40', fontSize: 12 }}>{t.anniversaire.anniversaire_public}</span>
-                </label>
-                <button
-                  onClick={handleSaveBirthday}
-                  disabled={savingBirthday}
-                  style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 8, padding: '8px 16px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer', opacity: savingBirthday ? 0.7 : 1 }}
-                >
-                  {savingBirthday ? t.anniversaire.enregistrement : t.anniversaire.enregistrer}
-                </button>
-                {birthdaySaved && (
-                  <p style={{ color: '#5C4A3E', fontSize: 12, fontWeight: 'bold', marginTop: 6 }}>
-                    {t.anniversaire.dateEnregistree}
-                  </p>
-                )}
-              </div>
-            </div>
-
               </div>
             )}
+
+
 
             {/* ── Onglet Événements ── */}
             {onglet === 'evenements' && (
@@ -1064,6 +1033,43 @@ function ProfilInner() {
             {/* ── Onglet Paramètres ── */}
             {onglet === 'parametres' && (
               <div className="pf-reglages">
+            {/* 🎂 Anniversaire */}
+            <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: 20, marginBottom: 24 }}>
+              <h3 style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold', marginBottom: 12 }}>{t.anniversaire.titre}</h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div>
+                  <label style={{ color: '#8C5A40', fontSize: 12, display: 'block', marginBottom: 4 }}>{t.anniversaire.date_naissance}</label>
+                  <input
+                    type="date"
+                    value={dateNaissance}
+                    onChange={e => setDateNaissance(e.target.value)}
+                    style={{ width: '100%', background: 'white', border: '1px solid #E8E0D0', borderRadius: 8, padding: '8px 12px', color: '#1A1410', fontSize: 14, outline: 'none', boxSizing: 'border-box' }}
+                  />
+                </div>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={anniversairePublic}
+                    onChange={e => setAnniversairePublic(e.target.checked)}
+                    style={{ accentColor: '#C8431A', width: 16, height: 16, flexShrink: 0 }}
+                  />
+                  <span style={{ color: '#8C5A40', fontSize: 12 }}>{t.anniversaire.anniversaire_public}</span>
+                </label>
+                <button
+                  onClick={handleSaveBirthday}
+                  disabled={savingBirthday}
+                  style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 8, padding: '8px 16px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer', opacity: savingBirthday ? 0.7 : 1 }}
+                >
+                  {savingBirthday ? t.anniversaire.enregistrement : t.anniversaire.enregistrer}
+                </button>
+                {birthdaySaved && (
+                  <p style={{ color: '#5C4A3E', fontSize: 12, fontWeight: 'bold', marginTop: 6 }}>
+                    {t.anniversaire.dateEnregistree}
+                  </p>
+                )}
+              </div>
+            </div>
+
 
                 {/* Infos perso */}
                 <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid #E8E0D0' }}>

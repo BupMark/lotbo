@@ -1121,7 +1121,8 @@
       "favoris": "Favori",
       "organisations": "Òganizasyon",
       "parametres": "Paramèt",
-      "menu": "Meni"
+      "menu": "Meni",
+      "parrainage": "Parennaj"
     },
     "apercu": {
       "bienvenue": "Byenvini, {nom}",
@@ -1150,6 +1151,19 @@
       "msgTous": "Ou gen tout badj kontribitè yo. Mèsi paske w ap fè vil ou viv sou LOTBO !",
       "tesBadges": "Badj ou yo",
       "voirTous": "Wè tout"
+    },
+    "parrainagePage": {
+      "statsTitre": "Estatistik lyen an",
+      "actifs": "fiyèl aktif",
+      "evenementsFilleuls": "evènman fiyèl ou yo pibliye",
+      "parMois": "Enskripsyon chak mwa",
+      "noteVisites": "Se sèlman enskripsyon yo ki konte, pa vizit sou lyen an.",
+      "filleulsTitre": "Fiyèl ou yo",
+      "aucun": "Pèsonn poko enskri ak lyen ou. Pataje l!",
+      "erreur": "Nou pa ka chaje fiyèl ou yo.",
+      "sansNom": "Manm LOTBO",
+      "inscritLe": "Enskripsyon: {date}",
+      "publies": "Pibliye: {n}"
     }
   },
   "consent": {

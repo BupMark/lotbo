@@ -1121,7 +1121,8 @@
       "favoris": "Favourites",
       "organisations": "Organisations",
       "parametres": "Settings",
-      "menu": "Menu"
+      "menu": "Menu",
+      "parrainage": "Referrals"
     },
     "apercu": {
       "bienvenue": "Welcome, {nom}",
@@ -1150,6 +1151,19 @@
       "msgTous": "You have every contributor badge. Thanks for bringing your city to life on LOTBO!",
       "tesBadges": "Your badges",
       "voirTous": "See all"
+    },
+    "parrainagePage": {
+      "statsTitre": "Link statistics",
+      "actifs": "active referrals",
+      "evenementsFilleuls": "events published by your referrals",
+      "parMois": "Sign-ups per month",
+      "noteVisites": "Only sign-ups are counted, not link visits.",
+      "filleulsTitre": "Your referrals",
+      "aucun": "No one has signed up with your link yet. Share it!",
+      "erreur": "Couldn't load your referrals.",
+      "sansNom": "LOTBO member",
+      "inscritLe": "Joined: {date}",
+      "publies": "Published: {n}"
     }
   },
   "consent": {

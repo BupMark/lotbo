@@ -1121,7 +1121,8 @@
       "favoris": "Favoritos",
       "organisations": "Organizações",
       "parametres": "Configurações",
-      "menu": "Menu"
+      "menu": "Menu",
+      "parrainage": "Indicações"
     },
     "apercu": {
       "bienvenue": "Boas-vindas, {nom}",
@@ -1150,6 +1151,19 @@
       "msgTous": "Você tem todos os selos de colaborador. Obrigado por dar vida à sua cidade na LOTBO!",
       "tesBadges": "Seus selos",
       "voirTous": "Ver todos"
+    },
+    "parrainagePage": {
+      "statsTitre": "Estatísticas do link",
+      "actifs": "indicados ativos",
+      "evenementsFilleuls": "eventos publicados pelos seus indicados",
+      "parMois": "Cadastros por mês",
+      "noteVisites": "Só os cadastros são contados, não as visitas ao link.",
+      "filleulsTitre": "Seus indicados",
+      "aucun": "Ninguém se cadastrou com seu link ainda. Compartilhe!",
+      "erreur": "Não foi possível carregar seus indicados.",
+      "sansNom": "Membro LOTBO",
+      "inscritLe": "Cadastro: {date}",
+      "publies": "Publicados: {n}"
     }
   },
   "consent": {

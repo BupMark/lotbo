@@ -1121,7 +1121,8 @@
       "favoris": "Favoritos",
       "organisations": "Organizaciones",
       "parametres": "Ajustes",
-      "menu": "Menú"
+      "menu": "Menú",
+      "parrainage": "Referidos"
     },
     "apercu": {
       "bienvenue": "Bienvenido, {nom}",
@@ -1150,6 +1151,19 @@
       "msgTous": "Tienes todas las insignias de colaborador. ¡Gracias por dar vida a tu ciudad en LOTBO!",
       "tesBadges": "Tus insignias",
       "voirTous": "Ver todas"
+    },
+    "parrainagePage": {
+      "statsTitre": "Estadísticas del enlace",
+      "actifs": "referidos activos",
+      "evenementsFilleuls": "eventos publicados por tus referidos",
+      "parMois": "Registros por mes",
+      "noteVisites": "Solo se cuentan los registros, no las visitas al enlace.",
+      "filleulsTitre": "Tus referidos",
+      "aucun": "Nadie se ha registrado aún con tu enlace. ¡Compártelo!",
+      "erreur": "No se pudieron cargar tus referidos.",
+      "sansNom": "Miembro de LOTBO",
+      "inscritLe": "Registro: {date}",
+      "publies": "Publicados: {n}"
     }
   },
   "consent": {

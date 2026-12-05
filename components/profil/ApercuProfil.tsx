@@ -50,7 +50,7 @@ const CSS = `
 
 const remplir = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''))
 
-export default function ApercuProfil({ t, statuts, locale, nom, publies, enAttente, points, favoris, rang, nbContrib, prochain, activites, badges, onVoirBadges }: {
+export default function ApercuProfil({ t, statuts, locale, nom, publies, enAttente, points, favoris, rang, nbContrib, prochain, activites, badges, onVoirBadges, entete }: {
   t: TextesApercu
   statuts: Statuts
   locale: string
@@ -65,6 +65,7 @@ export default function ApercuProfil({ t, statuts, locale, nom, publies, enAtten
   activites: Activite[]
   badges: BadgeApercu[]
   onVoirBadges: () => void
+  entete?: React.ReactNode
 }) {
   // Première visite de l'Aperçu sur cet appareil : « Bienvenue », sinon « Bon retour »
   const [premiere] = useState(() => {
@@ -119,6 +120,8 @@ export default function ApercuProfil({ t, statuts, locale, nom, publies, enAtten
         {titre.map((m, i) => <span key={i} aria-hidden="true" className={i < mots ? 'v' : ''}>{m}&nbsp;</span>)}
       </h1>
       <p style={{ color: '#8C5A40', margin: '4px 0 16px', fontSize: 14 }}>{premiere ? t.sousBienvenue : t.sousBonRetour}</p>
+
+      {entete}
 
       {badges.length > 0 && (
         <div className="ap-k" style={{ marginBottom: 12 }}>

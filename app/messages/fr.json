@@ -1121,7 +1121,8 @@
       "favoris": "Favoris",
       "organisations": "Organisations",
       "parametres": "Paramètres",
-      "menu": "Menu"
+      "menu": "Menu",
+      "parrainage": "Parrainage"
     },
     "apercu": {
       "bienvenue": "Bienvenue, {nom}",
@@ -1150,6 +1151,19 @@
       "msgTous": "Tu as tous les badges de contributeur. Merci de faire vivre ta ville sur LOTBO !",
       "tesBadges": "Tes badges",
       "voirTous": "Voir tous"
+    },
+    "parrainagePage": {
+      "statsTitre": "Statistiques du lien",
+      "actifs": "filleuls actifs",
+      "evenementsFilleuls": "événements publiés par tes filleuls",
+      "parMois": "Inscriptions par mois",
+      "noteVisites": "Seules les inscriptions sont comptées, pas les visites du lien.",
+      "filleulsTitre": "Tes filleuls",
+      "aucun": "Personne ne s'est encore inscrit avec ton lien. Partage-le !",
+      "erreur": "Impossible de charger tes filleuls.",
+      "sansNom": "Membre LOTBO",
+      "inscritLe": "Inscription : {date}",
+      "publies": "Publiés : {n}"
     }
   },
   "consent": {
