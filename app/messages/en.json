@@ -674,7 +674,8 @@
         "reglages": "Settings",
         "facture": "Billing",
         "brand": "Brand",
-        "promouvoir": "Promote"
+        "promouvoir": "Promote",
+        "avis": "Reviews"
       },
       "vues": {
         "a_venir": "Upcoming",
@@ -732,7 +733,20 @@
       "noteBrouillons": "Up to 3 drafts. A draft is deleted 30 days after it was created unless it is published, with a reminder 7 days and then 1 day before.",
       "avertSuppression": "This draft will be permanently deleted. It can't be recovered.",
       "annuler": "Cancel",
-      "menu": "Menu"
+      "menu": "Menu",
+      "avis": {
+        "titre": "Reviews",
+        "sansReponse": "{n} without a reply",
+        "placeholder": "Your public reply (one reply per review)",
+        "publierReponse": "Post reply",
+        "modifierReponse": "Edit reply",
+        "retirerReponse": "Remove reply",
+        "signalerAvis": "Report this review",
+        "aide": "Owner and admins of the organisation. The reply is public and disappears if the review is removed.",
+        "aucun": "No reviews yet.",
+        "nonAutorise": "For the owner and admins of the organisation only.",
+        "enregistre": "Saved."
+      }
     }
   },
   "organisations": {
@@ -1591,7 +1605,9 @@
         "campagnes/toutes": "All",
         "campagnes/en-cours": "Live",
         "campagnes/programmees": "Scheduled",
-        "campagnes/terminees": "Ended"
+        "campagnes/terminees": "Ended",
+        "moderation/avis": "Reviews",
+        "parametres/fonctionnalites": "Features"
       },
       "groupes": {
         "Qualité": "Quality",
@@ -1676,6 +1692,10 @@
         "campagnes": [
           "Ansanm campaign to do",
           "Ansanm campaigns to do"
+        ],
+        "avis": [
+          "reported review",
+          "reported reviews"
         ]
       },
       "stats": {
@@ -2473,6 +2493,89 @@
         "erreurIa": "The AI is not responding right now. Use “Copy the prompt”.",
         "erreurReponse": "Unreadable answer. Regenerate."
       }
+    },
+    "avisModeration": {
+      "titre": "Reported reviews",
+      "delai": "72 h deadline",
+      "aucun": "No reported reviews.",
+      "parOrga": "reported by the organisation",
+      "nbSignalements": "{n} report(s)",
+      "cibleAvis": "Review",
+      "cibleReponse": "Organisation's reply",
+      "retirer": "Remove",
+      "garder": "Keep",
+      "aide": "Remove: hidden at once, erased after 90 days. The author is notified; the reporter is never named.",
+      "voirPage": "View page",
+      "auteur": "Author"
+    },
+    "fonctionnalites": {
+      "titre": "Features",
+      "aide": "A feature that is turned off stays hidden from the public. LOTBO admins still see it, to test it in production.",
+      "active": "On",
+      "inactive": "Off",
+      "activer": "Turn on",
+      "desactiver": "Turn off",
+      "confirmerActiver": "Turn on “{nom}” for everyone?",
+      "modifieLe": "Changed on {date}",
+      "noms": {
+        "avis_organisations": "Reviews and stars on organisations"
+      },
+      "descriptions": {
+        "avis_organisations": "1-to-5 rating and comment on organisation pages. Turn on after the “Organisation reviews” clause of Terms v3."
+      }
     }
+  },
+  "avisOrga": {
+    "titre": "Reviews",
+    "nb": "{n} reviews",
+    "mention": "Reviews posted by registered LOTBO members. LOTBO does not check that they attended the events.",
+    "apercuAdmin": "Feature turned off: visible to LOTBO admins only.",
+    "donner": "Write a review",
+    "modifier": "Edit my review",
+    "retirer": "Remove my review",
+    "confirmerRetrait": "Remove your review?",
+    "aucun": "No reviews yet.",
+    "voirPlus": "See more reviews",
+    "modifie": "edited",
+    "reponseDe": "Reply from {org}",
+    "signaler": "Report",
+    "formTitre": "Your review of {org}",
+    "niveaux": [
+      "Very disappointing",
+      "Disappointing",
+      "Okay",
+      "Very good",
+      "Excellent"
+    ],
+    "commentaire": "Your comment",
+    "facultatif": "(optional)",
+    "publieSous": "Posted under your profile name: {nom}",
+    "publieSousAide": "You can change it in your Profile. Your photo is not shown. One review per organisation, editable for 15 days.",
+    "regles": "Review rules",
+    "publier": "Post",
+    "annuler": "Cancel",
+    "envoi": "Sending…",
+    "choisirNote": "Choose a rating.",
+    "merci": "Thank you! Your review is posted.",
+    "connexion": "Log in to write a review.",
+    "seConnecter": "Log in",
+    "confirmer": "Confirm your email to write a review.",
+    "gestionnaire": "You manage this organisation: you cannot rate it.",
+    "retire": "Your review was removed by moderation.",
+    "delai": "The 15-day editing period for your review has passed.",
+    "erreur": "Something went wrong. Try again.",
+    "signalerTitre": "Report",
+    "motifs": {
+      "faux_avis": "Fake review",
+      "insulte": "Insult or harassment",
+      "donnees_personnelles": "Personal data",
+      "hors_sujet": "Off topic",
+      "autre": "Other"
+    },
+    "detail": "Details (optional)",
+    "envoyerSignalement": "Send",
+    "signale": "Thank you, the LOTBO team will review this report.",
+    "etoilesSur": "{n} out of 5",
+    "anonyme": "LOTBO member"
   }
 }

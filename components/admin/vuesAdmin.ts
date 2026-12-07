@@ -5,14 +5,14 @@
 import type { TextesAdmin } from '../../lib/textesAdmin'
 
 export type OngletAdmin = 'accueil' | 'evenements' | 'signalements' | 'import' | 'utilisateurs' | 'reclamations'
-  | 'reclamations_org' | 'candidatures' | 'propositions' | 'revision_geo' | 'organisations' | 'villes' | 'doublons' | 'scrapers' | 'parametres' | 'agent_deposer' | 'agent_file' | 'agent_taches' | 'audit_sources' | 'campagnes'
+  | 'reclamations_org' | 'candidatures' | 'propositions' | 'revision_geo' | 'organisations' | 'villes' | 'doublons' | 'scrapers' | 'parametres' | 'agent_deposer' | 'agent_file' | 'agent_taches' | 'audit_sources' | 'campagnes' | 'avis' | 'fonctionnalites'
 export type StatutVue = 'en_attente' | 'approuve' | 'en_cours' | 'archive' | 'rejete' | 'hors_ligne' | 'tous'
 export type IconeRubrique = 'accueil' | 'date' | 'signaler' | 'equipe' | 'televerser' | 'culture' | 'lieu' | 'scan' | 'carte'
 export type CleCompteur = 'enAttente' | 'approuves' | 'aVenir' | 'enCours' | 'archives' | 'horsLigne' | 'rejetes' | 'total' | 'revisionGeo' | 'propositions'
   | 'signalements' | 'reclamations' | 'reclamationsOrg' | 'membres' | 'candidatures' | 'sources'
   | 'orgToutes' | 'orgVerifiees' | 'orgSansProprietaire' | 'orgSuspendues'
   | 'villesFiches' | 'villesSansFiche' | 'villesAVerifier' | 'doublons' | 'scrapersEchecs'
-  | 'campagnesATraiter' | 'agentPrets' | 'agentACompleter' | 'agentDoublons' | 'agentEchecs' | 'agentPublies' | 'agentEnCours' | 'agentATraiter' | 'agentATransferer' | 'agentScrapers' | 'agentVerifJuridique' | 'sourcesAFaire'
+  | 'campagnesATraiter' | 'avisSignales' | 'agentPrets' | 'agentACompleter' | 'agentDoublons' | 'agentEchecs' | 'agentPublies' | 'agentEnCours' | 'agentATraiter' | 'agentATransferer' | 'agentScrapers' | 'agentVerifJuridique' | 'sourcesAFaire'
 
 export interface VueAdmin {
   slug: string
@@ -58,6 +58,7 @@ export const RUBRIQUES: RubriqueAdmin[] = [
       { slug: 'signalements', libelle: 'Signalements', onglet: 'signalements', compteur: 'signalements' },
       { slug: 'reclamations', libelle: "Réclamations d'événement", onglet: 'reclamations', compteur: 'reclamations' },
       { slug: 'reclamations-organisations', libelle: "Réclamations d'organisation", onglet: 'reclamations_org', compteur: 'reclamationsOrg' },
+      { slug: 'avis', libelle: 'Avis', onglet: 'avis', compteur: 'avisSignales' },
     ],
   },
   {
@@ -117,6 +118,7 @@ export const RUBRIQUES: RubriqueAdmin[] = [
   {
     id: 'parametres', libelle: 'Paramètres admin', libelleCourt: 'Réglages', icone: 'accueil', cachee: true, pourEnqueteur: true, vues: [
       { slug: 'preferences', libelle: 'Préférences', onglet: 'parametres', pourEnqueteur: true },
+      { slug: 'fonctionnalites', libelle: 'Fonctionnalités', onglet: 'fonctionnalites' },
     ],
   },
 ]

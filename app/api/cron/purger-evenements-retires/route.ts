@@ -63,5 +63,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: purgeErreur.message }, { status: 500 })
   }
 
-  return NextResponse.json({ success: true, evenementsSupprimes: typeof nb === 'number' ? nb : 0, imagesEffacees })
+  // 3. Avis d'organisations retirés depuis plus de 90 jours (n° 14) : effacement définitif
+  const { data: avisEfface, error: avisErreur } = await admin.from('avis_organisations').delete().lt('supprime_le', limite).select('id')
+  if (avisErreur) console.error('[CRON purge] avis :', avisErreur.message)
+
+  return NextResponse.json({ success: true, evenementsSupprimes: typeof nb === 'number' ? nb : 0, imagesEffacees, avisEffaces: avisEfface?.length ?? 0 })
 }

@@ -15,6 +15,7 @@ export type VueEvenements = 'a_venir' | 'en_cours' | 'passes'
 
 export interface DonneesGestion {
   role: RoleGestion
+  avisVisible?: boolean // n° 14 : rubrique « Avis » seulement si la fonctionnalité est ouverte (ou pour un admin LOTBO)
   org: { id: string; nom: string; slug: string; logo_url: string | null }
   compteurs: Record<VueEvenements, number> & { brouillons: number }
   badges: {

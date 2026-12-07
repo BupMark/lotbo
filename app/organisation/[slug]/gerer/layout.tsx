@@ -16,12 +16,13 @@ import {
 type NomIcone = Parameters<typeof Icone>[0]['nom']
 type CleRail = keyof typeof fr.organisation.gestion.rail
 
-interface Entree { cle: CleRail; chemin: string; icone: NomIcone; roles: RoleGestion[]; bientot?: boolean }
+interface Entree { cle: CleRail; chemin: string; icone: NomIcone; roles: RoleGestion[]; bientot?: boolean; fonctionnalite?: 'avis' }
 
 const ENTREES: Entree[] = [
   { cle: 'evenements', chemin: 'evenements', icone: 'date', roles: ['owner', 'admin', 'editeur'] },
   { cle: 'membres', chemin: 'membres', icone: 'equipe', roles: ['owner', 'admin'] },
   { cle: 'badges', chemin: 'badges', icone: 'badge', roles: ['owner', 'admin', 'editeur'] },
+  { cle: 'avis', chemin: 'avis', icone: 'favori', roles: ['owner', 'admin'], fonctionnalite: 'avis' },
   { cle: 'stats', chemin: 'statistiques', icone: 'stats', roles: ['owner', 'admin', 'editeur'] },
   { cle: 'reglages', chemin: 'reglages', icone: 'gerer', roles: ['owner', 'admin'] },
   { cle: 'facture', chemin: 'facture', icone: 'formulaire', roles: ['owner', 'admin'], bientot: true },
@@ -139,7 +140,7 @@ export default function LayoutGestionOrganisation({ children }: { children: Reac
     )
   }
 
-  const entrees = ENTREES.filter(e => e.roles.includes(donnees.role))
+  const entrees = ENTREES.filter(e => e.roles.includes(donnees.role) && (e.fonctionnalite !== 'avis' || !!donnees.avisVisible))
 
   const lien = (e: Entree) => `${base}/${e.chemin}${e.cle === 'evenements' ? '/a-venir' : ''}`
   const bientot = (e: Entree) => e.bientot ? <span className="og-badge-bientot">{tg.bientot}</span> : null

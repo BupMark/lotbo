@@ -12,6 +12,8 @@ import { type OngletAdmin, type CleCompteur, resoudreChemin, rubriquesPourRole }
 import OrganisationsAdmin, { type FiltreOrganisations } from './vues/OrganisationsAdmin'
 import VillesAdmin, { type FiltreVilles } from './vues/VillesAdmin'
 import CampagnesAdmin, { type FiltreCampagnes } from './vues/CampagnesAdmin'
+import AvisAdmin from './vues/AvisAdmin'
+import FonctionnalitesAdmin from './vues/FonctionnalitesAdmin'
 import { etatCampagne, type Campagne } from '../../lib/campagnesAnsanm'
 import DoublonsAdmin from './vues/DoublonsAdmin'
 import AgentDeposerAdmin from './vues/AgentDeposerAdmin'
@@ -312,6 +314,9 @@ export default function Admin() {
   // Campagnes Ansanm (n° 13) : tâches à traiter et retards (date de début dans moins de 7 jours, ou rappel dépassé)
   const [campagnesTaches, setCampagnesTaches] = useState<{ n: number; enRetard: number }>({ n: 0, enRetard: 0 })
   const recevoirCompteurCampagnes = useCallback((n: number) => setCampagnesTaches(p => ({ ...p, n })), [])
+  // Avis signalés (n° 14) : délai 72 h
+  const [avisSignales, setAvisSignales] = useState<{ n: number; enRetard: number }>({ n: 0, enRetard: 0 })
+  const recevoirCompteurAvis = useCallback((n: number) => setAvisSignales(p => ({ ...p, n })), [])
   const recevoirCompteursVilles = useCallback((c: Partial<Record<'fiches' | 'aVerifier' | 'sansFiche', number>>) => setCompteursVilles(p => ({ ...p, ...c })), [])
   // Agent de collecte : compteurs du menu (fiches par statut, échecs, dépôts en cours)
   const [sourcesAFaire, setSourcesAFaire] = useState<number | null>(null)
@@ -1275,6 +1280,22 @@ export default function Admin() {
     return () => clearTimeout(minuterie)
   }, [userRole, accessToken, onglet])
 
+  // Avis signalés : compteur (rail, sous-menu, accueil)
+  useEffect(() => {
+    if (userRole !== 'admin' || !accessToken) return
+    const minuterie = setTimeout(() => {
+      fetch('/api/admin/avis', { headers: { Authorization: `Bearer ${jetonRef.current || accessToken}` } })
+        .then(r => (r.ok ? r.json() : null))
+        .then((d: { signalements?: { premier_le: string }[] } | null) => {
+          if (!d?.signalements) return
+          const limite = Date.now() - 72 * 3600 * 1000
+          setAvisSignales({ n: d.signalements.length, enRetard: d.signalements.filter(s => new Date(s.premier_le).getTime() < limite).length })
+        })
+        .catch(() => {})
+    }, 0)
+    return () => clearTimeout(minuterie)
+  }, [userRole, accessToken, onglet])
+
   // Audit des sources (T-JURIDIQUE-5) : compteur du sous-menu
   useEffect(() => {
     if (userRole !== 'admin' || !accessToken) return
@@ -1301,6 +1322,7 @@ export default function Admin() {
     ...(sourcesAFaire !== null ? { sourcesAFaire } : {}),
     villesFiches: compteursVilles.fiches, villesSansFiche: compteursVilles.sansFiche, villesAVerifier: compteursVilles.aVerifier,
     campagnesATraiter: campagnesTaches.n,
+    avisSignales: avisSignales.n,
     ...(compteursAgent ? {
       agentPrets: compteursAgent.pret, agentACompleter: compteursAgent.a_completer, agentDoublons: compteursAgent.doublon,
       agentEchecs: compteursAgent.echec, agentPublies: compteursAgent.publie, agentEnCours: compteursAgent.en_cours,
@@ -1311,7 +1333,7 @@ export default function Admin() {
   }
   const aTraiterParRubrique: Record<string, boolean> = {
     evenements: countEnAttente + entreesRevisionGeo.length + propositions.length > 0,
-    moderation: enAttenteSig + enAttenteRecl + enAttenteReclOrg > 0,
+    moderation: enAttenteSig + enAttenteRecl + enAttenteReclOrg + avisSignales.n > 0,
     membres: candidatures.length > 0,
     campagnes: campagnesTaches.n > 0,
   }
@@ -1332,6 +1354,7 @@ export default function Admin() {
         { cle: 'revisionGeo', icone: 'lieu', libelle: n => plurielTexte(n, ta.accueil.lignes.revisionGeo, locale), n: entreesRevisionGeo.length, enRetard: entreesRevisionGeo.filter(x => ancien(x.created_at)).length, chemin: '/admin/evenements/revision-geo' },
         { cle: 'propositions', icone: 'modifier', libelle: n => plurielTexte(n, ta.accueil.lignes.propositions, locale), n: propositions.length, enRetard: propositions.filter(x => ancien(x.created_at)).length, chemin: '/admin/evenements/propositions' },
         { cle: 'campagnes', icone: 'carte', libelle: n => plurielTexte(n, ta.accueil.lignes.campagnes, locale), n: campagnesTaches.n, enRetard: campagnesTaches.enRetard, chemin: '/admin/campagnes/a-traiter' },
+        { cle: 'avis', icone: 'favori', libelle: n => plurielTexte(n, ta.accueil.lignes.avis, locale), n: avisSignales.n, enRetard: avisSignales.enRetard, chemin: '/admin/moderation/avis' },
       ])
   const lignesFait: LigneFait[] = userRole === 'admin_enqueteur' ? [] : [
     { cle: 'signalements', icone: 'signaler', libelle: n => plurielTexte(n, ta.accueil.lignes.signalementsFaits, locale), n: signalements.filter(x => aujourdHui(x.traite_le)).length, chemin: '/admin/moderation/signalements' },
@@ -1418,6 +1441,12 @@ export default function Admin() {
         )}
 
         {/* ── Organisations ─────────────────────────────────────────────── */}
+        {onglet === 'avis' && accessToken && (
+          <AvisAdmin ta={ta} langue={langueAdmin} jeton={accessToken} onCompteur={recevoirCompteurAvis} />
+        )}
+        {onglet === 'fonctionnalites' && accessToken && userRole === 'admin' && (
+          <FonctionnalitesAdmin ta={ta} locale={locale} jeton={accessToken} />
+        )}
         {onglet === 'parametres' && userId && (
           <ParametresAdmin userId={userId} preferences={preferences} rubriques={rubriquesPourRole(userRole)} ta={ta} onEnregistre={setPreferences} />
         )}

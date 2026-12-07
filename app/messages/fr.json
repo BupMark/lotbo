@@ -674,7 +674,8 @@
         "reglages": "Réglages",
         "facture": "Facture",
         "brand": "Brand",
-        "promouvoir": "Promouvoir"
+        "promouvoir": "Promouvoir",
+        "avis": "Avis"
       },
       "vues": {
         "a_venir": "À venir",
@@ -732,7 +733,20 @@
       "noteBrouillons": "3 brouillons au plus. Un brouillon est supprimé 30 jours après sa création s'il n'est pas publié, avec un avertissement 7 jours puis 1 jour avant.",
       "avertSuppression": "Ce brouillon sera supprimé définitivement. Il ne pourra pas être récupéré.",
       "annuler": "Annuler",
-      "menu": "Menu"
+      "menu": "Menu",
+      "avis": {
+        "titre": "Avis",
+        "sansReponse": "{n} sans réponse",
+        "placeholder": "Ta réponse publique (une seule réponse par avis)",
+        "publierReponse": "Publier la réponse",
+        "modifierReponse": "Modifier la réponse",
+        "retirerReponse": "Retirer la réponse",
+        "signalerAvis": "Signaler cet avis",
+        "aide": "Propriétaire et admins de l'organisation. La réponse est publique et disparaît si l'avis est supprimé.",
+        "aucun": "Aucun avis pour l'instant.",
+        "nonAutorise": "Réservé au propriétaire et aux admins de l'organisation.",
+        "enregistre": "Enregistré."
+      }
     }
   },
   "organisations": {
@@ -1591,7 +1605,9 @@
         "campagnes/toutes": "Toutes",
         "campagnes/en-cours": "En cours",
         "campagnes/programmees": "Programmées",
-        "campagnes/terminees": "Terminées"
+        "campagnes/terminees": "Terminées",
+        "moderation/avis": "Avis",
+        "parametres/fonctionnalites": "Fonctionnalités"
       },
       "groupes": {
         "Qualité": "Qualité",
@@ -1676,6 +1692,10 @@
         "campagnes": [
           "campagne Ansanm à traiter",
           "campagnes Ansanm à traiter"
+        ],
+        "avis": [
+          "avis signalé",
+          "avis signalés"
         ]
       },
       "stats": {
@@ -2473,6 +2493,89 @@
         "erreurIa": "L'IA ne répond pas pour le moment. Utilise « Copier le prompt ».",
         "erreurReponse": "Réponse illisible. Régénère."
       }
+    },
+    "avisModeration": {
+      "titre": "Avis signalés",
+      "delai": "délai 72 h",
+      "aucun": "Aucun avis signalé.",
+      "parOrga": "signalé par l'organisation",
+      "nbSignalements": "{n} signalement(s)",
+      "cibleAvis": "Avis",
+      "cibleReponse": "Réponse de l'organisation",
+      "retirer": "Retirer",
+      "garder": "Garder",
+      "aide": "Retirer : invisible tout de suite, effacé à 90 jours. L'auteur est prévenu ; le signalant n'est jamais nommé.",
+      "voirPage": "Voir la page",
+      "auteur": "Auteur"
+    },
+    "fonctionnalites": {
+      "titre": "Fonctionnalités",
+      "aide": "Une fonctionnalité désactivée reste invisible au public. Les admins LOTBO la voient quand même, pour la tester en production.",
+      "active": "Activée",
+      "inactive": "Désactivée",
+      "activer": "Activer",
+      "desactiver": "Désactiver",
+      "confirmerActiver": "Activer « {nom} » pour tout le monde ?",
+      "modifieLe": "Modifié le {date}",
+      "noms": {
+        "avis_organisations": "Avis et étoiles sur les organisations"
+      },
+      "descriptions": {
+        "avis_organisations": "Note de 1 à 5 et commentaire sur les pages des organisations. À activer après la clause « Avis d'organisations » des CGU v3."
+      }
     }
+  },
+  "avisOrga": {
+    "titre": "Avis",
+    "nb": "{n} avis",
+    "mention": "Avis déposés par des membres inscrits sur LOTBO. LOTBO ne vérifie pas qu'ils ont participé aux événements.",
+    "apercuAdmin": "Fonctionnalité désactivée : visible seulement par les admins LOTBO.",
+    "donner": "Donner mon avis",
+    "modifier": "Modifier mon avis",
+    "retirer": "Retirer mon avis",
+    "confirmerRetrait": "Retirer ton avis ?",
+    "aucun": "Aucun avis pour l'instant.",
+    "voirPlus": "Voir plus d'avis",
+    "modifie": "modifié",
+    "reponseDe": "Réponse de {org}",
+    "signaler": "Signaler",
+    "formTitre": "Ton avis sur {org}",
+    "niveaux": [
+      "Très décevant",
+      "Décevant",
+      "Correct",
+      "Très bien",
+      "Excellent"
+    ],
+    "commentaire": "Ton commentaire",
+    "facultatif": "(facultatif)",
+    "publieSous": "Publié sous ton nom de profil : {nom}",
+    "publieSousAide": "Tu peux le changer dans ton Profil. Ta photo n'est pas affichée. Un seul avis par organisation, modifiable pendant 15 jours.",
+    "regles": "Règles des avis",
+    "publier": "Publier",
+    "annuler": "Annuler",
+    "envoi": "Envoi…",
+    "choisirNote": "Choisis une note.",
+    "merci": "Merci ! Ton avis est publié.",
+    "connexion": "Connecte-toi pour donner un avis.",
+    "seConnecter": "Se connecter",
+    "confirmer": "Confirme ton e-mail pour donner un avis.",
+    "gestionnaire": "Tu gères cette organisation : tu ne peux pas la noter.",
+    "retire": "Ton avis a été retiré par la modération.",
+    "delai": "Le délai de 15 jours pour modifier ton avis est passé.",
+    "erreur": "Une erreur est survenue. Réessaie.",
+    "signalerTitre": "Signaler",
+    "motifs": {
+      "faux_avis": "Faux avis",
+      "insulte": "Insulte ou harcèlement",
+      "donnees_personnelles": "Données personnelles",
+      "hors_sujet": "Hors sujet",
+      "autre": "Autre"
+    },
+    "detail": "Précise (facultatif)",
+    "envoyerSignalement": "Envoyer",
+    "signale": "Merci, l'équipe LOTBO va examiner ce signalement.",
+    "etoilesSur": "{n} sur 5",
+    "anonyme": "Membre LOTBO"
   }
 }

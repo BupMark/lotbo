@@ -674,7 +674,8 @@
         "reglages": "Configurações",
         "facture": "Faturamento",
         "brand": "Marca",
-        "promouvoir": "Promover"
+        "promouvoir": "Promover",
+        "avis": "Avaliações"
       },
       "vues": {
         "a_venir": "Próximos",
@@ -732,7 +733,20 @@
       "noteBrouillons": "Até 3 rascunhos. Um rascunho é excluído 30 dias após a criação se não for publicado, com um aviso 7 dias e depois 1 dia antes.",
       "avertSuppression": "Este rascunho será excluído definitivamente. Não poderá ser recuperado.",
       "annuler": "Cancelar",
-      "menu": "Menu"
+      "menu": "Menu",
+      "avis": {
+        "titre": "Avaliações",
+        "sansReponse": "{n} sem resposta",
+        "placeholder": "Sua resposta pública (uma por avaliação)",
+        "publierReponse": "Publicar resposta",
+        "modifierReponse": "Editar resposta",
+        "retirerReponse": "Retirar resposta",
+        "signalerAvis": "Denunciar esta avaliação",
+        "aide": "Proprietário e administradores da organização. A resposta é pública e desaparece se a avaliação for removida.",
+        "aucun": "Ainda não há avaliações.",
+        "nonAutorise": "Apenas para o proprietário e os administradores da organização.",
+        "enregistre": "Salvo."
+      }
     }
   },
   "organisations": {
@@ -1591,7 +1605,9 @@
         "campagnes/toutes": "Todas",
         "campagnes/en-cours": "No ar",
         "campagnes/programmees": "Programadas",
-        "campagnes/terminees": "Encerradas"
+        "campagnes/terminees": "Encerradas",
+        "moderation/avis": "Avaliações",
+        "parametres/fonctionnalites": "Funções"
       },
       "groupes": {
         "Qualité": "Qualidade",
@@ -1676,6 +1692,10 @@
         "campagnes": [
           "campanha Ansanm a tratar",
           "campanhas Ansanm a tratar"
+        ],
+        "avis": [
+          "avaliação denunciada",
+          "avaliações denunciadas"
         ]
       },
       "stats": {
@@ -2473,6 +2493,89 @@
         "erreurIa": "A IA não está respondendo agora. Use «Copiar o prompt».",
         "erreurReponse": "Resposta ilegível. Gere de novo."
       }
+    },
+    "avisModeration": {
+      "titre": "Avaliações denunciadas",
+      "delai": "prazo 72 h",
+      "aucun": "Nenhuma avaliação denunciada.",
+      "parOrga": "denunciada pela organização",
+      "nbSignalements": "{n} denúncia(s)",
+      "cibleAvis": "Avaliação",
+      "cibleReponse": "Resposta da organização",
+      "retirer": "Retirar",
+      "garder": "Manter",
+      "aide": "Retirar: oculta na hora, apagada após 90 dias. O autor é avisado; quem denunciou nunca é nomeado.",
+      "voirPage": "Ver a página",
+      "auteur": "Autor"
+    },
+    "fonctionnalites": {
+      "titre": "Funções",
+      "aide": "Uma função desativada fica invisível para o público. Os administradores do LOTBO a veem mesmo assim, para testá-la em produção.",
+      "active": "Ativada",
+      "inactive": "Desativada",
+      "activer": "Ativar",
+      "desactiver": "Desativar",
+      "confirmerActiver": "Ativar «{nom}» para todos?",
+      "modifieLe": "Alterado em {date}",
+      "noms": {
+        "avis_organisations": "Avaliações e estrelas das organizações"
+      },
+      "descriptions": {
+        "avis_organisations": "Nota de 1 a 5 e comentário nas páginas das organizações. Ativar após a cláusula «Avaliações de organizações» dos Termos v3."
+      }
     }
+  },
+  "avisOrga": {
+    "titre": "Avaliações",
+    "nb": "{n} avaliações",
+    "mention": "Avaliações publicadas por membros registrados do LOTBO. O LOTBO não verifica se participaram dos eventos.",
+    "apercuAdmin": "Função desativada: visível apenas para os administradores do LOTBO.",
+    "donner": "Avaliar",
+    "modifier": "Editar minha avaliação",
+    "retirer": "Retirar minha avaliação",
+    "confirmerRetrait": "Retirar sua avaliação?",
+    "aucun": "Ainda não há avaliações.",
+    "voirPlus": "Ver mais avaliações",
+    "modifie": "editada",
+    "reponseDe": "Resposta de {org}",
+    "signaler": "Denunciar",
+    "formTitre": "Sua avaliação de {org}",
+    "niveaux": [
+      "Muito decepcionante",
+      "Decepcionante",
+      "Razoável",
+      "Muito bom",
+      "Excelente"
+    ],
+    "commentaire": "Seu comentário",
+    "facultatif": "(opcional)",
+    "publieSous": "Publicado com seu nome de perfil: {nom}",
+    "publieSousAide": "Você pode alterá-lo no seu Perfil. Sua foto não é exibida. Uma avaliação por organização, editável por 15 dias.",
+    "regles": "Regras das avaliações",
+    "publier": "Publicar",
+    "annuler": "Cancelar",
+    "envoi": "Enviando…",
+    "choisirNote": "Escolha uma nota.",
+    "merci": "Obrigado! Sua avaliação foi publicada.",
+    "connexion": "Entre na sua conta para avaliar.",
+    "seConnecter": "Entrar",
+    "confirmer": "Confirme seu e-mail para avaliar.",
+    "gestionnaire": "Você gerencia esta organização: não pode avaliá-la.",
+    "retire": "Sua avaliação foi retirada pela moderação.",
+    "delai": "O prazo de 15 dias para editar sua avaliação já passou.",
+    "erreur": "Ocorreu um erro. Tente de novo.",
+    "signalerTitre": "Denunciar",
+    "motifs": {
+      "faux_avis": "Avaliação falsa",
+      "insulte": "Insulto ou assédio",
+      "donnees_personnelles": "Dados pessoais",
+      "hors_sujet": "Fora do assunto",
+      "autre": "Outro"
+    },
+    "detail": "Detalhe (opcional)",
+    "envoyerSignalement": "Enviar",
+    "signale": "Obrigado, a equipe do LOTBO vai analisar esta denúncia.",
+    "etoilesSur": "{n} de 5",
+    "anonyme": "Membro do LOTBO"
   }
 }

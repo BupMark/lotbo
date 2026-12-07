@@ -674,7 +674,8 @@
         "reglages": "Paramèt",
         "facture": "Fakti",
         "brand": "Mak",
-        "promouvoir": "Pwomosyon"
+        "promouvoir": "Pwomosyon",
+        "avis": "Avi"
       },
       "vues": {
         "a_venir": "Ap vini",
@@ -732,7 +733,20 @@
       "noteBrouillons": "3 bouyon pou pi plis. Yon bouyon efase 30 jou apre yo kreye l si yo pa pibliye l, avèk yon avètisman 7 jou, apre sa 1 jou anvan.",
       "avertSuppression": "Bouyon sa a ap efase nèt. Yo p ap ka jwenn li ankò.",
       "annuler": "Anile",
-      "menu": "Meni"
+      "menu": "Meni",
+      "avis": {
+        "titre": "Avi",
+        "sansReponse": "{n} san repons",
+        "placeholder": "Repons piblik ou (yon sèl repons pa avi)",
+        "publierReponse": "Pibliye repons lan",
+        "modifierReponse": "Modifye repons lan",
+        "retirerReponse": "Retire repons lan",
+        "signalerAvis": "Siyale avi sa a",
+        "aide": "Pwopriyetè ak admin òganizasyon an. Repons lan piblik epi l ap disparèt si yo efase avi a.",
+        "aucun": "Poko gen avi.",
+        "nonAutorise": "Se pou pwopriyetè ak admin òganizasyon an sèlman.",
+        "enregistre": "Anrejistre."
+      }
     }
   },
   "organisations": {
@@ -1605,7 +1619,9 @@
         "campagnes/toutes": "Tout",
         "campagnes/en-cours": "K ap pase",
         "campagnes/programmees": "Pwograme",
-        "campagnes/terminees": "Fini"
+        "campagnes/terminees": "Fini",
+        "moderation/avis": "Avi",
+        "parametres/fonctionnalites": "Fonksyon"
       },
       "groupes": {
         "Qualité": "Kalite",
@@ -1690,6 +1706,10 @@
         "campagnes": [
           "kanpay Ansanm pou trete",
           "kanpay Ansanm pou trete"
+        ],
+        "avis": [
+          "avi siyale",
+          "avi siyale"
         ]
       },
       "stats": {
@@ -2508,6 +2528,89 @@
         "erreurIa": "IA a pa reponn kounye a. Sèvi ak « Kopye pwonp lan ».",
         "erreurReponse": "Repons lan pa lizib. Jenere ankò."
       }
+    },
+    "avisModeration": {
+      "titre": "Avi yo siyale",
+      "delai": "delè 72 è",
+      "aucun": "Pa gen avi ki siyale.",
+      "parOrga": "òganizasyon an siyale l",
+      "nbSignalements": "{n} siyalman",
+      "cibleAvis": "Avi",
+      "cibleReponse": "Repons òganizasyon an",
+      "retirer": "Retire",
+      "garder": "Kenbe",
+      "aide": "Retire : li disparèt touswit, li efase apre 90 jou. Otè a resevwa avètisman ; yo pa janm bay non moun ki siyale a.",
+      "voirPage": "Wè paj la",
+      "auteur": "Otè"
+    },
+    "fonctionnalites": {
+      "titre": "Fonksyon",
+      "aide": "Yon fonksyon ki dezaktive pa parèt pou piblik la. Admin LOTBO yo wè l kanmenm, pou yo teste l an pwodiksyon.",
+      "active": "Aktive",
+      "inactive": "Dezaktive",
+      "activer": "Aktive",
+      "desactiver": "Dezaktive",
+      "confirmerActiver": "Aktive « {nom} » pou tout moun ?",
+      "modifieLe": "Modifye {date}",
+      "noms": {
+        "avis_organisations": "Avi ak zetwal sou òganizasyon yo"
+      },
+      "descriptions": {
+        "avis_organisations": "Nòt 1 a 5 ak kòmantè sou paj òganizasyon yo. Pou aktive apre kloz « Avi sou òganizasyon » nan CGU v3."
+      }
     }
+  },
+  "avisOrga": {
+    "titre": "Avi",
+    "nb": "{n} avi",
+    "mention": "Se manm ki enskri sou LOTBO ki depoze avi sa yo. LOTBO pa verifye si yo te patisipe nan evènman yo.",
+    "apercuAdmin": "Fonksyon an dezaktive : se sèlman admin LOTBO ki wè l.",
+    "donner": "Bay avi m",
+    "modifier": "Modifye avi m",
+    "retirer": "Retire avi m",
+    "confirmerRetrait": "Retire avi ou ?",
+    "aucun": "Poko gen avi.",
+    "voirPlus": "Wè plis avi",
+    "modifie": "modifye",
+    "reponseDe": "Repons {org}",
+    "signaler": "Siyale",
+    "formTitre": "Avi ou sou {org}",
+    "niveaux": [
+      "Mwen pa satisfè ditou",
+      "Mwen pa satisfè",
+      "Pa mal",
+      "Trè byen",
+      "Ekselan"
+    ],
+    "commentaire": "Kòmantè ou",
+    "facultatif": "(si ou vle)",
+    "publieSous": "Pibliye ak non pwofil ou : {nom}",
+    "publieSousAide": "Ou ka chanje l nan Pwofil ou. Foto ou pa parèt. Yon sèl avi pa òganizasyon, ou ka modifye l pandan 15 jou.",
+    "regles": "Règ avi yo",
+    "publier": "Pibliye",
+    "annuler": "Anile",
+    "envoi": "Ap voye…",
+    "choisirNote": "Chwazi yon nòt.",
+    "merci": "Mèsi ! Avi ou pibliye.",
+    "connexion": "Konekte w pou bay yon avi.",
+    "seConnecter": "Konekte",
+    "confirmer": "Konfime imèl ou pou bay yon avi.",
+    "gestionnaire": "Ou jere òganizasyon sa a : ou pa ka bay li nòt.",
+    "retire": "Moderasyon an retire avi ou.",
+    "delai": "15 jou pou modifye avi ou a fini.",
+    "erreur": "Gen yon erè. Eseye ankò.",
+    "signalerTitre": "Siyale",
+    "motifs": {
+      "faux_avis": "Fo avi",
+      "insulte": "Ensilt oswa arasman",
+      "donnees_personnelles": "Done pèsonèl",
+      "hors_sujet": "Pa gen rapò",
+      "autre": "Lòt"
+    },
+    "detail": "Presize (si ou vle)",
+    "envoyerSignalement": "Voye",
+    "signale": "Mèsi, ekip LOTBO a pral egzamine siyalman sa a.",
+    "etoilesSur": "{n} sou 5",
+    "anonyme": "Manm LOTBO"
   }
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { makeAdminClient, verifierUtilisateurConnecte } from '../../../../../lib/adminAuth'
 import { roleGestion } from '../../../../../lib/organisation/droits'
+import { fonctionnaliteVisible } from '../../../../../lib/fonctionnalites'
 
 // Espace de gestion d'une organisation : rôle, compteurs d'événements, critères des badges.
 const SEUIL_EVENEMENTS = 3
@@ -42,8 +43,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     site_web: !!org.site_web?.trim(), categorie: categories > 0, charte_organisateur: chartes,
   }
   const anciennete = new Date(org.created_at as string).getTime() < Date.now() - SEUIL_ANCIENNETE_JOURS * 86400000
+  const { visible: avisVisible } = await fonctionnaliteVisible(admin, 'avis_organisations', acces.userId)
   return NextResponse.json({
     role,
+    avisVisible,
     org: { id: org.id, nom: org.nom, slug: org.slug, logo_url: org.logo_url },
     compteurs: { a_venir: aVenir, en_cours: enCours, passes, brouillons },
     badges: {

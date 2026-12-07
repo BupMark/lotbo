@@ -14,6 +14,8 @@ import PastilleAnnule, { IMAGE_ANNULEE } from '../../../components/evenement/Pas
 import { cheminEvenement } from '../../../lib/lienEvenement'
 import { supabase } from '../../../lib/supabase'
 import { envoyerLogoOrganisation } from '../../../lib/logoOrganisation'
+import AvisOrganisation, { Etoiles } from '../../../components/organisation/AvisOrganisation'
+import type { ResumeAvis } from '../../../lib/avisOrganisations'
 import { getSessionId } from '../../../lib/getSessionId'
 import ModalSignalerOrganisation from '../../../components/ModalSignalerOrganisation'
 import ModalReclamerOrganisation from '../../../components/ModalReclamerOrganisation'
@@ -80,6 +82,7 @@ export default function PageOrganisation() {
   const [coverUrl, setCoverUrl]         = useState<string | null>(null)
   // Compteurs exacts (7 déc. 2026) : avant, « Passés » était estimé (total − à venir) et « À venir » plafonné à 20
   const [nbAVenir, setNbAVenir] = useState(0)
+  const [resumeAvis, setResumeAvis] = useState<ResumeAvis | null>(null) // n° 14, null tant que la fonctionnalité est fermée
   const [nbPasses, setNbPasses] = useState(0)
   const [categoriesOrg, setCategoriesOrg] = useState<string[]>([])
   const [evenementsPasses, setEvenementsPasses]   = useState<EvenementVitrine[]>([])
@@ -475,6 +478,13 @@ export default function PageOrganisation() {
               {lieu && <span style={{ display: 'inline-flex', gap: 5, alignItems: 'center' }}><Icone nom="lieu" taille={15} />{lieu}</span>}
               <span style={{ display: 'inline-flex', gap: 5, alignItems: 'center' }}><Icone nom="date" taille={15} />{tv.v_nbAVenir.replace('{n}', nbAVenir.toLocaleString(locale))}</span>
               <span style={{ display: 'inline-flex', gap: 5, alignItems: 'center' }}><Icone nom="equipe" taille={15} />{accorder(nbFollowers, tv.v_nbAbonnes)}</span>
+              {resumeAvis && resumeAvis.total > 0 && resumeAvis.moyenne !== null && (
+                <a href="#avis" style={{ display: 'inline-flex', gap: 5, alignItems: 'center', color: 'inherit', textDecoration: 'none' }}>
+                  <Etoiles note={resumeAvis.moyenne} taille={14} libelle={t.avisOrga.etoilesSur.replace('{n}', String(resumeAvis.moyenne))} />
+                  <b style={{ color: '#1A1410' }}>{resumeAvis.moyenne.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b>
+                  {t.avisOrga.nb.replace('{n}', resumeAvis.total.toLocaleString(locale))}
+                </a>
+              )}
             </p>
           </div>
           <div className="ov-id-act" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', paddingBottom: 6 }}>
@@ -587,6 +597,7 @@ export default function PageOrganisation() {
                 })}
               </div>
             )}
+            <AvisOrganisation orgId={org.id} orgNom={org.nom} t={t.avisOrga} locale={locale} onResume={setResumeAvis} />
           </section>
         </div>
       </div>
