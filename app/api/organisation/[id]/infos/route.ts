@@ -20,7 +20,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   let autorise = org.owner_id === acces.userId
   if (!autorise) {
     const { data: membre } = await admin.from('organisation_membres').select('role')
-      .eq('organisation_id', id).eq('user_id', acces.userId).maybeSingle()
+      .eq('org_id', id).eq('user_id', acces.userId).maybeSingle()
     autorise = membre?.role === 'owner' || membre?.role === 'admin'
   }
   if (!autorise) return NextResponse.json({ error: 'Non autorisé' }, { status: 403 })
@@ -36,8 +36,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     maj[cle] = v || null
   }
   if ('nom' in maj && !maj.nom) return NextResponse.json({ error: 'Le nom est obligatoire' }, { status: 400 })
-  if (typeof maj.logo_url === 'string' && !/^https:\/\//.test(maj.logo_url)) delete maj.logo_url
-  if (typeof maj.cover_url === 'string' && !/^https:\/\//.test(maj.cover_url)) delete maj.cover_url
+  // Logo et couverture : seulement des fichiers de nos propres buckets Supabase (pas d'image hébergée ailleurs)
+  const stockage = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/`
+  if (typeof maj.logo_url === 'string' && !maj.logo_url.startsWith(`${stockage}logos-organisations/`)) delete maj.logo_url
+  if (typeof maj.cover_url === 'string' && !maj.cover_url.startsWith(`${stockage}covers-organisations/`)) delete maj.cover_url
   // Changer l'e-mail de contact annule sa vérification
   if ('email_contact' in maj && maj.email_contact !== (org.email_contact ?? null)) maj.email_contact_verifie = false
 

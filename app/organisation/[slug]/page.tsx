@@ -13,6 +13,7 @@ import { getEventImage } from '../../../lib/fallbackImages'
 import PastilleAnnule, { IMAGE_ANNULEE } from '../../../components/evenement/PastilleAnnule'
 import { cheminEvenement } from '../../../lib/lienEvenement'
 import { supabase } from '../../../lib/supabase'
+import { envoyerLogoOrganisation } from '../../../lib/logoOrganisation'
 import { getSessionId } from '../../../lib/getSessionId'
 import ModalSignalerOrganisation from '../../../components/ModalSignalerOrganisation'
 import ModalReclamerOrganisation from '../../../components/ModalReclamerOrganisation'
@@ -77,7 +78,9 @@ export default function PageOrganisation() {
   const [isDesktop, setIsDesktop]       = useState(false)
   const [uploadingCover, setUploadingCover] = useState(false)
   const [coverUrl, setCoverUrl]         = useState<string | null>(null)
-  const [nbEvenementsTotal, setNbEvenementsTotal] = useState(0)
+  // Compteurs exacts (7 déc. 2026) : avant, « Passés » était estimé (total − à venir) et « À venir » plafonné à 20
+  const [nbAVenir, setNbAVenir] = useState(0)
+  const [nbPasses, setNbPasses] = useState(0)
   const [categoriesOrg, setCategoriesOrg] = useState<string[]>([])
   const [evenementsPasses, setEvenementsPasses]   = useState<EvenementVitrine[]>([])
   const [passesOuvert, setPassesOuvert]           = useState(false)
@@ -165,18 +168,22 @@ export default function PageOrganisation() {
     const aujourdhui = new Date().toISOString().split('T')[0]
     const orgSuspendue = !!(orgData as Organisation).suspendue
 
-    const [{ data: evData }, { count: followCount }, { count: totalCount }, { data: categoriesData }] = await Promise.all([
+    // Un événement peut n'avoir que le champ `date` (anciennes saisies, certaines sources) : il compte aussi.
+    const filtreAVenir = `date_fin.gte.${aujourdhui},and(date_fin.is.null,date_debut.gte.${aujourdhui}),and(date_fin.is.null,date_debut.is.null,date.gte.${aujourdhui})`
+    const filtrePasses = `date_fin.lt.${aujourdhui},and(date_fin.is.null,date_debut.lt.${aujourdhui}),and(date_fin.is.null,date_debut.is.null,date.lt.${aujourdhui})`
+    const [{ data: evData, count: aVenirCount }, { count: followCount }, { count: passesCount }, { data: categoriesData }] = await Promise.all([
       // Événements futurs masqués si l'organisation est suspendue (litige en cours) — les passés restent visibles ailleurs
       orgSuspendue
-        ? Promise.resolve({ data: [] as EvenementVitrine[] })
+        ? Promise.resolve({ data: [] as EvenementVitrine[], count: 0 })
         : supabase
             .from('evenements')
-            .select('id, titre, lieu, date_debut, date_fin, date, categorie, prix, image_url, annule_at')
+            .select('id, titre, lieu, date_debut, date_fin, date, categorie, prix, image_url, annule_at', { count: 'exact' })
             .eq('organisation_id', orgData.id)
             .eq('statut', 'approuve')
-            // en cours (date_fin future) OU pas encore commencé (date_debut future)
-            .or(`date_fin.gte.${aujourdhui},and(date_fin.is.null,date_debut.gte.${aujourdhui})`)
-            .order('date_debut', { ascending: true })
+            // en cours (date_fin future) OU pas encore commencé (date_debut, ou à défaut date, future)
+            .or(filtreAVenir)
+            .order('date_debut', { ascending: true, nullsFirst: false })
+            .order('date', { ascending: true })
             .limit(20),
       supabase
         .from('organisation_membres')
@@ -187,7 +194,8 @@ export default function PageOrganisation() {
         .from('evenements')
         .select('id', { count: 'exact', head: true })
         .eq('organisation_id', orgData.id)
-        .eq('statut', 'approuve'),
+        .eq('statut', 'approuve')
+        .or(filtrePasses),
       supabase
         .from('organisation_categories_liees')
         .select('organisation_categories(libelle_fr)')
@@ -196,7 +204,8 @@ export default function PageOrganisation() {
 
     setEvenements((evData as EvenementVitrine[]) ?? [])
     setNbFollowers(followCount ?? 0)
-    setNbEvenementsTotal(totalCount ?? 0)
+    setNbAVenir(aVenirCount ?? 0)
+    setNbPasses(passesCount ?? 0)
     setCategoriesOrg(
       ((categoriesData ?? []) as unknown as { organisation_categories: { libelle_fr: string } }[])
         .map(c => c.organisation_categories?.libelle_fr)
@@ -242,9 +251,9 @@ export default function PageOrganisation() {
         .select('id, titre, lieu, date_debut, date_fin, date, categorie, prix, image_url, annule_at')
         .eq('organisation_id', org.id)
         .eq('statut', 'approuve')
-        .lt('date_debut', aujourdhui)
-        .not('id', 'in', `(${evenements.map(e => e.id).join(',') || '00000000-0000-0000-0000-000000000000'})`)
-        .order('date_debut', { ascending: false })
+        .or(`date_fin.lt.${aujourdhui},and(date_fin.is.null,date_debut.lt.${aujourdhui}),and(date_fin.is.null,date_debut.is.null,date.lt.${aujourdhui})`)
+        .order('date_debut', { ascending: false, nullsFirst: false })
+        .order('date', { ascending: false })
         .limit(20)
       setEvenementsPasses((data as EvenementVitrine[]) ?? [])
       setPassesCharges(true)
@@ -289,19 +298,7 @@ export default function PageOrganisation() {
     if (!file || !org) return
     setUploadingLogo(true)
     try {
-      const ext = file.name.split('.').pop()
-      const path = `${org.id}/logo.${ext}`
-      const { error: upErr } = await supabase.storage
-        .from('logos-organisations')
-        .upload(path, file, { upsert: true })
-      if (upErr) throw upErr
-      const { data: { publicUrl } } = supabase.storage
-        .from('logos-organisations')
-        .getPublicUrl(path)
-      await supabase
-        .from('organisations')
-        .update({ logo_url: publicUrl })
-        .eq('id', org.id)
+      const publicUrl = await envoyerLogoOrganisation(org.id, file)
       setLogoUrl(publicUrl)
       setOrg(prev => (prev ? { ...prev, logo_url: publicUrl } : prev))
     } catch (err) {
@@ -476,7 +473,7 @@ export default function PageOrganisation() {
             {org.slogan && <p className="ov-slogan">{org.slogan}</p>}
             <p className="ov-meta">
               {lieu && <span style={{ display: 'inline-flex', gap: 5, alignItems: 'center' }}><Icone nom="lieu" taille={15} />{lieu}</span>}
-              <span style={{ display: 'inline-flex', gap: 5, alignItems: 'center' }}><Icone nom="date" taille={15} />{tv.v_nbAVenir.replace('{n}', evenements.length.toLocaleString(locale))}</span>
+              <span style={{ display: 'inline-flex', gap: 5, alignItems: 'center' }}><Icone nom="date" taille={15} />{tv.v_nbAVenir.replace('{n}', nbAVenir.toLocaleString(locale))}</span>
               <span style={{ display: 'inline-flex', gap: 5, alignItems: 'center' }}><Icone nom="equipe" taille={15} />{accorder(nbFollowers, tv.v_nbAbonnes)}</span>
             </p>
           </div>
@@ -548,7 +545,7 @@ export default function PageOrganisation() {
             <div role="tablist" style={{ display: 'flex', gap: 20, borderBottom: '1px solid #E8E0D0', marginBottom: 14 }}>
               {[false, true].map(passes => {
                 const actif = passesOuvert === passes
-                const n = passes ? (passesCharges ? evenementsPasses.length : Math.max(0, nbEvenementsTotal - evenements.length)) : evenements.length
+                const n = passes ? nbPasses : nbAVenir
                 return (
                   <button key={String(passes)} type="button" role="tab" aria-selected={actif} onClick={() => choisirOnglet(passes)}
                     style={{ background: 'none', border: 'none', borderBottom: actif ? '2px solid #C8431A' : '2px solid transparent', padding: '0 0 8px', fontSize: 15, fontWeight: actif ? 700 : 400, color: actif ? '#1A1410' : '#8C5A40', cursor: 'pointer' }}>

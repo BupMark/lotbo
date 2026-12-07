@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { useEspaceGestion } from '../../../../lib/organisation/contexteGestion'
 import { supabase } from '../../../../lib/supabase'
+import { envoyerLogoOrganisation } from '../../../../lib/logoOrganisation'
 import { useLangue } from '../../../../lib/useLangue'
 import ModalSupprimerOrganisation from '../../../../components/ModalSupprimerOrganisation'
 import { getTraductions } from '../../../../lib/i18n'
@@ -161,15 +162,8 @@ export default function ModifierOrganisation() {
     let newLogoUrl = logoUrl
 
     if (logoFile) {
-      const ext  = logoFile.name.split('.').pop() ?? 'jpg'
-      const path = `org-${slug}.${ext}`
-      const { error: uploadError } = await supabase.storage
-        .from('logos-organisations')
-        .upload(path, logoFile, { upsert: true, contentType: logoFile.type })
-      if (!uploadError) {
-        const { data: urlData } = supabase.storage.from('logos-organisations').getPublicUrl(path)
-        newLogoUrl = urlData.publicUrl
-      }
+      try { newLogoUrl = await envoyerLogoOrganisation(orgId, logoFile) }
+      catch { setErreur(t.organisation.erreurEnregistrement); setSubmitting(false); return }
     }
 
     const emailAChange = emailContact.trim() !== (emailContactOriginal || '')

@@ -5,6 +5,7 @@ export const dynamic = 'force-dynamic'
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '../../../lib/supabase'
+import { envoyerLogoOrganisation } from '../../../lib/logoOrganisation'
 import { useLangue } from '../../../lib/useLangue'
 import { getTraductions } from '../../../lib/i18n'
 
@@ -94,20 +95,6 @@ export default function CreerOrganisation() {
     setSubmitting(true)
     setErreur(null)
 
-    let logoUrl: string | null = null
-
-    if (logoFile) {
-      const ext  = logoFile.name.split('.').pop() ?? 'jpg'
-      const path = `org-${slug}.${ext}`
-      const { error: uploadError } = await supabase.storage
-        .from('logos-organisations')
-        .upload(path, logoFile, { upsert: true, contentType: logoFile.type })
-      if (!uploadError) {
-        const { data: urlData } = supabase.storage.from('logos-organisations').getPublicUrl(path)
-        logoUrl = urlData.publicUrl
-      }
-    }
-
     const { data: orgData, error } = await supabase.from('organisations').insert({
       nom:           nom.trim(),
       slug,
@@ -118,7 +105,6 @@ export default function CreerOrganisation() {
       pays:          pays.trim() || null,
       site_web:      siteWeb.trim() || null,
       email_contact: emailContact.trim() || null,
-      logo_url:      logoUrl,
       owner_id:      userId,
       verified:      false,
     }).select('id').single()
@@ -146,6 +132,10 @@ export default function CreerOrganisation() {
           categoriesSelectionnees.map(categorie_id => ({ organisation_id: orgData.id, categorie_id }))
         )
       }
+
+      // Logo envoyé par le serveur une fois l'organisation créée (droits, type et taille vérifiés).
+      // En cas d'échec, l'organisation existe déjà : le logo pourra être ajouté depuis sa page.
+      if (logoFile) await envoyerLogoOrganisation(orgData.id, logoFile).catch(() => null)
     }
 
     router.push(`/organisation/${slug}`)
