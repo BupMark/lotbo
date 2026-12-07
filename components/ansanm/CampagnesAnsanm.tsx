@@ -10,11 +10,11 @@ import { CHAMPS_PUBLICS, destinationBouton, enLangue, visiblePour, type Campagne
 // (coupé si l'appareil demande moins d'animations). Rien en cours : rien n'est affiché.
 
 export interface TextesCampagnes {
-  region: string; photo: string; precedente: string; suivante: string; boutonDefaut: string
+  region: string; photo: string; precedente: string; suivante: string; boutonDefaut: string; sponsorise: string
   types: Record<TypeCampagne, string>
 }
 
-type CampagnePublique = Pick<Campagne, 'id' | 'type' | 'titre' | 'description' | 'bouton' | 'image_url_wikimedia' | 'lien_source' | 'credit_auteur' | 'licence' | 'lien' | 'filtre_ville' | 'filtre_categorie' | 'filtre_mot_cle' | 'ciblage' | 'ciblage_pays' | 'ciblage_villes' | 'date_debut' | 'date_fin' | 'ordre'>
+type CampagnePublique = Pick<Campagne, 'id' | 'type' | 'titre' | 'description' | 'bouton' | 'image_url_wikimedia' | 'lien_source' | 'credit_auteur' | 'licence' | 'lien' | 'filtre_ville' | 'filtre_categorie' | 'filtre_mot_cle' | 'ciblage' | 'ciblage_pays' | 'ciblage_villes' | 'sponsorise' | 'sponsor_nom' | 'date_debut' | 'date_fin' | 'ordre'>
 
 /** Carte d'une campagne (réutilisée par l'aperçu de l'admin). */
 export function CarteCampagne({ c, langue, t, large }: { c: CampagnePublique; langue: string; t: TextesCampagnes; large: boolean }) {
@@ -40,6 +40,11 @@ export function CarteCampagne({ c, langue, t, large }: { c: CampagnePublique; la
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: 'rgba(247,242,232,.18)', border: '1px solid rgba(247,242,232,.35)', borderRadius: 999, padding: '3px 10px', fontSize: 11, fontWeight: 700, letterSpacing: '.03em' }}>
           ★ {t.types[c.type]}
         </span>
+        {c.sponsorise && c.sponsor_nom && (
+          <span style={{ display: 'inline-flex', marginLeft: 6, background: '#F7F2E8', color: '#1A1410', borderRadius: 999, padding: '3px 10px', fontSize: 11, fontWeight: 700 }}>
+            {t.sponsorise} · {c.sponsor_nom}
+          </span>
+        )}
         <h3 style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: large ? 32 : 24, margin: '8px 0 4px', lineHeight: 1.15, color: '#F7F2E8' }}>{titre}</h3>
         {texte && <p style={{ margin: 0, fontSize: large ? 15 : 13.5, lineHeight: 1.45, color: '#E8DCCB' }}>{texte}</p>}
         {href && (

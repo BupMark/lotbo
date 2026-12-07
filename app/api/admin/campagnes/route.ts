@@ -52,6 +52,8 @@ function champsDepuis(corps: Record<string, unknown>): { champs?: Record<string,
     filtre_categorie: texteOuNul(corps.filtre_categorie, 60),
     filtre_mot_cle: texteOuNul(corps.filtre_mot_cle, 80),
     ...ciblageDepuis(corps),
+    sponsorise: corps.sponsorise === true,
+    sponsor_nom: corps.sponsorise === true ? texteOuNul(corps.sponsor_nom, 80) : null,
     actif: corps.actif === true,
     date_debut: dateOuNul(corps.date_debut) ?? new Date().toISOString().slice(0, 10),
     date_fin: dateOuNul(corps.date_fin),
@@ -62,6 +64,7 @@ function champsDepuis(corps: Record<string, unknown>): { champs?: Record<string,
   if (champs.date_fin && (champs.date_fin as string) < (champs.date_debut as string)) return { erreur: 'DATES' }
   if ((champs.ciblage === 'monde_sauf' || champs.ciblage === 'pays') && (champs.ciblage_pays as string[]).length === 0) return { erreur: 'CIBLAGE' }
   if (champs.ciblage === 'villes' && (champs.ciblage_villes as string[]).length === 0) return { erreur: 'CIBLAGE' }
+  if (champs.sponsorise && !champs.sponsor_nom) return { erreur: 'SPONSOR' }
   const lien = champs.lien as string | null
   if (lien && !/^(\/|https:\/\/)/.test(lien)) return { erreur: 'LIEN' }
   // Une campagne activée n'est plus une tâche

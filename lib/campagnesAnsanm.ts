@@ -30,6 +30,8 @@ export interface Campagne {
   ciblage: Ciblage
   ciblage_pays: string[]
   ciblage_villes: string[]
+  sponsorise: boolean
+  sponsor_nom: string | null
   actif: boolean
   date_debut: string
   date_fin: string | null
@@ -42,7 +44,7 @@ export interface Campagne {
   created_at: string
 }
 
-export const CHAMPS_PUBLICS = 'id, type, titre, description, bouton, image_url_wikimedia, lien_source, credit_auteur, licence, lien, filtre_ville, filtre_categorie, filtre_mot_cle, ciblage, ciblage_pays, ciblage_villes, date_debut, date_fin, ordre'
+export const CHAMPS_PUBLICS = 'id, type, titre, description, bouton, image_url_wikimedia, lien_source, credit_auteur, licence, lien, filtre_ville, filtre_categorie, filtre_mot_cle, ciblage, ciblage_pays, ciblage_villes, sponsorise, sponsor_nom, date_debut, date_fin, ordre'
 
 /** Texte dans la langue demandée, sinon en français. */
 export function enLangue(t: TexteLangues | null | undefined, langue: string): string {

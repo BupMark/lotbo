@@ -31,7 +31,7 @@ type Brouillon = Omit<Campagne, 'id' | 'created_at' | 'origine' | 'cle_auto' | '
 const VIDE: Brouillon = {
   type: 'grand_evenement', titre: {}, description: {}, bouton: {}, image_url_wikimedia: null, lien_source: null,
   credit_auteur: null, licence: null, lien: null, filtre_ville: null, filtre_categorie: null, filtre_mot_cle: null,
-  ciblage: 'monde', ciblage_pays: [], ciblage_villes: [],
+  ciblage: 'monde', ciblage_pays: [], ciblage_villes: [], sponsorise: false, sponsor_nom: null,
   actif: false, date_debut: aujourdhuiIso(), date_fin: null, ordre: 0,
 }
 
@@ -132,6 +132,7 @@ export default function CampagnesAdmin({ filtre, jeton, ta, locale, langue, onCo
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
                   <span style={{ fontSize: 11, fontWeight: 700, borderRadius: 999, padding: '2px 8px', ...styleEtat[etat] }}>{libelleEtat[etat]}</span>
+                  {c.sponsorise && <span style={{ fontSize: 11, fontWeight: 700, background: '#F3E3D6', color: '#8C3A18', borderRadius: 999, padding: '2px 8px' }}>{tc.sponsoriseChamp} · {c.sponsor_nom}</span>}
                   {origine && <span style={{ fontSize: 11, fontWeight: 700, background: '#1A1410', color: '#F7F2E8', borderRadius: 999, padding: '2px 8px' }}>{origine}</span>}
                   <span style={{ fontSize: 12, color: '#8C5A40' }}>{tc.types[c.type]} · {tc.ciblages[c.ciblage ?? 'monde']}{c.ciblage === 'villes' ? ` : ${c.ciblage_villes.join(', ')}` : c.ciblage === 'pays' || c.ciblage === 'monde_sauf' ? ` : ${c.ciblage_pays.join(', ')}` : ''}</span>
                 </div>
@@ -282,7 +283,7 @@ function FormulaireCampagne({ initiale, tc, tPublic, langue, entetes, onFermer, 
     setEnvoi(false)
     if (!r?.ok) {
       const code = r ? ((await r.json().catch(() => ({}))) as { error?: string }).error : undefined
-      setErreur(code === 'CREDIT' || code === 'IMAGE' ? tc.erreurCredit : code === 'TITRE_FR' ? tc.erreurTitre : code === 'CIBLAGE' ? tc.erreurCiblage : tc.erreur)
+      setErreur(code === 'CREDIT' || code === 'IMAGE' ? tc.erreurCredit : code === 'TITRE_FR' ? tc.erreurTitre : code === 'CIBLAGE' ? tc.erreurCiblage : code === 'SPONSOR' ? tc.erreurSponsor : tc.erreur)
       return
     }
     onEnregistre()
@@ -367,6 +368,12 @@ function FormulaireCampagne({ initiale, tc, tPublic, langue, entetes, onFermer, 
               <p style={{ fontSize: 11.5, color: '#8C5A40', margin: '4px 0 0' }}>{tc.ciblageVillesAide}</p>
             </>
           )}
+
+          <label style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '14px 0 6px', fontSize: 13 }}>
+            <input type="checkbox" checked={c.sponsorise} onChange={e => maj('sponsorise', e.target.checked)} style={{ width: 18, height: 18, accentColor: '#C8431A' }} />
+            <b>{tc.sponsoriseChamp}</b> <span style={{ color: '#8C5A40', fontSize: 12 }}>— {tc.sponsoriseAide}</span>
+          </label>
+          {c.sponsorise && <input value={c.sponsor_nom ?? ''} onChange={e => maj('sponsor_nom', e.target.value || null)} placeholder={tc.sponsorNom} maxLength={80} style={champ} />}
 
           <div style={deux}>
             <label><span style={etiquette}>{tc.debut}</span><input type="date" value={c.date_debut} onChange={e => maj('date_debut', e.target.value)} style={champ} /></label>

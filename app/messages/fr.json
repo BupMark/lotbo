@@ -1341,7 +1341,8 @@
         "fete_nationale": "Fête nationale",
         "partenaire": "Partenaire",
         "saison_evenementielle": "Saison"
-      }
+      },
+      "sponsorise": "Sponsorisé"
     }
   },
   "podium": {
@@ -2435,7 +2436,11 @@
         "monde_sauf": "Monde entier, sauf certains pays",
         "pays": "Seulement certains pays",
         "villes": "Seulement certaines villes"
-      }
+      },
+      "sponsoriseChamp": "Sponsorisé",
+      "sponsoriseAide": "campagne payée par un annonceur ; la mention est toujours affichée",
+      "sponsorNom": "Nom de l'annonceur",
+      "erreurSponsor": "Indique le nom de l'annonceur."
     }
   }
 }

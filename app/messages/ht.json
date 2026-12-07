@@ -1341,7 +1341,8 @@
         "fete_nationale": "Fèt nasyonal",
         "partenaire": "Patnè",
         "saison_evenementielle": "Sezon"
-      }
+      },
+      "sponsorise": "Peye pou piblisite"
     }
   },
   "podium": {
@@ -2470,7 +2471,11 @@
         "monde_sauf": "Tout mond lan, eksepte kèk peyi",
         "pays": "Sèlman kèk peyi",
         "villes": "Sèlman kèk vil"
-      }
+      },
+      "sponsoriseChamp": "Peye pou piblisite",
+      "sponsoriseAide": "yon anonsè peye pou kanpay la ; mansyon an toujou parèt",
+      "sponsorNom": "Non anonsè a",
+      "erreurSponsor": "Mete non anonsè a."
     }
   }
 }
