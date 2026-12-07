@@ -1114,6 +1114,38 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
     { nom: 'E-mail', url: 'mailto:?subject=' + encodeURIComponent(ev.titre) + '&body=' + encodeURIComponent(textePartage + ' ' + urlPartage), canal: 'email' },
   ]
 
+  // Menu « Gérer » : dans la barre du haut, à côté de « Mettre hors ligne » (maquette validée le 7 déc. 2026)
+  const boutonGerer = peutGerer ? (
+        <div style={{ position: 'relative', zIndex: menuGerer ? 61 : undefined }}>
+          <button onClick={() => { setMenuPartage(false); setMenuGerer(m => !m) }} aria-expanded={menuGerer}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#1A1410', border: '1px solid #1A1410', color: '#F7F2E8', borderRadius: 999, padding: '8px 14px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+            <Icone nom="gerer" /><span>{t.evenement.gerer} ▾</span>
+          </button>
+          {menuGerer && (
+            <div style={menuStyle}>
+              {peutModifier && (
+                <a href={`/evenement/${ev.id}/modifier`} style={elementMenu}><Icone nom="modifier" />{t.evenement.modifierEvenement}</a>
+              )}
+              {peutModifier && (
+                <a href={`/ajouter?dupliquer=${ev.id}`} style={elementMenu}><span aria-hidden="true" style={{ width: 18, textAlign: 'center' }}>⧉</span>{t.evenement.dupliquerEvenement}</a>
+              )}
+              {peutModifier && (
+                <button style={elementMenu} onClick={() => { setMenuGerer(false); inviterCoOrganisateur() }}><Icone nom="inviter" />{t.evenement.inviterCoOrganisateur}</button>
+              )}
+              {peutModifier && (
+                <button style={elementMenu} onClick={() => { setMenuGerer(false); setModalCoOrgOuvert(true) }}><Icone nom="equipe" />{t.evenement.coOrganisateurs}</button>
+              )}
+              <button style={elementMenu} onClick={() => { setMenuGerer(false); setModalStatsOuvert(true) }}><Icone nom="stats" />{t.evenement.statistiques}</button>
+              {peutModifier && (
+                <EntreesRetrait evenementId={ev.id} annule={!!ev.annule_at} t={t.evenement.retrait} styleElement={elementMenu}
+                  onFermerMenu={() => setMenuGerer(false)} onOuvrir={setFeuilleRetrait}
+                  onRetabli={() => setEv(prev => prev ? { ...prev, annule_at: null, annule_message: null } : prev)} />
+              )}
+            </div>
+          )}
+        </div>
+  ) : null
+
   const ligneSociale = (
     <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: isDesktop ? 8 : 2, marginBottom: isDesktop ? 0 : 12,
       ...(isDesktop ? {} : { borderTop: '1px solid #E8DFD1', borderBottom: '1px solid #E8DFD1', padding: '4px 0' }) }}>
@@ -1166,36 +1198,6 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
           </div>
         )}
       </div>
-      {peutGerer && (
-        <div style={{ position: 'relative', zIndex: menuGerer ? 61 : undefined }}>
-          <button onClick={() => { setMenuPartage(false); setMenuGerer(m => !m) }} aria-expanded={menuGerer}
-            style={{ ...boutonSocial(), background: '#1A1410', border: '1px solid #1A1410', color: '#F7F2E8' }}>
-            <Icone nom="gerer" /><span>{t.evenement.gerer} ▾</span>
-          </button>
-          {menuGerer && (
-            <div style={menuStyle}>
-              {peutModifier && (
-                <a href={`/evenement/${ev.id}/modifier`} style={elementMenu}><Icone nom="modifier" />{t.evenement.modifierEvenement}</a>
-              )}
-              {peutModifier && (
-                <a href={`/ajouter?dupliquer=${ev.id}`} style={elementMenu}><span aria-hidden="true" style={{ width: 18, textAlign: 'center' }}>⧉</span>{t.evenement.dupliquerEvenement}</a>
-              )}
-              {peutModifier && (
-                <button style={elementMenu} onClick={() => { setMenuGerer(false); inviterCoOrganisateur() }}><Icone nom="inviter" />{t.evenement.inviterCoOrganisateur}</button>
-              )}
-              {peutModifier && (
-                <button style={elementMenu} onClick={() => { setMenuGerer(false); setModalCoOrgOuvert(true) }}><Icone nom="equipe" />{t.evenement.coOrganisateurs}</button>
-              )}
-              <button style={elementMenu} onClick={() => { setMenuGerer(false); setModalStatsOuvert(true) }}><Icone nom="stats" />{t.evenement.statistiques}</button>
-              {peutModifier && (
-                <EntreesRetrait evenementId={ev.id} annule={!!ev.annule_at} t={t.evenement.retrait} styleElement={elementMenu}
-                  onFermerMenu={() => setMenuGerer(false)} onOuvrir={setFeuilleRetrait}
-                  onRetabli={() => setEv(prev => prev ? { ...prev, annule_at: null, annule_message: null } : prev)} />
-              )}
-            </div>
-          )}
-        </div>
-      )}
     </div>
   )
 
@@ -1566,10 +1568,16 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
         {/* Colonne droite — Contenu */}
         <div style={{ padding: isDesktop ? '0 0 80px' : '12px 12px 64px', maxWidth: isDesktop ? '100%' : 680, margin: isDesktop ? 0 : '0 auto', minWidth: 0, overflowWrap: 'anywhere' }}>
 
-          <div style={{ display: isDesktop || isAdmin ? 'flex' : 'none', justifyContent: 'space-between', alignItems: 'center', marginBottom: isDesktop ? 24 : 8 }}>
-            <button onClick={() => router.push('/')} style={{ visibility: isDesktop ? 'visible' : 'hidden', background: 'none', border: 'none', color: '#8C5A40', fontSize: 13, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, padding: 0 }}>
-              ← Retour à la carte
-            </button>
+          <div style={{ display: isDesktop || isAdmin || peutGerer ? 'flex' : 'none', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: isDesktop ? 24 : 10 }}>
+            {isDesktop ? (
+              <button onClick={() => router.push('/')} style={{ background: 'none', border: 'none', color: '#8C5A40', fontSize: 13, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, padding: 0 }}>
+                ← Retour à la carte
+              </button>
+            ) : (
+              <span style={{ color: '#8C5A40', fontSize: 12 }}>{peutGerer ? t.evenement.tuGeres : ''}</span>
+            )}
+            <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            {boutonGerer}
             {isAdmin && (
               <button onClick={async () => {
                 if (ev.parent_id) {
@@ -1590,6 +1598,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
                 ⚠️ Mettre hors ligne
               </button>
             )}
+            </span>
           </div>
 
           <h1 style={{ fontSize: isDesktop ? 36 : 22, fontWeight: 'bold', marginBottom: isDesktop ? 16 : 8, fontFamily: isDesktop ? 'serif' : 'inherit', fontStyle: isDesktop ? 'italic' : 'normal', color: '#1A1410', lineHeight: 1.2, textDecoration: ev.annule_at ? 'line-through' : undefined, textDecorationColor: 'rgba(179,38,30,.6)' }}>{ev.titre}</h1>
