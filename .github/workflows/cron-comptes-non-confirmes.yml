@@ -1,0 +1,13 @@
+name: Comptes non confirmes (J+30)
+on:
+  schedule:
+    - cron: '45 6 * * *'
+  workflow_dispatch:
+jobs:
+  nettoyage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Appel route comptes-non-confirmes
+        run: |
+          curl -f -s -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
+            "https://app.lotbo.app/api/cron/comptes-non-confirmes"
