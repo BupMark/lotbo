@@ -13,6 +13,7 @@ import PodiumTop3 from '../../components/PodiumTop3'
 import MenuLateralAnsanm from '../../components/MenuLateralAnsanm'
 import { BADGES_CONTRIBUTEUR, BADGES_ORGANISATEUR } from '../../lib/badges'
 import VillesSuiviesAnsanm from '../../components/VillesSuiviesAnsanm'
+import CampagnesAnsanm from '../../components/ansanm/CampagnesAnsanm'
 import { normaliserVille } from '../../lib/normalisation'
 import { CHAMPS_CREDIT, creditDepuisFiche, type CreditPhoto, type FicheCredit } from '../../lib/creditCommons'
 
@@ -427,6 +428,9 @@ export default function AnsanmPage() {
             <p style={{ color: '#8C5A40', fontSize: 13, margin: 0 }}>{t.ansanm.statsIndisponibles}</p>
           )}
         </div>
+
+        {/* Campagnes visuelles (n° 13, maquette validée le 7 déc. 2026) */}
+        <CampagnesAnsanm langue={langue} t={t.ansanm.campagnes} large={isDesktop} />
 
         <div style={{
           display: isDesktop ? 'grid' : 'block',

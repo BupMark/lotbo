@@ -1328,6 +1328,20 @@
       "enqueteurs": "Encuestadores",
       "fil": "Muro",
       "paliers": "Hitos"
+    },
+    "campagnes": {
+      "region": "Campañas LOTBO",
+      "photo": "Foto",
+      "precedente": "Campaña anterior",
+      "suivante": "Campaña siguiente",
+      "boutonDefaut": "Ver los eventos",
+      "types": {
+        "conquete_ville": "Ciudad destacada",
+        "grand_evenement": "Gran evento",
+        "fete_nationale": "Fiesta nacional",
+        "partenaire": "Socio",
+        "saison_evenementielle": "Temporada"
+      }
     }
   },
   "podium": {
@@ -1519,7 +1533,8 @@
         "villes": "Ciudades",
         "import": "Importación y scrapers",
         "parametres": "Ajustes de admin",
-        "agent": "Agente de recopilación"
+        "agent": "Agente de recopilación",
+        "campagnes": "Campañas Ansanm"
       },
       "rubriquesCourt": {
         "accueil": "Inicio",
@@ -1530,7 +1545,8 @@
         "villes": "Ciudades",
         "import": "Importar",
         "parametres": "Ajustes",
-        "agent": "Agente"
+        "agent": "Agente",
+        "campagnes": "Campañas"
       },
       "vues": {
         "evenements/en-attente": "Pendientes",
@@ -1569,7 +1585,12 @@
         "agent/scrapers-demandes": "Scrapers solicitados",
         "agent/verif-juridique": "Verif. jurídica",
         "agent/terminees": "Terminadas",
-        "import/audit-sources": "Auditoría de fuentes"
+        "import/audit-sources": "Auditoría de fuentes",
+        "campagnes/a-traiter": "Por tratar",
+        "campagnes/toutes": "Todas",
+        "campagnes/en-cours": "En curso",
+        "campagnes/programmees": "Programadas",
+        "campagnes/terminees": "Terminadas"
       },
       "groupes": {
         "Qualité": "Calidad",
@@ -1650,6 +1671,10 @@
         "reclamationsOrgFaites": [
           "reclamo de organización atendido",
           "reclamos de organizaciones atendidos"
+        ],
+        "campagnes": [
+          "campaña Ansanm por tratar",
+          "campañas Ansanm por tratar"
         ]
       },
       "stats": {
@@ -2312,6 +2337,95 @@
       "erreurAnalyse": "No es posible analizar este sitio.",
       "aucune": "Ninguna fuente en este filtro.",
       "tous": "Todas"
+    },
+    "campagnes": {
+      "titre": "Campañas Ansanm",
+      "sousTitre": "Grandes tarjetas ilustradas arriba de Ansanm. Solo fotos de Wikimedia Commons, crédito obligatorio.",
+      "nouvelle": "+ Nueva campaña",
+      "aucune": "No hay campañas aquí.",
+      "chargement": "Cargando…",
+      "erreur": "Se produjo un error.",
+      "colTitre": "Título (FR)",
+      "colType": "Tipo",
+      "colPeriode": "Periodo",
+      "colLangues": "Idiomas",
+      "colEtat": "Estado",
+      "etatEnCours": "En curso",
+      "etatProgrammee": "Programada",
+      "etatTerminee": "Terminada",
+      "etatDesactivee": "Desactivada",
+      "etatATraiter": "Por tratar",
+      "etatIgnoree": "Ignorada",
+      "modifier": "Editar",
+      "dupliquer": "Duplicar",
+      "activer": "Activar",
+      "desactiver": "Desactivar",
+      "supprimer": "Eliminar",
+      "confirmerSupprimer": "¿Eliminar definitivamente esta campaña?",
+      "origineCalendrier": "Calendario · {nom}",
+      "origineVille": "Ciudad n.º 1 · {nom}",
+      "proposeeLe": "Propuesta el {date}",
+      "manque": "Falta:",
+      "manquePhoto": "Foto de Commons",
+      "manqueTextes": "Textos {langues}",
+      "completer": "Completar",
+      "programmer": "Programar la activación…",
+      "rappeler": "Recordarme…",
+      "ignorer": "Ignorar",
+      "confirmerIgnorer": "¿Ignorar este borrador? No se volverá a proponer.",
+      "programmerTitre": "Programar la activación",
+      "programmerTexte": "La campaña se mostrará sola a partir del:",
+      "jusquau": "hasta el",
+      "raccourciAvant": "7 días antes de la fecha",
+      "raccourciDemain": "Mañana",
+      "raccourciMaintenant": "Ahora mismo",
+      "programmerOk": "Programar",
+      "rappelTitre": "Recordarme activarla",
+      "rappelTexte": "La tarea volverá «por tratar» el:",
+      "rappel3": "En 3 días",
+      "rappel7": "En 1 semana",
+      "rappelOk": "Recordarme",
+      "annuler": "Cancelar",
+      "formNouvelle": "Nueva campaña",
+      "formModifier": "Editar la campaña",
+      "retour": "← Volver a la lista",
+      "type": "Tipo",
+      "ordre": "Orden de aparición",
+      "photoLien": "Foto — enlace de la página de Wikimedia Commons",
+      "photoAide": "Pega el enlace de la página del archivo (commons.wikimedia.org/wiki/File:…).",
+      "photoChercher": "Rellenar desde Commons",
+      "photoAuto": "Rellenado desde Commons: autor {auteur} · licencia {licence}",
+      "photoErreur": "Archivo no encontrado o sin licencia en Commons.",
+      "auteur": "Autor",
+      "licence": "Licencia",
+      "image": "Dirección de la imagen",
+      "textes": "Título y texto",
+      "titreChamp": "Título",
+      "texteChamp": "Texto",
+      "bouton": "Texto del botón (opcional)",
+      "destination": "Destino del botón",
+      "destFiltre": "Filtro de la lista",
+      "destLien": "Enlace libre",
+      "filtreVille": "Ciudad",
+      "filtreCategorie": "Categoría",
+      "filtreMotCle": "Palabra clave",
+      "lien": "Enlace",
+      "debut": "Inicio",
+      "fin": "Fin (opcional)",
+      "active": "Activa",
+      "activeAide": "visible en las fechas previstas",
+      "enregistrer": "Guardar",
+      "enregistre": "Guardado.",
+      "apercu": "Vista previa",
+      "erreurTitre": "El título en francés es obligatorio.",
+      "erreurCredit": "Una foto necesita autor, licencia y enlace de la página de Commons.",
+      "types": {
+        "conquete_ville": "Conquista de una ciudad",
+        "grand_evenement": "Gran evento",
+        "fete_nationale": "Fiesta nacional",
+        "partenaire": "Socio",
+        "saison_evenementielle": "Temporada de eventos"
+      }
     }
   }
 }

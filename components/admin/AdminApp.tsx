@@ -11,6 +11,8 @@ import AccueilAdmin, { type LigneATraiter, type LigneFait, type Activite } from 
 import { type OngletAdmin, type CleCompteur, resoudreChemin, rubriquesPourRole } from './vuesAdmin'
 import OrganisationsAdmin, { type FiltreOrganisations } from './vues/OrganisationsAdmin'
 import VillesAdmin, { type FiltreVilles } from './vues/VillesAdmin'
+import CampagnesAdmin, { type FiltreCampagnes } from './vues/CampagnesAdmin'
+import { etatCampagne, type Campagne } from '../../lib/campagnesAnsanm'
 import DoublonsAdmin from './vues/DoublonsAdmin'
 import AgentDeposerAdmin from './vues/AgentDeposerAdmin'
 import AgentFileAdmin, { type VueAgent } from './vues/AgentFileAdmin'
@@ -307,6 +309,9 @@ export default function Admin() {
   const [compteurDoublons, setCompteurDoublons] = useState<number | undefined>(undefined)
   const recevoirCompteurDoublons = useCallback((n: number) => setCompteurDoublons(n), [])
   const [compteursVilles, setCompteursVilles] = useState<Partial<Record<'fiches' | 'aVerifier' | 'sansFiche', number>>>({})
+  // Campagnes Ansanm (n° 13) : tâches à traiter et retards (date de début dans moins de 7 jours, ou rappel dépassé)
+  const [campagnesTaches, setCampagnesTaches] = useState<{ n: number; enRetard: number }>({ n: 0, enRetard: 0 })
+  const recevoirCompteurCampagnes = useCallback((n: number) => setCampagnesTaches(p => ({ ...p, n })), [])
   const recevoirCompteursVilles = useCallback((c: Partial<Record<'fiches' | 'aVerifier' | 'sansFiche', number>>) => setCompteursVilles(p => ({ ...p, ...c })), [])
   // Agent de collecte : compteurs du menu (fiches par statut, échecs, dépôts en cours)
   const [sourcesAFaire, setSourcesAFaire] = useState<number | null>(null)
@@ -1252,6 +1257,24 @@ export default function Admin() {
     return () => { clearTimeout(premier); clearInterval(minuterie) }
   }, [userRole, accessToken, onglet])
 
+  // Campagnes Ansanm : compteur des tâches (rail, sous-menu, accueil)
+  useEffect(() => {
+    if (userRole !== 'admin' || !accessToken) return
+    const minuterie = setTimeout(() => {
+      fetch('/api/admin/campagnes', { headers: { Authorization: `Bearer ${jetonRef.current || accessToken}` } })
+        .then(r => (r.ok ? r.json() : null))
+        .then((d: { campagnes?: Campagne[] } | null) => {
+          if (!d?.campagnes) return
+          const taches = d.campagnes.filter(c => etatCampagne(c) === 'a_traiter')
+          const dans7j = new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString().slice(0, 10)
+          const auj = new Date().toISOString().slice(0, 10)
+          setCampagnesTaches({ n: taches.length, enRetard: taches.filter(c => c.date_debut <= dans7j || (!!c.rappel_le && c.rappel_le < auj)).length })
+        })
+        .catch(() => {})
+    }, 0)
+    return () => clearTimeout(minuterie)
+  }, [userRole, accessToken, onglet])
+
   // Audit des sources (T-JURIDIQUE-5) : compteur du sous-menu
   useEffect(() => {
     if (userRole !== 'admin' || !accessToken) return
@@ -1277,6 +1300,7 @@ export default function Admin() {
     scrapersEchecs: echecsScrapers,
     ...(sourcesAFaire !== null ? { sourcesAFaire } : {}),
     villesFiches: compteursVilles.fiches, villesSansFiche: compteursVilles.sansFiche, villesAVerifier: compteursVilles.aVerifier,
+    campagnesATraiter: campagnesTaches.n,
     ...(compteursAgent ? {
       agentPrets: compteursAgent.pret, agentACompleter: compteursAgent.a_completer, agentDoublons: compteursAgent.doublon,
       agentEchecs: compteursAgent.echec, agentPublies: compteursAgent.publie, agentEnCours: compteursAgent.en_cours,
@@ -1289,6 +1313,7 @@ export default function Admin() {
     evenements: countEnAttente + entreesRevisionGeo.length + propositions.length > 0,
     moderation: enAttenteSig + enAttenteRecl + enAttenteReclOrg > 0,
     membres: candidatures.length > 0,
+    campagnes: campagnesTaches.n > 0,
   }
   // « En retard » : en attente depuis plus de 48 h
   const limiteRetard = instantOuverture - preferences.retardHeures * 3600 * 1000
@@ -1306,6 +1331,7 @@ export default function Admin() {
         { cle: 'candidatures', icone: 'equipe', libelle: n => plurielTexte(n, ta.accueil.lignes.candidatures, locale), n: candidatures.length, enRetard: candidatures.filter(c => ancien(c.signature_at)).length, chemin: '/admin/membres/candidatures' },
         { cle: 'revisionGeo', icone: 'lieu', libelle: n => plurielTexte(n, ta.accueil.lignes.revisionGeo, locale), n: entreesRevisionGeo.length, enRetard: entreesRevisionGeo.filter(x => ancien(x.created_at)).length, chemin: '/admin/evenements/revision-geo' },
         { cle: 'propositions', icone: 'modifier', libelle: n => plurielTexte(n, ta.accueil.lignes.propositions, locale), n: propositions.length, enRetard: propositions.filter(x => ancien(x.created_at)).length, chemin: '/admin/evenements/propositions' },
+        { cle: 'campagnes', icone: 'carte', libelle: n => plurielTexte(n, ta.accueil.lignes.campagnes, locale), n: campagnesTaches.n, enRetard: campagnesTaches.enRetard, chemin: '/admin/campagnes/a-traiter' },
       ])
   const lignesFait: LigneFait[] = userRole === 'admin_enqueteur' ? [] : [
     { cle: 'signalements', icone: 'signaler', libelle: n => plurielTexte(n, ta.accueil.lignes.signalementsFaits, locale), n: signalements.filter(x => aujourdHui(x.traite_le)).length, chemin: '/admin/moderation/signalements' },
@@ -1420,6 +1446,9 @@ export default function Admin() {
           <DoublonsAdmin jeton={accessToken} ta={ta} locale={locale} onCompteur={recevoirCompteurDoublons} />
         )}
 
+        {onglet === 'campagnes' && accessToken && (
+          <CampagnesAdmin key={vueResolue.vue?.filtre} ta={ta} locale={locale} langue={langueAdmin} filtre={(vueResolue.vue?.filtre ?? 'a-traiter') as FiltreCampagnes} jeton={accessToken} onCompteur={recevoirCompteurCampagnes} />
+        )}
         {onglet === 'villes' && accessToken && (
           <VillesAdmin key={vueResolue.vue?.filtre} ta={ta} locale={locale} filtre={(vueResolue.vue?.filtre ?? 'fiches') as FiltreVilles} jeton={accessToken} onCompteurs={recevoirCompteursVilles} />
         )}

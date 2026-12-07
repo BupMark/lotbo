@@ -82,6 +82,13 @@ async function alerteScrapers() {
 
 async function resumeMatin() {
   const db = makeAdminClient()
+  // Campagnes Ansanm (n° 13) : brouillons à traiter, rappel absent ou arrivé à échéance
+  const campagnesATraiter = async () => {
+    const auj = new Date().toISOString().slice(0, 10)
+    const { count } = await db.from('ansanm_campagnes').select('id', { count: 'exact', head: true })
+      .eq('a_traiter', true).eq('actif', false).is('ignoree_le', null).or(`rappel_le.is.null,rappel_le.lte.${auj}`)
+    return count ?? 0
+  }
   const compte = async (table: string, colonne: string, valeur: string | null) => {
     const base = db.from(table).select('id', { count: 'exact', head: true })
     const { count } = valeur === null ? await base.is(colonne, null) : await base.eq(colonne, valeur)
@@ -95,6 +102,7 @@ async function resumeMatin() {
     { lib: 'candidatures enquêteurs', n: await compte('enqueteurs_consentements', 'statut_traitement', 'en_attente'), lien: '/admin/membres/candidatures' },
     { lib: 'propositions de modification', n: await compte('propositions_modifications', 'statut', 'en_attente'), lien: '/admin/evenements/propositions' },
     { lib: 'événements à replacer sur la carte', n: await compte('revision_geolocalisation', 'statut', 'a_reviser'), lien: '/admin/evenements/revision-geo' },
+    { lib: 'campagnes Ansanm à traiter', n: await campagnesATraiter(), lien: '/admin/campagnes/a-traiter' },
   ]
   const total = lignes.reduce((t, l) => t + l.n, 0)
   const admins = await adminsAvec('resumeMatin')

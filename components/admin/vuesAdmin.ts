@@ -5,14 +5,14 @@
 import type { TextesAdmin } from '../../lib/textesAdmin'
 
 export type OngletAdmin = 'accueil' | 'evenements' | 'signalements' | 'import' | 'utilisateurs' | 'reclamations'
-  | 'reclamations_org' | 'candidatures' | 'propositions' | 'revision_geo' | 'organisations' | 'villes' | 'doublons' | 'scrapers' | 'parametres' | 'agent_deposer' | 'agent_file' | 'agent_taches' | 'audit_sources'
+  | 'reclamations_org' | 'candidatures' | 'propositions' | 'revision_geo' | 'organisations' | 'villes' | 'doublons' | 'scrapers' | 'parametres' | 'agent_deposer' | 'agent_file' | 'agent_taches' | 'audit_sources' | 'campagnes'
 export type StatutVue = 'en_attente' | 'approuve' | 'en_cours' | 'archive' | 'rejete' | 'hors_ligne' | 'tous'
-export type IconeRubrique = 'accueil' | 'date' | 'signaler' | 'equipe' | 'televerser' | 'culture' | 'lieu' | 'scan'
+export type IconeRubrique = 'accueil' | 'date' | 'signaler' | 'equipe' | 'televerser' | 'culture' | 'lieu' | 'scan' | 'carte'
 export type CleCompteur = 'enAttente' | 'approuves' | 'aVenir' | 'enCours' | 'archives' | 'horsLigne' | 'rejetes' | 'total' | 'revisionGeo' | 'propositions'
   | 'signalements' | 'reclamations' | 'reclamationsOrg' | 'membres' | 'candidatures' | 'sources'
   | 'orgToutes' | 'orgVerifiees' | 'orgSansProprietaire' | 'orgSuspendues'
   | 'villesFiches' | 'villesSansFiche' | 'villesAVerifier' | 'doublons' | 'scrapersEchecs'
-  | 'agentPrets' | 'agentACompleter' | 'agentDoublons' | 'agentEchecs' | 'agentPublies' | 'agentEnCours' | 'agentATraiter' | 'agentATransferer' | 'agentScrapers' | 'agentVerifJuridique' | 'sourcesAFaire'
+  | 'campagnesATraiter' | 'agentPrets' | 'agentACompleter' | 'agentDoublons' | 'agentEchecs' | 'agentPublies' | 'agentEnCours' | 'agentATraiter' | 'agentATransferer' | 'agentScrapers' | 'agentVerifJuridique' | 'sourcesAFaire'
 
 export interface VueAdmin {
   slug: string
@@ -80,6 +80,16 @@ export const RUBRIQUES: RubriqueAdmin[] = [
       { slug: 'fiches', libelle: 'Fiches', onglet: 'villes', filtre: 'fiches', compteur: 'villesFiches' },
       { slug: 'sans-fiche', libelle: 'Sans fiche', onglet: 'villes', filtre: 'sans-fiche', compteur: 'villesSansFiche' },
       { slug: 'a-verifier', libelle: 'À vérifier', onglet: 'villes', filtre: 'a-verifier', compteur: 'villesAVerifier' },
+    ],
+  },
+  {
+    // Campagnes visuelles d'Ansanm (n° 13, 7 déc. 2026)
+    id: 'campagnes', libelle: 'Campagnes Ansanm', libelleCourt: 'Campagnes', icone: 'carte', compteurRail: 'campagnesATraiter', vues: [
+      { slug: 'a-traiter', libelle: 'À traiter', onglet: 'campagnes', filtre: 'a-traiter', compteur: 'campagnesATraiter' },
+      { slug: 'toutes', libelle: 'Toutes', onglet: 'campagnes', filtre: 'toutes' },
+      { slug: 'en-cours', libelle: 'En cours', onglet: 'campagnes', filtre: 'en-cours' },
+      { slug: 'programmees', libelle: 'Programmées', onglet: 'campagnes', filtre: 'programmees' },
+      { slug: 'terminees', libelle: 'Terminées', onglet: 'campagnes', filtre: 'terminees' },
     ],
   },
   {

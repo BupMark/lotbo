@@ -1328,6 +1328,20 @@
       "enqueteurs": "Anketè",
       "fil": "Fil",
       "paliers": "Etap"
+    },
+    "campagnes": {
+      "region": "Kanpay LOTBO",
+      "photo": "Foto",
+      "precedente": "Kanpay anvan an",
+      "suivante": "Pwochen kanpay",
+      "boutonDefaut": "Gade evènman yo",
+      "types": {
+        "conquete_ville": "Vil ki an vedèt",
+        "grand_evenement": "Gwo evènman",
+        "fete_nationale": "Fèt nasyonal",
+        "partenaire": "Patnè",
+        "saison_evenementielle": "Sezon"
+      }
     }
   },
   "podium": {
@@ -1533,7 +1547,8 @@
         "villes": "Vil",
         "import": "Enpòtasyon ak gratè",
         "parametres": "Paramèt admin",
-        "agent": "Ajan kolèkt"
+        "agent": "Ajan kolèkt",
+        "campagnes": "Kanpay Ansanm"
       },
       "rubriquesCourt": {
         "accueil": "Akèy",
@@ -1544,7 +1559,8 @@
         "villes": "Vil",
         "import": "Enpòte",
         "parametres": "Paramèt",
-        "agent": "Ajan"
+        "agent": "Ajan",
+        "campagnes": "Kanpay"
       },
       "vues": {
         "evenements/en-attente": "K ap tann",
@@ -1583,7 +1599,12 @@
         "agent/scrapers-demandes": "Scraper mande",
         "agent/verif-juridique": "Verifikasyon legal",
         "agent/terminees": "Fini",
-        "import/audit-sources": "Odit sous yo"
+        "import/audit-sources": "Odit sous yo",
+        "campagnes/a-traiter": "Pou trete",
+        "campagnes/toutes": "Tout",
+        "campagnes/en-cours": "K ap pase",
+        "campagnes/programmees": "Pwograme",
+        "campagnes/terminees": "Fini"
       },
       "groupes": {
         "Qualité": "Kalite",
@@ -1664,6 +1685,10 @@
         "reclamationsOrgFaites": [
           "reklamasyon òganizasyon trete",
           "reklamasyon òganizasyon trete"
+        ],
+        "campagnes": [
+          "kanpay Ansanm pou trete",
+          "kanpay Ansanm pou trete"
         ]
       },
       "stats": {
@@ -2347,6 +2372,95 @@
       "erreurAnalyse": "Nou pa ka analize sit sa a.",
       "aucune": "Pa gen sous nan filtè sa a.",
       "tous": "Tout"
+    },
+    "campagnes": {
+      "titre": "Kanpay Ansanm",
+      "sousTitre": "Gwo kat ak foto anlè Ansanm. Se sèlman foto Wikimedia Commons, fòk non otè a parèt.",
+      "nouvelle": "+ Nouvo kanpay",
+      "aucune": "Pa gen kanpay la a.",
+      "chargement": "N ap chaje…",
+      "erreur": "Gen yon erè.",
+      "colTitre": "Tit (FR)",
+      "colType": "Kalite",
+      "colPeriode": "Peryòd",
+      "colLangues": "Lang",
+      "colEtat": "Eta",
+      "etatEnCours": "K ap pase",
+      "etatProgrammee": "Pwograme",
+      "etatTerminee": "Fini",
+      "etatDesactivee": "Dezaktive",
+      "etatATraiter": "Pou trete",
+      "etatIgnoree": "Inyore",
+      "modifier": "Modifye",
+      "dupliquer": "Double",
+      "activer": "Aktive",
+      "desactiver": "Dezaktive",
+      "supprimer": "Efase",
+      "confirmerSupprimer": "Efase kanpay sa a nèt ?",
+      "origineCalendrier": "Kalandriye · {nom}",
+      "origineVille": "Vil nimewo 1 · {nom}",
+      "proposeeLe": "Pwopoze {date}",
+      "manque": "Sa k manke :",
+      "manquePhoto": "Foto Commons",
+      "manqueTextes": "Tèks {langues}",
+      "completer": "Konplete",
+      "programmer": "Pwograme aktivasyon an…",
+      "rappeler": "Raple m…",
+      "ignorer": "Inyore",
+      "confirmerIgnorer": "Inyore bouyon sa a ? Li p ap janm pwopoze ankò.",
+      "programmerTitre": "Pwograme aktivasyon an",
+      "programmerTexte": "Kanpay la ap parèt pou kont li apati :",
+      "jusquau": "jiska",
+      "raccourciAvant": "7 jou anvan dat la",
+      "raccourciDemain": "Demen",
+      "raccourciMaintenant": "Touswit",
+      "programmerOk": "Pwograme",
+      "rappelTitre": "Raple m aktive l",
+      "rappelTexte": "Travay la ap tounen « pou trete » :",
+      "rappel3": "Nan 3 jou",
+      "rappel7": "Nan 1 semèn",
+      "rappelOk": "Raple m",
+      "annuler": "Anile",
+      "formNouvelle": "Nouvo kanpay",
+      "formModifier": "Modifye kanpay la",
+      "retour": "← Tounen nan lis la",
+      "type": "Kalite",
+      "ordre": "Lòd afichaj",
+      "photoLien": "Foto — lyen paj Wikimedia Commons lan",
+      "photoAide": "Kole lyen paj fichye a (commons.wikimedia.org/wiki/File:…).",
+      "photoChercher": "Ranpli apati Commons",
+      "photoAuto": "Ranpli apati Commons : otè {auteur} · lisans {licence}",
+      "photoErreur": "Nou pa jwenn fichye a, oswa li pa gen lisans sou Commons.",
+      "auteur": "Otè",
+      "licence": "Lisans",
+      "image": "Adrès foto a",
+      "textes": "Tit ak tèks",
+      "titreChamp": "Tit",
+      "texteChamp": "Tèks",
+      "bouton": "Tèks bouton an (si ou vle)",
+      "destination": "Kote bouton an mennen",
+      "destFiltre": "Filtè lis la",
+      "destLien": "Lyen lib",
+      "filtreVille": "Vil",
+      "filtreCategorie": "Kategori",
+      "filtreMotCle": "Mo kle",
+      "lien": "Lyen",
+      "debut": "Kòmansman",
+      "fin": "Fen (si ou vle)",
+      "active": "Aktif",
+      "activeAide": "vizib nan dat ki prevwa yo",
+      "enregistrer": "Anrejistre",
+      "enregistre": "Anrejistre.",
+      "apercu": "Apèsi",
+      "erreurTitre": "Fòk gen tit an fransè a.",
+      "erreurCredit": "Yon foto bezwen otè, lisans ak lyen paj Commons lan.",
+      "types": {
+        "conquete_ville": "Konkèt yon vil",
+        "grand_evenement": "Gwo evènman",
+        "fete_nationale": "Fèt nasyonal",
+        "partenaire": "Patnè",
+        "saison_evenementielle": "Sezon evènman"
+      }
     }
   }
 }

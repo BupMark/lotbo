@@ -1,0 +1,13 @@
+name: Campagnes Ansanm (brouillons, ville n1, rappels)
+on:
+  schedule:
+    - cron: '20 11 * * *'
+  workflow_dispatch:
+jobs:
+  campagnes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Appel route campagnes-ansanm
+        run: |
+          curl -f -s -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
+            "https://app.lotbo.app/api/cron/campagnes-ansanm"

@@ -1328,6 +1328,20 @@
       "enqueteurs": "Field scouts",
       "fil": "Feed",
       "paliers": "Milestones"
+    },
+    "campagnes": {
+      "region": "LOTBO campaigns",
+      "photo": "Photo",
+      "precedente": "Previous campaign",
+      "suivante": "Next campaign",
+      "boutonDefaut": "See the events",
+      "types": {
+        "conquete_ville": "City in the spotlight",
+        "grand_evenement": "Major event",
+        "fete_nationale": "National holiday",
+        "partenaire": "Partner",
+        "saison_evenementielle": "Season"
+      }
     }
   },
   "podium": {
@@ -1519,7 +1533,8 @@
         "villes": "Cities",
         "import": "Import and scrapers",
         "parametres": "Admin settings",
-        "agent": "Collection agent"
+        "agent": "Collection agent",
+        "campagnes": "Ansanm campaigns"
       },
       "rubriquesCourt": {
         "accueil": "Home",
@@ -1530,7 +1545,8 @@
         "villes": "Cities",
         "import": "Import",
         "parametres": "Settings",
-        "agent": "Agent"
+        "agent": "Agent",
+        "campagnes": "Campaigns"
       },
       "vues": {
         "evenements/en-attente": "Pending",
@@ -1569,7 +1585,12 @@
         "agent/scrapers-demandes": "Scrapers requested",
         "agent/verif-juridique": "Legal check",
         "agent/terminees": "Done",
-        "import/audit-sources": "Source audit"
+        "import/audit-sources": "Source audit",
+        "campagnes/a-traiter": "To do",
+        "campagnes/toutes": "All",
+        "campagnes/en-cours": "Live",
+        "campagnes/programmees": "Scheduled",
+        "campagnes/terminees": "Ended"
       },
       "groupes": {
         "Qualité": "Quality",
@@ -1650,6 +1671,10 @@
         "reclamationsOrgFaites": [
           "organisation claim handled",
           "organisation claims handled"
+        ],
+        "campagnes": [
+          "Ansanm campaign to do",
+          "Ansanm campaigns to do"
         ]
       },
       "stats": {
@@ -2312,6 +2337,95 @@
       "erreurAnalyse": "Analysis isn't possible for this site.",
       "aucune": "No source in this filter.",
       "tous": "All"
+    },
+    "campagnes": {
+      "titre": "Ansanm campaigns",
+      "sousTitre": "Large illustrated cards at the top of Ansanm. Wikimedia Commons photos only, credit required.",
+      "nouvelle": "+ New campaign",
+      "aucune": "No campaign here.",
+      "chargement": "Loading…",
+      "erreur": "Something went wrong.",
+      "colTitre": "Title (FR)",
+      "colType": "Type",
+      "colPeriode": "Period",
+      "colLangues": "Languages",
+      "colEtat": "Status",
+      "etatEnCours": "Live",
+      "etatProgrammee": "Scheduled",
+      "etatTerminee": "Ended",
+      "etatDesactivee": "Disabled",
+      "etatATraiter": "To do",
+      "etatIgnoree": "Ignored",
+      "modifier": "Edit",
+      "dupliquer": "Duplicate",
+      "activer": "Enable",
+      "desactiver": "Disable",
+      "supprimer": "Delete",
+      "confirmerSupprimer": "Permanently delete this campaign?",
+      "origineCalendrier": "Calendar · {nom}",
+      "origineVille": "City no. 1 · {nom}",
+      "proposeeLe": "Suggested on {date}",
+      "manque": "Missing:",
+      "manquePhoto": "Commons photo",
+      "manqueTextes": "Texts {langues}",
+      "completer": "Complete",
+      "programmer": "Schedule activation…",
+      "rappeler": "Remind me…",
+      "ignorer": "Ignore",
+      "confirmerIgnorer": "Ignore this draft? It will never be suggested again.",
+      "programmerTitre": "Schedule activation",
+      "programmerTexte": "The campaign will show automatically from:",
+      "jusquau": "until",
+      "raccourciAvant": "7 days before the date",
+      "raccourciDemain": "Tomorrow",
+      "raccourciMaintenant": "Right now",
+      "programmerOk": "Schedule",
+      "rappelTitre": "Remind me to enable it",
+      "rappelTexte": "The task will be back “to do” on:",
+      "rappel3": "In 3 days",
+      "rappel7": "In 1 week",
+      "rappelOk": "Remind me",
+      "annuler": "Cancel",
+      "formNouvelle": "New campaign",
+      "formModifier": "Edit campaign",
+      "retour": "← Back to the list",
+      "type": "Type",
+      "ordre": "Display order",
+      "photoLien": "Photo — Wikimedia Commons page link",
+      "photoAide": "Paste the link of the file page (commons.wikimedia.org/wiki/File:…).",
+      "photoChercher": "Fill from Commons",
+      "photoAuto": "Filled from Commons: author {auteur} · licence {licence}",
+      "photoErreur": "File not found or without a licence on Commons.",
+      "auteur": "Author",
+      "licence": "Licence",
+      "image": "Image address",
+      "textes": "Title and text",
+      "titreChamp": "Title",
+      "texteChamp": "Text",
+      "bouton": "Button text (optional)",
+      "destination": "Button destination",
+      "destFiltre": "List filter",
+      "destLien": "Free link",
+      "filtreVille": "City",
+      "filtreCategorie": "Category",
+      "filtreMotCle": "Keyword",
+      "lien": "Link",
+      "debut": "Start",
+      "fin": "End (optional)",
+      "active": "Active",
+      "activeAide": "visible on the planned dates",
+      "enregistrer": "Save",
+      "enregistre": "Saved.",
+      "apercu": "Preview",
+      "erreurTitre": "The French title is required.",
+      "erreurCredit": "A photo needs an author, a licence and the Commons page link.",
+      "types": {
+        "conquete_ville": "City conquest",
+        "grand_evenement": "Major event",
+        "fete_nationale": "National holiday",
+        "partenaire": "Partner",
+        "saison_evenementielle": "Event season"
+      }
     }
   }
 }
