@@ -2523,6 +2523,35 @@
       "descriptions": {
         "avis_organisations": "Note de 1 à 5 et commentaire sur les pages des organisations. À activer après la clause « Avis d'organisations » des CGU v3."
       }
+    },
+    "decisionModeration": {
+      "titre": "Décision de modération",
+      "motif": "Motif",
+      "choisirMotif": "Choisis un motif",
+      "precision": "Précision (facultatif, visible par la personne)",
+      "aide": "La personne concernée reçoit le motif, la durée et le recours (contact@lotbo.app, 30 jours). La personne qui a signalé n'est jamais nommée.",
+      "emailAussi": "Un e-mail est aussi envoyé : la personne ne peut plus se connecter.",
+      "confirmer": "Confirmer",
+      "annuler": "Annuler",
+      "retirerEvenement": "Retirer l'événement",
+      "suspendreOrganisation": "Suspendre l'organisation",
+      "suspendreCompte": "Suspendre le compte",
+      "motifs": {
+        "informations_incorrectes": "informations incorrectes ou invérifiables",
+        "contenu_inapproprie": "contenu inapproprié ou contraire aux CGU",
+        "insulte": "insulte, harcèlement ou menace",
+        "faux_avis": "faux avis",
+        "doublon": "doublon d'un contenu existant",
+        "evenement_passe": "événement déjà passé",
+        "image_non_conforme": "image non conforme",
+        "lieu_invalide": "lieu introuvable ou invalide",
+        "donnees_personnelles": "données personnelles d'autrui",
+        "spam": "spam ou publicité déguisée",
+        "usurpation": "usurpation d'identité",
+        "non_autorise": "publication non autorisée par l'organisateur",
+        "hors_sujet": "hors sujet",
+        "autre": "autre (voir la précision)"
+      }
     }
   },
   "avisOrga": {
@@ -2577,5 +2606,43 @@
     "signale": "Merci, l'équipe LOTBO va examiner ce signalement.",
     "etoilesSur": "{n} sur 5",
     "anonyme": "Membre LOTBO"
+  },
+  "moderation": {
+    "titres": {
+      "evenement_refuse": "Ton événement n'a pas été publié",
+      "evenement_hors_ligne": "Ton événement n'est plus en ligne",
+      "organisation_suspendu": "Ton organisation est suspendue",
+      "compte_suspendu": "Ton compte LOTBO est suspendu",
+      "avis_retire": "Ton avis a été retiré",
+      "reponse_avis_retire": "Ta réponse à un avis a été retirée",
+      "defaut": "Décision de modération"
+    },
+    "libMotif": "Motif",
+    "libPrecision": "Précision",
+    "libDuree": "Durée",
+    "durees": {
+      "definitive": "définitive",
+      "correction": "jusqu'à correction",
+      "jusqua": "jusqu'au {date}"
+    },
+    "recours": "Tu n'es pas d'accord ? Écris à contact@lotbo.app dans les 30 jours. Un humain réexaminera la décision.",
+    "signalementTraiteTitre": "Signalement traité",
+    "signalementTraite": "Ton signalement a été examiné par l'équipe LOTBO. Merci de contribuer à la qualité de LOTBO.",
+    "motifs": {
+      "informations_incorrectes": "informations incorrectes ou invérifiables",
+      "contenu_inapproprie": "contenu inapproprié ou contraire aux CGU",
+      "insulte": "insulte, harcèlement ou menace",
+      "faux_avis": "faux avis",
+      "doublon": "doublon d'un contenu existant",
+      "evenement_passe": "événement déjà passé",
+      "image_non_conforme": "image non conforme",
+      "lieu_invalide": "lieu introuvable ou invalide",
+      "donnees_personnelles": "données personnelles d'autrui",
+      "spam": "spam ou publicité déguisée",
+      "usurpation": "usurpation d'identité",
+      "non_autorise": "publication non autorisée par l'organisateur",
+      "hors_sujet": "hors sujet",
+      "autre": "autre (voir la précision)"
+    }
   }
 }

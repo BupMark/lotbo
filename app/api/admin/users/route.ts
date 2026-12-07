@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { calculerNiveau } from '../../../../lib/points'
 import { verifierAdmin } from '../../../../lib/adminAuth'
+import { MOTIFS_MODERATION, notifierDecisionModeration, type MotifModeration } from '../../../../lib/moderation'
 
 
 function makeAdminClient() {
@@ -168,8 +169,8 @@ export async function PATCH(request: Request) {
 
   try {
     const body = await request.json()
-    const { id, role, suspendu, raison, promotion_auto } = body as {
-      id: string; role?: string; suspendu?: boolean; raison?: string; promotion_auto?: boolean
+    const { id, role, suspendu, raison, promotion_auto, motif, precision } = body as {
+      id: string; role?: string; suspendu?: boolean; raison?: string; promotion_auto?: boolean; motif?: string; precision?: string
     }
 
     if (!id) return NextResponse.json({ error: 'id manquant' }, { status: 400 })
@@ -249,6 +250,16 @@ export async function PATCH(request: Request) {
         ban_duration: suspendu ? '876600h' : 'none',
       })
       if (error) throw error
+      // N° 15 : notification + e-mail (la personne ne peut plus se connecter pour lire la cloche)
+      if (suspendu) {
+        const { data: p } = await admin.from('profiles').select('nom').eq('id', id).maybeSingle()
+        await notifierDecisionModeration(admin, {
+          destinataire: id, objet: 'compte', objetId: id, decision: 'suspendu',
+          titreObjet: (p as { nom: string | null } | null)?.nom?.trim() || 'LOTBO',
+          motif: (MOTIFS_MODERATION as readonly string[]).includes(String(motif)) ? motif as MotifModeration : 'autre',
+          precision: typeof precision === 'string' ? precision : null, duree: { type: 'definitive' }, acteur: acces.userId,
+        })
+      }
     }
 
     return NextResponse.json({ success: true })

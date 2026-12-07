@@ -13,6 +13,8 @@ import OrganisationsAdmin, { type FiltreOrganisations } from './vues/Organisatio
 import VillesAdmin, { type FiltreVilles } from './vues/VillesAdmin'
 import CampagnesAdmin, { type FiltreCampagnes } from './vues/CampagnesAdmin'
 import AvisAdmin from './vues/AvisAdmin'
+import ModaleDecisionModeration, { type ChoixDecision } from './ModaleDecisionModeration'
+import { motifDepuisRaisonRejet } from '../../lib/motifsModeration'
 import FonctionnalitesAdmin from './vues/FonctionnalitesAdmin'
 import { etatCampagne, type Campagne } from '../../lib/campagnesAnsanm'
 import DoublonsAdmin from './vues/DoublonsAdmin'
@@ -859,15 +861,19 @@ export default function Admin() {
     setChangingRole(null)
   }
 
-  const toggleSuspendre = async (user: UserAdmin) => {
+  // N° 15 : suspendre passe par la fenêtre de décision (motif) ; notification + e-mail à la personne
+  const [decisionCompte, setDecisionCompte] = useState<UserAdmin | null>(null)
+  const toggleSuspendre = async (user: UserAdmin, choix?: ChoixDecision) => {
     const suspendre = !user.banned_until
-    if (!confirm(suspendre ? `Suspendre ${user.email} ?` : `Réactiver ${user.email} ?`)) return
+    if (suspendre && !choix) { setDecisionCompte(user); return }
+    if (!suspendre && !confirm(`Réactiver ${user.email} ?`)) return
+    setDecisionCompte(null)
     setChangingRole(user.id)
     try {
       await fetch('/api/admin/users', {
         method: 'PATCH',
         headers: hiAuth(),
-        body: JSON.stringify({ id: user.id, suspendu: suspendre }),
+        body: JSON.stringify({ id: user.id, suspendu: suspendre, motif: choix?.motif, precision: choix?.precision }),
       })
       const newBannedUntil = suspendre ? new Date(Date.now() + 876600 * 3600000).toISOString() : null
       setUsers(prev => prev.map(u => u.id === user.id ? { ...u, banned_until: newBannedUntil } : u))
@@ -1062,15 +1068,13 @@ export default function Admin() {
       body: JSON.stringify({ evenementId: modalRejet.id, titre: modalRejet.titre, raison, userId: modalRejet.userId }),
     }).catch(() => {})
 
+    // N° 15 : notification dans la langue de l'auteur (motif, durée, recours)
     if (modalRejet.userId) {
-      await fetch('/api/admin/notifications', {
+      await fetch('/api/admin/moderation/decision', {
         method: 'POST', headers: hiAuth(),
         body: JSON.stringify({
-          user_id: modalRejet.userId,
-          type: 'evenement_rejete',
-          titre: 'Événement non publié',
-          message: `Votre événement "${modalRejet.titre}" n'a pas été approuvé.`,
-          lien: null,
+          evenementId: modalRejet.id, decision: 'refuse', motif: motifDepuisRaisonRejet(raison),
+          precision: raisonRejet === 'Autre' ? raison : null,
         }),
       }).catch(() => {})
     }
@@ -1137,7 +1141,11 @@ export default function Admin() {
     setTimeout(() => setMisEnAvantSaveStatus(prev => { const next = { ...prev }; delete next[id]; return next }), 2000)
   }
 
-  const traiterSignalement = async (sig: Signalement, decision: 'maintenu' | 'retire') => {
+  // N° 15 : « retiré » passe par la fenêtre de décision (motif) ; l'auteur reçoit motif, durée et recours,
+  // la personne qui a signalé reçoit seulement « Ton signalement a été traité ».
+  const [decisionSignalement, setDecisionSignalement] = useState<Signalement | null>(null)
+  const traiterSignalement = async (sig: Signalement, decision: 'maintenu' | 'retire', choix?: ChoixDecision) => {
+    if (decision === 'retire' && !choix) { setDecisionSignalement(sig); return }
     const { data: { session } } = await supabase.auth.getSession()
 
     await supabase.from('signalements').update({
@@ -1151,38 +1159,15 @@ export default function Admin() {
       await supabase.from('evenements').update({ statut: 'hors_ligne' }).eq('id', sig.evenement_id)
     }
 
-    if (sig.user_id) {
-      const msg = decision === 'maintenu'
-        ? "Votre signalement a été examiné — l'événement a été maintenu."
-        : "Votre signalement a été examiné — l'événement a été retiré."
-      await fetch('/api/admin/notifications', {
-        method: 'POST', headers: hiAuth(),
-        body: JSON.stringify({
-          user_id: sig.user_id,
-          type:    'classement',
-          titre:   'Signalement traité',
-          message: msg,
-          lien:    null,
-        }),
-      }).catch(() => {})
-    }
+    await fetch('/api/admin/moderation/decision', {
+      method: 'POST', headers: hiAuth(),
+      body: JSON.stringify({
+        evenementId: sig.evenement_id, decision: decision === 'retire' ? 'hors_ligne' : 'maintenu',
+        motif: choix?.motif ?? null, precision: choix?.precision || null, signalantId: sig.user_id,
+      }),
+    }).catch(() => {})
 
-    if (decision === 'retire') {
-      const ev = evenements.find(e => e.id === sig.evenement_id)
-      if (ev?.user_id) {
-        await fetch('/api/admin/notifications', {
-          method: 'POST', headers: hiAuth(),
-          body: JSON.stringify({
-            user_id: ev.user_id,
-            type:    'evenement_rejete',
-            titre:   'Événement retiré suite à un signalement',
-            message: `Votre événement "${ev.titre}" a été retiré suite à un signalement.`,
-            lien:    null,
-          }),
-        }).catch(() => {})
-      }
-    }
-
+    setDecisionSignalement(null)
     chargerDonnees()
   }
 
@@ -1654,6 +1639,16 @@ export default function Admin() {
       </div>
 
       {/* ── F5 — Modal raison de rejet ───────────────────────────────── */}
+      {decisionSignalement && (
+        <ModaleDecisionModeration objet="evenement" ta={ta} libelleAction={ta.decisionModeration.retirerEvenement}
+          titreObjet={evenements.find(e => e.id === decisionSignalement.evenement_id)?.titre ?? ''}
+          onConfirmer={choix => traiterSignalement(decisionSignalement, 'retire', choix)} onFermer={() => setDecisionSignalement(null)} />
+      )}
+      {decisionCompte && (
+        <ModaleDecisionModeration objet="compte" ta={ta} libelleAction={ta.decisionModeration.suspendreCompte}
+          titreObjet={decisionCompte.email ?? ''}
+          onConfirmer={choix => toggleSuspendre(decisionCompte, choix)} onFermer={() => setDecisionCompte(null)} />
+      )}
       {modalRejet && (
         <div
           onClick={() => setModalRejet(null)}

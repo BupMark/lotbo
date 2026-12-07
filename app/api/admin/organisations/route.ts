@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { makeAdminClient, verifierAdmin } from '../../../../lib/adminAuth'
+import { MOTIFS_MODERATION, notifierDecisionModeration, type MotifModeration } from '../../../../lib/moderation'
 
 // Admin › Organisations (Phase 2, 30 nov. 2026)
 // GET : toutes les organisations, avec leur nombre d'événements et le nom du propriétaire.
@@ -73,7 +74,7 @@ export async function PATCH(request: Request) {
 
   let corps: unknown
   try { corps = await request.json() } catch { return NextResponse.json({ error: 'Corps invalide' }, { status: 400 }) }
-  const { id, action } = (corps ?? {}) as { id?: unknown; action?: unknown }
+  const { id, action, motif, precision } = (corps ?? {}) as { id?: unknown; action?: unknown; motif?: unknown; precision?: unknown }
   const actions: Action[] = ['verifier', 'retirer_verification', 'suspendre', 'reactiver']
   if (typeof id !== 'string' || typeof action !== 'string' || !actions.includes(action as Action)) {
     return NextResponse.json({ error: 'Paramètres invalides' }, { status: 400 })
@@ -89,5 +90,18 @@ export async function PATCH(request: Request) {
   const admin = makeAdminClient()
   const { error } = await admin.from('organisations').update(maj).eq('id', id)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+
+  // N° 15 : le propriétaire est prévenu (motif, durée, recours) ; le signalant n'est jamais nommé
+  if (action === 'suspendre') {
+    const { data: org } = await admin.from('organisations').select('nom, slug, owner_id').eq('id', id).maybeSingle()
+    if (org?.owner_id) {
+      await notifierDecisionModeration(admin, {
+        destinataire: org.owner_id as string, objet: 'organisation', objetId: id, decision: 'suspendu',
+        titreObjet: org.nom as string, motif: (MOTIFS_MODERATION as readonly string[]).includes(String(motif)) ? motif as MotifModeration : 'autre',
+        precision: typeof precision === 'string' ? precision : null, duree: { type: 'definitive' },
+        lien: `/organisation/${org.slug as string}`, acteur: acces.userId,
+      })
+    }
+  }
   return NextResponse.json({ ok: true })
 }

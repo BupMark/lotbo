@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { makeAdminClient, verifierAdmin } from '../../../../lib/adminAuth'
+import { MOTIFS_MODERATION, notifierDecisionModeration, type MotifModeration } from '../../../../lib/moderation'
 
 // Admin › Modération › Avis : signalements à traiter (délai 72 h) et décision.
 // GET → { signalements }   ·   PATCH { avisId, cible, decision: 'retire' | 'garde' }
@@ -68,7 +69,7 @@ export async function PATCH(request: Request) {
   const db = makeAdminClient()
   const maintenant = new Date().toISOString()
 
-  const { data: avis } = await db.from('avis_organisations').select('user_id, reponse_par, organisations(nom)').eq('id', corps.avisId).maybeSingle()
+  const { data: avis } = await db.from('avis_organisations').select('user_id, reponse_par, organisations(nom, slug)').eq('id', corps.avisId).maybeSingle()
   if (!avis) return NextResponse.json({ error: 'INTROUVABLE' }, { status: 404 })
 
   if (decision === 'retire') {
@@ -78,13 +79,18 @@ export async function PATCH(request: Request) {
     const { error } = await db.from('avis_organisations').update(maj).eq('id', corps.avisId)
     if (error) return NextResponse.json({ error: 'ENREGISTREMENT' }, { status: 500 })
     const destinataire = cible === 'avis' ? avis.user_id as string : avis.reponse_par as string | null
-    const org = (avis.organisations as unknown as { nom: string } | null)?.nom ?? ''
+    const org = avis.organisations as unknown as { nom: string; slug: string } | null
     if (destinataire) {
-      await db.from('notifications').insert({
-        user_id: destinataire, type: 'moderation_avis', lu: false,
-        titre: cible === 'avis' ? `Ton avis sur ${org} a été retiré` : `Ta réponse à un avis sur ${org} a été retirée`,
-        message: 'Il ne respectait pas les règles des avis LOTBO. Pour contester cette décision : contact@lotbo.app (30 jours).',
-        lien: '/cgu',
+      // N° 15 : motif le plus signalé, durée définitive, recours ; le signalant n'est jamais nommé
+      const { data: sig } = await db.from('avis_organisations_signalements').select('motif')
+        .eq('avis_id', corps.avisId).eq('cible', cible).is('traite_le', null)
+      const compte = new Map<string, number>()
+      for (const s of (sig ?? []) as { motif: string }[]) compte.set(s.motif, (compte.get(s.motif) ?? 0) + 1)
+      const principal = [...compte.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'autre'
+      await notifierDecisionModeration(db, {
+        destinataire, objet: cible === 'avis' ? 'avis' : 'reponse_avis', objetId: corps.avisId, decision: 'retire',
+        titreObjet: org?.nom ?? '', motif: (MOTIFS_MODERATION as readonly string[]).includes(principal) ? principal as MotifModeration : 'autre',
+        duree: { type: 'definitive' }, lien: org?.slug ? `/organisation/${org.slug}#avis` : null, acteur: acces.userId,
       })
     }
   }

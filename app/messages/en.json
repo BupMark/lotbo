@@ -2523,6 +2523,35 @@
       "descriptions": {
         "avis_organisations": "1-to-5 rating and comment on organisation pages. Turn on after the “Organisation reviews” clause of Terms v3."
       }
+    },
+    "decisionModeration": {
+      "titre": "Moderation decision",
+      "motif": "Reason",
+      "choisirMotif": "Choose a reason",
+      "precision": "Details (optional, shown to the person)",
+      "aide": "The person concerned receives the reason, duration and how to appeal (contact@lotbo.app, 30 days). The reporter is never named.",
+      "emailAussi": "An email is also sent: the person can no longer log in.",
+      "confirmer": "Confirm",
+      "annuler": "Cancel",
+      "retirerEvenement": "Take the event offline",
+      "suspendreOrganisation": "Suspend the organisation",
+      "suspendreCompte": "Suspend the account",
+      "motifs": {
+        "informations_incorrectes": "incorrect or unverifiable information",
+        "contenu_inapproprie": "inappropriate content or against the Terms",
+        "insulte": "insult, harassment or threat",
+        "faux_avis": "fake review",
+        "doublon": "duplicate of existing content",
+        "evenement_passe": "event already over",
+        "image_non_conforme": "image not allowed",
+        "lieu_invalide": "venue not found or invalid",
+        "donnees_personnelles": "other people's personal data",
+        "spam": "spam or disguised advertising",
+        "usurpation": "impersonation",
+        "non_autorise": "published without the organiser's permission",
+        "hors_sujet": "off topic",
+        "autre": "other (see details)"
+      }
     }
   },
   "avisOrga": {
@@ -2577,5 +2606,43 @@
     "signale": "Thank you, the LOTBO team will review this report.",
     "etoilesSur": "{n} out of 5",
     "anonyme": "LOTBO member"
+  },
+  "moderation": {
+    "titres": {
+      "evenement_refuse": "Your event was not published",
+      "evenement_hors_ligne": "Your event is no longer online",
+      "organisation_suspendu": "Your organisation is suspended",
+      "compte_suspendu": "Your LOTBO account is suspended",
+      "avis_retire": "Your review was removed",
+      "reponse_avis_retire": "Your reply to a review was removed",
+      "defaut": "Moderation decision"
+    },
+    "libMotif": "Reason",
+    "libPrecision": "Details",
+    "libDuree": "Duration",
+    "durees": {
+      "definitive": "permanent",
+      "correction": "until corrected",
+      "jusqua": "until {date}"
+    },
+    "recours": "Disagree? Write to contact@lotbo.app within 30 days. A person will review the decision.",
+    "signalementTraiteTitre": "Report handled",
+    "signalementTraite": "The LOTBO team has reviewed your report. Thank you for helping keep LOTBO reliable.",
+    "motifs": {
+      "informations_incorrectes": "incorrect or unverifiable information",
+      "contenu_inapproprie": "inappropriate content or against the Terms",
+      "insulte": "insult, harassment or threat",
+      "faux_avis": "fake review",
+      "doublon": "duplicate of existing content",
+      "evenement_passe": "event already over",
+      "image_non_conforme": "image not allowed",
+      "lieu_invalide": "venue not found or invalid",
+      "donnees_personnelles": "other people's personal data",
+      "spam": "spam or disguised advertising",
+      "usurpation": "impersonation",
+      "non_autorise": "published without the organiser's permission",
+      "hors_sujet": "off topic",
+      "autre": "other (see details)"
+    }
   }
 }

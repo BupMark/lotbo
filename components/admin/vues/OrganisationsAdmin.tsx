@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Icone } from '../../IconesEvenement'
 import { type TextesAdmin, remplir, pluriel } from '../../../lib/textesAdmin'
 import TransfertProprietaireAdmin from './TransfertProprietaireAdmin'
+import ModaleDecisionModeration, { type ChoixDecision } from '../ModaleDecisionModeration'
 
 export type FiltreOrganisations = 'toutes' | 'verifiees' | 'sans-proprietaire' | 'suspendues'
 
@@ -81,14 +82,17 @@ export default function OrganisationsAdmin({ filtre, jeton, parPage: PAR_PAGE = 
   const visibles = filtrees.slice(pageCourante * PAR_PAGE, (pageCourante + 1) * PAR_PAGE)
   const nbPages = Math.max(1, Math.ceil(filtrees.length / PAR_PAGE))
 
-  const agir = async (o: OrgAdmin, action: 'verifier' | 'retirer_verification' | 'suspendre' | 'reactiver') => {
-    if (action === 'suspendre' && !window.confirm(remplir(to.confirmerSuspendre, { nom: o.nom }))) return
+  // N° 15 : suspendre passe par la fenêtre de décision (motif) ; le propriétaire est prévenu
+  const [aSuspendre, setASuspendre] = useState<OrgAdmin | null>(null)
+  const agir = async (o: OrgAdmin, action: 'verifier' | 'retirer_verification' | 'suspendre' | 'reactiver', choix?: ChoixDecision) => {
+    if (action === 'suspendre' && !choix) { setMenuOuvert(null); setASuspendre(o); return }
+    setASuspendre(null)
     setMenuOuvert(null)
     setEnCours(o.id)
     const res = await fetch('/api/admin/organisations', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${jeton}` },
-      body: JSON.stringify({ id: o.id, action }),
+      body: JSON.stringify({ id: o.id, action, motif: choix?.motif, precision: choix?.precision }),
     })
     setEnCours(null)
     if (!res.ok) { setErreur(to.erreurAction); return }
@@ -190,6 +194,10 @@ export default function OrganisationsAdmin({ filtre, jeton, parPage: PAR_PAGE = 
         @media (max-width: 900px) { .orgs-ligne { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 48px 90px; } .orgs-proprio { display: none; } }
         @media (max-width: 600px) { .orgs-ligne { grid-template-columns: minmax(0, 1fr) 40px 86px; } .orgs-ville { display: none; } }
       `}</style>
+      {aSuspendre && (
+        <ModaleDecisionModeration objet="organisation" ta={ta} libelleAction={ta.decisionModeration.suspendreOrganisation}
+          titreObjet={aSuspendre.nom} onConfirmer={choix => agir(aSuspendre, 'suspendre', choix)} onFermer={() => setASuspendre(null)} />
+      )}
     </div>
   )
 }

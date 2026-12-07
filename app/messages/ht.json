@@ -2558,6 +2558,35 @@
       "descriptions": {
         "avis_organisations": "Nòt 1 a 5 ak kòmantè sou paj òganizasyon yo. Pou aktive apre kloz « Avi sou òganizasyon » nan CGU v3."
       }
+    },
+    "decisionModeration": {
+      "titre": "Desizyon moderasyon",
+      "motif": "Rezon",
+      "choisirMotif": "Chwazi yon rezon",
+      "precision": "Presizyon (si ou vle, moun nan ap wè l)",
+      "aide": "Moun nan ap resevwa rezon an, dire a ak kijan pou l konteste (contact@lotbo.app, 30 jou). Yo pa janm bay non moun ki siyale a.",
+      "emailAussi": "Yo voye yon imèl tou : moun nan pa ka konekte ankò.",
+      "confirmer": "Konfime",
+      "annuler": "Anile",
+      "retirerEvenement": "Retire evènman an",
+      "suspendreOrganisation": "Sispann òganizasyon an",
+      "suspendreCompte": "Sispann kont lan",
+      "motifs": {
+        "informations_incorrectes": "enfòmasyon ki pa kòrèk oswa ki pa ka verifye",
+        "contenu_inapproprie": "kontni ki pa apwopriye oswa ki kont CGU yo",
+        "insulte": "ensilt, arasman oswa menas",
+        "faux_avis": "fo avi",
+        "doublon": "menm kontni ki te deja la",
+        "evenement_passe": "evènman an deja pase",
+        "image_non_conforme": "imaj ki pa konfòm",
+        "lieu_invalide": "kote a pa jwenn oswa li pa valab",
+        "donnees_personnelles": "done pèsonèl lòt moun",
+        "spam": "spam oswa piblisite kache",
+        "usurpation": "pran idantite yon lòt moun",
+        "non_autorise": "piblikasyon òganizatè a pa otorize",
+        "hors_sujet": "pa gen rapò",
+        "autre": "lòt (gade presizyon an)"
+      }
     }
   },
   "avisOrga": {
@@ -2612,5 +2641,43 @@
     "signale": "Mèsi, ekip LOTBO a pral egzamine siyalman sa a.",
     "etoilesSur": "{n} sou 5",
     "anonyme": "Manm LOTBO"
+  },
+  "moderation": {
+    "titres": {
+      "evenement_refuse": "Yo pa pibliye evènman ou an",
+      "evenement_hors_ligne": "Evènman ou an pa sou entènèt ankò",
+      "organisation_suspendu": "Yo sispann òganizasyon ou an",
+      "compte_suspendu": "Yo sispann kont LOTBO ou a",
+      "avis_retire": "Yo retire avi ou a",
+      "reponse_avis_retire": "Yo retire repons ou te bay sou yon avi",
+      "defaut": "Desizyon moderasyon"
+    },
+    "libMotif": "Rezon",
+    "libPrecision": "Presizyon",
+    "libDuree": "Dire",
+    "durees": {
+      "definitive": "pou toutan",
+      "correction": "jiskaske ou korije l",
+      "jusqua": "jiska {date}"
+    },
+    "recours": "Ou pa dakò ? Ekri contact@lotbo.app nan 30 jou. Yon moun ap egzamine desizyon an ankò.",
+    "signalementTraiteTitre": "Siyalman an trete",
+    "signalementTraite": "Ekip LOTBO a egzamine siyalman ou an. Mèsi paske w ede LOTBO rete fyab.",
+    "motifs": {
+      "informations_incorrectes": "enfòmasyon ki pa kòrèk oswa ki pa ka verifye",
+      "contenu_inapproprie": "kontni ki pa apwopriye oswa ki kont CGU yo",
+      "insulte": "ensilt, arasman oswa menas",
+      "faux_avis": "fo avi",
+      "doublon": "menm kontni ki te deja la",
+      "evenement_passe": "evènman an deja pase",
+      "image_non_conforme": "imaj ki pa konfòm",
+      "lieu_invalide": "kote a pa jwenn oswa li pa valab",
+      "donnees_personnelles": "done pèsonèl lòt moun",
+      "spam": "spam oswa piblisite kache",
+      "usurpation": "pran idantite yon lòt moun",
+      "non_autorise": "piblikasyon òganizatè a pa otorize",
+      "hors_sujet": "pa gen rapò",
+      "autre": "lòt (gade presizyon an)"
+    }
   }
 }
