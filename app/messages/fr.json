@@ -1975,7 +1975,11 @@
       "sauvegarde": "✓ Sauvegardé",
       "sauvegarder": "Sauvegarder",
       "erreur": "✗ Erreur",
-      "colonnesManquantes": "Colonnes manquantes ? Voir SQL ci-dessous."
+      "colonnesManquantes": "Colonnes manquantes ? Voir SQL ci-dessous.",
+      "retire": "retiré par l'auteur",
+      "retireLe": "retiré par l'auteur · supprimé le {date}",
+      "annule": "annulé",
+      "retireAide": "Retiré à la demande de l'auteur : ne pas republier."
     },
     "moderationVue": {
       "aucunSignalement": "Aucun signalement pour l'instant.",

@@ -1975,7 +1975,11 @@
       "sauvegarde": "✓ Guardado",
       "sauvegarder": "Guardar",
       "erreur": "✗ Error",
-      "colonnesManquantes": "¿Faltan columnas? Ver el SQL abajo."
+      "colonnesManquantes": "¿Faltan columnas? Ver el SQL abajo.",
+      "retire": "retirado por el autor",
+      "retireLe": "retirado por el autor · se borra el {date}",
+      "annule": "cancelado",
+      "retireAide": "Retirado a petición del autor: no volver a publicar."
     },
     "moderationVue": {
       "aucunSignalement": "Ningún reporte por ahora.",

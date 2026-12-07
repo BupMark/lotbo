@@ -29,6 +29,8 @@ export interface EvenementVue {
   user_id?: string | null
   mis_en_avant?: boolean
   pays?: string | null
+  suppression_demandee_at?: string | null // statut 'retire' : retrait demandé par l'auteur, suppression définitive à J+90
+  annule_at?: string | null
 }
 
 export type FiltreTemporelVue = 'aujourd_hui' | 'cette_semaine' | 'ce_mois' | 'tous'
@@ -139,6 +141,10 @@ export default function EvenementsAdmin(props: {
                     {st === 'archive' && pastille(te.archive)}
                     {ev.statut === 'rejete' && pastille(te.rejete, 'brique')}
                     {ev.statut === 'hors_ligne' && pastille(te.horsLigne)}
+                    {ev.statut === 'retire' && pastille(ev.suppression_demandee_at
+                      ? remplir(te.retireLe, { date: new Date(new Date(ev.suppression_demandee_at).getTime() + 90 * 86400000).toLocaleDateString(locale === 'fr-HT' ? 'fr-FR' : locale, { day: 'numeric', month: 'short', year: 'numeric' }) })
+                      : te.retire, 'sombre')}
+                    {ev.annule_at && ev.statut !== 'retire' && pastille(te.annule, 'brique')}
                     {ev.visibilite === 'prive' && pastille(te.prive, 'sombre')}
                     {ev.visibilite === 'discret' && pastille(te.discret)}
                     {ev.mis_en_avant && pastille(te.aLaUne, 'brique')}
@@ -173,9 +179,10 @@ export default function EvenementsAdmin(props: {
                   </div>
 
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10, alignItems: 'center' }}>
-                    {ev.statut !== 'approuve' && <button type="button" style={btn(true)} onClick={() => props.approuver(ev.id)}><Icone nom="coche" taille={14} />{te.approuver}</button>}
-                    {ev.statut !== 'rejete' && <button type="button" style={btn(false)} onClick={() => props.rejeter(ev)}>{te.rejeter}</button>}
-                    <a href={`/evenement/${ev.id}/modifier`} target="_blank" rel="noreferrer" style={btn(false, false)}><Icone nom="modifier" taille={14} />{te.modifier}</a>
+                    {ev.statut === 'retire' && <span style={{ fontSize: 12, color: '#8C5A40' }}>{te.retireAide}</span>}
+                    {ev.statut !== 'approuve' && ev.statut !== 'retire' && <button type="button" style={btn(true)} onClick={() => props.approuver(ev.id)}><Icone nom="coche" taille={14} />{te.approuver}</button>}
+                    {ev.statut !== 'rejete' && ev.statut !== 'retire' && <button type="button" style={btn(false)} onClick={() => props.rejeter(ev)}>{te.rejeter}</button>}
+                    {ev.statut !== 'retire' && <a href={`/evenement/${ev.id}/modifier`} target="_blank" rel="noreferrer" style={btn(false, false)}><Icone nom="modifier" taille={14} />{te.modifier}</a>}
                     <a href={`/evenement/${ev.id}`} target="_blank" rel="noreferrer" style={btn(false, false)}><Icone nom="lien" taille={14} />{te.voir}</a>
                     <span style={{ position: 'relative' }}>
                       <button type="button" aria-label={te.plusActions} aria-expanded={menu === ev.id} onClick={() => setMenu(m => m === ev.id ? null : ev.id)} style={{ ...btn(false, false), padding: '6px 10px' }}>
@@ -186,9 +193,11 @@ export default function EvenementsAdmin(props: {
                           <button type="button" style={itemMenu} disabled={!!props.uneEnCours[ev.id]} onClick={() => { setMenu(null); props.basculerUne(ev.id, !!ev.mis_en_avant) }}>
                             <Icone nom="favori" taille={15} />{ev.mis_en_avant ? te.retirerUne : te.mettreUne}
                           </button>
+                          {ev.statut !== 'retire' && (
                           <button type="button" style={itemMenu} onClick={() => { setMenu(null); props.basculerHorsLigne(ev) }}>
                             <Icone nom={ev.statut === 'hors_ligne' ? 'coche' : 'deconnexion'} taille={15} />{ev.statut === 'hors_ligne' ? te.remettreEnLigne : te.passerHorsLigne}
                           </button>
+                          )}
                           <button type="button" style={{ ...itemMenu, color: '#C8431A' }} onClick={() => { setMenu(null); props.supprimer(ev.id) }}>
                             <Icone nom="signaler" taille={15} />{te.supprimer}
                           </button>

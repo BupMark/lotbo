@@ -2010,7 +2010,11 @@
       "sauvegarde": "✓ Anrejistre",
       "sauvegarder": "Anrejistre",
       "erreur": "✗ Erè",
-      "colonnesManquantes": "Gen kolòn ki manke ? Gade SQL anba a."
+      "colonnesManquantes": "Gen kolòn ki manke ? Gade SQL anba a.",
+      "retire": "otè a retire l",
+      "retireLe": "otè a retire l · y ap efase {date}",
+      "annule": "anile",
+      "retireAide": "Otè a mande retire l : pa repibliye l."
     },
     "moderationVue": {
       "aucunSignalement": "Poko gen siyalman.",

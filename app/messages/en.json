@@ -1975,7 +1975,11 @@
       "sauvegarde": "✓ Saved",
       "sauvegarder": "Save",
       "erreur": "✗ Error",
-      "colonnesManquantes": "Missing columns? See SQL below."
+      "colonnesManquantes": "Missing columns? See SQL below.",
+      "retire": "withdrawn by the author",
+      "retireLe": "withdrawn by the author · deleted on {date}",
+      "annule": "cancelled",
+      "retireAide": "Withdrawn at the author's request: do not republish."
     },
     "moderationVue": {
       "aucunSignalement": "No reports yet.",
