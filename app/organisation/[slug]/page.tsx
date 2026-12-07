@@ -389,7 +389,11 @@ export default function PageOrganisation() {
         .ov-id{display:flex;gap:6px 14px;align-items:flex-start;flex-wrap:wrap;margin-top:-42px}
         .ov-id-txt{padding-top:48px}
         .ov-id-act{padding-top:0}
-        .ov-logo{width:88px;height:88px}
+        .ov-logo{width:96px;height:96px}
+        .ov-nom{font-size:30px;line-height:1.12;letter-spacing:-0.01em;font-weight:700;margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+        .ov-badge{width:28px;height:28px}
+        .ov-slogan{margin:6px 0 0;font-size:15px;color:#5C4A3E}
+        .ov-meta{margin:6px 0 0;font-size:14px;color:#8C5A40;display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center}
         .ov-corps{display:flex;flex-direction:column;gap:16px}
         .ov-grille{display:grid;grid-template-columns:1fr;gap:12px}
         .ov-carte{background:#fff;border:1px solid #E8E0D0;border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:box-shadow .15s}
@@ -397,7 +401,7 @@ export default function PageOrganisation() {
         .ov-carte.passe img{filter:saturate(.6)}
         .ov-cover{height:150px}
         @media (min-width:640px){.ov-grille{grid-template-columns:repeat(2,minmax(0,1fr))}}
-        @media (min-width:768px){.ov-pad{padding-left:32px;padding-right:32px}.ov-cover{height:220px}.ov-logo{width:112px;height:112px}.ov-id{margin-top:-52px}.ov-id-txt,.ov-id-act{padding-top:58px}}
+        @media (min-width:768px){.ov-pad{padding-left:32px;padding-right:32px}.ov-cover{height:220px}.ov-logo{width:136px;height:136px}.ov-id{margin-top:-52px}.ov-nom{font-size:42px;gap:12px;letter-spacing:-0.015em}.ov-badge{width:38px;height:38px}.ov-slogan{font-size:17px}.ov-meta{font-size:15px}.ov-id-txt,.ov-id-act{padding-top:58px}}
         @media (min-width:1024px){.ov-corps{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}.ov-aside{position:sticky;top:16px}.ov-grille{grid-template-columns:repeat(3,minmax(0,1fr))}}
         @media (min-width:1280px){.ov-pad{padding-left:48px;padding-right:48px}.ov-grille{grid-template-columns:repeat(4,minmax(0,1fr))}}
       `}</style>
@@ -445,7 +449,7 @@ export default function PageOrganisation() {
               {logoUrl
                 // eslint-disable-next-line @next/next/no-img-element
                 ? <img src={logoUrl} alt={org.nom} style={{ width: '100%', height: '100%', objectFit: 'cover', background: '#fff' }} />
-                : <span style={{ color: '#fff', fontWeight: 700, fontSize: 30 }}>{getInitiales(org.nom)}</span>}
+                : <span style={{ color: '#fff', fontWeight: 700, fontSize: 34 }}>{getInitiales(org.nom)}</span>}
             </div>
             {isOwner && (
               <label title={tv.v_changerLogo} style={{ position: 'absolute', right: 0, bottom: 2, width: 30, height: 30, borderRadius: '50%', background: '#C8431A', color: '#fff', border: '2px solid #F7F2E8', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: uploadingLogo ? 'wait' : 'pointer' }}>
@@ -456,18 +460,19 @@ export default function PageOrganisation() {
           </div>
           {/* Nom, badge et boutons commencent sous la couverture : seul le logo la chevauche (7 déc. 2026) */}
           <div className="ov-id-txt" style={{ flex: '1 1 200px', minWidth: 0, paddingBottom: 4 }}>
-            <h1 style={{ fontSize: 24, fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            {/* Nom et badge à l'échelle de Facebook (maquette validée le 7 déc. 2026) */}
+            <h1 className="ov-nom">
               {org.nom}
               {org.verified && (
                 <button type="button" onClick={() => setDisclaimerOuvert(!disclaimerOuvert)} aria-label={tv.verifie}
                   style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'inline-flex' }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/badge-verifie.svg" width={22} height={22} alt={tv.verifie} />
+                  <img src="/badge-verifie.svg" className="ov-badge" alt={tv.verifie} />
                 </button>
               )}
             </h1>
-            {org.slogan && <p style={{ margin: '4px 0 0', fontSize: 14, color: '#5C4A3E' }}>{org.slogan}</p>}
-            <p style={{ margin: '6px 0 0', fontSize: 14, color: '#8C5A40', display: 'flex', gap: '4px 14px', flexWrap: 'wrap', alignItems: 'center' }}>
+            {org.slogan && <p className="ov-slogan">{org.slogan}</p>}
+            <p className="ov-meta">
               {lieu && <span style={{ display: 'inline-flex', gap: 5, alignItems: 'center' }}><Icone nom="lieu" taille={15} />{lieu}</span>}
               <span style={{ display: 'inline-flex', gap: 5, alignItems: 'center' }}><Icone nom="date" taille={15} />{tv.v_nbAVenir.replace('{n}', evenements.length.toLocaleString(locale))}</span>
               <span style={{ display: 'inline-flex', gap: 5, alignItems: 'center' }}><Icone nom="equipe" taille={15} />{accorder(nbFollowers, tv.v_nbAbonnes)}</span>
