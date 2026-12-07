@@ -27,7 +27,7 @@ export async function GET(request: Request) {
     const { data: evs, error } = await admin
       .from('evenements')
       .select('ville, pays')
-      .eq('statut', 'approuve')
+      .eq('statut', 'approuve').is('annule_at', null)
       .not('ville', 'is', null)
       .or(`and(date_fin.not.is.null,date_fin.gte.${aujourd_hui}),and(date_fin.is.null,date_debut.gte.${aujourd_hui})`)
       // db-max-rows Supabase relevé à 5000 pour ce projet (voir

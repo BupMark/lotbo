@@ -9,6 +9,7 @@ import MeteoVille, { type TextesMeteo } from '../../../components/MeteoVille'
 import { normaliserVille } from '../../../lib/normalisation'
 import { nomVilleAffiche } from '../../../lib/nomsVilles'
 import { getEventImage } from '../../../lib/fallbackImages'
+import PastilleAnnule, { IMAGE_ANNULEE } from '../../../components/evenement/PastilleAnnule'
 import { useLangue } from '../../../lib/useLangue'
 import { getTraductions, type Langue } from '../../../lib/i18n'
 import CarteVilleCelebration from '../../../components/CarteVilleCelebration'
@@ -26,6 +27,7 @@ interface EvenementCarte {
   image_url: string | null
   image_focus_x?: number | null
   image_focus_y?: number | null
+  annule_at?: string | null
 }
 
 interface PointVille {
@@ -98,7 +100,7 @@ function enLangue(v: ParLangue | null, langue: Langue): { texte: string, langue:
   return null
 }
 
-const CHAMPS = 'id, titre, date_debut, heure_debut, lieu, categorie, image_url, image_focus_x, image_focus_y'
+const CHAMPS = 'id, titre, date_debut, heure_debut, lieu, categorie, image_url, image_focus_x, image_focus_y, annule_at'
 const PAR_PAGE_PASSES = 12
 // Mobile : 4 événements à venir, puis « Voir les N autres »
 const NB_A_VENIR = 4
@@ -161,7 +163,8 @@ function CarteEvenement({ ev, langue, t, passe }: { ev: EvenementCarte; langue: 
       <div className="vp-photo">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={getEventImage(ev.image_url, ev.categorie || 'Autre')} alt="" loading="lazy"
-          style={ev.image_url ? { objectPosition: `${ev.image_focus_x ?? 50}% ${ev.image_focus_y ?? 50}%` } : undefined} />
+          style={{ ...(ev.image_url ? { objectPosition: `${ev.image_focus_x ?? 50}% ${ev.image_focus_y ?? 50}%` } : {}), ...(ev.annule_at ? IMAGE_ANNULEE : {}) }} />
+        {ev.annule_at && <PastilleAnnule langue={langue} />}
         {p && !passe && (
           <div className="vp-date">
             <span>{p.jour.replace('.', '').toUpperCase()}</span>
@@ -172,7 +175,7 @@ function CarteEvenement({ ev, langue, t, passe }: { ev: EvenementCarte; langue: 
       </div>
       <div className="vp-corps">
         {ev.categorie && <span className="vp-cat">{ev.categorie}</span>}
-        <p className="vp-titre">{ev.titre}</p>
+        <p className="vp-titre" style={ev.annule_at ? { textDecoration: 'line-through' } : undefined}>{ev.titre}</p>
         <p className="vp-meta">
           {passe ? dateLongue(ev.date_debut, langue, t) : (ev.lieu || '')}
           {!passe && h ? `${ev.lieu ? ' · ' : ''}${h}` : ''}

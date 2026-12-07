@@ -15,7 +15,7 @@ export async function GET() {
   const compte = new Map<string, { ville: string; pays: string | null; n: number }>()
   for (let debut = 0; debut < 50000; debut += 1000) {
     const { data, error } = await admin.from('evenements').select('ville, pays')
-      .eq('statut', 'approuve').gte('date_debut', aujourdhui).not('ville', 'is', null)
+      .eq('statut', 'approuve').is('annule_at', null).gte('date_debut', aujourdhui).not('ville', 'is', null)
       .range(debut, debut + 999)
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
     const lot = (data ?? []) as { ville: string; pays: string | null }[]

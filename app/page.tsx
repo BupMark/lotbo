@@ -12,6 +12,7 @@ import { urlEvenement } from '../lib/lienEvenement'
 import Icone3D, { icone3DCategorie } from '../components/Icone3D'
 import { langues, type Langue, getTraductions } from '../lib/i18n'
 import { getEventImage, FALLBACK_IMAGES } from '../lib/fallbackImages'
+import PastilleAnnule, { IMAGE_ANNULEE } from '../components/evenement/PastilleAnnule'
 import NotifCloche from '../components/NotifCloche'
 import { track } from '../lib/amplitude'
 import { attributerPoints } from '../lib/points'
@@ -51,6 +52,7 @@ interface Evenement {
   mis_en_avant_ville?: string | null
   mis_en_avant_jusqu_au?: string | null
   created_at?: string
+  annule_at?: string | null
 }
 
 interface UserMeta {
@@ -1854,10 +1856,11 @@ export default function Home() {
           {/* ── Grille UX4 ── */}
           <div className="lotbo-grid-evenements">
             {evenementsListeFiltres.map(ev => (
-              <a href={'/evenement/' + ev.id} key={ev.id} className="lotbo-event-card" onClick={() => trackEventClick(ev)}>
-                <img src={getEventImage(ev.image_url, ev.categorie)} alt={ev.titre} className="card-image" onError={(e) => { if (ev.image_url) { (e.target as HTMLImageElement).style.display = 'none'; return; } const img = e.target as HTMLImageElement; const fb = FALLBACK_IMAGES[ev.categorie]; if (fb && img.src !== fb) img.src = fb }} />
+              <a href={'/evenement/' + ev.id} key={ev.id} className="lotbo-event-card" onClick={() => trackEventClick(ev)} style={{ position: 'relative' }}>
+                {ev.annule_at && <PastilleAnnule langue={langue} />}
+                <img src={getEventImage(ev.image_url, ev.categorie)} alt={ev.titre} className="card-image" style={ev.annule_at ? IMAGE_ANNULEE : undefined} onError={(e) => { if (ev.image_url) { (e.target as HTMLImageElement).style.display = 'none'; return; } const img = e.target as HTMLImageElement; const fb = FALLBACK_IMAGES[ev.categorie]; if (fb && img.src !== fb) img.src = fb }} />
                 <div className="card-body">
-                  <p className="card-titre">{ev.titre}</p>
+                  <p className="card-titre" style={ev.annule_at ? { textDecoration: 'line-through' } : undefined}>{ev.titre}</p>
                   <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 2 }}>📍 {ev.lieu}</p>
                   <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 6 }}>📅 {afficherPeriode(ev, langue)}</p>
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>

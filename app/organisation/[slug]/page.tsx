@@ -10,6 +10,7 @@ import { Icone, LogoReseau } from '../../../components/IconesEvenement'
 import Icone3D from '../../../components/Icone3D'
 import RecadrageCouverture from '../../../components/RecadrageCouverture'
 import { getEventImage } from '../../../lib/fallbackImages'
+import PastilleAnnule, { IMAGE_ANNULEE } from '../../../components/evenement/PastilleAnnule'
 import { cheminEvenement } from '../../../lib/lienEvenement'
 import { supabase } from '../../../lib/supabase'
 import { getSessionId } from '../../../lib/getSessionId'
@@ -48,6 +49,7 @@ interface EvenementVitrine {
   categorie: string
   prix: string
   image_url: string | null
+  annule_at?: string | null
 }
 
 function getInitiales(nom: string): string {
@@ -169,7 +171,7 @@ export default function PageOrganisation() {
         ? Promise.resolve({ data: [] as EvenementVitrine[] })
         : supabase
             .from('evenements')
-            .select('id, titre, lieu, date_debut, date_fin, date, categorie, prix, image_url')
+            .select('id, titre, lieu, date_debut, date_fin, date, categorie, prix, image_url, annule_at')
             .eq('organisation_id', orgData.id)
             .eq('statut', 'approuve')
             // en cours (date_fin future) OU pas encore commencé (date_debut future)
@@ -237,7 +239,7 @@ export default function PageOrganisation() {
       const aujourdhui = new Date().toISOString().split('T')[0]
       const { data } = await supabase
         .from('evenements')
-        .select('id, titre, lieu, date_debut, date_fin, date, categorie, prix, image_url')
+        .select('id, titre, lieu, date_debut, date_fin, date, categorie, prix, image_url, annule_at')
         .eq('organisation_id', org.id)
         .eq('statut', 'approuve')
         .lt('date_debut', aujourdhui)
@@ -570,7 +572,8 @@ export default function PageOrganisation() {
                     <Link key={ev.id} href={cheminEvenement(ev.id, ev.titre)} className={passesOuvert ? 'ov-carte passe' : 'ov-carte'}>
                       <div style={{ position: 'relative', height: 140, background: '#E9E1D2' }}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={getEventImage(ev.image_url, ev.categorie || 'Autre')} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                        <img src={getEventImage(ev.image_url, ev.categorie || 'Autre')} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', ...(ev.annule_at ? IMAGE_ANNULEE : {}) }} />
+                        {ev.annule_at && <PastilleAnnule langue={langue} />}
                         {p && (
                           <span style={{ position: 'absolute', top: 8, left: 8, background: '#1A1410', color: '#F7F2E8', borderRadius: 8, padding: '4px 8px', textAlign: 'center', fontSize: 10, lineHeight: 1.2 }}>
                             {p.jour}<b style={{ display: 'block', fontSize: 17 }}>{p.num}</b>{p.mois}
@@ -579,7 +582,7 @@ export default function PageOrganisation() {
                       </div>
                       <div style={{ padding: '10px 12px 12px' }}>
                         {ev.categorie && <span style={{ display: 'inline-block', background: '#F3E3D6', color: '#8C3A18', fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 10, marginBottom: 6 }}>{ev.categorie}</span>}
-                        <p style={{ margin: 0, fontSize: 15, fontWeight: 700, lineHeight: 1.3, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{ev.titre}</p>
+                        <p style={{ margin: 0, fontSize: 15, fontWeight: 700, lineHeight: 1.3, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', textDecoration: ev.annule_at ? 'line-through' : undefined }}>{ev.titre}</p>
                         {ev.lieu && <p style={{ margin: '4px 0 0', fontSize: 13, color: '#8C5A40', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{ev.lieu}</p>}
                       </div>
                     </Link>

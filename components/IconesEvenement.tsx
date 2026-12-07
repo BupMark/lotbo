@@ -8,7 +8,7 @@ type NomIcone = 'jaime' | 'signaler' | 'corriger' | 'reclamer' | 'partager' | 'g
   | 'admin' | 'deconnexion' | 'favori' | 'retour'
   | 'tout' | 'festival' | 'musique' | 'art' | 'sport' | 'gastronomie' | 'culture' | 'conference' | 'autre' | 'recherche' | 'filtres'
   | 'accueil' | 'appareil' | 'televerser' | 'oeil' | 'chevron' | 'coche' | 'formulaire' | 'scan' | 'globe' | 'commentaire'
-  | 'cle' | 'cloche' | 'info' | 'cadenas' | 'aide' | 'fermer' | 'menu' | 'progression' | 'plan' | 'liste'
+  | 'cle' | 'cloche' | 'info' | 'cadenas' | 'aide' | 'fermer' | 'menu' | 'progression' | 'plan' | 'liste' | 'calendrierBarre' | 'interdit' | 'corbeille'
 
 const TRAITS: Record<NomIcone, string[]> = {
   jaime: ['M19.5 12.572l-7.5 7.428l-7.5-7.428a5 5 0 1 1 7.5-6.566a5 5 0 1 1 7.5 6.572'],
@@ -69,6 +69,9 @@ const TRAITS: Record<NomIcone, string[]> = {
   menu: ['M4 6h16', 'M4 12h16', 'M4 18h16'],
   progression: ['M3 17l6-6l4 4l8-8', 'M14 7h7v7'],
   plan: ['M3 7l6-3l6 3l6-3v13l-6 3l-6-3l-6 3V7', 'M9 4v13', 'M15 7v13'],
+  calendrierBarre: ['M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z', 'M16 3v4', 'M8 3v4', 'M4 11h16', 'M10 14l4 4', 'M14 14l-4 4'],
+  interdit: ['M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0', 'M5.7 5.7l12.6 12.6'],
+  corbeille: ['M4 7h16', 'M10 11v6', 'M14 11v6', 'M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12', 'M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3'],
   liste: ['M9 6h11', 'M9 12h11', 'M9 18h11', 'M5 6v.01', 'M5 12v.01', 'M5 18v.01'],
   carte: ['M15 8h.01', 'M3 6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z', 'M3 16l5-5c.928-.893 2.072-.893 3 0l5 5', 'M14 14l1-1c.928-.893 2.072-.893 3 0l3 3'],
 }

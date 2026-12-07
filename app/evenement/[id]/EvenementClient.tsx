@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, Suspense } from 'react'
+import { useCallback, useEffect, useRef, useState, Suspense } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import CarteVisuelle from '../../../components/CarteVisuelle'
@@ -16,6 +16,7 @@ import { celebrerPremiereFois, toastAmbiantLoyita } from '../../../lib/celebrerA
 import Icone3D from '../../../components/Icone3D'
 import { lancerConfettis, depuisElement } from '../../../lib/confettis'
 import { uuidDansSegment, urlEvenement as lienEvenement } from '../../../lib/lienEvenement'
+import { EntreesRetrait, FeuilleRetrait } from '../../../components/evenement/RetraitEvenement'
 
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -120,7 +121,11 @@ interface Evenement {
   parent_id: string | null
   user_id: string | null
   organisation_id: string | null
+  annule_at?: string | null
+  annule_message?: string | null
 }
+
+const MOIS_HT_EV = ['janvye', 'fevriye', 'mas', 'avril', 'me', 'jen', 'jiyè', 'out', 'septanm', 'oktòb', 'novanm', 'desanm']
 
 // ── E12 — 6 réactions ────────────────────────────────────────────────────────
 const REACTIONS_DISPONIBLES = ['👍', '❤️', '😂', '😮', '🙏', '🔥']
@@ -564,6 +569,8 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
   const [isDesktop, setIsDesktop]                       = useState(false)
   const [menuPartage, setMenuPartage]                   = useState(false)
   const [menuGerer, setMenuGerer]                       = useState(false)
+  const [feuilleRetrait, setFeuilleRetrait] = useState<'annuler' | 'retirer' | 'supprimer' | null>(null)
+  const fermerFeuilleRetrait = useCallback(() => setFeuilleRetrait(null), [])
   const [lienCopie, setLienCopie]                       = useState(false)
   const [showNavMenu, setShowNavMenu]                   = useState(false)
   const [showCalMenu, setShowCalMenu]                   = useState(false)
@@ -1016,6 +1023,14 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
 
   // ── Ligne sociale (29 nov. 2026) : J'aime · Signaler · Corriger · Réclamer · Partager · Gérer ▾
   const peutModifier = !!ev && (userProfile?.id === ev.user_id || roleOrg === 'owner' || roleOrg === 'admin' || roleOrg === 'editeur')
+  // Date d'annulation dans la langue de l'interface (mois créoles en HT)
+  const dateAnnulation = (iso: string) => {
+    const d = new Date(iso)
+    if (langue === 'ht') return `${d.getDate()} ${MOIS_HT_EV[d.getMonth()]} ${d.getFullYear()}`
+    const loc = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES', pt: 'pt-BR' }[langue] ?? 'fr-FR'
+    const txt = new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'long', year: 'numeric' }).format(d)
+    return langue === 'fr' ? txt.replace(/^1 /, '1er ') : txt
+  }
   const peutGerer = peutModifier || estCoOrganisateur
   const textePartage = t.evenement.decouvreEvenementSur + ' ' + ev.titre
   const urlPartage = lienEvenement(ev.id, ev.titre)
@@ -1172,6 +1187,11 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
                 <button style={elementMenu} onClick={() => { setMenuGerer(false); setModalCoOrgOuvert(true) }}><Icone nom="equipe" />{t.evenement.coOrganisateurs}</button>
               )}
               <button style={elementMenu} onClick={() => { setMenuGerer(false); setModalStatsOuvert(true) }}><Icone nom="stats" />{t.evenement.statistiques}</button>
+              {peutModifier && (
+                <EntreesRetrait evenementId={ev.id} annule={!!ev.annule_at} t={t.evenement.retrait} styleElement={elementMenu}
+                  onFermerMenu={() => setMenuGerer(false)} onOuvrir={setFeuilleRetrait}
+                  onRetabli={() => setEv(prev => prev ? { ...prev, annule_at: null, annule_message: null } : prev)} />
+              )}
             </div>
           )}
         </div>
@@ -1181,6 +1201,11 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
 
   return (
     <main style={{ minHeight: '100dvh', background: '#F7F2E8', color: '#1A1410' }}>
+
+      <FeuilleRetrait key={feuilleRetrait ?? 'fermee'} feuille={feuilleRetrait} evenementId={ev.id} titre={ev.titre} t={t.evenement.retrait}
+        onFermer={fermerFeuilleRetrait}
+        onAnnule={message => { setFeuilleRetrait(null); setEv(prev => prev ? { ...prev, annule_at: new Date().toISOString(), annule_message: message } : prev) }}
+        onParti={() => { setFeuilleRetrait(null); router.push('/') }} />
 
       {carteVisuelleouverte && (
         <CarteVisuelle
@@ -1510,8 +1535,13 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
               </button>
             )}
             <img src={ev.image_url || imageAuto || getEventImage(null, ev.categorie)} alt={ev.titre}
-              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block',
+              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: ev.annule_at ? 'grayscale(.85) brightness(.85)' : undefined,
                 objectPosition: ev.image_url ? `${ev.image_focus_x ?? 50}% ${ev.image_focus_y ?? 50}%` : undefined }} />
+            {ev.annule_at && (
+              <span style={{ position: 'absolute', top: 14, right: 14, zIndex: 2, background: '#B3261E', color: '#fff', fontWeight: 800, fontSize: 12, letterSpacing: '.08em', borderRadius: 8, padding: '6px 10px', display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+                <Icone nom="calendrierBarre" taille={14} />{t.evenement.retrait.badge}
+              </span>
+            )}
             {!ev.image_url && imageAuteur && (
               <p style={{ position: 'absolute', bottom: 6, right: 10, fontSize: 10, color: 'rgba(255,255,255,0.7)', margin: 0 }}>
                 Photo: {imageAuteur} / Unsplash
@@ -1562,7 +1592,20 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
             )}
           </div>
 
-          <h1 style={{ fontSize: isDesktop ? 36 : 22, fontWeight: 'bold', marginBottom: isDesktop ? 16 : 8, fontFamily: isDesktop ? 'serif' : 'inherit', fontStyle: isDesktop ? 'italic' : 'normal', color: '#1A1410', lineHeight: 1.2 }}>{ev.titre}</h1>
+          <h1 style={{ fontSize: isDesktop ? 36 : 22, fontWeight: 'bold', marginBottom: isDesktop ? 16 : 8, fontFamily: isDesktop ? 'serif' : 'inherit', fontStyle: isDesktop ? 'italic' : 'normal', color: '#1A1410', lineHeight: 1.2, textDecoration: ev.annule_at ? 'line-through' : undefined, textDecorationColor: 'rgba(179,38,30,.6)' }}>{ev.titre}</h1>
+          {ev.annule_at && (
+            <div style={{ marginBottom: 16 }}>
+              <div style={{ background: '#FBEAE7', border: '1px solid #F0C6BF', borderRadius: 12, padding: '10px 12px', fontSize: 14, color: '#7A1F17', lineHeight: 1.45, display: 'flex', gap: 9 }}>
+                <span style={{ display: 'inline-flex', marginTop: 1 }}><Icone nom="info" taille={18} /></span>
+                <span>{t.evenement.retrait.bandeau.replace('{date}', dateAnnulation(ev.annule_at))}</span>
+              </div>
+              {ev.annule_message && (
+                <div style={{ background: '#fff', border: '1px solid #E8E0D0', borderRadius: 12, padding: '10px 12px', fontSize: 14, color: '#3B2E25', lineHeight: 1.45, marginTop: 8, whiteSpace: 'pre-wrap' }}>
+                  <b style={{ display: 'block', fontSize: 12, color: '#8C5A40', marginBottom: 3 }}>{t.evenement.retrait.messageOrga}</b>{ev.annule_message}
+                </div>
+              )}
+            </div>
+          )}
           {!isDesktop && ligneSociale}
 
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 24 }}>
@@ -1708,7 +1751,8 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
           )}
 
           <div style={{ marginBottom: 16 }}>
-            <button ref={boutonSeraiLaRef} onClick={handleSeraiLa} disabled={loadingParticipation} style={{
+            <button ref={boutonSeraiLaRef} onClick={handleSeraiLa} disabled={loadingParticipation || !!ev.annule_at} style={{
+              opacity: ev.annule_at ? 0.45 : 1,
               width: '100%', padding: '16px', borderRadius: 12,
               border: seraiLa ? '2px solid #C8431A' : '2px solid rgba(26,20,16,0.2)',
               background: seraiLa ? 'rgba(200,67,26,0.15)' : 'rgba(26,20,16,0.04)',
