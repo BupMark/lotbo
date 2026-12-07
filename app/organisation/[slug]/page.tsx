@@ -386,7 +386,9 @@ export default function PageOrganisation() {
     <main style={{ minHeight: '100dvh', background: '#F7F2E8', color: '#1A1410', paddingBottom: 96 }}>
       <style>{`
         .ov-pad{padding-left:12px;padding-right:12px}
-        .ov-id{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-top:-42px}
+        .ov-id{display:flex;gap:6px 14px;align-items:flex-start;flex-wrap:wrap;margin-top:-42px}
+        .ov-id-txt{padding-top:48px}
+        .ov-id-act{padding-top:0}
         .ov-logo{width:88px;height:88px}
         .ov-corps{display:flex;flex-direction:column;gap:16px}
         .ov-grille{display:grid;grid-template-columns:1fr;gap:12px}
@@ -395,7 +397,7 @@ export default function PageOrganisation() {
         .ov-carte.passe img{filter:saturate(.6)}
         .ov-cover{height:150px}
         @media (min-width:640px){.ov-grille{grid-template-columns:repeat(2,minmax(0,1fr))}}
-        @media (min-width:768px){.ov-pad{padding-left:32px;padding-right:32px}.ov-cover{height:220px}.ov-logo{width:112px;height:112px}.ov-id{margin-top:-52px}}
+        @media (min-width:768px){.ov-pad{padding-left:32px;padding-right:32px}.ov-cover{height:220px}.ov-logo{width:112px;height:112px}.ov-id{margin-top:-52px}.ov-id-txt,.ov-id-act{padding-top:58px}}
         @media (min-width:1024px){.ov-corps{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}.ov-aside{position:sticky;top:16px}.ov-grille{grid-template-columns:repeat(3,minmax(0,1fr))}}
         @media (min-width:1280px){.ov-pad{padding-left:48px;padding-right:48px}.ov-grille{grid-template-columns:repeat(4,minmax(0,1fr))}}
       `}</style>
@@ -438,7 +440,7 @@ export default function PageOrganisation() {
       <div className="ov-pad">
         {/* Identité */}
         <div className="ov-id">
-          <div className="ov-logo" style={{ position: 'relative', flex: 'none' }}>
+          <div className="ov-logo" style={{ position: 'relative', zIndex: 1, flex: 'none' }}>
             <div style={{ width: '100%', height: '100%', borderRadius: '50%', border: '4px solid #F7F2E8', overflow: 'hidden', background: '#C8431A', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               {logoUrl
                 // eslint-disable-next-line @next/next/no-img-element
@@ -452,7 +454,8 @@ export default function PageOrganisation() {
               </label>
             )}
           </div>
-          <div style={{ flex: '1 1 240px', minWidth: 0, paddingBottom: 4 }}>
+          {/* Nom, badge et boutons commencent sous la couverture : seul le logo la chevauche (7 déc. 2026) */}
+          <div className="ov-id-txt" style={{ flex: '1 1 200px', minWidth: 0, paddingBottom: 4 }}>
             <h1 style={{ fontSize: 24, fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
               {org.nom}
               {org.verified && (
@@ -470,7 +473,7 @@ export default function PageOrganisation() {
               <span style={{ display: 'inline-flex', gap: 5, alignItems: 'center' }}><Icone nom="equipe" taille={15} />{accorder(nbFollowers, tv.v_nbAbonnes)}</span>
             </p>
           </div>
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', paddingBottom: 6 }}>
+          <div className="ov-id-act" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', paddingBottom: 6 }}>
             {!peutGerer && (
               <button type="button" onClick={toggleSuivi} disabled={suiviLoading}
                 style={suivi ? { ...bouton, borderColor: '#C8431A', color: '#C8431A' } : boutonPlein}>
