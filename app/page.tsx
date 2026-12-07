@@ -1550,8 +1550,8 @@ export default function Home() {
           <button className="lotbo-hamburger" onClick={() => setDrawerOuvert(true)} aria-label={t.ansanm.menu.titre.replace('Ansanm', 'LOTBO')} style={{ background: '#1A1410', border: 'none', color: '#F7F2E8', borderRadius: 999, padding: '7px 10px', cursor: 'pointer', flexShrink: 0, display: 'inline-flex', alignItems: 'center' }}><Icone nom="menu" taille={18} /></button>
 
           <div className="lotbo-mode-header lotbo-mode-switcher" style={{ gap: 2, background: '#E8E0D0', borderRadius: 999, padding: 3, flexShrink: 0 }}>
-            <button onClick={() => setMode('carte')} style={{ padding: '5px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold', border: 'none', cursor: 'pointer', background: mode === 'carte' ? '#C8431A' : 'transparent', color: mode === 'carte' ? 'white' : '#8C5A40' }}>🗺️ {t.carte.carte}</button>
-            <button onClick={() => setMode('liste')} style={{ padding: '5px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold', border: 'none', cursor: 'pointer', background: mode === 'liste' ? '#C8431A' : 'transparent', color: mode === 'liste' ? 'white' : '#8C5A40' }}>📋 {t.carte.liste}</button>
+            <button onClick={() => setMode('carte')} style={{ padding: '5px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold', border: 'none', cursor: 'pointer', background: mode === 'carte' ? '#C8431A' : 'transparent', color: mode === 'carte' ? 'white' : '#8C5A40', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icone nom="plan" taille={13} />{t.carte.carte}</button>
+            <button onClick={() => setMode('liste')} style={{ padding: '5px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold', border: 'none', cursor: 'pointer', background: mode === 'liste' ? '#C8431A' : 'transparent', color: mode === 'liste' ? 'white' : '#8C5A40', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icone nom="liste" taille={13} />{t.carte.liste}</button>
           </div>
 
           <div style={{ padding: '5px 0', fontSize: 18, fontWeight: 'bold', fontFamily: 'serif', fontStyle: 'italic', flexShrink: 0 }}>
@@ -1572,23 +1572,23 @@ export default function Home() {
             <div className="lotbo-mode-header" style={{ gap: 6 }}>
               {user ? (
                 <>
-                  {isAdmin && <a href="/admin" style={{ background: 'rgba(212,168,32,0.15)', color: '#D4A820', padding: '6px 10px', borderRadius: 999, fontSize: 12, fontWeight: 'bold', textDecoration: 'none' }}>⚙️</a>}
+                  {isAdmin && <a href="/admin" aria-label={t.nav.panelAdmin} title={t.nav.panelAdmin} style={{ background: 'rgba(212,168,32,0.15)', color: '#D4A820', padding: '6px 10px', borderRadius: 999, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}><Icone nom="admin" taille={16} /></a>}
                   <div style={{ position: 'relative' }}>
                     <button
                       onClick={() => setShowDesktopMenu(v => !v)}
                       style={{ background: '#1A1410', color: '#F7F2E8', border: 'none', padding: '6px 12px', borderRadius: 999, fontSize: 12, fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}
                     >
-                      {t.nav.profil} <span style={{ fontSize: 10, opacity: 0.7 }}>▾</span>
+                      {t.nav.profil} <span style={{ opacity: 0.7, display: 'inline-flex' }}><Icone nom="chevron" taille={14} /></span>
                     </button>
                     {showDesktopMenu && (
                       <>
                         <div onClick={() => setShowDesktopMenu(false)} style={{ position: 'fixed', inset: 0, zIndex: 98 }} />
                         <div style={{ position: 'absolute', top: '100%', right: 0, zIndex: 99, marginTop: 6, background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.10)', minWidth: 160 }}>
                           <a href="/profil" onClick={() => setShowDesktopMenu(false)} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 16px', textDecoration: 'none', color: '#1A1410', fontSize: 13, fontWeight: 'bold', borderBottom: '1px solid #F0E8DC' }}>
-                            👤 {t.nav.profil}
+                            <Icone nom="organisateur" taille={16} />{t.nav.profil}
                           </a>
                           <button onClick={async () => { await supabase.auth.signOut(); setUser(null); setShowDesktopMenu(false) }} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 16px', background: 'none', border: 'none', color: '#8C5A40', fontSize: 13, cursor: 'pointer', width: '100%', textAlign: 'left' }}>
-                            🚪 {t.nav.deconnexion}
+                            <Icone nom="deconnexion" taille={16} />{t.nav.deconnexion}
                           </button>
                         </div>
                       </>
@@ -1627,7 +1627,7 @@ export default function Home() {
             style={{ flex: 1, background: 'white', color: '#1A1410', border: '1px solid #E8E0D0', borderRadius: 999, padding: '8px 16px', fontSize: 13, outline: 'none', minWidth: 0 }}
           />
           <button onClick={() => setFiltresOuverts(!filtresOuverts)} style={{ background: nbFiltres > 0 ? '#C8431A' : '#1A1410', color: 'white', border: 'none', borderRadius: 999, padding: '8px 14px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer', flexShrink: 0, display: 'flex', alignItems: 'center', gap: 6 }}>
-            ⚙️ Filtres {nbFiltres > 0 && <span style={{ background: 'white', color: '#C8431A', borderRadius: 999, fontSize: 10, fontWeight: 'bold', padding: '1px 6px' }}>{nbFiltres}</span>}
+            <Icone nom="filtres" taille={15} />{t.carte.filtres} {nbFiltres > 0 && <span style={{ background: 'white', color: '#C8431A', borderRadius: 999, fontSize: 10, fontWeight: 'bold', padding: '1px 6px' }}>{nbFiltres}</span>}
           </button>
         </div>
       </div>

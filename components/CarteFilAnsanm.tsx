@@ -10,6 +10,8 @@ import { Icone } from './IconesEvenement'
 import { getInitiales } from '../lib/classementUtils'
 import { type CreditPhoto, texteCredit } from '../lib/creditCommons'
 
+const MOIS_HT = ['janvye', 'fevriye', 'mas', 'avril', 'me', 'jen', 'jiyè', 'out', 'septanm', 'oktòb', 'novanm', 'desanm']
+
 export interface PersonneFil { prenom: string, photo_url: string | null }
 
 export interface EntreeFilAutre {
@@ -79,7 +81,10 @@ export default function CarteFilAnsanm({ entree, href, photoVille, creditPhoto, 
     if (!Number.isNaN(d.getTime())) {
       const brute = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(d)
       // Français : « 1er décembre », pas « 1 décembre »
-      const date = locale === 'fr-FR' ? brute.replace(/^1 /, '1er ') : brute
+      // Créole : mois en créole (« 7 desanm 2026 »)
+      const date = locale === 'fr-HT'
+        ? `${d.getDate()} ${MOIS_HT[d.getMonth()]} ${d.getFullYear()}`
+        : locale === 'fr-FR' ? brute.replace(/^1 /, '1er ') : brute
       const quand = (passee ? textes.villeLe : textes.villeDepuis).replace('{date}', date)
       detail = detail ? `${quand} · ${detail}` : quand
     }
