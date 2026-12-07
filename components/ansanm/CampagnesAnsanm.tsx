@@ -29,15 +29,19 @@ export function CarteCampagne({ c, langue, t, large }: { c: CampagnePublique; la
     : 'linear-gradient(135deg, #C8431A 0%, #8C3A18 55%, #1A1410 100%)'
   return (
     <div style={{ position: 'relative', height: large ? 280 : 330, borderRadius: 16, overflow: 'hidden', background: fond, color: '#F7F2E8', display: 'flex', alignItems: 'flex-end', boxShadow: '0 10px 24px rgba(26,20,16,0.18)' }}>
-      <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: large ? 'linear-gradient(90deg, rgba(26,20,16,.88) 0%, rgba(26,20,16,.45) 55%, rgba(26,20,16,0) 100%)' : 'linear-gradient(180deg, rgba(26,20,16,0) 20%, rgba(26,20,16,.88) 100%)' }} />
+      <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: [
+        // Voile bas toujours présent : le texte reste lisible quelle que soit la photo (ciel clair, mur blanc…)
+        'linear-gradient(180deg, rgba(26,20,16,.35) 0%, rgba(26,20,16,.15) 22%, rgba(26,20,16,.55) 52%, rgba(26,20,16,.92) 100%)',
+        ...(large ? ['linear-gradient(90deg, rgba(26,20,16,.6) 0%, rgba(26,20,16,.2) 60%, rgba(26,20,16,0) 100%)'] : []),
+      ].join(', ') }} />
       {c.image_url_wikimedia && credit && (
         <a href={c.lien_source ?? 'https://commons.wikimedia.org'} target="_blank" rel="noopener noreferrer"
-          style={{ position: 'absolute', right: 10, top: 8, zIndex: 2, fontSize: 10, color: 'rgba(247,242,232,.85)', background: 'rgba(26,20,16,.4)', borderRadius: 6, padding: '2px 6px', textDecoration: 'none', maxWidth: '70%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          style={{ position: 'absolute', right: 10, top: 8, zIndex: 2, fontSize: 10, color: 'rgba(247,242,232,.85)', background: 'rgba(26,20,16,.62)', borderRadius: 6, padding: '2px 6px', textDecoration: 'none', maxWidth: '70%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {t.photo} : {credit} · Commons
         </a>
       )}
       <div style={{ position: 'relative', padding: large ? '24px 28px 24px 64px' : 16, maxWidth: large ? 600 : undefined }}>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: 'rgba(247,242,232,.18)', border: '1px solid rgba(247,242,232,.35)', borderRadius: 999, padding: '3px 10px', fontSize: 11, fontWeight: 700, letterSpacing: '.03em' }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: 'rgba(26,20,16,.45)', border: '1px solid rgba(247,242,232,.45)', borderRadius: 999, padding: '3px 10px', fontSize: 11, fontWeight: 700, letterSpacing: '.03em' }}>
           ★ {t.types[c.type]}
         </span>
         {c.sponsorise && c.sponsor_nom && (
@@ -45,8 +49,8 @@ export function CarteCampagne({ c, langue, t, large }: { c: CampagnePublique; la
             {t.sponsorise} · {c.sponsor_nom}
           </span>
         )}
-        <h3 style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: large ? 32 : 24, margin: '8px 0 4px', lineHeight: 1.15, color: '#F7F2E8' }}>{titre}</h3>
-        {texte && <p style={{ margin: 0, fontSize: large ? 15 : 13.5, lineHeight: 1.45, color: '#E8DCCB' }}>{texte}</p>}
+        <h3 style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: large ? 32 : 24, margin: '8px 0 4px', lineHeight: 1.15, color: '#F7F2E8', textShadow: '0 1px 3px rgba(26,20,16,.75)' }}>{titre}</h3>
+        {texte && <p style={{ margin: 0, fontSize: large ? 15 : 13.5, lineHeight: 1.45, color: '#F7F2E8', textShadow: '0 1px 2px rgba(26,20,16,.8)' }}>{texte}</p>}
         {href && (
           <a href={href} {...(externe ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
             style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 12, background: '#C8431A', color: '#fff', borderRadius: 999, padding: '9px 16px', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>
