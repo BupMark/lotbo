@@ -23,13 +23,13 @@ const sansEmoji = (txt: string) => txt.replace(/^[^\p{L}\p{N}]+/u, '')
 type Onglet = 'apercu' | 'evenements' | 'badges' | 'favoris' | 'parrainage' | 'parametres'
 // Rubriques du rail du profil (5 déc. 2026, tableau de bord comme l'admin)
 type NomIconeProfil = Parameters<typeof Icone>[0]['nom']
-const RUBRIQUES_PROFIL: ({ id: Onglet; icone: NomIconeProfil } | { id: 'organisations'; icone: NomIconeProfil })[] = [
+// « Organisations » quitte le profil : il est sous la ligne avec Admin (7 déc. 2026)
+const RUBRIQUES_PROFIL: { id: Onglet; icone: NomIconeProfil }[] = [
   { id: 'apercu', icone: 'stats' },
   { id: 'evenements', icone: 'date' },
   { id: 'badges', icone: 'badge' },
   { id: 'favoris', icone: 'favori' },
   { id: 'parrainage', icone: 'inviter' },
-  { id: 'organisations', icone: 'culture' },
   { id: 'parametres', icone: 'gerer' },
 ]
 
@@ -501,16 +501,13 @@ function ProfilInner() {
             {photoUrl ? <img src={photoUrl} alt="" className="pf-av" /> : <span className="pf-av" aria-hidden="true">{initiales}</span>}
             <span className="pf-lb pf-nom">{nomAffiche}</span>
           </div>
-          {RUBRIQUES_PROFIL.map(r => r.id === 'organisations' ? (
-            <a key={r.id} href="/organisations#mes-organisations" className="pf-it" aria-label={t.profil.rubriques[r.id]}>
-              <Icone nom={r.icone} taille={20} /><span className="pf-lb">{t.profil.rubriques[r.id]}</span>
-            </a>
-          ) : (
+          {RUBRIQUES_PROFIL.map(r => (
             <button key={r.id} type="button" className={`pf-it${onglet === r.id ? ' on' : ''}`} aria-current={onglet === r.id ? 'page' : undefined} aria-label={t.profil.rubriques[r.id]} onClick={() => choisirRubrique(r.id)}>
               <Icone nom={r.icone} taille={20} /><span className="pf-lb">{t.profil.rubriques[r.id]}</span>
             </button>
           ))}
           <div className="pf-rail-bas">
+            <a href="/organisations#mes-organisations" className="pf-it" aria-label={t.profil.rubriques.organisations}><Icone nom="culture" taille={20} /><span className="pf-lb">{t.profil.rubriques.organisations}</span></a>
             {isAdmin && (
               <a href="/admin" className="pf-it" aria-label={sansEmoji(t.profil.header.admin)}><Icone nom="admin" taille={20} /><span className="pf-lb">{sansEmoji(t.profil.header.admin)}</span></a>
             )}
@@ -684,24 +681,6 @@ function ProfilInner() {
                   )}
                 </div>
               </div>
-
-              {/* Bouton Mes organisations (1er déc. 2026, remplace « Créer une organisation ») — visible si organisateur ou nbOrga > 0 */}
-              {(rolesActifs.includes('organisateur') || nbOrga > 0) && (
-                <div style={{ margin: '12px 0 14px' }}>
-                  <a
-                    href="/organisations#mes-organisations"
-                    style={{
-                      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-                      background: 'transparent', color: '#C8431A',
-                      border: '1px solid #C8431A', borderRadius: 999,
-                      padding: '8px 16px', fontSize: 13, fontWeight: 'bold',
-                      textDecoration: 'none',
-                    }}
-                  >
-                    <Icone nom="culture" taille={16} />{t.profil.organisation.mesOrganisations}
-                  </a>
-                </div>
-              )}
 
               {/* Stats */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 6, marginTop: 12 }}>
@@ -1369,15 +1348,15 @@ function ProfilInner() {
 
         <TiroirMobile ouvert={tiroir} onFermer={fermerTiroir} titre={t.profil.rubriques.menu}
           entete={<div className="pf-tm-moi">{photoUrl ? <img src={photoUrl} alt="" className="pf-av" /> : <span className="pf-av" aria-hidden="true">{initiales}</span>}<span className="pf-nom">{nomAffiche}</span></div>}>
-          {RUBRIQUES_PROFIL.map(r => r.id === 'organisations' ? (
-            <a key={r.id} href="/organisations#mes-organisations" onClick={fermerTiroir}><Icone nom={r.icone} taille={20} />{t.profil.rubriques[r.id]}</a>
-          ) : (
+          {RUBRIQUES_PROFIL.map(r => (
             <a key={r.id} href={`/profil?tab=${r.id}`} className={onglet === r.id ? 'on' : ''} aria-current={onglet === r.id ? 'page' : undefined}
               onClick={e => { e.preventDefault(); choisirRubrique(r.id); fermerTiroir() }}>
               <Icone nom={r.icone} taille={20} />{t.profil.rubriques[r.id]}
             </a>
           ))}
-          {isAdmin && (<><div className="tm-sep" /><a href="/admin"><Icone nom="admin" taille={20} />{sansEmoji(t.profil.header.admin)}</a></>)}
+          <div className="tm-sep" />
+          <a href="/organisations#mes-organisations" onClick={fermerTiroir}><Icone nom="culture" taille={20} />{t.profil.rubriques.organisations}</a>
+          {isAdmin && <a href="/admin"><Icone nom="admin" taille={20} />{sansEmoji(t.profil.header.admin)}</a>}
         </TiroirMobile>
       </div>
       {badgeSelectionne && (
