@@ -2,7 +2,7 @@
 'use client'
 
 import CompteurAnime from '../components/CompteurAnime'
-import { Icone } from '../components/IconesEvenement'
+import { Icone, iconeSvgHtml } from '../components/IconesEvenement'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import mapboxgl from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
@@ -930,7 +930,7 @@ export default function Home() {
           .setHTML(`
             <div style="background:#1A1410;">
               <div style="padding:10px 12px;border-bottom:1px solid rgba(247,242,232,0.1);position:sticky;top:0;background:#1A1410;z-index:1;">
-                <p style="font-size:13px;font-weight:bold;color:#F7F2E8;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📍 ${nomLieu}</p>
+                <p style="font-size:13px;font-weight:bold;color:#F7F2E8;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${iconeSvgHtml('lieu')}${nomLieu}</p>
               </div>
               ${evList.map((ev, i) => rowHTML(ev, i)).join('')}
             </div>
@@ -957,8 +957,8 @@ export default function Home() {
               ${imageUrl ? `<img src="${imageUrl}" style="width:100%;height:120px;object-fit:cover;border-radius:8px 8px 0 0;display:block;" crossorigin="anonymous"/>` : ''}
               <div style="padding:10px 12px;background:#1A1410;">
                 <p style="font-weight:bold;font-size:13px;margin:0 0 4px;color:#F7F2E8;line-height:1.3;">${ev.titre}</p>
-                ${ev.lieu ? `<p style="font-size:11px;color:rgba(247,242,232,0.7);margin:0 0 2px;">📍 ${ev.lieu}</p>` : ''}
-                ${periodeAffichee ? `<p style="font-size:11px;color:rgba(247,242,232,0.7);margin:0;">📅 ${periodeAffichee}</p>` : ''}
+                ${ev.lieu ? `<p style="font-size:11px;color:rgba(247,242,232,0.7);margin:0 0 2px;">${iconeSvgHtml('lieu', 11)}${ev.lieu}</p>` : ''}
+                ${periodeAffichee ? `<p style="font-size:11px;color:rgba(247,242,232,0.7);margin:0;">${iconeSvgHtml('date', 11)}${periodeAffichee}</p>` : ''}
                 ${ev.prix ? `<span style="display:inline-block;margin-top:6px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:bold;background:${ev.prix === 'gratuit' ? 'rgba(45,158,107,0.12)' : 'rgba(200,67,26,0.12)'};color:${ev.prix === 'gratuit' ? '#2D9E6B' : '#C8431A'};">${ev.prix}</span>` : ''}
               </div>
             </a>
@@ -1777,8 +1777,8 @@ export default function Home() {
                       </button>
                       <div style={{ position: 'absolute', bottom: 36, left: 14, right: 14 }}>
                         <p style={{ color: '#F7F2E8', fontWeight: 'bold', fontSize: 17, marginBottom: 4, lineHeight: 1.3 }}>{ev.titre}</p>
-                        <p style={{ color: 'rgba(247,242,232,0.8)', fontSize: 12, marginBottom: 2 }}>📍 {ev.lieu}</p>
-                        <p style={{ color: 'rgba(247,242,232,0.8)', fontSize: 12 }}>📅 {afficherPeriode(ev, langue)}</p>
+                        <p style={{ color: 'rgba(247,242,232,0.8)', fontSize: 12, marginBottom: 2, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="lieu" taille={13} />{ev.lieu}</p>
+                        <p style={{ color: 'rgba(247,242,232,0.8)', fontSize: 12, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="date" taille={13} />{afficherPeriode(ev, langue)}</p>
                       </div>
                     </a>
                   ))}
@@ -1812,8 +1812,8 @@ export default function Home() {
                     </button>
                     <div style={{ position: 'absolute', bottom: 14, left: 14, right: 14 }}>
                       <p style={{ color: '#F7F2E8', fontWeight: 'bold', fontSize: 15, marginBottom: 4, lineHeight: 1.3, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' as const, overflow: 'hidden' }}>{ev.titre}</p>
-                      <p style={{ color: 'rgba(247,242,232,0.75)', fontSize: 12, marginBottom: 2 }}>📍 {ev.lieu}</p>
-                      <p style={{ color: 'rgba(247,242,232,0.75)', fontSize: 12 }}>📅 {afficherPeriode(ev, langue)}</p>
+                      <p style={{ color: 'rgba(247,242,232,0.75)', fontSize: 12, marginBottom: 2, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="lieu" taille={13} />{ev.lieu}</p>
+                      <p style={{ color: 'rgba(247,242,232,0.75)', fontSize: 12, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="date" taille={13} />{afficherPeriode(ev, langue)}</p>
                     </div>
                   </a>
                 ))}
@@ -1843,7 +1843,7 @@ export default function Home() {
                       <img src={getEventImage(ev.image_url, ev.categorie)} alt={ev.titre} className="card-image" onError={(e) => { if (ev.image_url) { (e.target as HTMLImageElement).style.display = 'none'; return; } const img = e.target as HTMLImageElement; const fb = FALLBACK_IMAGES[ev.categorie]; if (fb && img.src !== fb) img.src = fb }} />
                       <div className="card-body">
                         <p className="card-titre">{ev.titre}</p>
-                        <p style={{ color: '#8C5A40', fontSize: 11 }}>📍 {ev.lieu}</p>
+                        <p style={{ color: '#8C5A40', fontSize: 11, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="lieu" taille={13} />{ev.lieu}</p>
                         <span style={{ background: '#C8431A', color: 'white', padding: '2px 8px', borderRadius: 20, fontSize: 10 }}>{ev.categorie}</span>
                       </div>
                     </a>
@@ -1861,8 +1861,8 @@ export default function Home() {
                 <img src={getEventImage(ev.image_url, ev.categorie)} alt={ev.titre} className="card-image" style={ev.annule_at ? IMAGE_ANNULEE : undefined} onError={(e) => { if (ev.image_url) { (e.target as HTMLImageElement).style.display = 'none'; return; } const img = e.target as HTMLImageElement; const fb = FALLBACK_IMAGES[ev.categorie]; if (fb && img.src !== fb) img.src = fb }} />
                 <div className="card-body">
                   <p className="card-titre" style={ev.annule_at ? { textDecoration: 'line-through' } : undefined}>{ev.titre}</p>
-                  <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 2 }}>📍 {ev.lieu}</p>
-                  <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 6 }}>📅 {afficherPeriode(ev, langue)}</p>
+                  <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 2, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="lieu" taille={13} />{ev.lieu}</p>
+                  <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="date" taille={13} />{afficherPeriode(ev, langue)}</p>
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                     <span style={{ background: '#C8431A', color: 'white', padding: '2px 8px', borderRadius: 20, fontSize: 10 }}>{ev.categorie}</span>
                     {ev.date_fin && ev.date_fin !== ev.date && (
@@ -1995,8 +1995,8 @@ export default function Home() {
                       />
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <p className="sidebar-aune-titre">{ev.titre}</p>
-                        <p className="sidebar-aune-meta">📍 {ev.lieu}</p>
-                        <p className="sidebar-aune-meta">📅 {afficherPeriode(ev, langue)}</p>
+                        <p className="sidebar-aune-meta" style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="lieu" taille={13} />{ev.lieu}</p>
+                        <p className="sidebar-aune-meta" style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="date" taille={13} />{afficherPeriode(ev, langue)}</p>
                       </div>
                     </a>
                   ))}
@@ -2184,8 +2184,8 @@ export default function Home() {
                     />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <p style={{ color: '#1A1410', fontWeight: 'bold', fontSize: 14, marginBottom: 3 }}>{ev.titre}</p>
-                      <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 2 }}>📍 {ev.lieu}</p>
-                      <p style={{ color: '#8C5A40', fontSize: 12, paddingBottom: 24 }}>📅 {afficherPeriode(ev, langue)}</p>
+                      <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 2, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="lieu" taille={13} />{ev.lieu}</p>
+                      <p style={{ color: '#8C5A40', fontSize: 12, paddingBottom: 24, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="date" taille={13} />{afficherPeriode(ev, langue)}</p>
                     </div>
                     <button
                       onClick={e2 => toggleFavori(e2, ev.id)} disabled={togglingFavori === ev.id}

@@ -1,7 +1,7 @@
 // Icônes de la ligne sociale et du menu de partage (page d'un événement).
 // Trait 1,8 px, couleur héritée (currentColor). Logos des réseaux en plein.
 
-type NomIcone = 'jaime' | 'signaler' | 'corriger' | 'reclamer' | 'partager' | 'gerer'
+export type NomIcone = 'jaime' | 'signaler' | 'corriger' | 'reclamer' | 'partager' | 'gerer'
   | 'modifier' | 'inviter' | 'equipe' | 'stats' | 'email' | 'lien' | 'carte'
   | 'lieu' | 'date' | 'heure' | 'organisateur' | 'enLigne' | 'coOrganise'
   | 'nouveauMembre' | 'badge' | 'palier' | 'gateau' | 'cible' | 'trophee'
@@ -9,8 +9,16 @@ type NomIcone = 'jaime' | 'signaler' | 'corriger' | 'reclamer' | 'partager' | 'g
   | 'tout' | 'festival' | 'musique' | 'art' | 'sport' | 'gastronomie' | 'culture' | 'conference' | 'autre' | 'recherche' | 'filtres'
   | 'accueil' | 'appareil' | 'televerser' | 'oeil' | 'chevron' | 'coche' | 'formulaire' | 'scan' | 'globe' | 'commentaire'
   | 'cle' | 'cloche' | 'info' | 'cadenas' | 'aide' | 'fermer' | 'menu' | 'progression' | 'plan' | 'liste' | 'calendrierBarre' | 'interdit' | 'corbeille'
+  | 'foire' | 'culte' | 'inauguration' | 'formation' | 'droit' | 'dupliquer' | 'horsLigne'
 
 const TRAITS: Record<NomIcone, string[]> = {
+  foire: ['M3 21h18', 'M3 7v1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7H3l2-4h14l2 4', 'M5 21V10.85', 'M19 21V10.85', 'M9 21v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4'],
+  culte: ['M3 21h18', 'M10 21v-4a2 2 0 0 1 4 0v4', 'M10 5h4', 'M12 3v5', 'M6 21v-9l6-4l6 4v9'],
+  inauguration: ['M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3-5a9 9 0 0 0 6-8a3 3 0 0 0-3-3a9 9 0 0 0-8 6a6 6 0 0 0-5 3', 'M7 14a6 6 0 0 0-3 6a6 6 0 0 0 6-3', 'M15 9m-1 0a1 1 0 1 0 2 0a1 1 0 1 0-2 0'],
+  formation: ['M22 9l-10-4l-10 4l10 4l10-4v6', 'M6 10.6V16a6 3 0 0 0 12 0v-5.4'],
+  droit: ['M7 20h10', 'M6 6l6-1l6 1', 'M12 3v17', 'M9 12l-3-6l-3 6a3 3 0 0 0 6 0', 'M21 12l-3-6l-3 6a3 3 0 0 0 6 0'],
+  dupliquer: ['M8 10a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2z', 'M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2'],
+  horsLigne: ['M10.585 10.587a2 2 0 0 0 2.829 2.828', 'M16.681 16.673A8.717 8.717 0 0 1 12 18c-3.6 0-6.6-2-9-6c1.272-2.12 2.712-3.678 4.32-4.674m2.86-1.146A9.055 9.055 0 0 1 12 6c3.6 0 6.6 2 9 6c-.666 1.11-1.379 2.067-2.138 2.87', 'M3 3l18 18'],
   jaime: ['M19.5 12.572l-7.5 7.428l-7.5-7.428a5 5 0 1 1 7.5-6.566a5 5 0 1 1 7.5 6.572'],
   signaler: ['M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1-7 0a5 5 0 0 0-7 0v-9z', 'M5 21v-7'],
   corriger: ['M4 20h4l10.5-10.5a2.828 2.828 0 1 0-4-4L4 16v4', 'M13.5 6.5l4 4'],
@@ -83,6 +91,11 @@ export function Icone({ nom, taille = 18, plein = false }: { nom: NomIcone, tail
       {TRAITS[nom].map((d, i) => <path key={i} d={d} />)}
     </svg>
   )
+}
+
+/** Même icône en chaîne HTML, pour les bulles de la carte (Mapbox) écrites en texte. */
+export function iconeSvgHtml(nom: NomIcone, taille = 13): string {
+  return `<svg width="${taille}" height="${taille}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;vertical-align:-2px;margin-right:4px">${TRAITS[nom].map(d => `<path d="${d}"/>`).join('')}</svg>`
 }
 
 type Reseau = 'whatsapp' | 'facebook' | 'x' | 'telegram' | 'linkedin'

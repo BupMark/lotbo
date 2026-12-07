@@ -548,7 +548,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
   const [nbParticipants, setNbParticipants] = useState(0)
   const [loadingParticipation, setLoadingParticipation] = useState(false)
   const [carteVisuelleouverte, setCarteVisuelleouverte] = useState(false)
-  const [expressionChoisie, setExpressionChoisie]       = useState('🙋 Je serai là')
+  const [expressionChoisie, setExpressionChoisie]       = useState('Je serai là')
   const [isConnected, setIsConnected]                   = useState(false)
   const [userProfile, setUserProfile]                   = useState<UserProfile | null>(null)
   const [propositionModal, setPropositionModal]         = useState(false)
@@ -1127,7 +1127,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
                 <a href={`/evenement/${ev.id}/modifier`} style={elementMenu}><Icone nom="modifier" />{t.evenement.modifierEvenement}</a>
               )}
               {peutModifier && (
-                <a href={`/ajouter?dupliquer=${ev.id}`} style={elementMenu}><span aria-hidden="true" style={{ width: 18, textAlign: 'center' }}>⧉</span>{t.evenement.dupliquerEvenement}</a>
+                <a href={`/ajouter?dupliquer=${ev.id}`} style={elementMenu}><Icone nom="dupliquer" />{t.evenement.dupliquerEvenement}</a>
               )}
               {peutModifier && (
                 <button style={elementMenu} onClick={() => { setMenuGerer(false); inviterCoOrganisateur() }}><Icone nom="inviter" />{t.evenement.inviterCoOrganisateur}</button>
@@ -1594,8 +1594,8 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
                 }
                 alert('Événement(s) mis hors ligne ✓')
                 router.push('/')
-              }} style={{ background: 'rgba(212,168,32,0.15)', border: '1px solid rgba(212,168,32,0.4)', color: '#D4A820', borderRadius: 8, padding: '6px 12px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}>
-                ⚠️ Mettre hors ligne
+              }} style={{ background: 'rgba(212,168,32,0.15)', border: '1px solid rgba(212,168,32,0.4)', color: '#D4A820', borderRadius: 8, padding: '6px 12px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <Icone nom="horsLigne" taille={15} />Mettre hors ligne
               </button>
             )}
             </span>
@@ -1619,13 +1619,13 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
 
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 24 }}>
             <span style={{ background: 'rgba(200,67,26,0.15)', color: '#C8431A', padding: '4px 12px', borderRadius: 999, fontSize: 13, fontWeight: 'bold' }}>{ev.categorie}</span>
-            {enLigne && <span style={{ background: 'rgba(45,158,107,0.15)', color: '#2D9E6B', padding: '4px 12px', borderRadius: 999, fontSize: 13, fontWeight: 'bold' }}>🌐 En ligne</span>}
-            {estMultiJours && <span style={{ background: 'rgba(212,168,32,0.15)', color: '#D4A820', padding: '4px 12px', borderRadius: 999, fontSize: 13, fontWeight: 'bold' }}>🗓️ Multi-jours</span>}
+            {enLigne && <span style={{ background: 'rgba(45,158,107,0.15)', color: '#2D9E6B', padding: '4px 12px', borderRadius: 999, fontSize: 13, fontWeight: 'bold', display: 'inline-flex', alignItems: 'center', gap: 5 }}><Icone nom="enLigne" taille={15} />En ligne</span>}
+            {estMultiJours && <span style={{ background: 'rgba(212,168,32,0.15)', color: '#D4A820', padding: '4px 12px', borderRadius: 999, fontSize: 13, fontWeight: 'bold', display: 'inline-flex', alignItems: 'center', gap: 5 }}><Icone nom="date" taille={15} />Multi-jours</span>}
             <span style={{ background: 'rgba(26,20,16,0.04)', color: '#8C5A40', padding: '4px 12px', borderRadius: 999, fontSize: 13 }}>{ev.acces || 'public'}</span>
             <span style={{ background: 'rgba(26,20,16,0.04)', color: '#8C5A40', padding: '4px 12px', borderRadius: 999, fontSize: 13 }}>{ev.prix || 'gratuit'}</span>
             {nbParticipants > 0 && (
-              <span style={{ background: 'rgba(200,67,26,0.1)', color: '#C8431A', padding: '4px 12px', borderRadius: 999, fontSize: 13, fontWeight: 'bold' }}>
-                🙋 {nbParticipants} {nbParticipants === 1 ? 'personne' : 'personnes'} seront là
+              <span style={{ background: 'rgba(200,67,26,0.1)', color: '#C8431A', padding: '4px 12px', borderRadius: 999, fontSize: 13, fontWeight: 'bold', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                <Icone3D nom="serai-la" taille={18} />{nbParticipants} {nbParticipants === 1 ? 'personne' : 'personnes'} seront là
               </span>
             )}
           </div>
@@ -1741,7 +1741,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
 
             {enLigne && ev.lien && (
               <a href={ev.lien} target="_blank" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: 'rgba(45,158,107,0.1)', border: '1px solid rgba(45,158,107,0.3)', borderRadius: 12, padding: '12px 16px', textDecoration: 'none', color: '#2D9E6B', fontSize: 14, fontWeight: 'bold' }}>
-                <span style={{ fontSize: 20 }}>🌐</span>{t.evenement.rejoindreEnLigne}
+                <Icone nom="enLigne" taille={20} />{t.evenement.rejoindreEnLigne}
               </a>
             )}
           </div>
@@ -1770,7 +1770,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, transition: 'all 0.2s',
             }}>
               <Icone3D nom="serai-la" taille={26} anime={seraiLa} key={String(seraiLa)} />
-              <span>{seraiLa ? `${expressionChoisie} ✓` : t.evenement.jeSeraiLa}</span>
+              <span>{seraiLa ? `${expressionChoisie.replace(/^🙋\s*/u, '')} ✓` : t.evenement.jeSeraiLa}</span>
               {nbParticipants > 0 && (
                 <span style={{ background: seraiLa ? '#C8431A' : 'rgba(255,255,255,0.1)', color: seraiLa ? 'white' : '#8C5A40', padding: '2px 10px', borderRadius: 999, fontSize: 13 }}>
                   {nbParticipants}
@@ -1888,7 +1888,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
                       onError={(e) => { if (sim.image_url) { (e.target as HTMLImageElement).style.display = 'none'; return; } const img = e.target as HTMLImageElement; const fb = getEventImage(null, sim.categorie); if (img.src !== fb) img.src = fb; else img.style.display = 'none' }} />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <p style={{ fontWeight: 'bold', fontSize: 14, marginBottom: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sim.titre}</p>
-                      <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 2 }}>{estEnLigne(sim.lieu || '') ? '🌐' : '📍'} {sim.lieu}</p>
+                      <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 2, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom={estEnLigne(sim.lieu || '') ? 'enLigne' : 'lieu'} taille={13} />{sim.lieu}</p>
                       <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 6 }}>📅 {afficherPeriode(sim, langue)}</p>
                       <span style={{ background: 'rgba(200,67,26,0.15)', color: '#C8431A', padding: '2px 8px', borderRadius: 999, fontSize: 11 }}>{sim.categorie}</span>
                     </div>

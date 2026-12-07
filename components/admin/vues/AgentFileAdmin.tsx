@@ -305,7 +305,7 @@ export default function AgentFileAdmin({ jeton, ta, locale, vue }: { jeton: stri
                 <label style={st.etiquette} htmlFor="fiche-categorie">{tf.champs.categorie}</label>
                 <select id="fiche-categorie" value={brouillon.categorie ?? ''} onChange={e => setBrouillon(b => ({ ...b, categorie: e.target.value }))} style={styleChamp('categorie')}>
                   <option value="">—</option>
-                  {EVENT_TYPES.map(et => <option key={et.id} value={et.nom}>{et.icone} {et.nom}</option>)}
+                  {EVENT_TYPES.map(et => <option key={et.id} value={et.nom}>{et.nom}</option>)}
                 </select>
               </div>
               {champ('date_debut', 'date')}

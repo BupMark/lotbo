@@ -1,6 +1,7 @@
 'use client'
 
 import { EVENT_TYPES, type EventTheme } from '../lib/typesEvenement'
+import { Icone } from './IconesEvenement'
 
 // Choix de la catégorie (12 types) et des thèmes / sous-thèmes d'un événement.
 // Utilisé par la page de modification ; même présentation que le formulaire d'ajout.
@@ -37,7 +38,7 @@ export default function ChoixCategorieThemes({ typeChoisi, onType, themes, theme
             border: typeChoisi === type.id ? '1px solid #C8431A' : '1px solid #E8E0D0',
             color: typeChoisi === type.id ? '#1A1410' : '#8C5A40', fontWeight: typeChoisi === type.id ? 700 : 400,
           }}>
-            <span>{type.icone}</span><span>{libelles.typesItems[String(type.id)] || type.nom}</span>
+            <span style={{ display: 'inline-flex', color: typeChoisi === type.id ? '#C8431A' : '#8C5A40' }}><Icone nom={type.icone} taille={18} /></span><span>{libelles.typesItems[String(type.id)] || type.nom}</span>
           </button>
         ))}
       </div>
@@ -46,7 +47,7 @@ export default function ChoixCategorieThemes({ typeChoisi, onType, themes, theme
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
         {parents.map(t => (
           <button key={t.id} type="button" onClick={() => onTheme(t.id)} style={pastille(themesChoisis.includes(t.id))}>
-            {t.icone && <span>{t.icone}</span>}<span>{t.nom}</span>
+            <span>{t.nom}</span>
           </button>
         ))}
       </div>
@@ -56,7 +57,7 @@ export default function ChoixCategorieThemes({ typeChoisi, onType, themes, theme
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {enfants(p.id).map(e => (
               <button key={e.id} type="button" onClick={() => onTheme(e.id)} style={pastille(themesChoisis.includes(e.id), true)}>
-                {e.icone && <span>{e.icone}</span>}<span>{e.nom}</span>
+                <span>{e.nom}</span>
               </button>
             ))}
           </div>

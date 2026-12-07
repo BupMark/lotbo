@@ -2373,7 +2373,7 @@ function AjouterEvenement() {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 4 }}>
                 {EVENT_TYPES.map(type => (
                   <button key={type.id} type="button" onClick={() => setSelectedType(type.id)} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', borderRadius: 10, fontSize: 13, textAlign: 'left', cursor: 'pointer', background: selectedType === type.id ? 'rgba(200,67,26,0.15)' : 'white', border: selectedType === type.id ? '1px solid #C8431A' : '1px solid #E8E0D0', color: selectedType === type.id ? '#1A1410' : '#8C5A40' }}>
-                    <span>{type.icone}</span><span>{(t.ajouter.typesItems as Record<string,string>)[String(type.id)] || type.nom}</span>
+                    <span style={{ display: 'inline-flex', color: selectedType === type.id ? '#C8431A' : '#8C5A40' }}><Icone nom={type.icone} taille={18} /></span><span>{(t.ajouter.typesItems as Record<string,string>)[String(type.id)] || type.nom}</span>
                   </button>
                 ))}
               </div>
@@ -2384,7 +2384,7 @@ function AjouterEvenement() {
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
                 {themesParents.map(theme => (
                   <button key={theme.id} type="button" onClick={() => toggleTheme(theme.id)} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 999, fontSize: 12, cursor: 'pointer', background: selectedThemes.includes(theme.id) ? 'rgba(200,67,26,0.15)' : 'white', border: selectedThemes.includes(theme.id) ? '1px solid #C8431A' : '1px solid #E8E0D0', color: selectedThemes.includes(theme.id) ? '#1A1410' : '#8C5A40' }}>
-                    <span>{theme.icone}</span><span>{theme.nom}</span>
+                    <span>{theme.nom}</span>
                   </button>
                 ))}
               </div>
@@ -2396,7 +2396,7 @@ function AjouterEvenement() {
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                       {themesEnfantsParParent(parent.id).map(enfant => (
                         <button key={enfant.id} type="button" onClick={() => toggleTheme(enfant.id)} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 10px', borderRadius: 999, fontSize: 11, cursor: 'pointer', background: selectedThemes.includes(enfant.id) ? 'rgba(200,67,26,0.15)' : 'white', border: selectedThemes.includes(enfant.id) ? '1px solid #C8431A' : '1px solid #E8E0D0', color: selectedThemes.includes(enfant.id) ? '#1A1410' : '#8C5A40' }}>
-                          <span>{enfant.icone}</span><span>{enfant.nom}</span>
+                          <span>{enfant.nom}</span>
                         </button>
                       ))}
                     </div>

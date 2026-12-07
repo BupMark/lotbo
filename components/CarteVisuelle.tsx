@@ -3,6 +3,7 @@
 import { cssUrl } from '../lib/cssUrl'
 import { urlEvenement } from '../lib/lienEvenement'
 import { useEffect, useRef, useState } from 'react'
+import Icone3D from './Icone3D'
 
 const FONDS = [
   { id: 'creme', label: 'Crème', bg: '#F7F2E8' },
@@ -764,7 +765,9 @@ export default function CarteVisuelle({ evenement, expression: expressionInitial
           background: 'white',
         }}>
           <p style={{ color: '#1A1410', fontWeight: 'bold', fontSize: 16 }}>
-            {etape === 'expression' ? '🙋 Je serai là' : '🎨 Ma carte'}
+            {etape === 'expression'
+              ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><Icone3D nom="serai-la" taille={20} />Je serai là</span>
+              : '🎨 Ma carte'}
           </p>
           <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#8C5A40', fontSize: 22, cursor: 'pointer' }}>✕</button>
         </div>
@@ -817,7 +820,7 @@ export default function CarteVisuelle({ evenement, expression: expressionInitial
                     border: expressionSelectionnee.id === exp.id ? '1px solid #C8431A' : '1px solid #E8E0D0',
                     color: '#1A1410', fontSize: 14, cursor: 'pointer',
                   }}>
-                    <span style={{ fontSize: 20 }}>{exp.emoji}</span>
+                    {exp.id === 'sera_la' ? <Icone3D nom="serai-la" taille={20} /> : <span style={{ fontSize: 20 }}>{exp.emoji}</span>}
                     <span>{exp.texte}</span>
                     {expressionSelectionnee.id === exp.id && <span style={{ marginLeft: 'auto', color: '#C8431A' }}>✓</span>}
                   </button>
