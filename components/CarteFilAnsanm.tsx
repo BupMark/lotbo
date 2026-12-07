@@ -77,7 +77,9 @@ export default function CarteFilAnsanm({ entree, href, photoVille, creditPhoto, 
   if (sombre && entree.derniere_activite) {
     const d = new Date(entree.derniere_activite)
     if (!Number.isNaN(d.getTime())) {
-      const date = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(d)
+      const brute = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(d)
+      // Français : « 1er décembre », pas « 1 décembre »
+      const date = locale === 'fr-FR' ? brute.replace(/^1 /, '1er ') : brute
       const quand = (passee ? textes.villeLe : textes.villeDepuis).replace('{date}', date)
       detail = detail ? `${quand} · ${detail}` : quand
     }
