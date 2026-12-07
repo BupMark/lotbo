@@ -124,19 +124,6 @@ function estEnCours(ev: Evenement, now: Date): boolean {
   return result
 }
 
-function emojiCategorie(categorie: string): string {
-  switch (categorie) {
-    case 'Festival':              return '🎉'
-    case 'Concert / Spectacle':   return '🎶'
-    case 'Tournoi / Compétition': return '⚽'
-    case 'Gastronomie':           return '🍽️'
-    case 'Art':                   return '🎨'
-    case 'Conférence / Sommet':   return '🎤'
-    case 'Formation / Séminaire': return '📚'
-    default:                      return '📅'
-  }
-}
-
 export default function Home() {
   const mapContainer = useRef<HTMLDivElement>(null)
   const mapRef       = useRef<mapboxgl.Map | null>(null)
