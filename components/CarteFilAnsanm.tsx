@@ -19,6 +19,8 @@ export interface EntreeFilAutre {
   libelle: string
   personnes?: PersonneFil[]
   details?: { palier: string | null, pays: string | null, nb_evenements: number | null }
+  derniere_activite?: string
+  actuel?: boolean
 }
 
 export interface TextesFil {
@@ -28,6 +30,9 @@ export interface TextesFil {
   souhaiteLeur: string
   objectifAtteint: string
   voirVille: string
+  villeDepuis: string
+  villeLe: string
+  villeActuelle: string
   paliers: Record<string, string>
 }
 
@@ -51,8 +56,8 @@ function Avatar({ p, taille }: { p: PersonneFil, taille: number }) {
   )
 }
 
-export default function CarteFilAnsanm({ entree, href, photoVille, creditPhoto, libellePhoto, textes }: {
-  entree: EntreeFilAutre, href: string | null, photoVille: string | null, creditPhoto?: CreditPhoto | null, libellePhoto?: string, textes: TextesFil
+export default function CarteFilAnsanm({ entree, href, photoVille, creditPhoto, libellePhoto, textes, locale = 'fr-FR' }: {
+  entree: EntreeFilAutre, href: string | null, photoVille: string | null, creditPhoto?: CreditPhoto | null, libellePhoto?: string, textes: TextesFil, locale?: string
 }) {
   const st = STYLES[entree.type] ?? { icone: 'badge' as const, fond: '#F1E6DC', couleur: '#8C5A40' }
   const personnes = entree.personnes ?? []
@@ -67,6 +72,17 @@ export default function CarteFilAnsanm({ entree, href, photoVille, creditPhoto, 
   if (entree.type === 'anniversaire') { detail = entree.count > 1 ? textes.souhaiteLeur : textes.souhaiteLui; etiquette = '🎉' }
   if (entree.type === 'objectif_enqueteur') detail = textes.objectifAtteint
   if (sombre && entree.ville) detail = textes.voirVille.replace('{ville}', entree.ville)
+  // Ville n° 1 : date pour distinguer l'actuelle des précédentes (7 déc. 2026)
+  const passee = sombre && entree.actuel === false
+  if (sombre && entree.derniere_activite) {
+    const d = new Date(entree.derniere_activite)
+    if (!Number.isNaN(d.getTime())) {
+      const date = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(d)
+      const quand = (passee ? textes.villeLe : textes.villeDepuis).replace('{date}', date)
+      detail = detail ? `${quand} · ${detail}` : quand
+    }
+    if (!passee) etiquette = textes.villeActuelle
+  }
 
   const contenu = (
     <div className="cfa" style={{
@@ -74,6 +90,7 @@ export default function CarteFilAnsanm({ entree, href, photoVille, creditPhoto, 
       background: sombre ? '#1A1410' : entree.type === 'anniversaire' ? '#FFF6F3' : '#FFFFFF',
       border: `1px solid ${sombre ? '#1A1410' : entree.type === 'anniversaire' ? '#F3CFC2' : '#EBE2D4'}`,
       borderRadius: 14, padding: '10px 12px', color: sombre ? '#F7F2E8' : '#1A1410',
+      opacity: passee ? 0.72 : 1,
     }}>
       {sombre && photoVille && (
         <>
@@ -117,7 +134,7 @@ export default function CarteFilAnsanm({ entree, href, photoVille, creditPhoto, 
         )}
       </div>
       {etiquette && (
-        <span style={{ position: 'relative', flex: 'none', fontSize: 11, fontWeight: 'bold', padding: '3px 9px', borderRadius: 10, background: entree.type === 'anniversaire' ? '#C8431A' : st.fond, color: entree.type === 'anniversaire' ? '#fff' : st.couleur }}>
+        <span style={{ position: 'relative', flex: 'none', fontSize: 11, fontWeight: 'bold', padding: '3px 9px', borderRadius: 10, background: entree.type === 'anniversaire' || sombre ? '#C8431A' : st.fond, color: entree.type === 'anniversaire' || sombre ? '#fff' : st.couleur }}>
           {etiquette}
         </span>
       )}

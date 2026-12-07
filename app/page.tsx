@@ -1499,7 +1499,7 @@ export default function Home() {
               <div style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 22, fontWeight: 'bold' }}>
                 <span style={{ color: '#F7F2E8' }}>lot</span><span style={{ color: '#C8431A' }}>bo</span>
               </div>
-              <button onClick={() => setDrawerOuvert(false)} style={{ background: 'rgba(255,255,255,0.06)', border: 'none', color: '#F7F2E8', borderRadius: 999, width: 32, height: 32, fontSize: 16, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>✕</button>
+              <button onClick={() => setDrawerOuvert(false)} aria-label={t.nav.choixAjout.fermer} style={{ background: 'rgba(255,255,255,0.06)', border: 'none', color: '#F7F2E8', borderRadius: 999, width: 36, height: 36, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icone nom="fermer" taille={18} /></button>
             </div>
 
             <div style={{ marginBottom: 24 }}>
@@ -1516,26 +1516,26 @@ export default function Home() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               {!user ? (
                 <>
-                  <a href="/login" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(200,67,26,0.12)', color: '#C8431A', textDecoration: 'none', fontSize: 14, fontWeight: 'bold' }}>{`🔑 ${t.nav.seConnecter}`}</a>
-                  <a href="/inscription" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#F7F2E8', textDecoration: 'none', fontSize: 14 }}>{`🔔 ${t.nav.recevoirEvenements}`}</a>
+                  <a href="/login" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(200,67,26,0.12)', color: '#C8431A', textDecoration: 'none', fontSize: 14, fontWeight: 'bold' }}><Icone nom="cle" taille={18} />{t.nav.seConnecter}</a>
+                  <a href="/inscription" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#F7F2E8', textDecoration: 'none', fontSize: 14 }}><Icone nom="cloche" taille={18} />{t.nav.recevoirEvenements}</a>
                 </>
               ) : (
                 <>
-                  <a href="/profil" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#F7F2E8', textDecoration: 'none', fontSize: 14 }}>{`👤 ${t.nav.profil}`}</a>
-                  <a href="/inscription" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#F7F2E8', textDecoration: 'none', fontSize: 14 }}>{`🔔 ${t.nav.recevoirEvenements}`}</a>
-                  {isAdmin && <a href="/admin" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#D4A820', textDecoration: 'none', fontSize: 14 }}>{`⚙️ ${t.nav.panelAdmin}`}</a>}
-                  <a href="/classement" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#F7F2E8', textDecoration: 'none', fontSize: 14 }}>{`🏆 ${t.nav.classement}`}</a>
-                  <a href="/organisations" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#F7F2E8', textDecoration: 'none', fontSize: 14 }}>{`🏢 ${t.organisations.titre}`}</a>
-                  <a href="/apropos" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#F7F2E8', textDecoration: 'none', fontSize: 14 }}>{`ℹ️ ${t.nav.aPropos}`}</a>
-                  <button onClick={async () => { await supabase.auth.signOut(); setUser(null); setDrawerOuvert(false) }} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#8C5A40', border: 'none', fontSize: 14, cursor: 'pointer', textAlign: 'left', width: '100%' }}>{`🚪 ${t.nav.deconnexion}`}</button>
+                  <a href="/profil" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#F7F2E8', textDecoration: 'none', fontSize: 14 }}><Icone nom="organisateur" taille={18} />{t.nav.profil}</a>
+                  <a href="/inscription" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#F7F2E8', textDecoration: 'none', fontSize: 14 }}><Icone nom="cloche" taille={18} />{t.nav.recevoirEvenements}</a>
+                  {isAdmin && <a href="/admin" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#D4A820', textDecoration: 'none', fontSize: 14 }}><Icone nom="admin" taille={18} />{t.nav.panelAdmin}</a>}
+                  <a href="/classement" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#F7F2E8', textDecoration: 'none', fontSize: 14 }}><Icone nom="trophee" taille={18} />{t.nav.classement}</a>
+                  <a href="/organisations" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#F7F2E8', textDecoration: 'none', fontSize: 14 }}><Icone nom="culture" taille={18} />{t.organisations.titre}</a>
+                  <a href="/apropos" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#F7F2E8', textDecoration: 'none', fontSize: 14 }}><Icone nom="info" taille={18} />{t.nav.aPropos}</a>
+                  <button onClick={async () => { await supabase.auth.signOut(); setUser(null); setDrawerOuvert(false) }} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#8C5A40', border: 'none', fontSize: 14, cursor: 'pointer', textAlign: 'left', width: '100%' }}><Icone nom="deconnexion" taille={18} />{t.nav.deconnexion}</button>
                 </>
               )}
             </div>
 
             <div style={{ marginTop: 'auto', paddingTop: 24 }}>
-              <a href="/politique-confidentialite" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#8C5A40', textDecoration: 'none', fontSize: 13 }}>{`🔒 ${t.nav.confidentialite}`}</a>
-              <a href="/aide" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#8C5A40', textDecoration: 'none', fontSize: 13 }}>{`❓ ${t.nav.aide}`}</a>
-              <a href="/cgu" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#8C5A40', textDecoration: 'none', fontSize: 13 }}>{`📄 ${t.nav.cgu}`}</a>
+              <a href="/politique-confidentialite" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#8C5A40', textDecoration: 'none', fontSize: 13 }}><Icone nom="cadenas" taille={18} />{t.nav.confidentialite}</a>
+              <a href="/aide" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#8C5A40', textDecoration: 'none', fontSize: 13 }}><Icone nom="aide" taille={18} />{t.nav.aide}</a>
+              <a href="/cgu" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#8C5A40', textDecoration: 'none', fontSize: 13 }}><Icone nom="formulaire" taille={18} />{t.nav.cgu}</a>
               <p style={{ color: '#2a2a2a', fontSize: 11, textAlign: 'center', marginTop: 12 }}>Lotbo v1.0 · né en Haïti 🇭🇹</p>
             </div>
           </div>
@@ -1547,7 +1547,7 @@ export default function Home() {
       ══════════════════════════════════════ */}
       <div ref={headerRef} style={{ position: 'relative', zIndex: 20, display: 'flex', flexDirection: 'column', gap: 8, padding: '10px 12px', flexShrink: 0, background: '#F7F2E8', borderBottom: '1px solid #E8E0D0' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <button className="lotbo-hamburger" onClick={() => setDrawerOuvert(true)} style={{ background: '#1A1410', border: 'none', color: '#F7F2E8', borderRadius: 999, padding: '6px 10px', fontSize: 16, cursor: 'pointer', flexShrink: 0 }}>☰</button>
+          <button className="lotbo-hamburger" onClick={() => setDrawerOuvert(true)} aria-label={t.ansanm.menu.titre.replace('Ansanm', 'LOTBO')} style={{ background: '#1A1410', border: 'none', color: '#F7F2E8', borderRadius: 999, padding: '7px 10px', cursor: 'pointer', flexShrink: 0, display: 'inline-flex', alignItems: 'center' }}><Icone nom="menu" taille={18} /></button>
 
           <div className="lotbo-mode-header lotbo-mode-switcher" style={{ gap: 2, background: '#E8E0D0', borderRadius: 999, padding: 3, flexShrink: 0 }}>
             <button onClick={() => setMode('carte')} style={{ padding: '5px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold', border: 'none', cursor: 'pointer', background: mode === 'carte' ? '#C8431A' : 'transparent', color: mode === 'carte' ? 'white' : '#8C5A40' }}>🗺️ {t.carte.carte}</button>

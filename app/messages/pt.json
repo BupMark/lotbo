@@ -1271,6 +1271,9 @@
       "souhaiteLeur": "Deseje um ótimo dia",
       "objectifAtteint": "Parabéns pelo trabalho de campo",
       "voirVille": "Ver a página de {ville}",
+      "villeDepuis": "Desde {date}",
+      "villeLe": "Em {date}",
+      "villeActuelle": "Atual",
       "paliers": {
         "1_mois": "1 mês",
         "3_mois": "3 meses",
@@ -1279,6 +1282,17 @@
         "2_ans": "2 anos",
         "5_ans": "5 anos"
       }
+    },
+    "menu": {
+      "ouvrir": "Abrir o menu do Ansanm",
+      "titre": "Menu do Ansanm",
+      "stats": "Estatísticas",
+      "autourDeMoi": "Perto de mim",
+      "progression": "Progresso",
+      "classement": "Classificação",
+      "enqueteurs": "Pesquisadores",
+      "fil": "Feed",
+      "paliers": "Marcos"
     }
   },
   "podium": {

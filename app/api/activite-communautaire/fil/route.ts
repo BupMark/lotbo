@@ -69,6 +69,15 @@ const LIBELLES: Record<string, Record<Langue, LibelleFn>> = {
   },
 }
 
+// Ville n° 1 déjà détrônée (7 déc. 2026) : seule la plus récente est « maintenant » n° 1
+const LIBELLE_VILLE_PASSEE: Record<Langue, (ville: string | null) => string> = {
+  fr: (ville) => `${ville} a été #1 sur LOTBO`,
+  en: (ville) => `${ville} was #1 on LOTBO`,
+  es: (ville) => `${ville} fue #1 en LOTBO`,
+  pt: (ville) => `${ville} foi #1 no LOTBO`,
+  ht: (ville) => `${ville} te #1 sou LOTBO`,
+}
+
 const MEMBRES_DEFAUT: Record<Langue, string> = {
   fr: 'Des membres', en: 'Some members', es: 'Algunos miembros',
   pt: 'Alguns membros', ht: 'Kèk manm',
@@ -81,6 +90,9 @@ const AUTRES_MOT: Record<Langue, (reste: number) => string> = {
   pt: (r) => `e mais ${r} outro${r > 1 ? 's' : ''}`,
   ht: (r) => `ak ${r} lòt ankò`,
 }
+
+const contenuDe = (c: unknown): Record<string, unknown> =>
+  c && typeof c === 'object' ? (c as Record<string, unknown>) : {}
 
 function formatNoms(prenoms: string[], suffixe: string, langue: Langue): string {
   if (prenoms.length === 0) return `${MEMBRES_DEFAUT[langue]} ${suffixe}`
@@ -139,8 +151,8 @@ export async function GET(request: Request) {
       const n = items.length
       const villeAffichee = ville || null
       const estHighlight = items.some(i =>
-        (i.contenu as any)?.certificat === true ||
-        ['legende', 'elite', 'champion'].includes((i.contenu as any)?.badge)
+        contenuDe(i.contenu).certificat === true ||
+        ['legende', 'elite', 'champion'].includes(String(contenuDe(i.contenu).badge ?? ''))
       )
 
       const libelleFn = LIBELLES[type]?.[langue]
@@ -153,7 +165,7 @@ export async function GET(request: Request) {
       }
 
       const evenementIds = type === 'evenement_approuve'
-        ? items.map(i => (i.contenu as any)?.evenement_id).filter(Boolean)
+        ? items.map(i => contenuDe(i.contenu).evenement_id).filter((x): x is string => typeof x === 'string' && x.length > 0)
         : []
 
       const estCelebrationVille = type === 'ville_top_changee'
@@ -182,6 +194,14 @@ export async function GET(request: Request) {
 
     const groupesEvenements = fil.filter(g => g.type === 'evenement_approuve').sort(trierParRecence)
     const groupesAutres     = fil.filter(g => g.type !== 'evenement_approuve').sort(trierParRecence)
+      .map(g => ({ ...g, actuel: false }))
+    // Plusieurs paliers « ville n° 1 » : la plus récente est l'actuelle, les autres sont passées
+    let actuelleTrouvee = false
+    for (const g of groupesAutres) {
+      if (g.type !== 'ville_top_changee') continue
+      if (!actuelleTrouvee) { g.actuel = true; actuelleTrouvee = true }
+      else g.libelle = LIBELLE_VILLE_PASSEE[langue](g.ville)
+    }
 
     return NextResponse.json({
       fil_evenements: groupesEvenements,

@@ -1271,6 +1271,9 @@
       "souhaiteLeur": "Souhaite-leur une belle journée",
       "objectifAtteint": "Bravo pour ce travail de terrain",
       "voirVille": "Voir la page de {ville}",
+      "villeDepuis": "Depuis le {date}",
+      "villeLe": "Le {date}",
+      "villeActuelle": "Actuelle",
       "paliers": {
         "1_mois": "1 mois",
         "3_mois": "3 mois",
@@ -1279,6 +1282,17 @@
         "2_ans": "2 ans",
         "5_ans": "5 ans"
       }
+    },
+    "menu": {
+      "ouvrir": "Ouvrir le menu Ansanm",
+      "titre": "Menu Ansanm",
+      "stats": "Statistiques",
+      "autourDeMoi": "Autour de moi",
+      "progression": "Progression",
+      "classement": "Classement",
+      "enqueteurs": "Enquêteurs",
+      "fil": "Fil",
+      "paliers": "Paliers"
     }
   },
   "podium": {

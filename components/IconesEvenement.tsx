@@ -8,6 +8,7 @@ type NomIcone = 'jaime' | 'signaler' | 'corriger' | 'reclamer' | 'partager' | 'g
   | 'admin' | 'deconnexion' | 'favori' | 'retour'
   | 'tout' | 'festival' | 'musique' | 'art' | 'sport' | 'gastronomie' | 'culture' | 'conference' | 'autre' | 'recherche' | 'filtres'
   | 'accueil' | 'appareil' | 'televerser' | 'oeil' | 'chevron' | 'coche' | 'formulaire' | 'scan' | 'globe' | 'commentaire'
+  | 'cle' | 'cloche' | 'info' | 'cadenas' | 'aide' | 'fermer' | 'menu' | 'progression'
 
 const TRAITS: Record<NomIcone, string[]> = {
   jaime: ['M19.5 12.572l-7.5 7.428l-7.5-7.428a5 5 0 1 1 7.5-6.566a5 5 0 1 1 7.5 6.572'],
@@ -59,6 +60,14 @@ const TRAITS: Record<NomIcone, string[]> = {
   formulaire: ['M14 3v4a1 1 0 0 0 1 1h4', 'M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z', 'M9 13h6', 'M9 17h6'],
   scan: ['M4 7V6a2 2 0 0 1 2-2h2', 'M4 17v1a2 2 0 0 0 2 2h2', 'M16 4h2a2 2 0 0 1 2 2v1', 'M16 20h2a2 2 0 0 0 2-2v-1', 'M5 12h14'],
   commentaire: ['M8 9h8', 'M8 13h6', 'M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12z'],
+  cle: ['M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1-4.069 0l-.301-.301l-6.558 6.558a2 2 0 0 1-1.239.578l-.175.008h-1.172a1 1 0 0 1-.993-.883l-.007-.117v-1.172a2 2 0 0 1 .467-1.284l.119-.13l.414-.414h2v-2h2v-2l2.144-2.144l-.301-.301a2.877 2.877 0 0 1 0-4.069l2.643-2.643a2.877 2.877 0 0 1 4.069 0z', 'M15 9h.01'],
+  cloche: ['M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6', 'M9 17v1a3 3 0 0 0 6 0v-1'],
+  info: ['M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0', 'M12 9h.01', 'M11 12h1v4h1'],
+  cadenas: ['M5 13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z', 'M11 16a1 1 0 1 0 2 0a1 1 0 0 0-2 0', 'M8 11V7a4 4 0 1 1 8 0v4'],
+  aide: ['M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0', 'M12 17v.01', 'M12 13.5a1.5 1.5 0 0 1 1-1.5a2.6 2.6 0 1 0-3-4'],
+  fermer: ['M18 6L6 18', 'M6 6l12 12'],
+  menu: ['M4 6h16', 'M4 12h16', 'M4 18h16'],
+  progression: ['M3 17l6-6l4 4l8-8', 'M14 7h7v7'],
   carte: ['M15 8h.01', 'M3 6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z', 'M3 16l5-5c.928-.893 2.072-.893 3 0l5 5', 'M14 14l1-1c.928-.893 2.072-.893 3 0l3 3'],
 }
 

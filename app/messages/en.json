@@ -1271,6 +1271,9 @@
       "souhaiteLeur": "Wish them a great day",
       "objectifAtteint": "Great field work",
       "voirVille": "See {ville}'s page",
+      "villeDepuis": "Since {date}",
+      "villeLe": "On {date}",
+      "villeActuelle": "Current",
       "paliers": {
         "1_mois": "1 month",
         "3_mois": "3 months",
@@ -1279,6 +1282,17 @@
         "2_ans": "2 years",
         "5_ans": "5 years"
       }
+    },
+    "menu": {
+      "ouvrir": "Open the Ansanm menu",
+      "titre": "Ansanm menu",
+      "stats": "Statistics",
+      "autourDeMoi": "Around me",
+      "progression": "Progress",
+      "classement": "Leaderboard",
+      "enqueteurs": "Field scouts",
+      "fil": "Feed",
+      "paliers": "Milestones"
     }
   },
   "podium": {

@@ -31,6 +31,7 @@ interface EntreeFil {
   derniere_activite: string
   evenement_ids?: string[]
   celebration_ville?: boolean
+  actuel?: boolean
   personnes?: PersonneFil[]
   details?: { palier: string | null, pays: string | null, nb_evenements: number | null }
 }
@@ -712,11 +713,12 @@ export default function AnsanmPage() {
                         <CarteFilAnsanm
                           key={`${entree.type}-${entree.ville}-${i}`}
                           entree={entree}
-                          href={entree.celebration_ville && entree.ville ? `/ville/${encodeURIComponent(entree.ville)}?numero1=1` : null}
+                          href={entree.celebration_ville && entree.ville ? `/ville/${encodeURIComponent(entree.ville)}${entree.actuel ? '?numero1=1' : ''}` : null}
                           photoVille={entree.ville ? photosVilles[entree.ville] ?? null : null}
                               creditPhoto={entree.ville ? creditsVilles[entree.ville] ?? null : null}
                               libellePhoto={t.villePage.creditPhoto}
                           textes={t.ansanm.fil}
+                          locale={{ fr: 'fr-FR', en: 'en-GB', es: 'es-ES', pt: 'pt-BR', ht: 'fr-HT' }[langue]}
                         />
                       ))}
                     </div>
