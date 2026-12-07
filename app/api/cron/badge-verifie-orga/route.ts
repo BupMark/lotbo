@@ -28,7 +28,7 @@ export async function GET(request: Request) {
   try {
     const { data: orgs, error } = await admin
       .from('organisations')
-      .select('id, nom, verified, created_at, logo_url, description, email_contact_verifie, site_web, created_at')
+      .select('id, nom, verified, verifie_manuellement, created_at, logo_url, description, email_contact_verifie, site_web')
       .limit(2000)
 
     if (error) throw error
@@ -59,10 +59,12 @@ export async function GET(request: Request) {
         .eq('organisation_id', org.id)
         .eq('statut', 'nouveau')
 
-      const eligible = profilComplet
+      // Vérification cochée par un admin : toujours conservée (7 déc. 2026)
+      const criteresRemplis = profilComplet
         && (nbEvenements ?? 0) >= SEUIL_EVENEMENTS
         && ancienSuffisant
         && (nbSignalementsOuverts ?? 0) === 0
+      const eligible = !!org.verifie_manuellement || criteresRemplis
 
       if (eligible !== org.verified) {
         changements.push({ org: org.nom, ancien: org.verified, nouveau: eligible })

@@ -266,7 +266,11 @@ export default function PageOrganisations() {
                           ? <img src={org.logo_url} alt="" style={{ width: 40, height: 40, borderRadius: 10, objectFit: 'cover', flex: 'none' }} />
                           : <span style={{ width: 40, height: 40, borderRadius: 10, background: '#C8431A', color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 700, flex: 'none' }}>{getInitiales(org.nom)}</span>}
                         <span style={{ flex: 1, minWidth: 0 }}>
-                          <b style={{ display: 'block', fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{org.nom}</b>
+                          <b style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 14, minWidth: 0 }}>
+                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{org.nom}</span>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            {org.verified && <img src="/badge-verifie.svg" width={16} height={16} alt={t.verifieeAlt} style={{ flex: 'none' }} />}
+                          </b>
                           <span style={{ fontSize: 12, color: '#8C5A40' }}>{[org.ville, t.aVenir.replace('{n}', org.nbEvenements.toLocaleString(locale))].filter(Boolean).join(' · ')}</span>
                         </span>
                         <span style={{ fontSize: 11, fontWeight: 700, borderRadius: 999, padding: '3px 9px', flex: 'none',
@@ -310,7 +314,7 @@ export default function PageOrganisations() {
                       <p style={{ margin: '8px 0 0', fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
                         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{org.nom}</span>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        {org.verified && <img src="/badge-verifie.svg" width={16} height={16} alt={t.verifieeAlt} style={{ flex: 'none' }} />}
+                        {org.verified && <img src="/badge-verifie.svg" width={18} height={18} alt={t.verifieeAlt} style={{ flex: 'none' }} />}
                       </p>
                       {(org.ville || org.pays) && <p style={{ margin: '2px 0 0', fontSize: 13, color: '#8C5A40' }}>{[org.ville, org.pays].filter(Boolean).join(', ')}</p>}
                       {org.slogan && <p style={{ margin: '6px 0 0', fontSize: 13, color: '#5C4A3E', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{org.slogan}</p>}

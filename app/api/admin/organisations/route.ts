@@ -80,8 +80,9 @@ export async function PATCH(request: Request) {
   }
 
   const maj: Record<string, unknown> =
-    action === 'verifier' ? { verified: true }
-    : action === 'retirer_verification' ? { verified: false }
+    // Choix manuel conservé par le calcul de la nuit (7 déc. 2026)
+    action === 'verifier' ? { verified: true, verifie_manuellement: true }
+    : action === 'retirer_verification' ? { verified: false, verifie_manuellement: false }
     : action === 'suspendre' ? { suspendue: true, suspendue_le: new Date().toISOString(), suspendue_raison: 'admin' }
     : { suspendue: false, suspendue_le: null, suspendue_raison: null }
 
