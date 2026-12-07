@@ -2,18 +2,19 @@
 
 import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
+import { Icone, type NomIcone } from '../../components/IconesEvenement'
 
-const CATEGORIES = [
-  { id: 'Festival', icone: '🎉' },
-  { id: 'Musique', icone: '🎵' },
-  { id: 'Art', icone: '🎨' },
-  { id: 'Culture', icone: '🎭' },
-  { id: 'Sport', icone: '⚽' },
-  { id: 'Gastronomie', icone: '🍽️' },
-  { id: 'Conference', icone: '🎤' },
-  { id: 'Littérature', icone: '📖' },
-  { id: 'Technologie', icone: '💻' },
-  { id: 'Autre', icone: '🌍' },
+const CATEGORIES: { id: string; icone: NomIcone }[] = [
+  { id: 'Festival', icone: 'festival' },
+  { id: 'Musique', icone: 'musique' },
+  { id: 'Art', icone: 'art' },
+  { id: 'Culture', icone: 'culture' },
+  { id: 'Sport', icone: 'sport' },
+  { id: 'Gastronomie', icone: 'gastronomie' },
+  { id: 'Conference', icone: 'conference' },
+  { id: 'Littérature', icone: 'livre' },
+  { id: 'Technologie', icone: 'technologie' },
+  { id: 'Autre', icone: 'autre' },
 ]
 
 const inputStyle = {
@@ -175,7 +176,7 @@ export default function Inscription() {
                     color: categories.includes(cat.id) ? '#F7F2E8' : '#8C5A40',
                   }}
                 >
-                  <span>{cat.icone}</span>
+                  <span style={{ display: 'inline-flex', color: categories.includes(cat.id) ? '#C8431A' : '#8C5A40' }}><Icone nom={cat.icone} taille={18} /></span>
                   <span>{cat.id}</span>
                 </button>
               ))}

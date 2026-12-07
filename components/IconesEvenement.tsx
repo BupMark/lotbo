@@ -9,7 +9,7 @@ export type NomIcone = 'jaime' | 'signaler' | 'corriger' | 'reclamer' | 'partage
   | 'tout' | 'festival' | 'musique' | 'art' | 'sport' | 'gastronomie' | 'culture' | 'conference' | 'autre' | 'recherche' | 'filtres'
   | 'accueil' | 'appareil' | 'televerser' | 'oeil' | 'chevron' | 'coche' | 'formulaire' | 'scan' | 'globe' | 'commentaire'
   | 'cle' | 'cloche' | 'info' | 'cadenas' | 'aide' | 'fermer' | 'menu' | 'progression' | 'plan' | 'liste' | 'calendrierBarre' | 'interdit' | 'corbeille'
-  | 'foire' | 'culte' | 'inauguration' | 'formation' | 'droit' | 'dupliquer' | 'horsLigne'
+  | 'foire' | 'culte' | 'inauguration' | 'formation' | 'droit' | 'dupliquer' | 'horsLigne' | 'livre' | 'technologie'
 
 const TRAITS: Record<NomIcone, string[]> = {
   foire: ['M3 21h18', 'M3 7v1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7H3l2-4h14l2 4', 'M5 21V10.85', 'M19 21V10.85', 'M9 21v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4'],
@@ -17,6 +17,8 @@ const TRAITS: Record<NomIcone, string[]> = {
   inauguration: ['M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3-5a9 9 0 0 0 6-8a3 3 0 0 0-3-3a9 9 0 0 0-8 6a6 6 0 0 0-5 3', 'M7 14a6 6 0 0 0-3 6a6 6 0 0 0 6-3', 'M15 9m-1 0a1 1 0 1 0 2 0a1 1 0 1 0-2 0'],
   formation: ['M22 9l-10-4l-10 4l10 4l10-4v6', 'M6 10.6V16a6 3 0 0 0 12 0v-5.4'],
   droit: ['M7 20h10', 'M6 6l6-1l6 1', 'M12 3v17', 'M9 12l-3-6l-3 6a3 3 0 0 0 6 0', 'M21 12l-3-6l-3 6a3 3 0 0 0 6 0'],
+  livre: ['M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0', 'M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0', 'M3 6v13', 'M12 6v13', 'M21 6v13'],
+  technologie: ['M3 19h18', 'M5 6a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z'],
   dupliquer: ['M8 10a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2z', 'M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2'],
   horsLigne: ['M10.585 10.587a2 2 0 0 0 2.829 2.828', 'M16.681 16.673A8.717 8.717 0 0 1 12 18c-3.6 0-6.6-2-9-6c1.272-2.12 2.712-3.678 4.32-4.674m2.86-1.146A9.055 9.055 0 0 1 12 6c3.6 0 6.6 2 9 6c-.666 1.11-1.379 2.067-2.138 2.87', 'M3 3l18 18'],
   jaime: ['M19.5 12.572l-7.5 7.428l-7.5-7.428a5 5 0 1 1 7.5-6.566a5 5 0 1 1 7.5 6.572'],
