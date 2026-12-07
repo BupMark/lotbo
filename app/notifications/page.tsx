@@ -205,7 +205,7 @@ function NotifItem({ n, onClick }: { n: Notif; onClick: () => void }) {
           {n.titre}
         </p>
         {n.message && (
-          <p style={{ color: '#8C5A40', fontSize: 13, lineHeight: 1.5, marginBottom: 4 }}>
+          <p style={{ color: '#8C5A40', fontSize: 13, lineHeight: 1.5, marginBottom: 4, whiteSpace: 'pre-line' }}>
             {n.message}
           </p>
         )}

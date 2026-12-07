@@ -172,7 +172,7 @@ export default function NotifCloche({ userId }: { userId?: string }) {
                 <span style={{ fontSize: 20, flexShrink: 0, lineHeight: 1.2 }}>{icone(n.type)}</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={{ fontWeight: 'bold', fontSize: 13, color: '#1A1410', marginBottom: 2 }}>{n.titre}</p>
-                  <p style={{ color: '#8C5A40', fontSize: 12, lineHeight: 1.4, marginBottom: 4 }}>{n.message}</p>
+                  <p style={{ color: '#8C5A40', fontSize: 12, lineHeight: 1.4, marginBottom: 4, whiteSpace: 'pre-line' }}>{n.message}</p>
                   <p style={{ color: '#B0977A', fontSize: 11 }}>{tempsRelatif(n.cree_le)}</p>
                 </div>
                 {!n.lu && (
