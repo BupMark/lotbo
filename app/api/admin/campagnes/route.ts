@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { verifierAdmin, makeAdminClient } from '../../../../lib/adminAuth'
-import { TYPES_CAMPAGNE, LANGUES_CAMPAGNE, creditComplet, adresseImageValide, type TexteLangues } from '../../../../lib/campagnesAnsanm'
+import { TYPES_CAMPAGNE, LANGUES_CAMPAGNE, CIBLAGES, creditComplet, adresseImageValide, type TexteLangues } from '../../../../lib/campagnesAnsanm'
 
 // Campagnes Ansanm (n° 13) — administration : liste, création, modification, actions de tâche, suppression.
 
@@ -20,6 +20,19 @@ function textes(v: unknown, max: number): TexteLangues {
 const texteOuNul = (v: unknown, max = 300) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null)
 const dateOuNul = (v: unknown) => (typeof v === 'string' && DATE.test(v) ? v : null)
 
+/** Ciblage géographique : pays en codes ISO à 2 lettres, villes en texte. */
+function ciblageDepuis(corps: Record<string, unknown>) {
+  const ciblage = typeof corps.ciblage === 'string' && (CIBLAGES as readonly string[]).includes(corps.ciblage) ? corps.ciblage : 'monde'
+  const liste = (v: unknown) => (Array.isArray(v) ? v : []).filter((x): x is string => typeof x === 'string')
+  const pays = [...new Set(liste(corps.ciblage_pays).map(p => p.trim().toUpperCase()).filter(p => /^[A-Z]{2}$/.test(p)))].slice(0, 60)
+  const villes = [...new Set(liste(corps.ciblage_villes).map(v => v.trim().slice(0, 80)).filter(Boolean))].slice(0, 60)
+  return {
+    ciblage,
+    ciblage_pays: ciblage === 'monde_sauf' || ciblage === 'pays' ? pays : [],
+    ciblage_villes: ciblage === 'villes' ? villes : [],
+  }
+}
+
 /** Champs modifiables, nettoyés ; renvoie une erreur lisible si la campagne n'est pas valide. */
 function champsDepuis(corps: Record<string, unknown>): { champs?: Record<string, unknown>; erreur?: string } {
   const type = typeof corps.type === 'string' && (TYPES_CAMPAGNE as readonly string[]).includes(corps.type) ? corps.type : null
@@ -38,6 +51,7 @@ function champsDepuis(corps: Record<string, unknown>): { champs?: Record<string,
     filtre_ville: texteOuNul(corps.filtre_ville, 120),
     filtre_categorie: texteOuNul(corps.filtre_categorie, 60),
     filtre_mot_cle: texteOuNul(corps.filtre_mot_cle, 80),
+    ...ciblageDepuis(corps),
     actif: corps.actif === true,
     date_debut: dateOuNul(corps.date_debut) ?? new Date().toISOString().slice(0, 10),
     date_fin: dateOuNul(corps.date_fin),
@@ -46,6 +60,8 @@ function champsDepuis(corps: Record<string, unknown>): { champs?: Record<string,
   if (!adresseImageValide(champs.image_url_wikimedia as string | null)) return { erreur: 'IMAGE' }
   if (!creditComplet(champs as { image_url_wikimedia: string | null; credit_auteur: string | null; licence: string | null; lien_source: string | null })) return { erreur: 'CREDIT' }
   if (champs.date_fin && (champs.date_fin as string) < (champs.date_debut as string)) return { erreur: 'DATES' }
+  if ((champs.ciblage === 'monde_sauf' || champs.ciblage === 'pays') && (champs.ciblage_pays as string[]).length === 0) return { erreur: 'CIBLAGE' }
+  if (champs.ciblage === 'villes' && (champs.ciblage_villes as string[]).length === 0) return { erreur: 'CIBLAGE' }
   const lien = champs.lien as string | null
   if (lien && !/^(\/|https:\/\/)/.test(lien)) return { erreur: 'LIEN' }
   // Une campagne activée n'est plus une tâche

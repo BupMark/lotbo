@@ -9,6 +9,10 @@ export type TexteLangues = Partial<Record<LangueCampagne, string>>
 
 export type OrigineCampagne = 'manuelle' | 'auto_calendrier' | 'auto_ville_n1'
 
+// Ciblage géographique (7 déc. 2026) : monde, monde sauf certains pays, certains pays, certaines villes
+export const CIBLAGES = ['monde', 'monde_sauf', 'pays', 'villes'] as const
+export type Ciblage = typeof CIBLAGES[number]
+
 export interface Campagne {
   id: string
   type: TypeCampagne
@@ -23,6 +27,9 @@ export interface Campagne {
   filtre_ville: string | null
   filtre_categorie: string | null
   filtre_mot_cle: string | null
+  ciblage: Ciblage
+  ciblage_pays: string[]
+  ciblage_villes: string[]
   actif: boolean
   date_debut: string
   date_fin: string | null
@@ -35,7 +42,7 @@ export interface Campagne {
   created_at: string
 }
 
-export const CHAMPS_PUBLICS = 'id, type, titre, description, bouton, image_url_wikimedia, lien_source, credit_auteur, licence, lien, filtre_ville, filtre_categorie, filtre_mot_cle, date_debut, date_fin, ordre'
+export const CHAMPS_PUBLICS = 'id, type, titre, description, bouton, image_url_wikimedia, lien_source, credit_auteur, licence, lien, filtre_ville, filtre_categorie, filtre_mot_cle, ciblage, ciblage_pays, ciblage_villes, date_debut, date_fin, ordre'
 
 /** Texte dans la langue demandée, sinon en français. */
 export function enLangue(t: TexteLangues | null | undefined, langue: string): string {
@@ -82,4 +89,24 @@ export function creditComplet(c: Pick<Campagne, 'image_url_wikimedia' | 'credit_
 
 export function adresseImageValide(url: string | null): boolean {
   return !url || /^https:\/\/upload\.wikimedia\.org\//.test(url) || /^https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\//.test(url)
+}
+
+const sansAccents = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+
+/**
+ * La campagne doit-elle être montrée à ce visiteur ?
+ * pays : code ISO du visiteur (adresse IP), villes : villes connues (position partagée, villes suivies).
+ * Sans information sur le visiteur, seules les campagnes « monde » sont montrées.
+ */
+export function visiblePour(
+  c: Pick<Campagne, 'ciblage' | 'ciblage_pays' | 'ciblage_villes'>,
+  visiteur: { pays: string | null; villes: string[] }
+): boolean {
+  const ciblage = c.ciblage ?? 'monde'
+  const listePays = (c.ciblage_pays ?? []).map(p => p.toUpperCase())
+  if (ciblage === 'monde') return true
+  if (ciblage === 'monde_sauf') return !visiteur.pays || !listePays.includes(visiteur.pays)
+  if (ciblage === 'pays') return !!visiteur.pays && listePays.includes(visiteur.pays)
+  const cibles = (c.ciblage_villes ?? []).map(sansAccents)
+  return visiteur.villes.some(v => cibles.includes(sansAccents(v)))
 }

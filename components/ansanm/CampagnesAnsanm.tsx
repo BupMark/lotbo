@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { cssUrl } from '../../lib/cssUrl'
-import { CHAMPS_PUBLICS, destinationBouton, enLangue, type Campagne, type TypeCampagne } from '../../lib/campagnesAnsanm'
+import { CHAMPS_PUBLICS, destinationBouton, enLangue, visiblePour, type Campagne, type TypeCampagne } from '../../lib/campagnesAnsanm'
 
 // Campagnes visuelles d'Ansanm (n° 13, maquette validée le 7 déc. 2026) : grande carte photo sous les statistiques.
 // Plusieurs campagnes : glissement (points) sur mobile, flèches et défilement toutes les 9 s sur ordinateur
@@ -14,7 +14,7 @@ export interface TextesCampagnes {
   types: Record<TypeCampagne, string>
 }
 
-type CampagnePublique = Pick<Campagne, 'id' | 'type' | 'titre' | 'description' | 'bouton' | 'image_url_wikimedia' | 'lien_source' | 'credit_auteur' | 'licence' | 'lien' | 'filtre_ville' | 'filtre_categorie' | 'filtre_mot_cle' | 'date_debut' | 'date_fin' | 'ordre'>
+type CampagnePublique = Pick<Campagne, 'id' | 'type' | 'titre' | 'description' | 'bouton' | 'image_url_wikimedia' | 'lien_source' | 'credit_auteur' | 'licence' | 'lien' | 'filtre_ville' | 'filtre_categorie' | 'filtre_mot_cle' | 'ciblage' | 'ciblage_pays' | 'ciblage_villes' | 'date_debut' | 'date_fin' | 'ordre'>
 
 /** Carte d'une campagne (réutilisée par l'aperçu de l'admin). */
 export function CarteCampagne({ c, langue, t, large }: { c: CampagnePublique; langue: string; t: TextesCampagnes; large: boolean }) {
@@ -53,17 +53,35 @@ export function CarteCampagne({ c, langue, t, large }: { c: CampagnePublique; la
   )
 }
 
-export default function CampagnesAnsanm({ langue, t, large }: { langue: string; t: TextesCampagnes; large: boolean }) {
-  const [campagnes, setCampagnes] = useState<CampagnePublique[]>([])
+export default function CampagnesAnsanm({ langue, t, large, villeVisiteur, userId }: {
+  langue: string; t: TextesCampagnes; large: boolean
+  villeVisiteur: string | null   // ville déjà partagée dans Ansanm (« Autour de moi »)
+  userId: string | null          // pour les villes suivies
+}) {
+  const [toutes, setToutes] = useState<CampagnePublique[]>([])
+  const [paysVisiteur, setPaysVisiteur] = useState<string | null>(null)
+  const [villesSuivies, setVillesSuivies] = useState<string[]>([])
   const [index, setIndex] = useState(0)
   const departTouche = useRef<number | null>(null)
 
   useEffect(() => {
     let actif = true
     supabase.from('ansanm_campagnes').select(CHAMPS_PUBLICS).order('ordre', { ascending: true }).order('date_debut', { ascending: false }).limit(10)
-      .then(({ data }) => { if (actif) setCampagnes((data ?? []) as unknown as CampagnePublique[]) })
+      .then(({ data }) => { if (actif) setToutes((data ?? []) as unknown as CampagnePublique[]) })
+    // Pays d'après l'adresse IP (Vercel), rien n'est enregistré
+    fetch('/api/geo').then(r => r.json()).then((d: { pays: string | null }) => { if (actif) setPaysVisiteur(d.pays) }).catch(() => {})
     return () => { actif = false }
   }, [])
+
+  useEffect(() => {
+    if (!userId) return
+    let actif = true
+    supabase.from('villes_suivies').select('ville').eq('user_id', userId).limit(50)
+      .then(({ data }) => { if (actif) setVillesSuivies(((data ?? []) as { ville: string }[]).map(v => v.ville)) })
+    return () => { actif = false }
+  }, [userId])
+
+  const campagnes = toutes.filter(c => visiblePour(c, { pays: paysVisiteur, villes: [villeVisiteur, ...villesSuivies].filter((v): v is string => !!v) }))
 
   const n = campagnes.length
   const aller = useCallback((pas: number) => setIndex(i => (i + pas + n) % Math.max(n, 1)), [n])

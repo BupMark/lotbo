@@ -430,7 +430,7 @@ export default function AnsanmPage() {
         </div>
 
         {/* Campagnes visuelles (n° 13, maquette validée le 7 déc. 2026) */}
-        <CampagnesAnsanm langue={langue} t={t.ansanm.campagnes} large={isDesktop} />
+        <CampagnesAnsanm langue={langue} t={t.ansanm.campagnes} large={isDesktop} villeVisiteur={localisation?.ville ?? null} userId={userId} />
 
         <div style={{
           display: isDesktop ? 'grid' : 'block',

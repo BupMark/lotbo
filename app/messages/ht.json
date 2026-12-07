@@ -2460,6 +2460,16 @@
         "fete_nationale": "Fèt nasyonal",
         "partenaire": "Patnè",
         "saison_evenementielle": "Sezon evènman"
+      },
+      "ciblage": "Ki kote pou l parèt",
+      "ciblagePaysAide": "Kòd peyi ak 2 lèt, separe ak vigil.",
+      "ciblageVillesAide": "Non vil yo, separe ak vigil. Moun ki pataje pozisyon yo nan youn nan vil sa yo, oswa ki swiv li, ap wè l.",
+      "erreurCiblage": "Mete omwen yon peyi oswa yon vil pou sib sa a.",
+      "ciblages": {
+        "monde": "Tout mond lan",
+        "monde_sauf": "Tout mond lan, eksepte kèk peyi",
+        "pays": "Sèlman kèk peyi",
+        "villes": "Sèlman kèk vil"
       }
     }
   }

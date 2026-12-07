@@ -2425,6 +2425,16 @@
         "fete_nationale": "Fiesta nacional",
         "partenaire": "Socio",
         "saison_evenementielle": "Temporada de eventos"
+      },
+      "ciblage": "Dónde mostrarla",
+      "ciblagePaysAide": "Códigos de país de 2 letras, separados por comas.",
+      "ciblageVillesAide": "Nombres de ciudades, separados por comas. Se muestra a quien compartió su ubicación en una de estas ciudades o la sigue.",
+      "erreurCiblage": "Indica al menos un país o una ciudad para esta segmentación.",
+      "ciblages": {
+        "monde": "Todo el mundo",
+        "monde_sauf": "Todo el mundo, salvo algunos países",
+        "pays": "Solo algunos países",
+        "villes": "Solo algunas ciudades"
       }
     }
   }

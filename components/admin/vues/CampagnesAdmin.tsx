@@ -10,8 +10,8 @@ import { type TextesAdmin, remplir } from '../../../lib/textesAdmin'
 import { getTraductions, type Langue } from '../../../lib/i18n'
 import { CarteCampagne } from '../../ansanm/CampagnesAnsanm'
 import {
-  TYPES_CAMPAGNE, LANGUES_CAMPAGNE, aujourdhuiIso, etatCampagne, languesManquantes,
-  type Campagne, type EtatCampagne, type LangueCampagne, type TexteLangues, type TypeCampagne,
+  TYPES_CAMPAGNE, LANGUES_CAMPAGNE, CIBLAGES, aujourdhuiIso, etatCampagne, languesManquantes,
+  type Campagne, type Ciblage, type EtatCampagne, type LangueCampagne, type TexteLangues, type TypeCampagne,
 } from '../../../lib/campagnesAnsanm'
 
 export type FiltreCampagnes = 'a-traiter' | 'toutes' | 'en-cours' | 'programmees' | 'terminees'
@@ -31,6 +31,7 @@ type Brouillon = Omit<Campagne, 'id' | 'created_at' | 'origine' | 'cle_auto' | '
 const VIDE: Brouillon = {
   type: 'grand_evenement', titre: {}, description: {}, bouton: {}, image_url_wikimedia: null, lien_source: null,
   credit_auteur: null, licence: null, lien: null, filtre_ville: null, filtre_categorie: null, filtre_mot_cle: null,
+  ciblage: 'monde', ciblage_pays: [], ciblage_villes: [],
   actif: false, date_debut: aujourdhuiIso(), date_fin: null, ordre: 0,
 }
 
@@ -132,7 +133,7 @@ export default function CampagnesAdmin({ filtre, jeton, ta, locale, langue, onCo
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
                   <span style={{ fontSize: 11, fontWeight: 700, borderRadius: 999, padding: '2px 8px', ...styleEtat[etat] }}>{libelleEtat[etat]}</span>
                   {origine && <span style={{ fontSize: 11, fontWeight: 700, background: '#1A1410', color: '#F7F2E8', borderRadius: 999, padding: '2px 8px' }}>{origine}</span>}
-                  <span style={{ fontSize: 12, color: '#8C5A40' }}>{tc.types[c.type]}</span>
+                  <span style={{ fontSize: 12, color: '#8C5A40' }}>{tc.types[c.type]} · {tc.ciblages[c.ciblage ?? 'monde']}{c.ciblage === 'villes' ? ` : ${c.ciblage_villes.join(', ')}` : c.ciblage === 'pays' || c.ciblage === 'monde_sauf' ? ` : ${c.ciblage_pays.join(', ')}` : ''}</span>
                 </div>
                 <p style={{ margin: '6px 0 3px', fontSize: 15, fontWeight: 700 }}>{c.titre.fr}</p>
                 <p style={{ margin: 0, fontSize: 12.5, color: '#8C5A40' }}>
@@ -247,6 +248,10 @@ function FormulaireCampagne({ initiale, tc, tPublic, langue, entetes, onFermer, 
   const [commons, setCommons] = useState<{ ok: boolean; texte: string } | null>(null)
   const [erreur, setErreur] = useState<string | null>(null)
   const [envoi, setEnvoi] = useState(false)
+  const [paysSaisis, setPaysSaisis] = useState((initiale.ciblage_pays ?? []).join(', '))
+  const [villesSaisies, setVillesSaisies] = useState((initiale.ciblage_villes ?? []).join(', '))
+  const decouper = (t: string) => [...new Set(t.split(/[,;\n]/).map(x => x.trim()).filter(Boolean))]
+  const nomPays = (code: string) => { try { return new Intl.DisplayNames([langue], { type: 'region' }).of(code) ?? code } catch { return code } }
 
   const maj = <K extends keyof Brouillon>(k: K, v: Brouillon[K]) => setC(p => ({ ...p, [k]: v }))
   const majTexte = (k: 'titre' | 'description' | 'bouton', v: string) => setC(p => ({ ...p, [k]: { ...p[k], [onglet]: v } as TexteLangues }))
@@ -266,7 +271,10 @@ function FormulaireCampagne({ initiale, tc, tPublic, langue, entetes, onFermer, 
   const enregistrer = async () => {
     setErreur(null)
     if (!c.titre.fr?.trim()) { setErreur(tc.erreurTitre); return }
-    const corps = { ...c, ...(destination === 'lien'
+    const corps = { ...c,
+      ciblage_pays: decouper(paysSaisis).map(x => x.toUpperCase()).filter(x => /^[A-Z]{2}$/.test(x)),
+      ciblage_villes: decouper(villesSaisies),
+      ...(destination === 'lien'
       ? { filtre_ville: null, filtre_categorie: null, filtre_mot_cle: null }
       : { lien: null }) }
     setEnvoi(true)
@@ -274,7 +282,7 @@ function FormulaireCampagne({ initiale, tc, tPublic, langue, entetes, onFermer, 
     setEnvoi(false)
     if (!r?.ok) {
       const code = r ? ((await r.json().catch(() => ({}))) as { error?: string }).error : undefined
-      setErreur(code === 'CREDIT' || code === 'IMAGE' ? tc.erreurCredit : code === 'TITRE_FR' ? tc.erreurTitre : tc.erreur)
+      setErreur(code === 'CREDIT' || code === 'IMAGE' ? tc.erreurCredit : code === 'TITRE_FR' ? tc.erreurTitre : code === 'CIBLAGE' ? tc.erreurCiblage : tc.erreur)
       return
     }
     onEnregistre()
@@ -339,6 +347,25 @@ function FormulaireCampagne({ initiale, tc, tPublic, langue, entetes, onFermer, 
             </div>
           ) : (
             <input value={c.lien ?? ''} onChange={e => maj('lien', e.target.value || null)} placeholder="https://… ou /ville/Jacmel" style={champ} />
+          )}
+
+          <span style={etiquette}>{tc.ciblage}</span>
+          <select value={c.ciblage} onChange={e => maj('ciblage', e.target.value as Ciblage)} style={champ}>
+            {CIBLAGES.map(ci => <option key={ci} value={ci}>{tc.ciblages[ci]}</option>)}
+          </select>
+          {(c.ciblage === 'monde_sauf' || c.ciblage === 'pays') && (
+            <>
+              <input value={paysSaisis} onChange={e => setPaysSaisis(e.target.value)} onBlur={() => maj('ciblage_pays', decouper(paysSaisis).map(x => x.toUpperCase()).filter(x => /^[A-Z]{2}$/.test(x)))}
+                placeholder="HT, US, CA, FR" style={{ ...champ, marginTop: 6 }} />
+              <p style={{ fontSize: 11.5, color: '#8C5A40', margin: '4px 0 0' }}>{tc.ciblagePaysAide} {c.ciblage_pays.map(nomPays).join(' · ')}</p>
+            </>
+          )}
+          {c.ciblage === 'villes' && (
+            <>
+              <input value={villesSaisies} onChange={e => setVillesSaisies(e.target.value)} onBlur={() => maj('ciblage_villes', decouper(villesSaisies))}
+                placeholder="Petit-Goâve, Jacmel, Port-au-Prince" style={{ ...champ, marginTop: 6 }} />
+              <p style={{ fontSize: 11.5, color: '#8C5A40', margin: '4px 0 0' }}>{tc.ciblageVillesAide}</p>
+            </>
           )}
 
           <div style={deux}>

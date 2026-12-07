@@ -2425,6 +2425,16 @@
         "fete_nationale": "National holiday",
         "partenaire": "Partner",
         "saison_evenementielle": "Event season"
+      },
+      "ciblage": "Where to show it",
+      "ciblagePaysAide": "2-letter country codes, separated by commas.",
+      "ciblageVillesAide": "City names, separated by commas. Shown to visitors who shared a location in one of these cities or follow it.",
+      "erreurCiblage": "Enter at least one country or city for this targeting.",
+      "ciblages": {
+        "monde": "Whole world",
+        "monde_sauf": "Whole world, except some countries",
+        "pays": "Only some countries",
+        "villes": "Only some cities"
       }
     }
   }

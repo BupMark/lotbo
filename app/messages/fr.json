@@ -2425,6 +2425,16 @@
         "fete_nationale": "Fête nationale",
         "partenaire": "Partenaire",
         "saison_evenementielle": "Saison événementielle"
+      },
+      "ciblage": "Où l'afficher",
+      "ciblagePaysAide": "Codes pays à 2 lettres, séparés par des virgules.",
+      "ciblageVillesAide": "Noms des villes, séparés par des virgules. Montrée aux visiteurs qui ont partagé leur position dans l'une de ces villes ou qui la suivent.",
+      "erreurCiblage": "Indique au moins un pays ou une ville pour ce ciblage.",
+      "ciblages": {
+        "monde": "Monde entier",
+        "monde_sauf": "Monde entier, sauf certains pays",
+        "pays": "Seulement certains pays",
+        "villes": "Seulement certaines villes"
       }
     }
   }
