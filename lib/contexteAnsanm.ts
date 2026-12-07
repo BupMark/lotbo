@@ -12,45 +12,49 @@ export interface ContextePayload {
   messages: Record<string, string>
 }
 
-export function selectionnerContexte(
-  contextes: ContextePayload[],
-  langue: string
-): { message: string; illustration: string | null; nom: string; type: string } | null {
-  const maintenant = new Date()
+/** Contextes actifs à un instant donné (tous, pas seulement le premier de chaque type). */
+export function contextesActifs(contextes: ContextePayload[], maintenant: Date = new Date()): ContextePayload[] {
   const auj = `${maintenant.getFullYear()}-${String(maintenant.getMonth() + 1).padStart(2, '0')}-${String(maintenant.getDate()).padStart(2, '0')}`
   const moisActuel = maintenant.getMonth() + 1
   const heureActuelle = `${String(maintenant.getHours()).padStart(2, '0')}:${String(maintenant.getMinutes()).padStart(2, '0')}:00`
+  const dansIntervalle = <T extends string | number>(valeur: T, debut: T, fin: T) =>
+    debut <= fin ? (valeur >= debut && valeur <= fin) : (valeur >= debut || valeur <= fin)
 
-  const evenement = contextes
-    .filter(c => c.type === 'evenement' && c.date_debut && c.date_fin)
-    .find(c => auj >= c.date_debut! && auj <= c.date_fin!)
+  return contextes.filter(c => {
+    if (c.type === 'evenement') return !!c.date_debut && !!c.date_fin && auj >= c.date_debut && auj <= c.date_fin
+    if (c.type === 'saison') return c.mois_debut != null && c.mois_fin != null && dansIntervalle(moisActuel, c.mois_debut, c.mois_fin)
+    if (c.type === 'moment_journee') return !!c.heure_debut && !!c.heure_fin && dansIntervalle(heureActuelle, c.heure_debut, c.heure_fin)
+    return false
+  })
+}
 
-  const saison = contextes
-    .filter(c => c.type === 'saison' && c.mois_debut != null && c.mois_fin != null)
-    .find(c => {
-      const debut = c.mois_debut!, fin = c.mois_fin!
-      return debut <= fin ? (moisActuel >= debut && moisActuel <= fin) : (moisActuel >= debut || moisActuel <= fin)
-    })
+/**
+ * Pilier 1 (décision du 2 déc. 2026, règle montrée au Conseiller avant application) :
+ * 1. Un événement ponctuel actif passe toujours en premier.
+ * 2. Sinon, on garde les contextes actifs de meilleure priorité (ansanm_contextes.priorite : plus petit = plus fort).
+ * 3. Tirage équiprobable seulement entre contextes de même priorité.
+ * 4. Rien d'actif : contexte « defaut ».
+ */
+export function candidatsContexte(contextes: ContextePayload[], maintenant: Date = new Date()): ContextePayload[] {
+  const actifs = contextesActifs(contextes, maintenant)
+  const evenements = actifs.filter(c => c.type === 'evenement')
+  const pool = evenements.length > 0 ? evenements : actifs
+  if (pool.length === 0) {
+    const defaut = contextes.find(c => c.type === 'defaut')
+    return defaut ? [defaut] : []
+  }
+  const meilleure = Math.min(...pool.map(c => c.priorite ?? 99))
+  return pool.filter(c => (c.priorite ?? 99) === meilleure)
+}
 
-  const moment = contextes
-    .filter(c => c.type === 'moment_journee' && c.heure_debut && c.heure_fin)
-    .find(c => {
-      const debut = c.heure_debut!, fin = c.heure_fin!
-      return debut <= fin ? (heureActuelle >= debut && heureActuelle <= fin) : (heureActuelle >= debut || heureActuelle <= fin)
-    })
-
-  const defaut = contextes.find(c => c.type === 'defaut')
-
-  // Rotation équiprobable — chaque contexte actif (evenement, moment_journee,
-  // saison) a la même chance d'être choisi, plutôt qu'un ordre de priorité
-  // fixe qui écrase systématiquement les autres (bug historique : saison
-  // gagnait toujours car elle couvre les 12 mois sans discontinuité)
-  const candidats = [evenement, moment, saison].filter((c): c is ContextePayload => !!c)
-  const choisi = candidats.length > 0
-    ? candidats[Math.floor(Math.random() * candidats.length)]
-    : defaut
-
-  if (!choisi) return null
+export function selectionnerContexte(
+  contextes: ContextePayload[],
+  langue: string,
+  maintenant: Date = new Date()
+): { message: string; illustration: string | null; nom: string; type: string } | null {
+  const candidats = candidatsContexte(contextes, maintenant)
+  if (candidats.length === 0) return null
+  const choisi = candidats[Math.floor(Math.random() * candidats.length)]
 
   const message = choisi.messages?.[langue] || choisi.messages?.fr
   if (!message) return null
