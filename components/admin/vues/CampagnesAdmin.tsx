@@ -10,8 +10,8 @@ import { type TextesAdmin, remplir } from '../../../lib/textesAdmin'
 import { getTraductions, type Langue } from '../../../lib/i18n'
 import { CarteCampagne } from '../../ansanm/CampagnesAnsanm'
 import {
-  TYPES_CAMPAGNE, LANGUES_CAMPAGNE, CIBLAGES, aujourdhuiIso, etatCampagne, languesManquantes,
-  type Campagne, type Ciblage, type EtatCampagne, type LangueCampagne, type TexteLangues, type TypeCampagne,
+  TYPES_CAMPAGNE, LANGUES_CAMPAGNE, CIBLAGES, LIMITES_TEXTE, TONS_CAMPAGNE, aujourdhuiIso, etatCampagne, languesManquantes, promptCampagne,
+  type Campagne, type DemandeTexteIA, type TextesGeneres, type TonCampagne, type Ciblage, type EtatCampagne, type LangueCampagne, type TexteLangues, type TypeCampagne,
 } from '../../../lib/campagnesAnsanm'
 
 export type FiltreCampagnes = 'a-traiter' | 'toutes' | 'en-cours' | 'programmees' | 'terminees'
@@ -232,6 +232,123 @@ function FenetreDate({ type, c, tc, auj, onFermer, onValider }: {
   )
 }
 
+// « Écrire avec l'IA » : générer dans l'admin, vérifier, corriger, puis accepter (remplit le formulaire) ou ignorer.
+// « Copier le prompt » donne le même prompt pour une autre IA.
+function BlocEcrireIA({ tc, demandeBase, sujetInitial, entetes, onAccepter }: {
+  tc: TextesAdmin['campagnes']
+  demandeBase: Omit<DemandeTexteIA, 'sujet' | 'idee' | 'ton'>
+  sujetInitial: string
+  entetes: Record<string, string>
+  onAccepter: (textes: TextesGeneres) => void
+}) {
+  const tia = tc.ia
+  const [ouvert, setOuvert] = useState(false)
+  const [sujet, setSujet] = useState(sujetInitial)
+  const [idee, setIdee] = useState('')
+  const [ton, setTon] = useState<TonCampagne>('chaleureux')
+  const [proposition, setProposition] = useState<TextesGeneres | null>(null)
+  const [ongletIA, setOngletIA] = useState<LangueCampagne>('fr')
+  const [enCours, setEnCours] = useState(false)
+  const [message, setMessage] = useState<{ ok: boolean; texte: string } | null>(null)
+
+  const demande: DemandeTexteIA = { ...demandeBase, sujet, idee, ton }
+  const champ: React.CSSProperties = { display: 'block', width: '100%', boxSizing: 'border-box', border: '1px solid #D9C9B0', borderRadius: 10, padding: '8px 10px', fontSize: 13, background: '#fff', color: '#1A1410', font: 'inherit' }
+  const petit: React.CSSProperties = { fontSize: 12, fontWeight: 700, color: '#5C4A3E', margin: '10px 0 4px', display: 'block' }
+  const bouton = (fonce: boolean): React.CSSProperties => ({ borderRadius: 999, border: fonce ? 'none' : '1px solid #D9C9B0', background: fonce ? '#C8431A' : '#fff', color: fonce ? '#fff' : '#1A1410', padding: '8px 14px', fontWeight: 700, fontSize: 12.5, cursor: 'pointer' })
+
+  const generer = async () => {
+    setMessage(null)
+    if (!sujet.trim()) { setMessage({ ok: false, texte: tia.erreurSujet }); return }
+    setEnCours(true)
+    const r = await fetch('/api/admin/campagnes/generer', { method: 'POST', headers: entetes, body: JSON.stringify(demande) }).catch(() => null)
+    setEnCours(false)
+    if (!r?.ok) {
+      const code = r ? ((await r.json().catch(() => ({}))) as { error?: string }).error : 'IA_INDISPONIBLE'
+      setMessage({ ok: false, texte: code === 'LIMITE' ? tia.erreurLimite : code === 'SUJET' ? tia.erreurSujet : code === 'REPONSE' ? tia.erreurReponse : tia.erreurIa })
+      return
+    }
+    const d = await r.json() as { textes: TextesGeneres }
+    setProposition(d.textes)
+    setOngletIA('fr')
+  }
+
+  const copier = async () => {
+    setMessage(null)
+    if (!sujet.trim()) { setMessage({ ok: false, texte: tia.erreurSujet }); return }
+    try { await navigator.clipboard.writeText(promptCampagne(demande)); setMessage({ ok: true, texte: tia.copie }) }
+    catch { setMessage({ ok: false, texte: tia.erreurIa }) }
+  }
+
+  const majProposition = (k: 'titre' | 'description' | 'bouton', v: string) =>
+    setProposition(p => p ? { ...p, [ongletIA]: { ...p[ongletIA], [k]: v } } : p)
+
+  const compteur = (k: keyof typeof LIMITES_TEXTE) => {
+    const n = proposition?.[ongletIA][k].length ?? 0
+    return <span style={{ float: 'right', fontWeight: 600, color: n > LIMITES_TEXTE[k] ? '#B3261E' : '#8C5A40' }}>{n}/{LIMITES_TEXTE[k]}</span>
+  }
+
+  return (
+    <div style={{ border: '1px solid #E5D6C0', borderRadius: 12, background: '#FBF6EE', margin: '14px 0 4px' }}>
+      <button type="button" onClick={() => setOuvert(o => !o)} aria-expanded={ouvert}
+        style={{ display: 'flex', width: '100%', alignItems: 'center', justifyContent: 'space-between', background: 'none', border: 'none', padding: '10px 12px', cursor: 'pointer', fontWeight: 700, fontSize: 13.5, color: '#1A1410' }}>
+        <span><span style={{ color: '#C8431A' }}>✦</span> {tia.titre}</span>
+        <span style={{ transform: ouvert ? 'rotate(180deg)' : undefined, transition: 'transform .15s' }}>▾</span>
+      </button>
+      {ouvert && (
+        <div style={{ padding: '0 12px 12px' }}>
+          <label><span style={petit}>{tia.sujet} *</span>
+            <input value={sujet} onChange={e => setSujet(e.target.value)} placeholder={tia.sujetExemple} maxLength={200} style={champ} />
+          </label>
+          <label><span style={petit}>{tia.idee}</span>
+            <input value={idee} onChange={e => setIdee(e.target.value)} placeholder={tia.ideeExemple} maxLength={400} style={champ} />
+          </label>
+          <span style={petit}>{tia.ton}</span>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', fontSize: 13 }}>
+            {TONS_CAMPAGNE.map(t => (
+              <label key={t}><input type="radio" checked={ton === t} onChange={() => setTon(t)} /> {tia.tons[t]}</label>
+            ))}
+          </div>
+          <p style={{ fontSize: 11.5, color: '#8C5A40', margin: '8px 0 0' }}>{tia.aide}</p>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
+            <button type="button" onClick={generer} disabled={enCours} style={{ ...bouton(true), opacity: enCours ? .6 : 1 }}>✦ {enCours ? tia.enCours : tia.generer}</button>
+            <button type="button" onClick={copier} style={bouton(false)}>{tia.copier}</button>
+          </div>
+          {message && <p role="status" style={{ fontSize: 12.5, margin: '8px 0 0', color: message.ok ? '#7A3A18' : '#B3261E', background: message.ok ? '#FBF1E6' : '#FBEAE7', borderRadius: 8, padding: '6px 9px' }}>{message.texte}</p>}
+
+          {proposition && (
+            <div style={{ borderTop: '1px solid #E5D6C0', marginTop: 12, paddingTop: 10 }}>
+              <span style={{ ...petit, marginTop: 0 }}>{tia.proposition}</span>
+              <div style={{ display: 'flex', gap: 4, marginBottom: 6 }}>
+                {LANGUES_CAMPAGNE.map(l => (
+                  <button key={l} type="button" onClick={() => setOngletIA(l)}
+                    style={{ fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 8, border: 'none', cursor: 'pointer', background: ongletIA === l ? '#1A1410' : '#EFE6D8', color: ongletIA === l ? '#F7F2E8' : '#8C5A40' }}>
+                    {l.toUpperCase()}
+                  </button>
+                ))}
+              </div>
+              <label><span style={petit}>{tc.titreChamp} {compteur('titre')}</span>
+                <input value={proposition[ongletIA].titre} onChange={e => majProposition('titre', e.target.value)} maxLength={120} style={champ} />
+              </label>
+              <label><span style={petit}>{tc.texteChamp} {compteur('description')}</span>
+                <textarea value={proposition[ongletIA].description} onChange={e => majProposition('description', e.target.value)} maxLength={400} rows={3} style={{ ...champ, resize: 'vertical' }} />
+              </label>
+              <label><span style={petit}>{tc.bouton} {compteur('bouton')}</span>
+                <input value={proposition[ongletIA].bouton} onChange={e => majProposition('bouton', e.target.value)} maxLength={40} style={champ} />
+              </label>
+              {ongletIA === 'ht' && <p style={{ fontSize: 12, color: '#7A3A18', margin: '6px 0 0' }}>⚠ {tia.relireHt}</p>}
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
+                <button type="button" onClick={() => { onAccepter(proposition); setProposition(null); setMessage({ ok: true, texte: tia.accepte }) }} style={bouton(true)}>✓ {tia.accepter}</button>
+                <button type="button" onClick={generer} disabled={enCours} style={bouton(false)}>↻ {tia.regenerer}</button>
+                <button type="button" onClick={() => { setProposition(null); setMessage(null); setOuvert(false) }} style={bouton(false)}>✕ {tia.ignorer}</button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function FormulaireCampagne({ initiale, tc, tPublic, langue, entetes, onFermer, onEnregistre }: {
   initiale: Brouillon
   tc: TextesAdmin['campagnes']
@@ -319,6 +436,21 @@ function FormulaireCampagne({ initiale, tc, tPublic, langue, entetes, onFermer, 
             <label><span style={etiquette}>{tc.auteur}</span><input value={c.credit_auteur ?? ''} onChange={e => maj('credit_auteur', e.target.value || null)} style={champ} /></label>
             <label><span style={etiquette}>{tc.licence}</span><input value={c.licence ?? ''} onChange={e => maj('licence', e.target.value || null)} style={champ} /></label>
           </div>
+
+          <BlocEcrireIA tc={tc} entetes={entetes} sujetInitial={initiale.titre.fr ?? ''}
+            demandeBase={{
+              type: c.type, ciblage: c.ciblage,
+              ciblage_pays: decouper(paysSaisis).map(x => x.toUpperCase()), ciblage_villes: decouper(villesSaisies),
+              filtre_ville: destination === 'filtre' ? c.filtre_ville : null,
+              filtre_categorie: destination === 'filtre' ? c.filtre_categorie : null,
+              filtre_mot_cle: destination === 'filtre' ? c.filtre_mot_cle : null,
+              lien: destination === 'lien' ? c.lien : null,
+            }}
+            onAccepter={textes => setC(p => ({ ...p,
+              titre: Object.fromEntries(LANGUES_CAMPAGNE.map(l => [l, textes[l].titre])) as TexteLangues,
+              description: Object.fromEntries(LANGUES_CAMPAGNE.map(l => [l, textes[l].description])) as TexteLangues,
+              bouton: Object.fromEntries(LANGUES_CAMPAGNE.map(l => [l, textes[l].bouton])) as TexteLangues,
+            }))} />
 
           <span style={etiquette}>{tc.textes}</span>
           <div style={{ display: 'flex', gap: 4, marginBottom: 6 }}>

@@ -2440,7 +2440,35 @@
       "sponsoriseChamp": "Sponsorisé",
       "sponsoriseAide": "campagne payée par un annonceur ; la mention est toujours affichée",
       "sponsorNom": "Nom de l'annonceur",
-      "erreurSponsor": "Indique le nom de l'annonceur."
+      "erreurSponsor": "Indique le nom de l'annonceur.",
+      "ia": {
+        "titre": "Écrire avec l'IA",
+        "sujet": "Sujet",
+        "sujetExemple": "Ex. Indépendance d'Haïti, 1er janvier",
+        "idee": "Idée (facultatif)",
+        "ideeExemple": "Ex. fierté, histoire, fête partout",
+        "ton": "Ton",
+        "tons": {
+          "chaleureux": "Chaleureux",
+          "solennel": "Solennel",
+          "festif": "Festif"
+        },
+        "aide": "Le type, le ciblage et la destination du formulaire sont ajoutés au prompt.",
+        "generer": "Générer",
+        "enCours": "Génération…",
+        "copier": "Copier le prompt",
+        "copie": "Prompt copié : colle-le dans l'IA de ton choix.",
+        "proposition": "Proposition à vérifier",
+        "relireHt": "Kreyòl : à relire avant d'accepter.",
+        "accepter": "Accepter et remplir",
+        "regenerer": "Régénérer",
+        "ignorer": "Ignorer",
+        "accepte": "Textes copiés dans le formulaire. Relis, puis enregistre.",
+        "erreurSujet": "Indique un sujet.",
+        "erreurLimite": "Limite atteinte (20 générations par heure). Réessaie plus tard.",
+        "erreurIa": "L'IA ne répond pas pour le moment. Utilise « Copier le prompt ».",
+        "erreurReponse": "Réponse illisible. Régénère."
+      }
     }
   }
 }

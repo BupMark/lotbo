@@ -2440,7 +2440,35 @@
       "sponsoriseChamp": "Sponsored",
       "sponsoriseAide": "campaign paid by an advertiser; the label is always shown",
       "sponsorNom": "Advertiser name",
-      "erreurSponsor": "Enter the advertiser's name."
+      "erreurSponsor": "Enter the advertiser's name.",
+      "ia": {
+        "titre": "Write with AI",
+        "sujet": "Topic",
+        "sujetExemple": "E.g. Haitian Independence, 1 January",
+        "idee": "Idea (optional)",
+        "ideeExemple": "E.g. pride, history, celebrations everywhere",
+        "ton": "Tone",
+        "tons": {
+          "chaleureux": "Warm",
+          "solennel": "Solemn",
+          "festif": "Festive"
+        },
+        "aide": "The form's type, targeting and destination are added to the prompt.",
+        "generer": "Generate",
+        "enCours": "Generating…",
+        "copier": "Copy the prompt",
+        "copie": "Prompt copied: paste it into the AI of your choice.",
+        "proposition": "Draft to check",
+        "relireHt": "Haitian Creole: review before accepting.",
+        "accepter": "Accept and fill",
+        "regenerer": "Regenerate",
+        "ignorer": "Dismiss",
+        "accepte": "Texts copied into the form. Review, then save.",
+        "erreurSujet": "Enter a topic.",
+        "erreurLimite": "Limit reached (20 generations per hour). Try again later.",
+        "erreurIa": "The AI is not responding right now. Use “Copy the prompt”.",
+        "erreurReponse": "Unreadable answer. Regenerate."
+      }
     }
   }
 }

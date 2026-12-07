@@ -2440,7 +2440,35 @@
       "sponsoriseChamp": "Patrocinado",
       "sponsoriseAide": "campanha paga por um anunciante; a menção é sempre exibida",
       "sponsorNom": "Nome do anunciante",
-      "erreurSponsor": "Indique o nome do anunciante."
+      "erreurSponsor": "Indique o nome do anunciante.",
+      "ia": {
+        "titre": "Escrever com IA",
+        "sujet": "Tema",
+        "sujetExemple": "Ex.: Independência do Haiti, 1.º de janeiro",
+        "idee": "Ideia (opcional)",
+        "ideeExemple": "Ex.: orgulho, história, festa em todo lugar",
+        "ton": "Tom",
+        "tons": {
+          "chaleureux": "Caloroso",
+          "solennel": "Solene",
+          "festif": "Festivo"
+        },
+        "aide": "O tipo, a segmentação e o destino do formulário são adicionados ao prompt.",
+        "generer": "Gerar",
+        "enCours": "Gerando…",
+        "copier": "Copiar o prompt",
+        "copie": "Prompt copiado: cole na IA que preferir.",
+        "proposition": "Proposta para revisar",
+        "relireHt": "Crioulo haitiano: revisar antes de aceitar.",
+        "accepter": "Aceitar e preencher",
+        "regenerer": "Gerar de novo",
+        "ignorer": "Ignorar",
+        "accepte": "Textos copiados no formulário. Revise e depois salve.",
+        "erreurSujet": "Indique um tema.",
+        "erreurLimite": "Limite atingido (20 gerações por hora). Tente mais tarde.",
+        "erreurIa": "A IA não está respondendo agora. Use «Copiar o prompt».",
+        "erreurReponse": "Resposta ilegível. Gere de novo."
+      }
     }
   }
 }

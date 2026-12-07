@@ -2475,7 +2475,35 @@
       "sponsoriseChamp": "Peye pou piblisite",
       "sponsoriseAide": "yon anonsè peye pou kanpay la ; mansyon an toujou parèt",
       "sponsorNom": "Non anonsè a",
-      "erreurSponsor": "Mete non anonsè a."
+      "erreurSponsor": "Mete non anonsè a.",
+      "ia": {
+        "titre": "Ekri ak IA",
+        "sujet": "Sijè",
+        "sujetExemple": "Egz. Endepandans Ayiti, 1ye janvye",
+        "idee": "Lide (si ou vle)",
+        "ideeExemple": "Egz. fyète, istwa, fèt toupatou",
+        "ton": "Ton",
+        "tons": {
+          "chaleureux": "Cho",
+          "solennel": "Solanèl",
+          "festif": "Fèt"
+        },
+        "aide": "Tip, sib ak destinasyon fòmilè a ajoute nan pwonp lan.",
+        "generer": "Jenere",
+        "enCours": "Ap jenere…",
+        "copier": "Kopye pwonp lan",
+        "copie": "Pwonp lan kopye : kole l nan IA ou vle a.",
+        "proposition": "Pwopozisyon pou verifye",
+        "relireHt": "Kreyòl : reli l anvan ou aksepte.",
+        "accepter": "Aksepte epi ranpli",
+        "regenerer": "Jenere ankò",
+        "ignorer": "Inyore",
+        "accepte": "Tèks yo kopye nan fòmilè a. Reli yo, epi anrejistre.",
+        "erreurSujet": "Mete yon sijè.",
+        "erreurLimite": "Ou rive nan limit la (20 jenerasyon pa èdtan). Eseye pita.",
+        "erreurIa": "IA a pa reponn kounye a. Sèvi ak « Kopye pwonp lan ».",
+        "erreurReponse": "Repons lan pa lizib. Jenere ankò."
+      }
     }
   }
 }

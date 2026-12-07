@@ -2440,7 +2440,35 @@
       "sponsoriseChamp": "Patrocinado",
       "sponsoriseAide": "campaña pagada por un anunciante; la mención siempre se muestra",
       "sponsorNom": "Nombre del anunciante",
-      "erreurSponsor": "Indica el nombre del anunciante."
+      "erreurSponsor": "Indica el nombre del anunciante.",
+      "ia": {
+        "titre": "Escribir con IA",
+        "sujet": "Tema",
+        "sujetExemple": "Ej.: Independencia de Haití, 1 de enero",
+        "idee": "Idea (opcional)",
+        "ideeExemple": "Ej.: orgullo, historia, fiesta en todas partes",
+        "ton": "Tono",
+        "tons": {
+          "chaleureux": "Cálido",
+          "solennel": "Solemne",
+          "festif": "Festivo"
+        },
+        "aide": "El tipo, la segmentación y el destino del formulario se añaden al prompt.",
+        "generer": "Generar",
+        "enCours": "Generando…",
+        "copier": "Copiar el prompt",
+        "copie": "Prompt copiado: pégalo en la IA que prefieras.",
+        "proposition": "Propuesta para revisar",
+        "relireHt": "Criollo haitiano: revisar antes de aceptar.",
+        "accepter": "Aceptar y rellenar",
+        "regenerer": "Regenerar",
+        "ignorer": "Ignorar",
+        "accepte": "Textos copiados en el formulario. Revisa y luego guarda.",
+        "erreurSujet": "Indica un tema.",
+        "erreurLimite": "Límite alcanzado (20 generaciones por hora). Inténtalo más tarde.",
+        "erreurIa": "La IA no responde en este momento. Usa «Copiar el prompt».",
+        "erreurReponse": "Respuesta ilegible. Regenera."
+      }
     }
   }
 }

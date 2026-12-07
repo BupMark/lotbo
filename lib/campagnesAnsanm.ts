@@ -112,3 +112,85 @@ export function visiblePour(
   const cibles = (c.ciblage_villes ?? []).map(sansAccents)
   return visiteur.villes.some(v => cibles.includes(sansAccents(v)))
 }
+
+// ---------------------------------------------------------------------------
+// Écrire avec l'IA (7 déc. 2026) : prompt partagé entre la génération dans l'admin et « Copier le prompt »
+// ---------------------------------------------------------------------------
+
+export const LIMITES_TEXTE = { titre: 40, description: 140, bouton: 18 } as const
+export const TONS_CAMPAGNE = ['chaleureux', 'solennel', 'festif'] as const
+export type TonCampagne = typeof TONS_CAMPAGNE[number]
+
+export interface DemandeTexteIA {
+  sujet: string
+  idee: string
+  ton: TonCampagne
+  type: TypeCampagne
+  ciblage: Ciblage
+  ciblage_pays: string[]
+  ciblage_villes: string[]
+  filtre_ville: string | null
+  filtre_categorie: string | null
+  filtre_mot_cle: string | null
+  lien: string | null
+}
+
+export type TextesGeneres = Record<LangueCampagne, { titre: string; description: string; bouton: string }>
+
+const TYPES_POUR_IA: Record<TypeCampagne, string> = {
+  conquete_ville: 'conquête de ville (une ville rejoint LOTBO ou passe en tête)',
+  grand_evenement: 'grand événement',
+  fete_nationale: 'fête nationale',
+  partenaire: 'partenaire',
+  saison_evenementielle: 'saison d’événements',
+}
+
+function ciblagePourIA(d: DemandeTexteIA): string {
+  if (d.ciblage === 'pays' && d.ciblage_pays.length) return `visible seulement dans ces pays : ${d.ciblage_pays.join(', ')}`
+  if (d.ciblage === 'monde_sauf' && d.ciblage_pays.length) return `visible partout sauf : ${d.ciblage_pays.join(', ')}`
+  if (d.ciblage === 'villes' && d.ciblage_villes.length) return `visible seulement à : ${d.ciblage_villes.join(', ')}`
+  return 'visible dans le monde entier'
+}
+
+function destinationPourIA(d: DemandeTexteIA): string {
+  if (d.lien) return `le bouton ouvre ce lien : ${d.lien}`
+  const morceaux = [d.filtre_ville && `ville ${d.filtre_ville}`, d.filtre_categorie && `catégorie ${d.filtre_categorie}`, d.filtre_mot_cle && `mot-clé « ${d.filtre_mot_cle} »`].filter(Boolean)
+  return morceaux.length ? `le bouton montre les événements LOTBO filtrés par ${morceaux.join(', ')}` : 'le bouton montre les événements LOTBO'
+}
+
+/** Prompt complet, identique dans l'admin et dans « Copier le prompt ». */
+export function promptCampagne(d: DemandeTexteIA): string {
+  const L = LIMITES_TEXTE
+  return [
+    'Tu écris le texte d’une carte de campagne pour LOTBO, plateforme de découverte d’événements locaux (« Tous les événements, un seul endroit »).',
+    `Sujet : ${d.sujet.trim()}`,
+    d.idee.trim() ? `Idées à faire passer : ${d.idee.trim()}` : '',
+    `Type de campagne : ${TYPES_POUR_IA[d.type]}. Ton : ${d.ton}.`,
+    `Public : ${ciblagePourIA(d)}. Destination : ${destinationPourIA(d)}.`,
+    `Contraintes : titre ${L.titre} caractères maximum, description ${L.description} caractères maximum, bouton ${L.bouton} caractères maximum (verbe d’action).`,
+    'Pas d’emoji, pas de hashtag, pas de point d’exclamation en série, pas de date ou de chiffre inventé.',
+    'Écris dans 5 langues, chacune naturelle et non traduite mot à mot : fr (français), en (anglais), es (espagnol), pt (portugais), ht (kreyòl ayisyen, orthographe standard, jamais de français mélangé).',
+    'Réponds uniquement avec ce JSON, sans texte autour :',
+    '{"fr":{"titre":"","description":"","bouton":""},"en":{…},"es":{…},"pt":{…},"ht":{…}}',
+  ].filter(Boolean).join('\n')
+}
+
+/** Lit la réponse de l'IA (JSON éventuellement entouré de ```), ou null si elle est inutilisable. */
+export function lireTextesGeneres(brut: string): TextesGeneres | null {
+  const debut = brut.indexOf('{')
+  const fin = brut.lastIndexOf('}')
+  if (debut < 0 || fin <= debut) return null
+  let donnees: unknown
+  try { donnees = JSON.parse(brut.slice(debut, fin + 1)) } catch { return null }
+  if (typeof donnees !== 'object' || donnees === null) return null
+  const sortie: Partial<TextesGeneres> = {}
+  for (const l of LANGUES_CAMPAGNE) {
+    const bloc: unknown = (donnees as Record<string, unknown>)[l]
+    if (typeof bloc !== 'object' || bloc === null) return null
+    const b = bloc as Record<string, unknown>
+    const lire = (k: string) => (typeof b[k] === 'string' ? (b[k] as string).trim() : '')
+    sortie[l] = { titre: lire('titre'), description: lire('description'), bouton: lire('bouton') }
+    if (!sortie[l]!.titre) return null
+  }
+  return sortie as TextesGeneres
+}
