@@ -94,6 +94,12 @@ async function resumeMatin() {
     const { count } = valeur === null ? await base.is(colonne, null) : await base.eq(colonne, valeur)
     return count ?? 0
   }
+  // Révision géo : seulement les événements pas encore passés (8 déc. 2026)
+  const revisionGeoAVenir = async () => {
+    const { count } = await db.from('revision_geolocalisation').select('id', { count: 'exact', head: true })
+      .eq('statut', 'a_reviser').or(`date_expiration.is.null,date_expiration.gte.${new Date().toISOString().slice(0, 10)}`)
+    return count ?? 0
+  }
   const lignes = [
     { lib: 'événements en attente', n: await compte('evenements', 'statut', 'en_attente'), lien: '/admin/evenements/en-attente' },
     { lib: 'signalements', n: await compte('signalements', 'traite_le', null), lien: '/admin/moderation/signalements' },
@@ -101,7 +107,7 @@ async function resumeMatin() {
     { lib: "réclamations d'organisation", n: await compte('reclamations_organisations', 'statut', 'en_attente'), lien: '/admin/moderation/reclamations-organisations' },
     { lib: 'candidatures enquêteurs', n: await compte('enqueteurs_consentements', 'statut_traitement', 'en_attente'), lien: '/admin/membres/candidatures' },
     { lib: 'propositions de modification', n: await compte('propositions_modifications', 'statut', 'en_attente'), lien: '/admin/evenements/propositions' },
-    { lib: 'événements à replacer sur la carte', n: await compte('revision_geolocalisation', 'statut', 'a_reviser'), lien: '/admin/evenements/revision-geo' },
+    { lib: 'événements à replacer sur la carte', n: await revisionGeoAVenir(), lien: '/admin/evenements/revision-geo' },
     { lib: 'campagnes Ansanm à traiter', n: await campagnesATraiter(), lien: '/admin/campagnes/a-traiter' },
   ]
   const total = lignes.reduce((t, l) => t + l.n, 0)

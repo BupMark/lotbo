@@ -3,7 +3,11 @@ import { makeAdminClient, verifierAdmin } from '../../../../lib/adminAuth'
 import { geocode } from '../../../../lib/geocodage'
 import { normaliserVille } from '../../../../lib/normalisation'
 
-// GET — liste les entrées en attente de révision manuelle (statut = 'a_reviser')
+// Événements déjà passés écartés de la file (8 déc. 2026) : date_expiration = date de fin (ou de début).
+// Une entrée sans date reste visible. Aujourd'hui compte encore (événement en cours).
+const aujourdhui = () => new Date().toISOString().slice(0, 10)
+
+// GET — liste les entrées en attente de révision manuelle (statut = 'a_reviser'), hors événements passés
 export async function GET(request: Request) {
   const auth = await verifierAdmin(request)
   if (!auth.ok) return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
@@ -14,6 +18,7 @@ export async function GET(request: Request) {
       .from('revision_geolocalisation')
       .select('id, source, source_id, titre, ville_brute, adresse_brute, pays_brut, code_pays, lien_source, date_expiration, donnees_evenement, created_at')
       .eq('statut', 'a_reviser')
+      .or(`date_expiration.is.null,date_expiration.gte.${aujourdhui()}`)
       .order('created_at', { ascending: true })
       .limit(2000)
     if (error) throw error
@@ -57,6 +62,11 @@ export async function POST(request: Request) {
     }
     if (entree.statut !== 'a_reviser') {
       return NextResponse.json({ error: 'Entrée déjà traitée' }, { status: 409 })
+    }
+
+    // Un événement passé ne se publie plus sur la carte
+    if (body.action === 'publier' && entree.date_expiration && String(entree.date_expiration).slice(0, 10) < aujourdhui()) {
+      return NextResponse.json({ error: 'Événement déjà passé' }, { status: 409 })
     }
 
     if (body.action === 'skip') {
