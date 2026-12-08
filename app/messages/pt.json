@@ -1356,7 +1356,8 @@
         "partenaire": "Parceiro",
         "saison_evenementielle": "Temporada"
       },
-      "sponsorise": "Patrocinado"
+      "sponsorise": "Patrocinado",
+      "decouvrirVille": "Descobrir {ville}"
     }
   },
   "podium": {

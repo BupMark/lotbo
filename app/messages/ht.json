@@ -1356,7 +1356,8 @@
         "partenaire": "Patnè",
         "saison_evenementielle": "Sezon"
       },
-      "sponsorise": "Piblisite"
+      "sponsorise": "Piblisite",
+      "decouvrirVille": "Dekouvri {ville}"
     }
   },
   "podium": {

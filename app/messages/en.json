@@ -1356,7 +1356,8 @@
         "partenaire": "Partner",
         "saison_evenementielle": "Season"
       },
-      "sponsorise": "Sponsored"
+      "sponsorise": "Sponsored",
+      "decouvrirVille": "Discover {ville}"
     }
   },
   "podium": {

@@ -10,7 +10,7 @@ import { CHAMPS_PUBLICS, destinationBouton, enLangue, visiblePour, type Campagne
 // (coupé si l'appareil demande moins d'animations). Rien en cours : rien n'est affiché.
 
 export interface TextesCampagnes {
-  region: string; photo: string; precedente: string; suivante: string; boutonDefaut: string; sponsorise: string
+  region: string; photo: string; precedente: string; suivante: string; boutonDefaut: string; sponsorise: string; decouvrirVille: string
   types: Record<TypeCampagne, string>
 }
 
@@ -51,11 +51,22 @@ export function CarteCampagne({ c, langue, t, large }: { c: CampagnePublique; la
         )}
         <h3 style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: large ? 32 : 24, margin: '8px 0 4px', lineHeight: 1.15, color: '#F7F2E8', textShadow: '0 1px 3px rgba(26,20,16,.75)' }}>{titre}</h3>
         {texte && <p style={{ margin: 0, fontSize: large ? 15 : 13.5, lineHeight: 1.45, color: '#F7F2E8', textShadow: '0 1px 2px rgba(26,20,16,.8)' }}>{texte}</p>}
-        {href && (
-          <a href={href} {...(externe ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 12, background: '#C8431A', color: '#fff', borderRadius: 999, padding: '9px 16px', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>
-            {bouton} →
-          </a>
+        {(href || c.filtre_ville) && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+            {href && (
+              <a href={href} {...(externe ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#C8431A', color: '#fff', borderRadius: 999, padding: '9px 16px', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>
+                {bouton} →
+              </a>
+            )}
+            {/* Deuxième bouton (8 déc. 2026) : la page de la ville, quand la campagne vise une ville */}
+            {c.filtre_ville && (
+              <a href={`/ville/${encodeURIComponent(c.filtre_ville)}`}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(26,20,16,.45)', color: '#F7F2E8', border: '1px solid rgba(247,242,232,.55)', borderRadius: 999, padding: '8px 15px', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>
+                {t.decouvrirVille.replace('{ville}', c.filtre_ville)}
+              </a>
+            )}
+          </div>
         )}
       </div>
     </div>
