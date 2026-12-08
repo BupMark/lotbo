@@ -57,7 +57,7 @@ export async function GET(request: Request) {
   }
   const db = makeAdminClient()
   const auj = aujourdhuiIso()
-  const rapport = { brouillons: 0, villeN1: 0, rappels: 0 }
+  const rapport = { brouillons: 0, villeN1: 0, rappels: 0, photosAjoutees: 0 }
 
   const { data: vues } = await db.from('ansanm_campagnes_cles_vues').select('cle_auto').limit(5000)
   const dejaVues = new Set(((vues ?? []) as { cle_auto: string }[]).map(v => v.cle_auto))
@@ -88,6 +88,25 @@ export async function GET(request: Request) {
     await notifier(`Nouvelle campagne à préparer : ${titre}`, `Brouillon prêt, à compléter avant le ${debut}.`, '/admin/campagnes/a-traiter')
   }
 
+  // Photo de la fiche ville (8 déc. 2026) : première fiche (hors « introuvable ») avec une photo Commons complète
+  // (auteur, licence, page du fichier).
+  type FichePhoto = { image_url: string | null; image_auteur: string | null; image_licence: string | null; image_page: string | null; image_source: string | null }
+  const photoVille = async (ville: string): Promise<FichePhoto | null> => {
+    const { data } = await db.from('villes_infos')
+      .select('image_url, image_auteur, image_licence, image_page, image_source')
+      .eq('ville', ville).neq('statut', 'introuvable').not('image_url', 'is', null).limit(10)
+    for (const f of (data ?? []) as FichePhoto[]) {
+      if (f.image_source === 'manuelle' || !f.image_auteur || !f.image_licence || !f.image_page) continue
+      // La fiche ville garde souvent une copie de la photo dans notre stockage (bucket « villes ») ;
+      // la campagne exige l'adresse Commons : on la reconstruit depuis la page du fichier (Special:FilePath).
+      const fichier = /^https:\/\/commons\.wikimedia\.org\/wiki\/File:(.+)$/.exec(f.image_page)?.[1]
+      const url = f.image_url && adresseImageValide(f.image_url) && /wikimedia\.org\//.test(f.image_url) ? f.image_url
+        : fichier ? `https://commons.wikimedia.org/wiki/Special:FilePath/${fichier}?width=1280` : null
+      if (url) return { ...f, image_url: url }
+    }
+    return null
+  }
+
   // 2. Ville devenue n° 1 (dans les 2 derniers jours) : publication automatique
   const { data: tops } = await db.from('classement_villes_historique')
     .select('ville, devenue_top_le')
@@ -97,12 +116,8 @@ export async function GET(request: Request) {
     const jour = t.devenue_top_le.slice(0, 10)
     const cle = `ville_n1:${t.ville}:${jour}`
     if (dejaVues.has(cle)) continue
-    const { data: fiche } = await db.from('villes_infos')
-      .select('image_url, image_auteur, image_licence, image_page, image_source')
-      .eq('ville', t.ville).limit(1).maybeSingle()
-    const f = fiche as { image_url: string | null; image_auteur: string | null; image_licence: string | null; image_page: string | null; image_source: string | null } | null
-    const photoOk = !!f?.image_url && f.image_source !== 'manuelle' && adresseImageValide(f.image_url)
-      && !!f.image_auteur && !!f.image_licence && !!f.image_page && /^https:\/\/commons\.wikimedia\.org\//.test(f.image_page)
+    const f = await photoVille(t.ville)
+    const photoOk = !!f
     const { error } = await db.from('ansanm_campagnes').insert({
       type: 'conquete_ville',
       titre: remplirVille(VILLE_N1.titre, t.ville),
@@ -119,6 +134,19 @@ export async function GET(request: Request) {
     if (error) { console.error('[CRON campagnes] ville n° 1 :', error.message); continue }
     await memoriser(cle); dejaVues.add(cle); rapport.villeN1++
     await notifier(`Campagne publiée : ${t.ville}, n° 1 sur LOTBO`, 'Publiée automatiquement pour 7 jours. Tu peux la modifier ou la désactiver.', '/admin/campagnes/en-cours')
+  }
+
+  // 2 bis. Campagnes « ville n° 1 » en cours restées sans photo : on réessaie (la fiche a pu être complétée depuis)
+  const { data: sansPhoto } = await db.from('ansanm_campagnes')
+    .select('id, filtre_ville').eq('origine', 'auto_ville_n1').eq('actif', true).is('image_url_wikimedia', null).gte('date_fin', auj).limit(20)
+  for (const c of (sansPhoto ?? []) as { id: string; filtre_ville: string | null }[]) {
+    if (!c.filtre_ville) continue
+    const f = await photoVille(c.filtre_ville)
+    if (!f) continue
+    const { error } = await db.from('ansanm_campagnes').update({
+      image_url_wikimedia: f.image_url, credit_auteur: f.image_auteur, licence: f.image_licence, lien_source: f.image_page,
+    }).eq('id', c.id)
+    if (!error) rapport.photosAjoutees++
   }
 
   // 3. Rappels d'activation arrivés à échéance aujourd'hui
