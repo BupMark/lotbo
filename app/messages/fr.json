@@ -522,7 +522,10 @@
     "alune": "À la une",
     "topvilles": "Top villes",
     "evenements": "événements",
-    "voirtous": "Voir tous"
+    "voirtous": "Voir tous",
+    "weekend": "Ce week-end",
+    "gratuits": "Gratuits",
+    "nouveautes": "Nouveautés"
   },
   "organisation": {
     "suivre": "Suivre",

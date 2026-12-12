@@ -173,20 +173,6 @@ export default function Home() {
   const clusterInitialized                  = useRef(false)
   const etatVideListeRef = useRef<HTMLDivElement>(null)
   const etatVideCarteRef = useRef<HTMLDivElement>(null)
-  // Colonne « À la une » (ordinateur) : défile avec la page puis se fixe quand sa fin atteint
-  // le bas de l'écran — pas besoin d'arriver au bout de la liste pour voir Top villes (30 nov. 2026)
-  const [colonneUne, setColonneUne] = useState<HTMLElement | null>(null)
-  const [hautUne, setHautUne] = useState(12)
-  useEffect(() => {
-    const el = colonneUne
-    if (!el) return
-    const calculer = () => setHautUne(Math.min(12, window.innerHeight - el.offsetHeight - 12))
-    calculer()
-    const obs = new ResizeObserver(calculer)
-    obs.observe(el)
-    window.addEventListener('resize', calculer)
-    return () => { obs.disconnect(); window.removeEventListener('resize', calculer) }
-  }, [colonneUne])
   const pulseFrameRef = useRef<number | null>(null)
   const evenementsFiltresRef                = useRef<Evenement[]>([])
 
@@ -1071,6 +1057,44 @@ export default function Home() {
       .map(s => s.ev)
   }, [evenementsListe, userVille, favorisCounts, commCounts])
 
+  // Colonne de droite enrichie (12 déc. 2026) : ce week-end, gratuits, nouveautés — sans répéter « À la une »
+  const sectionsColonne = useMemo(() => {
+    const vus = new Set(aLaUne.map(e => e.id))
+    const auj = new Date()
+    const jour = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    const aujourdhui = jour(auj)
+    // Samedi et dimanche qui viennent (aujourd'hui compris si on est le week-end)
+    const sam = new Date(auj); sam.setDate(auj.getDate() + ((6 - auj.getDay() + 7) % 7))
+    if (auj.getDay() === 0) sam.setDate(auj.getDate() - 1)
+    const dim = new Date(sam); dim.setDate(sam.getDate() + 1)
+    const debutWe = jour(sam) < aujourdhui ? aujourdhui : jour(sam), finWe = jour(dim)
+    const parSerie = new Set<string>()
+    const base = evenementsListe.filter(ev => {
+      if (ev.statut !== 'approuve' || ev.annule_at) return false
+      const d = (ev.date_debut || ev.date || '').slice(0, 10), f = (ev.date_fin || d).slice(0, 10)
+      if (f < aujourdhui) return false
+      const cle = ev.parent_id || ev.id
+      if (parSerie.has(cle)) return false
+      parSerie.add(cle)
+      return true
+    })
+    const prendre = (liste: Evenement[], n: number) => {
+      const r: Evenement[] = []
+      for (const ev of liste) { if (r.length >= n) break; if (!vus.has(ev.id)) { vus.add(ev.id); r.push(ev) } }
+      return r
+    }
+    const ordreDate = (a: Evenement, b: Evenement) => (a.date_debut || a.date || '').localeCompare(b.date_debut || b.date || '')
+    const local = (ev: Evenement) => !!userVille && !!ev.lieu?.toLowerCase().includes(userVille.toLowerCase())
+    const dabordIci = (a: Evenement, b: Evenement) => Number(local(b)) - Number(local(a))
+    const weekEnd = prendre(base.filter(ev => {
+      const d = (ev.date_debut || ev.date || '').slice(0, 10), f = (ev.date_fin || d).slice(0, 10)
+      return d <= finWe && f >= debutWe
+    }).sort((a, b) => dabordIci(a, b) || Number(!!b.image_url) - Number(!!a.image_url) || ordreDate(a, b)), 4)
+    const gratuits = prendre(base.filter(ev => ev.prix === 'gratuit').sort((a, b) => dabordIci(a, b) || ordreDate(a, b)), 4)
+    const nouveautes = prendre([...base].sort((a, b) => (b.created_at || '').localeCompare(a.created_at || '')), 4)
+    return { weekEnd, gratuits, nouveautes }
+  }, [evenementsListe, aLaUne, userVille])
+
   // Top villes — calculé à partir des événements chargés
   const topVilles = useMemo<TopVille[]>(() => {
     const map: Record<string, { count: number; pays: string | null }> = {}
@@ -1222,7 +1246,8 @@ export default function Home() {
         @media (min-width: 1024px) {
           .lv-corps { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
           .lv-une-haut { display: none; }
-          .lv-une { display: block; position: sticky; top: 12px; background: linear-gradient(160deg, #2C1E16 0%, #1A1410 100%); color: #F7F2E8; border-radius: 18px; padding: 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 12px 30px rgba(26,20,16,.28); }
+          /* 12 déc. 2026 : colonne fixe qui défile toute seule, comme dans Ansanm */
+          .lv-une { display: block; position: sticky; top: 12px; max-height: calc(100dvh - 112px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #4A3B31 transparent; background: linear-gradient(160deg, #2C1E16 0%, #1A1410 100%); color: #F7F2E8; border-radius: 18px; padding: 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 12px 30px rgba(26,20,16,.28); }
           .lv-une-t { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: bold; color: #1A1410; background: #F7F2E8; border-radius: 12px; padding: 6px 12px; margin: 0 0 10px; box-shadow: 0 4px 14px rgba(232,134,95,.35); }
           .lv-une-l { display: flex; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid #3A2E26; text-decoration: none; color: inherit; }
           .lv-une-l:first-of-type { border-top: none; }
@@ -1230,6 +1255,7 @@ export default function Home() {
           .lv-ville-l { padding: 8px 0; }
           .lv-ville-l:hover .lv-une-n { text-decoration: underline; }
           .lv-ville-r { width: 24px; height: 24px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 11px; font-weight: bold; color: #F7F2E8; }
+          .lv-une::-webkit-scrollbar { width: 6px; } .lv-une::-webkit-scrollbar-thumb { background: #4A3B31; border-radius: 6px; }
           .lv-une-n { font-size: 13px; font-weight: bold; margin: 0; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
           .lv-une-m { font-size: 11px; color: #C9B79F; margin: 2px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
           .lv-corps .lotbo-grid-evenements { grid-template-columns: repeat(3, 1fr); }
@@ -1899,7 +1925,7 @@ export default function Home() {
           </div>
           </div>
           {aLaUne.length > 0 && !filtreActifPourAffichage && (
-            <aside className="lv-une" ref={setColonneUne} style={{ top: hautUne }}>
+            <aside className="lv-une">
               <p className="lv-une-t">🔥 {t.sidebar.alune}</p>
               {aLaUne.map(ev => (
                 <a key={ev.id} href={'/evenement/' + ev.id} className="lv-une-l">
@@ -1912,6 +1938,23 @@ export default function Home() {
                   </div>
                 </a>
               ))}
+              {([['📅', t.sidebar.weekend, sectionsColonne.weekEnd], ['🎟️', t.sidebar.gratuits, sectionsColonne.gratuits], ['✨', t.sidebar.nouveautes, sectionsColonne.nouveautes]] as const)
+                .filter(([, , liste]) => liste.length > 0).map(([icone, titre, liste]) => (
+                  <div key={titre}>
+                    <p className="lv-une-t" style={{ marginTop: 16 }}>{icone} {titre}</p>
+                    {liste.map(ev => (
+                      <a key={ev.id} href={'/evenement/' + ev.id} className="lv-une-l">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={getEventImage(ev.image_url, ev.categorie)} alt="" loading="lazy" />
+                        <div style={{ minWidth: 0 }}>
+                          <p className="lv-une-n">{ev.titre}</p>
+                          <p className="lv-une-m">{afficherPeriode({ date: ev.date_debut || ev.date || '', date_fin: ev.date_fin }, langue)}</p>
+                          <p className="lv-une-m">{ev.ville || ev.lieu}</p>
+                        </div>
+                      </a>
+                    ))}
+                  </div>
+                ))}
               {topVilles.length > 0 && (
                 <>
                   <p className="lv-une-t" style={{ marginTop: 16 }}>🌍 {t.sidebar.topvilles}</p>

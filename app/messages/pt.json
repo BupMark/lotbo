@@ -522,7 +522,10 @@
     "alune": "Destaques",
     "topvilles": "Top cidades",
     "evenements": "eventos",
-    "voirtous": "Ver todos"
+    "voirtous": "Ver todos",
+    "weekend": "Este fim de semana",
+    "gratuits": "Grátis",
+    "nouveautes": "Novidades"
   },
   "organisation": {
     "suivre": "Seguir",
