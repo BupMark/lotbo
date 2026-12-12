@@ -28,6 +28,7 @@ export default function ModalSignalerOrganisation({ organisationId, onClose }: {
     const { data: { session } } = await supabase.auth.getSession()
     const { error } = await supabase.from('signalements').insert([{
       organisation_id: organisationId,
+      cible_type: 'organisation',
       raison,
       user_id: session?.user?.id ?? null,
     }])
