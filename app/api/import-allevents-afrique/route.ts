@@ -151,9 +151,11 @@ function texteDuLien(url: string): string {
   try { return decodeURIComponent(slug).replace(/-/g, ' ') } catch { return slug.replace(/-/g, ' ') }
 }
 
-// Event links of one city listing page, limited to that city's path
-function extraireCandidats(html: string, slug: string, depuisCategorie: boolean): Candidat[] {
-  const regex = new RegExp(`https://allevents\\.in/${slug}/[^"'\\s<>?#]+/(\\d{10,})`, 'g')
+// Event links of one city listing page. The city segment of event links can differ
+// from the page slug (lome-tg lists /lome/… events), so any city segment is accepted:
+// the country and distance checks on the event page keep out events from elsewhere.
+function extraireCandidats(html: string, depuisCategorie: boolean): Candidat[] {
+  const regex = /https:\/\/allevents\.in\/[a-z0-9-]+\/[^"'\s<>?#]+\/(\d{10,})/g
   const out: Candidat[] = []
   let m: RegExpExecArray | null
   while ((m = regex.exec(html)) !== null) {
@@ -260,7 +262,7 @@ export async function GET(request: Request) {
   const parEid = new Map<string, Candidat>()
   pages.forEach((html, i) => {
     if (!html) return
-    for (const c of extraireCandidats(html, zone.slug, i > 0)) {
+    for (const c of extraireCandidats(html, i > 0)) {
       const deja = parEid.get(c.eid)
       if (!deja) parEid.set(c.eid, c)
       else if (c.depuisCategorie) deja.depuisCategorie = true
@@ -306,7 +308,11 @@ export async function GET(request: Request) {
 
     // Country check: AllEvents city pages sometimes list events from elsewhere
     const pays = nomPays(ev.location?.address?.addressCountry)
-    if (pays && !zone.paysAlias.some(a => sansAccents(pays).includes(a))) { horsZone++; return }
+    // addressCountry is either a name ("Cote D'ivoire") or an ISO code ("CM")
+    if (pays) {
+      const p = sansAccents(pays).trim()
+      if (p !== zone.codePays && !zone.paysAlias.some(a => p.includes(a))) { horsZone++; return }
+    }
 
     const lat = toNumber(ev.location?.geo?.latitude)
     const lon = toNumber(ev.location?.geo?.longitude)
