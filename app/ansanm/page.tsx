@@ -15,6 +15,7 @@ import { BADGES_CONTRIBUTEUR, BADGES_ORGANISATEUR } from '../../lib/badges'
 import VillesSuiviesAnsanm from '../../components/VillesSuiviesAnsanm'
 import FiltresAnsanm from '../../components/ansanm/FiltresAnsanm'
 import SuggestionsProches from '../../components/ansanm/SuggestionsProches'
+import CompteurAnsanm from '../../components/ansanm/CompteurAnsanm'
 import ChoisirVille from '../../components/ansanm/ChoisirVille'
 import { useSocialVisible } from '../../components/social/useSocialVisible'
 import { CLE_FILTRE_ANSANM, FILTRES_ANSANM, compter, ilYa, ordonner, type AuteurAnnonce, type FiltreAnsanm } from '../../lib/filAnsanm'
@@ -725,14 +726,18 @@ export default function AnsanmPage() {
           .ans-hero{position:relative;height:300px;overflow:hidden;background:#2A1F18}
           .ans-hero video,.ans-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
           .ans-hero-voile{position:absolute;inset:0;background:linear-gradient(180deg,rgba(26,20,16,.05) 25%,rgba(26,20,16,.85) 100%)}
-          .ans-hero-txt{position:absolute;left:0;right:0;bottom:46px;text-align:center;color:#F7F2E8;padding:0 16px}
-          .ans-hero-txt h1{font-family:Georgia,serif;font-style:italic;font-size:34px;font-weight:bold;margin:0;color:#F7F2E8}
-          .ans-hero-txt p{font-size:14px;color:#E8DCCB;margin:4px 0 0}
+          .ans-hero-txt{position:absolute;left:0;right:0;bottom:58px;text-align:center;color:#F7F2E8;padding:0 16px}
+          .ans-hero-txt h1{font-family:Georgia,serif;font-style:italic;font-size:40px;font-weight:bold;margin:0;color:#F7F2E8;line-height:1;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+          .ans-hero-txt p{font-size:15px;font-weight:500;font-style:italic;color:#F7F2E8;margin:0}
+          .ans-hero-txt p em{color:#E9C85A;font-weight:700}
+          .ans-hero-trait{display:block;width:150px;height:6px;margin:4px auto 6px;background:linear-gradient(90deg,transparent,#E9C85A 20%,#D4A820 80%,transparent);border-radius:50%}
           @media (min-width:900px){
             .ans-hero{height:380px}
             .ans-hero video,.ans-hero img{object-position:center 20%}
-            .ans-hero-txt{bottom:64px}
-            .ans-hero-txt h1{font-size:46px}
+            .ans-hero-txt{bottom:84px}
+            .ans-hero-txt h1{font-size:60px}
+            .ans-hero-trait{width:230px}
+            .ans-hero-txt p{font-size:18px}
           }
         `}</style>
         {/* Vidéo d'en-tête (30 nov. 2026, motion design maison) : une seule chargée selon l'écran,
@@ -743,36 +748,21 @@ export default function AnsanmPage() {
         <div className="ans-hero-voile" />
         <div className="ans-hero-txt">
           <h1>{t.ansanm.titre}</h1>
-          <p>{t.ansanm.sousTitre}</p>
+          <span className="ans-hero-trait" aria-hidden="true" />
+          {(() => {
+            // Le dernier mot (« ensemble. ») en doré
+            const st: string = t.ansanm.sousTitre
+            const k = st.lastIndexOf(', ')
+            return <p>{k > 0 ? <>{st.slice(0, k + 2)}<em>{st.slice(k + 2)}</em></> : st}</p>
+          })()}
         </div>
       </header>
       {/* Mêmes marges que la liste des événements : 12 px · 32 px (≥ 768) · 48 px (≥ 1280) */}
       <style>{`.ans-page{padding:0 12px 64px}@media (min-width:768px){.ans-page{padding:0 32px 64px}}@media (min-width:1280px){.ans-page{padding:0 48px 64px}}`}</style>
       <div className="ans-page">
 
-        {/* Stats globales — carte qui chevauche le bas de l'en-tête */}
-        <div id="ansanm-stats" style={{ ...carte, textAlign: 'center', position: 'relative', zIndex: 2, marginTop: isDesktop ? -46 : -34, maxWidth: 520, marginLeft: 'auto', marginRight: 'auto', boxShadow: '0 8px 24px rgba(26,20,16,0.12)' }}>
-          {loadingStats ? (
-            <p style={{ color: '#8C5A40', fontSize: 13, margin: 0 }}>{t.ansanm.chargementStats}</p>
-          ) : stats ? (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, maxWidth: 400, margin: '0 auto' }}>
-              <div>
-                <p style={{ fontSize: 20, fontWeight: 'bold', color: '#C8431A', margin: 0 }}><CompteurAnime valeur={stats.total} /></p>
-                <p style={{ fontSize: 11, color: '#8C5A40', margin: 0 }}>{t.ansanm.evenements}</p>
-              </div>
-              <div>
-                <p style={{ fontSize: 20, fontWeight: 'bold', color: '#C8431A', margin: 0 }}><CompteurAnime valeur={stats.villes} /></p>
-                <p style={{ fontSize: 11, color: '#8C5A40', margin: 0 }}>{t.ansanm.villes}</p>
-              </div>
-              <div>
-                <p style={{ fontSize: 20, fontWeight: 'bold', color: '#C8431A', margin: 0 }}><CompteurAnime valeur={stats.pays} /></p>
-                <p style={{ fontSize: 11, color: '#8C5A40', margin: 0 }}>{t.ansanm.pays}</p>
-              </div>
-            </div>
-          ) : (
-            <p style={{ color: '#8C5A40', fontSize: 13, margin: 0 }}>{t.ansanm.statsIndisponibles}</p>
-          )}
-        </div>
+        {/* Compteur (maquette validée le 12 déc. 2026) — carte qui chevauche le bas de l'en-tête */}
+        <CompteurAnsanm stats={stats} chargement={loadingStats} textes={t.ansanm} />
 
         {/* Campagnes visuelles (n° 13, maquette validée le 7 déc. 2026) */}
         <CampagnesAnsanm langue={langue} t={t.ansanm.campagnes} large={isDesktop} villeVisiteur={localisation?.ville ?? null} userId={userId} />
