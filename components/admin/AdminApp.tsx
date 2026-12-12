@@ -863,6 +863,19 @@ export default function Admin() {
     setChangingRole(null)
   }
 
+  // Coche « compte vérifié » (12 déc. 2026) : donnée ou retirée par un admin. Visible du public
+  // seulement quand l'interrupteur « compte_verifie » sera ouvert (futur plan payant).
+  const basculerVerifie = async (user: UserAdmin) => {
+    const verifie = !user.verifie
+    if (verifie && !confirm(remplir(ta.membresVue.confirmerVerifier, { nom: user.nom || user.email }))) return
+    setChangingRole(user.id)
+    try {
+      const res = await fetch('/api/admin/users', { method: 'PATCH', headers: hiAuth(), body: JSON.stringify({ id: user.id, verifie }) })
+      if (res.ok) setUsers(prev => prev.map(u => u.id === user.id ? { ...u, verifie } : u))
+    } catch { /* ignore */ }
+    setChangingRole(null)
+  }
+
   // N° 15 : suspendre passe par la fenêtre de décision (motif) ; notification + e-mail à la personne
   const [decisionCompte, setDecisionCompte] = useState<UserAdmin | null>(null)
   const toggleSuspendre = async (user: UserAdmin, choix?: ChoixDecision) => {
@@ -1573,7 +1586,7 @@ export default function Admin() {
         {/* ══════════════════════════════════════════════════════════════
             ONGLET UTILISATEURS — F2
         ══════════════════════════════════════════════════════════════ */}
-        {onglet === 'utilisateurs' && <UtilisateursAdmin ta={ta} locale={locale} users={users} loadingUsers={loadingUsers} countMembres={countMembres} parRole={parRole} filtreRole={filtreRole} setFiltreRole={setFiltreRole} filtreStatutUser={filtreStatutUser} setFiltreStatutUser={setFiltreStatutUser} rechercheUser={rechercheUser} setRechercheUser={setRechercheUser} changingRole={changingRole} inviteStates={inviteStates} changerRole={changerRole} toggleSuspendre={toggleSuspendre} genererInvitation={genererInvitation} />}
+        {onglet === 'utilisateurs' && <UtilisateursAdmin ta={ta} locale={locale} users={users} loadingUsers={loadingUsers} countMembres={countMembres} parRole={parRole} filtreRole={filtreRole} setFiltreRole={setFiltreRole} filtreStatutUser={filtreStatutUser} setFiltreStatutUser={setFiltreStatutUser} rechercheUser={rechercheUser} setRechercheUser={setRechercheUser} changingRole={changingRole} inviteStates={inviteStates} changerRole={changerRole} toggleSuspendre={toggleSuspendre} basculerVerifie={basculerVerifie} genererInvitation={genererInvitation} />}
 
       {/* ── Modal géo — Villes / Pays / Régions ─────────────────────── */}
       {modalGeo && (

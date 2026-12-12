@@ -944,7 +944,12 @@
       "connexionEmail": "Email and password",
       "confidentialiteTitre": "Privacy",
       "notificationsTitre": "Notifications",
-      "suppressionEnCours": "Account deletion in progress"
+      "suppressionEnCours": "Account deletion in progress",
+      "verifieTitre": "Verified account",
+      "verifieBientot": "Coming soon",
+      "verifieTexte": "The verified tick next to your name, just like organisations have. This feature is not available yet. No payment is requested.",
+      "verifieObtenu": "Your account is verified: the tick appears next to your name.",
+      "verifieEquipe": "Verification is done by the LOTBO team."
     },
     "modalSuppression": {
       "titre": "Permanently delete your account?",
@@ -1253,7 +1258,9 @@
       "etapeSuivre": "Follow a member",
       "tousBadges": "See all my badges",
       "envoiEnCours": "Uploading…",
-      "telecharger": "Download"
+      "telecharger": "Download",
+      "photoTropLourde": "The photo must be under 2 MB.",
+      "photoErreur": "The photo could not be uploaded. Please try again."
     }
   },
   "consent": {
@@ -2226,7 +2233,11 @@
       "triRole": "Role",
       "triEvenements": "Events submitted",
       "triStatut": "Status (suspended first)",
-      "trierPar": "Sort by {col}"
+      "trierPar": "Sort by {col}",
+      "verifier": "Verify",
+      "retirerVerification": "Remove verification",
+      "verifie": "Verified",
+      "confirmerVerifier": "Give the “verified account” tick to {nom}?"
     },
     "fenetres": {
       "villes": "Cities",
@@ -2593,10 +2604,14 @@
       "confirmerActiver": "Turn on “{nom}” for everyone?",
       "modifieLe": "Changed on {date}",
       "noms": {
-        "avis_organisations": "Reviews and stars on organisations"
+        "avis_organisations": "Reviews and stars on organisations",
+        "social_leger": "Light social (follow, congratulate, block)",
+        "compte_verifie": "“Verified account” tick for members"
       },
       "descriptions": {
-        "avis_organisations": "1-to-5 rating and comment on organisation pages. Turn on after the “Organisation reviews” clause of Terms v3."
+        "avis_organisations": "1-to-5 rating and comment on organisation pages. Turn on after the “Organisation reviews” clause of Terms v3.",
+        "social_leger": "Follow a member, congratulate them, block them, public /membre page and personal feed. Turn on after Terms v3 and Privacy policy v3.",
+        "compte_verifie": "The verified tick next to the name of members verified by an admin. Reserved for the future paid plan: until then, the profile shows “Coming soon”."
       }
     },
     "decisionModeration": {
@@ -2876,6 +2891,11 @@
       "aObtenuBadge": "earned the {badge} badge",
       "vide": "Follow members from the leaderboard to see their contributions here.",
       "rien": "Nothing new from them for now."
+    },
+    "verifie": {
+      "libelle": "Verified account",
+      "explication": "The LOTBO team has confirmed this member's identity. This badge does not guarantee their events will take place.",
+      "apercuAdmin": "Admin preview: the tick is not yet visible to the public."
     }
   }
 }

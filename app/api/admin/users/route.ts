@@ -86,6 +86,13 @@ export async function GET(request: Request) {
       .limit(2000)
     if (profErr) throw profErr
 
+    // 2 bis. Coche « compte vérifié » (colonne ajoutée le 12 déc. 2026 ; ignorée si absente)
+    const verifies = new Set<string>()
+    {
+      const { data: v, error: vErr } = await admin.from('profiles').select('id').eq('verifie', true).limit(2000)
+      if (!vErr) for (const p of (v ?? []) as { id: string }[]) verifies.add(p.id)
+    }
+
     // 3. comptes événements par user_id
     const { data: evStats } = await admin
       .from('evenements')
@@ -125,6 +132,7 @@ export async function GET(request: Request) {
         banned_until:    auth?.banned_until    ?? null,
         nb_soumis:       evMap[id]?.soumis     ?? 0,
         nb_approuves:    evMap[id]?.approuves  ?? 0,
+        verifie:         verifies.has(id),
       }
     }).sort((a, b) => (b.created_at > a.created_at ? 1 : -1))
 
@@ -169,8 +177,8 @@ export async function PATCH(request: Request) {
 
   try {
     const body = await request.json()
-    const { id, role, suspendu, raison, promotion_auto, motif, precision } = body as {
-      id: string; role?: string; suspendu?: boolean; raison?: string; promotion_auto?: boolean; motif?: string; precision?: string
+    const { id, role, suspendu, raison, promotion_auto, motif, precision, verifie } = body as {
+      id: string; role?: string; suspendu?: boolean; raison?: string; promotion_auto?: boolean; motif?: string; precision?: string; verifie?: boolean
     }
 
     if (!id) return NextResponse.json({ error: 'id manquant' }, { status: 400 })
@@ -242,6 +250,15 @@ export async function PATCH(request: Request) {
       } catch { /* non-bloquant */ }
 
       return NextResponse.json({ success: true })
+    }
+
+    // Coche « compte vérifié » (12 déc. 2026) : donnée ou retirée par un admin seulement
+    if (typeof verifie === 'boolean') {
+      const { error } = await admin.from('profiles').update({
+        verifie, verifie_le: verifie ? new Date().toISOString() : null, verifie_par: verifie ? adminUserId ?? null : null,
+      }).eq('id', id)
+      if (error) throw error
+      return NextResponse.json({ success: true, verifie })
     }
 
     if (suspendu !== undefined) {

@@ -3,7 +3,7 @@
 // Quand elle est désactivée, les admins LOTBO la voient quand même, pour la vérifier en production.
 import type { SupabaseClient } from '@supabase/supabase-js'
 
-export const FONCTIONNALITES = ['avis_organisations', 'social_leger'] as const
+export const FONCTIONNALITES = ['avis_organisations', 'social_leger', 'compte_verifie'] as const
 export type CleFonctionnalite = typeof FONCTIONNALITES[number]
 
 export async function fonctionnaliteActive(db: SupabaseClient, cle: CleFonctionnalite): Promise<boolean> {

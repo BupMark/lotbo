@@ -944,7 +944,12 @@
       "connexionEmail": "Correo y contraseña",
       "confidentialiteTitre": "Privacidad",
       "notificationsTitre": "Notificaciones",
-      "suppressionEnCours": "Eliminación de cuenta en curso"
+      "suppressionEnCours": "Eliminación de cuenta en curso",
+      "verifieTitre": "Cuenta verificada",
+      "verifieBientot": "Próximamente",
+      "verifieTexte": "La marca de verificación junto a tu nombre, como en las organizaciones. Esta función aún no está disponible. No se pide ningún pago.",
+      "verifieObtenu": "Tu cuenta está verificada: la marca aparece junto a tu nombre.",
+      "verifieEquipe": "La verificación la hace el equipo de LOTBO."
     },
     "modalSuppression": {
       "titre": "¿Eliminar tu cuenta permanentemente?",
@@ -1253,7 +1258,9 @@
       "etapeSuivre": "Seguir a un miembro",
       "tousBadges": "Ver todas mis insignias",
       "envoiEnCours": "Enviando…",
-      "telecharger": "Descargar"
+      "telecharger": "Descargar",
+      "photoTropLourde": "La foto debe pesar menos de 2 MB.",
+      "photoErreur": "No se pudo subir la foto. Inténtalo de nuevo."
     }
   },
   "consent": {
@@ -2226,7 +2233,11 @@
       "triRole": "Rol",
       "triEvenements": "Eventos enviados",
       "triStatut": "Estado (suspendidos primero)",
-      "trierPar": "Ordenar por {col}"
+      "trierPar": "Ordenar por {col}",
+      "verifier": "Verificar",
+      "retirerVerification": "Quitar la verificación",
+      "verifie": "Verificada",
+      "confirmerVerifier": "¿Dar la marca «cuenta verificada» a {nom}?"
     },
     "fenetres": {
       "villes": "Ciudades",
@@ -2593,10 +2604,14 @@
       "confirmerActiver": "¿Activar «{nom}» para todos?",
       "modifieLe": "Modificado el {date}",
       "noms": {
-        "avis_organisations": "Opiniones y estrellas de las organizaciones"
+        "avis_organisations": "Opiniones y estrellas de las organizaciones",
+        "social_leger": "Social ligero (seguir, felicitar, bloquear)",
+        "compte_verifie": "Marca «cuenta verificada» de los miembros"
       },
       "descriptions": {
-        "avis_organisations": "Nota de 1 a 5 y comentario en las páginas de las organizaciones. Activar tras la cláusula «Opiniones de organizaciones» de las CGU v3."
+        "avis_organisations": "Nota de 1 a 5 y comentario en las páginas de las organizaciones. Activar tras la cláusula «Opiniones de organizaciones» de las CGU v3.",
+        "social_leger": "Seguir a un miembro, felicitarlo, bloquearlo, página pública /membre y feed personalizado. Activar tras las CGU v3 y la política de privacidad v3.",
+        "compte_verifie": "La marca de verificación junto al nombre de los miembros verificados por un admin. Reservada al futuro plan de pago: mientras tanto, el perfil muestra «Próximamente»."
       }
     },
     "decisionModeration": {
@@ -2876,6 +2891,11 @@
       "aObtenuBadge": "obtuvo la insignia {badge}",
       "vide": "Sigue a miembros desde la clasificación para ver aquí sus contribuciones.",
       "rien": "Nada nuevo de su parte por ahora."
+    },
+    "verifie": {
+      "libelle": "Cuenta verificada",
+      "explication": "El equipo de LOTBO ha confirmado la identidad de este miembro. Esta insignia no garantiza que sus eventos se celebren.",
+      "apercuAdmin": "Vista previa de admin: la marca aún no es visible para el público."
     }
   }
 }

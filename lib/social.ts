@@ -20,7 +20,7 @@ export const ACTIONS_PAR_CIBLE = {
 } as const satisfies Record<CibleSociale, readonly string[]>
 export type ActionSociale = typeof ACTIONS_PAR_CIBLE[CibleSociale][number]
 
-export interface ActeurPublic { id: string; nom: string; photo_url: string | null }
+export interface ActeurPublic { id: string; nom: string; photo_url: string | null; verifie?: boolean }
 
 export interface EvenementMembre {
   id: string; titre: string; ville: string | null; pays: string | null; date_debut: string | null; image_url: string | null
@@ -37,6 +37,7 @@ export interface PageMembre {
   moi?: boolean
   membre?: {
     id: string; pseudo: string | null; nom: string; photo_url: string | null; couverture_url: string | null
+    verifie: boolean
     membre_depuis: string | null; ville: string | null; nb_publies: number; nb_felicitations: number
     badges: BadgeMembre[]; nb_abonnes: number | null; autorise_abonnes: boolean
     publies: EvenementMembre[]
