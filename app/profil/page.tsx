@@ -377,7 +377,7 @@ function ProfilInner() {
     const { data: uploadData, error } = await supabase.storage.from('evenements').upload(path, file, { upsert: true })
     if (!error && uploadData) {
       const { data: urlData } = supabase.storage.from('evenements').getPublicUrl(path)
-      const url = urlData.publicUrl
+      const url = `${urlData.publicUrl}?v=${Date.now()}`
       await supabase.from('profiles').upsert({ id: user.id, photo_url: url, updated_at: new Date().toISOString() })
       setPhotoUrl(url)
     }

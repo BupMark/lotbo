@@ -13,6 +13,8 @@ import { useParams, useRouter } from 'next/navigation'
 import { useLangue } from '../../../lib/useLangue'
 import { getTraductions } from '../../../lib/i18n'
 import CocheVerifie from '../../../components/social/CocheVerifie'
+import { supabase } from '../../../lib/supabase'
+import RecadrageCouverture from '../../../components/RecadrageCouverture'
 import { BADGES_CONTRIBUTEUR, BADGES_ORGANISATEUR } from '../../../lib/badges'
 import { segmentEvenement } from '../../../lib/lienEvenement'
 import { getEventImage } from '../../../lib/fallbackImages'
@@ -37,6 +39,13 @@ const STYLES = `
 .mb-plus { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border-radius: 50%; border: none; background: rgba(26,20,16,.72); color: #fff; display: grid; place-items: center; cursor: pointer; }
 .mb-tete { position: relative; z-index: 2; margin-top: -46px; padding: 0 16px 14px; display: flex; flex-direction: column; gap: 12px; }
 .mb-avatar { width: 92px; height: 92px; border-radius: 50%; padding: 4px; background: linear-gradient(140deg, #E9C85A, #D4A820 45%, #C8431A); box-shadow: 0 6px 16px rgba(26,20,16,.25); }
+.mb-couv-btn { position: absolute; right: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px; background: rgba(26,20,16,.72); color: #F7F2E8; border-radius: 999px; padding: 8px 13px; font-size: 12.5px; font-weight: 700; cursor: pointer; backdrop-filter: blur(4px); transition: background .15s; }
+.mb-couv-btn:hover { background: rgba(26,20,16,.88); }
+.mb-av-zone { position: relative; flex: none; width: fit-content; align-self: flex-start; }
+.mb-av-btn { position: absolute; right: -2px; bottom: 0; width: 34px; height: 34px; border-radius: 50%; background: #C8431A; color: #fff; border: 3px solid #F7F2E8; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 3px 8px rgba(26,20,16,.25); transition: transform .15s; }
+.mb-av-btn:hover { transform: scale(1.08); }
+.mb-tourne { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; display: inline-block; animation: mb-tourne .8s linear infinite; }
+@keyframes mb-tourne { to { transform: rotate(360deg); } }
 .mb-avatar > * { width: 100% !important; height: 100% !important; border: 3px solid #F7F2E8; box-sizing: border-box; }
 .mb-nom { font-size: 24px; font-weight: 800; margin: 0; line-height: 1.15; }
 .mb-meta { color: #8C5A40; font-size: 13px; margin: 4px 0 0; display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
@@ -98,6 +107,8 @@ export default function PageMembrePublique() {
   const [envoi, setEnvoi] = useState(false)
   const [onglet, setOnglet] = useState<Onglet>('publies')
   const [tout, setTout] = useState(false)
+  const [envoiPhoto, setEnvoiPhoto] = useState(false)
+  const [aRecadrer, setARecadrer] = useState<File | null>(null)
 
   const charger = useCallback(async () => {
     const r = await fetch(`/api/membre/${encodeURIComponent(segment)}`, { headers: await entetesSociaux() }).catch(() => null)
@@ -135,6 +146,45 @@ export default function PageMembrePublique() {
     else if (d.error === 'RESTREINT') setMessage({ texte: ts.membre.restreint, ok: false })
     else if (d.error !== 'DEJA') setMessage({ texte: ts.membre.erreur, ok: false })
     return false
+  }
+
+  // Ma propre page : changer la photo de profil directement (12 déc. 2026), même stockage que le profil privé
+  const changerPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const fichier = e.target.files?.[0]
+    e.target.value = ''
+    const moi = page?.moi ? page.membre?.id : undefined
+    if (!fichier || !moi) return
+    if (fichier.size > 2 * 1024 * 1024) { setMessage({ texte: t.profil.entete.photoTropLourde, ok: false }); return }
+    setEnvoiPhoto(true)
+    const chemin = `avatars/${moi}.${fichier.name.split('.').pop()}`
+    const { error } = await supabase.storage.from('evenements').upload(chemin, fichier, { upsert: true })
+    if (!error) {
+      const url = `${supabase.storage.from('evenements').getPublicUrl(chemin).data.publicUrl}?v=${Date.now()}`
+      const { error: e2 } = await supabase.from('profiles').update({ photo_url: url, updated_at: new Date().toISOString() }).eq('id', moi)
+      if (!e2) setPage(p => p?.membre ? { ...p, membre: { ...p.membre, photo_url: url } } : p)
+      else setMessage({ texte: t.profil.entete.photoErreur, ok: false })
+    } else setMessage({ texte: t.profil.entete.photoErreur, ok: false })
+    setEnvoiPhoto(false)
+  }
+
+  // Ma propre page : changer la couverture directement (12 déc. 2026), même recadrage et même route que le profil privé
+  const choisirCouverture = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0]
+    e.target.value = ''
+    if (f) setARecadrer(f)
+  }
+  const envoyerCouverture = async (image: Blob) => {
+    const r = await fetch('/api/social/couverture', { method: 'POST', headers: { ...(await entetesSociaux()), 'Content-Type': image.type || 'image/webp' }, body: image }).catch(() => null)
+    if (!r?.ok) throw new Error('envoi')
+    const { couverture_url } = await r.json() as { couverture_url: string }
+    setPage(p => p?.membre ? { ...p, membre: { ...p.membre, couverture_url: `${couverture_url}?v=${Date.now()}` } } : p)
+    setARecadrer(null)
+  }
+  const to = t.organisation
+  const recadrageTextes = {
+    titre: to.v_recadrerTitre, glisser: to.v_recadrerGlisser, zoom: to.v_recadrerZoom,
+    apercu: to.v_recadrerApercu, telephone: to.v_recadrerTelephone, ordinateur: to.v_recadrerOrdinateur,
+    annuler: to.v_recadrerAnnuler, enregistrer: to.v_recadrerEnregistrer, erreur: to.v_recadrerErreur,
   }
 
   const nomAffiche = page?.membre?.nom || t.classement?.membreParDefaut || '—'
@@ -210,10 +260,28 @@ export default function PageMembrePublique() {
           {!page.moi && rel?.connecte && (
             <button type="button" className="mb-plus" onClick={() => setFenetre('menu')} aria-label={ts.membre.plus}><IconeSociale nom="plusActions" taille={22} /></button>
           )}
+          {page.moi && (
+            <label className="mb-couv-btn">
+              <IconeSociale nom="camera" taille={15} />
+              {m.couverture_url ? t.profil.entete.changerCouverture : t.profil.entete.ajouterCouverture}
+              <input type="file" accept="image/jpeg,image/png,image/webp" onChange={choisirCouverture} style={{ display: 'none' }} />
+            </label>
+          )}
         </Couverture>
+        {aRecadrer && <RecadrageCouverture source={aRecadrer} t={recadrageTextes} onAnnuler={() => setARecadrer(null)} onEnregistrer={envoyerCouverture} />}
 
         <section className="mb-tete">
-          <div className="mb-avatar"><AvatarMembre nom={nomAffiche} photo={m.photo_url} taille={84} /></div>
+          <div className="mb-av-zone">
+            <div className="mb-avatar"><AvatarMembre nom={nomAffiche} photo={m.photo_url} taille={84} /></div>
+            {page.moi && (
+              <label className="mb-av-btn" title={t.profil.entete.changerPhoto} aria-label={t.profil.entete.changerPhoto}>
+                {envoiPhoto
+                  ? <span role="status" aria-label={t.profil.entete.envoiEnCours} className="mb-tourne" />
+                  : <IconeSociale nom="camera" taille={16} />}
+                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={changerPhoto} style={{ display: 'none' }} />
+              </label>
+            )}
+          </div>
           <div className="mb-ident">
             <h1 className="mb-nom"><TitreAnime texte={nomAffiche} delai={200} />{m.verifie && <CocheVerifie libelle={ts.verifie.libelle} explication={ts.verifie.explication} taille={22} />}</h1>
             <p className="mb-meta">

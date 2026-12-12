@@ -1258,7 +1258,9 @@
       "etapeSuivre": "Seguir um membro",
       "tousBadges": "Ver todos os meus selos",
       "envoiEnCours": "Enviando…",
-      "telecharger": "Baixar"
+      "telecharger": "Baixar",
+      "photoTropLourde": "A foto deve ter menos de 2 MB.",
+      "photoErreur": "Não foi possível enviar a foto. Tente de novo."
     }
   },
   "consent": {

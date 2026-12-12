@@ -1258,7 +1258,9 @@
       "etapeSuivre": "Swiv yon manm",
       "tousBadges": "Wè tout badj mwen yo",
       "envoiEnCours": "Ap voye…",
-      "telecharger": "Telechaje"
+      "telecharger": "Telechaje",
+      "photoTropLourde": "Foto a dwe mwens pase 2 Mo.",
+      "photoErreur": "Nou pa t ka voye foto a. Eseye ankò."
     }
   },
   "consent": {

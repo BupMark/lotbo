@@ -45,7 +45,8 @@ const CSS = `
 .ep-av-zone{position:relative;width:92px;margin-top:-46px}
 .ep-av{width:92px;height:92px;border-radius:50%;padding:4px;box-sizing:border-box;background:linear-gradient(140deg,#E9C85A,#D4A820 45%,#C8431A);box-shadow:0 6px 16px rgba(26,20,16,.25)}
 .ep-av > *{width:100% !important;height:100% !important;border:3px solid #fff;box-sizing:border-box}
-.ep-av-btn{position:absolute;right:0;bottom:2px;width:30px;height:30px;border-radius:50%;background:#1A1410;color:#F7F2E8;border:2px solid #fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ep-av-btn{position:absolute;right:-2px;bottom:0;width:34px;height:34px;border-radius:50%;background:#C8431A;color:#fff;border:3px solid #fff;box-shadow:0 3px 8px rgba(26,20,16,.25);transition:transform .15s;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ep-av-btn:hover{transform:scale(1.08)}
 .ep-nom-l{display:flex;align-items:center;gap:8px;min-width:0}
 .ep-nom{font-size:22px;font-weight:800;margin:0;line-height:1.15;color:#1A1410;overflow-wrap:anywhere}
 .ep-rond{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid #E8E0D0;background:#F7F2E8;color:#8C5A40;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
@@ -84,7 +85,7 @@ const CSS = `
   .ep-haut{flex-direction:row;align-items:flex-end;gap:18px}
   .ep-av-zone{width:128px;margin-top:-56px;flex:none}
   .ep-av{width:128px;height:128px}
-  .ep-av-btn{width:34px;height:34px;right:4px;bottom:6px}
+  .ep-av-btn{width:38px;height:38px;right:2px;bottom:4px}
   .ep-info{flex:1;min-width:0}
   .ep-nom{font-size:26px}
   .ep-actions{display:flex;flex:none;width:auto}

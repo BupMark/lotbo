@@ -1258,7 +1258,9 @@
       "etapeSuivre": "Suivre un membre",
       "tousBadges": "Voir tous mes badges",
       "envoiEnCours": "Envoi en cours…",
-      "telecharger": "Télécharger"
+      "telecharger": "Télécharger",
+      "photoTropLourde": "La photo doit faire moins de 2 Mo.",
+      "photoErreur": "La photo n'a pas pu être envoyée. Réessaie."
     }
   },
   "consent": {

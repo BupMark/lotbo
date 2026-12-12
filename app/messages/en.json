@@ -1258,7 +1258,9 @@
       "etapeSuivre": "Follow a member",
       "tousBadges": "See all my badges",
       "envoiEnCours": "Uploading…",
-      "telecharger": "Download"
+      "telecharger": "Download",
+      "photoTropLourde": "The photo must be under 2 MB.",
+      "photoErreur": "The photo could not be uploaded. Please try again."
     }
   },
   "consent": {

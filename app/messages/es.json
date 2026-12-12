@@ -1258,7 +1258,9 @@
       "etapeSuivre": "Seguir a un miembro",
       "tousBadges": "Ver todas mis insignias",
       "envoiEnCours": "Enviando…",
-      "telecharger": "Descargar"
+      "telecharger": "Descargar",
+      "photoTropLourde": "La foto debe pesar menos de 2 MB.",
+      "photoErreur": "No se pudo subir la foto. Inténtalo de nuevo."
     }
   },
   "consent": {
