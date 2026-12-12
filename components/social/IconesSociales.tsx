@@ -4,6 +4,8 @@
 export type NomIconeSociale =
   | 'abonnes' | 'bravo' | 'calendrier' | 'lieu' | 'coche' | 'plus' | 'plusActions' | 'trophee' | 'etoile'
   | 'chevron' | 'drapeau' | 'bloquer' | 'photo' | 'lien' | 'retour' | 'pousse' | 'billet'
+  | 'crayon' | 'camera' | 'oeil' | 'partager' | 'whatsapp' | 'qr' | 'mail' | 'cadenas' | 'cloche' | 'cle'
+  | 'gateau' | 'utilisateur' | 'reglages' | 'alerte' | 'horloge' | 'fermer' | 'envoyer'
 
 const TRACES: Record<NomIconeSociale, React.ReactNode> = {
   abonnes: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5" /><circle cx="17" cy="9" r="2.8" /><path d="M16.5 14.6c2.6.2 4.5 1.9 5 4.9" /></>,
@@ -22,6 +24,23 @@ const TRACES: Record<NomIconeSociale, React.ReactNode> = {
   lien: <><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2" /><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2" /></>,
   retour: <path d="m14.5 6-6 6 6 6" />,
   pousse: <><path d="M12 21v-8" /><path d="M12 13c0-4 2.5-7 7-7 0 4.5-3 7-7 7z" /><path d="M12 15.5c0-3-2-5.5-6-5.5 0 3.5 2.5 5.5 6 5.5z" /></>,
+  crayon: <><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z" /><path d="m13.5 6.5 4 4" /></>,
+  camera: <><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" /><circle cx="12" cy="12.5" r="3.3" /></>,
+  oeil: <><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="2.8" /></>,
+  partager: <><circle cx="18" cy="5.5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="18.5" r="2.5" /><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1" /></>,
+  whatsapp: <><path d="M4 20l1.2-4A8 8 0 1 1 8 18.8z" /><path d="M9 9.2c0 3 2.6 5.8 5.8 5.8l1-1.3-1.8-1-.9.8a4 4 0 0 1-2.6-2.6l.8-.9-1-1.8z" /></>,
+  qr: <><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><path d="M14 14h2v2M20 14v.01M14 20h.01M17 17h3v3h-3z" /></>,
+  mail: <><rect x="3" y="5.5" width="18" height="13" rx="2" /><path d="m3.5 7 8.5 6 8.5-6" /></>,
+  cadenas: <><rect x="5" y="10.5" width="14" height="10" rx="2" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></>,
+  cloche: <><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></>,
+  cle: <><circle cx="8" cy="15" r="4" /><path d="m11 12 8.5-8.5M16.5 6.5l2 2M14.5 8.5l1.5 1.5" /></>,
+  gateau: <><path d="M4 20.5h16v-7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2z" /><path d="M4 15.5c1.3 1 2.7 1 4 0s2.7-1 4 0 2.7 1 4 0 2.7-1 4 0" /><path d="M12 11.5V8M12 5.5v.01" /></>,
+  utilisateur: <><circle cx="12" cy="8" r="4" /><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6" /></>,
+  reglages: <><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></>,
+  alerte: <><path d="M12 4 2.8 19.5h18.4z" /><path d="M12 10v4.5M12 17.2v.01" /></>,
+  horloge: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>,
+  fermer: <path d="M6 6l12 12M18 6 6 18" />,
+  envoyer: <><path d="M20.5 3.5 10 14" /><path d="m20.5 3.5-6.5 17-4-6.5-6.5-4z" /></>,
   billet: <><path d="M3.5 8a2 2 0 0 0 0 4v4.5a1.5 1.5 0 0 0 1.5 1.5h14a1.5 1.5 0 0 0 1.5-1.5V12a2 2 0 0 1 0-4V5.5A1.5 1.5 0 0 0 19 4H5a1.5 1.5 0 0 0-1.5 1.5z" transform="translate(0 1)" /><path d="M14 5v14" strokeDasharray="2 2.2" /></>,
 }
 

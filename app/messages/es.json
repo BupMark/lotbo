@@ -813,7 +813,7 @@
     "palier_2ans": "Constructor de la primera hora",
     "palier_5ans": "Leyenda viva de LOTBO",
     "anciennete": "Antigüedad",
-    "titre": "🎂 Cumpleaños",
+    "titre": "Cumpleaños",
     "enregistrement": "Guardando...",
     "enregistrer": "Guardar",
     "dateEnregistree": "✓ Fecha guardada"
@@ -879,7 +879,7 @@
       "pays": "Países"
     },
     "parrainage": {
-      "titre": "🔗 Referidos",
+      "titre": "Referidos",
       "tonLien": "Tu enlace de referido",
       "copierLien": "📋 Copiar enlace",
       "copie": "✓ ¡Copiado!",
@@ -915,13 +915,13 @@
       "explorer": "Explorar eventos"
     },
     "parametres": {
-      "infosPersoTitre": "👤 Información personal",
+      "infosPersoTitre": "Información personal",
       "nomAffiche": "Nombre mostrado",
       "placeholderPrenom": "Tu nombre o apodo",
       "email": "Correo electrónico",
       "emailNonModifiable": "El correo no se puede modificar aquí",
       "enregistrerNom": "Guardar nombre",
-      "preferencesTitre": "🎛️ Preferencias",
+      "preferencesTitre": "Preferencias",
       "genre": "Género",
       "genreMasculin": "Masculino",
       "genreFeminin": "Femenino",
@@ -934,9 +934,17 @@
       "languePreferee": "Idioma preferido",
       "enregistrerPreferences": "Guardar preferencias",
       "preferencesEnregistrees": "✓ Preferencias guardadas",
-      "zoneDanger": "⚠️ Zona de peligro",
+      "zoneDanger": "Zona de peligro",
       "zoneDangerTexte": "Eliminar tu cuenta es permanente. Tus datos personales serán eliminados. Tus eventos ya aprobados y publicados seguirán visibles, pero tu nombre ya no estará asociado a ellos.",
-      "supprimerCompte": "Eliminar mi cuenta"
+      "supprimerCompte": "Eliminar mi cuenta",
+      "compteTitre": "Cuenta",
+      "motDePasse": "Contraseña",
+      "modifierMdp": "Cambiar",
+      "connexion": "Inicio de sesión",
+      "connexionEmail": "Correo y contraseña",
+      "confidentialiteTitre": "Privacidad",
+      "notificationsTitre": "Notificaciones",
+      "suppressionEnCours": "Eliminación de cuenta en curso"
     },
     "modalSuppression": {
       "titre": "¿Eliminar tu cuenta permanentemente?",
@@ -1213,6 +1221,39 @@
       "sansNom": "Miembro de LOTBO",
       "inscritLe": "Registro: {date}",
       "publies": "Publicados: {n}"
+    },
+    "entete": {
+      "voirPage": "Ver mi página pública",
+      "partager": "Compartir",
+      "partagerTitre": "Compartir mi perfil",
+      "whatsapp": "WhatsApp",
+      "copierLien": "Copiar el enlace",
+      "lienCopie": "Enlace copiado",
+      "qr": "Mostrar mi código QR",
+      "qrAide": "Escanea este código para abrir mi perfil en LOTBO.",
+      "autres": "Otras aplicaciones",
+      "fermer": "Cerrar",
+      "messagePartage": "Encuéntrame en LOTBO:",
+      "ajouterCouverture": "Añadir una portada",
+      "changerCouverture": "Cambiar",
+      "changerPhoto": "Cambiar la foto",
+      "modifierNom": "Editar el nombre",
+      "membreDepuis": "miembro desde {date}",
+      "abonnes": "seguidores",
+      "felicitations": "felicitaciones",
+      "publies": "eventos publicados",
+      "enAttente": "pendientes",
+      "pays": "países",
+      "completeTitre": "Perfil completado {n}/{total}",
+      "completeAide": "Completa tu perfil para que los miembros te reconozcan.",
+      "etapePhoto": "Foto",
+      "etapeNom": "Nombre",
+      "etapeContribution": "1.ª contribución",
+      "etapeCouverture": "Portada",
+      "etapeSuivre": "Seguir a un miembro",
+      "tousBadges": "Ver todas mis insignias",
+      "envoiEnCours": "Enviando…",
+      "telecharger": "Descargar"
     }
   },
   "consent": {
