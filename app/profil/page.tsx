@@ -1184,7 +1184,10 @@ function ProfilInner() {
                 </div>
 
                 {/* N° 16 : abonnés, félicitations et confidentialité sociale (interrupteur « social_leger ») */}
-                <ProfilSocial t={t.social} locale={langue === 'ht' ? 'fr' : langue} userId={user?.id} />
+                <ProfilSocial t={t.social} locale={langue === 'ht' ? 'fr' : langue} userId={user?.id}
+                  recadrage={{ titre: t.organisation.v_recadrerTitre, glisser: t.organisation.v_recadrerGlisser, zoom: t.organisation.v_recadrerZoom,
+                    apercu: t.organisation.v_recadrerApercu, telephone: t.organisation.v_recadrerTelephone, ordinateur: t.organisation.v_recadrerOrdinateur,
+                    annuler: t.organisation.v_recadrerAnnuler, enregistrer: t.organisation.v_recadrerEnregistrer, erreur: t.organisation.v_recadrerErreur }} />
 
                 {/* Notifications */}
                 <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid #E8E0D0' }}>

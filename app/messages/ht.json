@@ -2728,21 +2728,21 @@
         "abòne",
         "abòne"
       ],
-      "suivre": "+ Swiv",
-      "suivi": "✓ W ap swiv",
-      "feliciter": "👏 Felisite",
+      "suivre": "Swiv",
+      "suivi": "W ap swiv",
+      "feliciter": "Felisite",
       "dejaFelicite": "Ou deja felisite l · ankò {date}",
       "felicitationEnvoyee": "Felisitasyon voye",
       "nonSuivable": "Manm sa a chwazi pou moun pa swiv li.",
       "contributions": "Kontribisyon li yo",
       "publie": "Pibliye",
       "badge": "Badj",
-      "seraLa": "M ap la",
+      "seraLa": "Ap la",
       "aEteA": "Te ale nan",
       "aucuneContribution": "Poko gen kontribisyon pibliye.",
-      "bloquer": "🚫 Bloke {nom}",
+      "bloquer": "Bloke {nom}",
       "debloquer": "Debloke {nom}",
-      "signaler": "⚑ Siyale pwofil sa a",
+      "signaler": "Siyale pwofil sa a",
       "prive": "Pwofil sa a prive.",
       "introuvable": "Nou pa jwenn manm sa a.",
       "connexion": "Konekte pou w swiv oswa felisite manm sa a.",
@@ -2754,12 +2754,24 @@
       "plus": "Plis aksyon",
       "badgeContributeur": "kontribitè",
       "badgeOrganisateur": "òganizatè",
-      "seConnecter": "Konekte"
+      "seConnecter": "Konekte",
+      "onglePublies": "Pibliye",
+      "voirTout": "Wè tout",
+      "nbFelicitations": [
+        "felisitasyon",
+        "felisitasyon"
+      ],
+      "nbPublies": [
+        "evènman pibliye",
+        "evènman pibliye"
+      ],
+      "suiviOk": "W ap swiv {nom}. Nouvo evènman li yo ap parèt nan Ansanm.",
+      "voirMoins": "Wè mwens"
     },
     "feliciter": {
       "titre": "Felisite {nom} ?",
       "texte": "Yon senp « bravo », san mesaj. Yon fwa pa semèn pou chak moun.",
-      "envoyer": "Voye 👏",
+      "envoyer": "Voye",
       "annuler": "Anile"
     },
     "signaler": {
@@ -2796,7 +2808,27 @@
       "bloques": "Manm ki bloke ({n})",
       "debloquer": "Debloke",
       "bloquesAide": "Bloke yon moun koupe tout swivi nan de sans yo, san yo pa avèti l.",
-      "voirMaPage": "Wè paj piblik mwen ›"
+      "voirMaPage": "Wè paj piblik mwen ›",
+      "adresseTitre": "Adrès piblik mwen",
+      "adresseAide": "Nou kreye l ak non w. Lèt, chif ak tirè, 3 a 30 karaktè. Ou ka chanje l yon fwa chak 30 jou.",
+      "adresseProchain": "Pwochen chanjman posib : {date}.",
+      "adresseMaintenant": "Ou ka chanje l kounye a.",
+      "copier": "Kopye lyen an",
+      "copie": "Lyen an kopye",
+      "modifier": "Modifye",
+      "enregistrer": "Anrejistre",
+      "annuler": "Anile",
+      "erreursAdresse": {
+        "FORMAT": "Sèvi ak 3 a 30 lèt, chif oswa tirè.",
+        "RESERVE": "Non sa a rezève.",
+        "PRIS": "Gen yon moun ki gen non sa a deja.",
+        "DELAI": "Ou ka chanje l ankò {date}."
+      },
+      "couvertureTitre": "Foto kouvèti",
+      "couvertureAide": "Fòma laj (3 × 1). Ou koupe imaj la anvan ou voye l.",
+      "couvertureAjouter": "Ajoute yon kouvèti",
+      "couvertureChanger": "Chanje",
+      "couvertureRetirer": "Retire"
     },
     "fil": {
       "titre": "Moun w ap swiv yo",

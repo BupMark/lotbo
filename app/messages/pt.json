@@ -2693,21 +2693,21 @@
         "seguidor",
         "seguidores"
       ],
-      "suivre": "+ Seguir",
-      "suivi": "✓ Seguindo",
-      "feliciter": "👏 Parabenizar",
+      "suivre": "Seguir",
+      "suivi": "Seguindo",
+      "feliciter": "Parabenizar",
       "dejaFelicite": "Já parabenizado · de novo em {date}",
       "felicitationEnvoyee": "Parabéns enviados",
       "nonSuivable": "Este membro escolheu não ser seguido.",
       "contributions": "Contribuições",
       "publie": "Publicado",
       "badge": "Badge",
-      "seraLa": "Vou estar lá",
+      "seraLa": "Vai estar lá",
       "aEteA": "Esteve em",
       "aucuneContribution": "Ainda não há contribuições publicadas.",
-      "bloquer": "🚫 Bloquear {nom}",
+      "bloquer": "Bloquear {nom}",
       "debloquer": "Desbloquear {nom}",
-      "signaler": "⚑ Denunciar este perfil",
+      "signaler": "Denunciar este perfil",
       "prive": "Este perfil é privado.",
       "introuvable": "Membro não encontrado.",
       "connexion": "Entre para seguir ou parabenizar este membro.",
@@ -2719,12 +2719,24 @@
       "plus": "Mais ações",
       "badgeContributeur": "colaborador",
       "badgeOrganisateur": "organizador",
-      "seConnecter": "Entrar"
+      "seConnecter": "Entrar",
+      "onglePublies": "Publicados",
+      "voirTout": "Ver tudo",
+      "nbFelicitations": [
+        "parabéns",
+        "parabéns"
+      ],
+      "nbPublies": [
+        "evento publicado",
+        "eventos publicados"
+      ],
+      "suiviOk": "Você segue {nom}. Os novos eventos aparecerão no Ansanm.",
+      "voirMoins": "Ver menos"
     },
     "feliciter": {
       "titre": "Parabenizar {nom}?",
       "texte": "Um simples « parabéns », sem mensagem. Uma vez por semana por pessoa.",
-      "envoyer": "Enviar 👏",
+      "envoyer": "Enviar",
       "annuler": "Cancelar"
     },
     "signaler": {
@@ -2761,7 +2773,27 @@
       "bloques": "Membros bloqueados ({n})",
       "debloquer": "Desbloquear",
       "bloquesAide": "Bloquear remove qualquer seguimento nos dois sentidos, sem avisar a pessoa.",
-      "voirMaPage": "Ver minha página pública ›"
+      "voirMaPage": "Ver minha página pública ›",
+      "adresseTitre": "Meu endereço público",
+      "adresseAide": "Criado a partir do seu nome. Letras, números e hífens, de 3 a 30 caracteres. Você pode mudá-lo uma vez a cada 30 dias.",
+      "adresseProchain": "Próxima mudança possível: {date}.",
+      "adresseMaintenant": "Você pode mudá-lo agora.",
+      "copier": "Copiar o link",
+      "copie": "Link copiado",
+      "modifier": "Alterar",
+      "enregistrer": "Salvar",
+      "annuler": "Cancelar",
+      "erreursAdresse": {
+        "FORMAT": "Use de 3 a 30 letras, números ou hífens.",
+        "RESERVE": "Este nome é reservado.",
+        "PRIS": "Este nome já está em uso.",
+        "DELAI": "Você poderá mudá-lo de novo em {date}."
+      },
+      "couvertureTitre": "Foto de capa",
+      "couvertureAide": "Formato largo (3 × 1). Você recorta a imagem antes de enviar.",
+      "couvertureAjouter": "Adicionar uma capa",
+      "couvertureChanger": "Trocar",
+      "couvertureRetirer": "Remover"
     },
     "fil": {
       "titre": "Pessoas que você segue",

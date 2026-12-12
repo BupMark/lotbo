@@ -24,6 +24,7 @@ export interface ActeurPublic { id: string; nom: string; photo_url: string | nul
 
 export interface EvenementMembre {
   id: string; titre: string; ville: string | null; pays: string | null; date_debut: string | null; image_url: string | null
+  categorie?: string | null
 }
 
 export interface BadgeMembre { type: 'contributeur' | 'organisateur'; id: string; nb: number }
@@ -35,7 +36,8 @@ export interface PageMembre {
   prive?: boolean
   moi?: boolean
   membre?: {
-    id: string; nom: string; photo_url: string | null; membre_depuis: string | null; ville: string | null
+    id: string; pseudo: string | null; nom: string; photo_url: string | null; couverture_url: string | null
+    membre_depuis: string | null; ville: string | null; nb_publies: number; nb_felicitations: number
     badges: BadgeMembre[]; nb_abonnes: number | null; autorise_abonnes: boolean
     publies: EvenementMembre[]
     participations: { a_venir: EvenementMembre[]; passees: EvenementMembre[] } | null
@@ -56,6 +58,9 @@ export interface MonSocial {
   visible: boolean
   active: boolean
   reglages: { autoriser_abonnes: boolean; profil_prive: boolean; montrer_participations: boolean }
+  pseudo: string | null
+  pseudo_modifiable_le: string | null   // null : modifiable tout de suite
+  couverture_url: string | null
   abonnes: (ActeurPublic & { depuis: string })[]
   abonnements: (ActeurPublic & { depuis: string })[]
   felicitations: (ActeurPublic & { felicitation_id: string; le: string })[]

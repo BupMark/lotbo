@@ -1,9 +1,11 @@
 'use client'
 
-// Page publique d'un membre (n° 16, maquette du 11 déc. 2026, décisions du 11 déc.).
-// Nom, photo, ville, badges, événements publiés ; « Je serai là » et « A été à » si le membre l'a choisi.
-// Suivre, Féliciter et le menu « ⋯ » (Bloquer, Signaler). Derrière l'interrupteur « social_leger » :
-// tant qu'il est fermé, le visiteur est renvoyé vers son propre profil (ancien comportement du lien /u/…).
+// Page publique d'un membre (n° 16 ; nouveau design du 12 déc. 2026, inspiré de la proposition du fondateur,
+// aux couleurs LOTBO). Adresse lisible /membre/<nom-de-profil> ; l'ancien lien /membre/<uuid> reste valable
+// et affiche la nouvelle adresse. Couverture, avatar dans un anneau doré, badge, cartes de chiffres,
+// contributions avec l'image des événements (Publiés · Sera là · A été à). Charte de mouvement appliquée
+// (dévoilement de la couverture, titre mot par mot, compteurs, apparition progressive).
+// Derrière l'interrupteur « social_leger » : fermé, le visiteur est renvoyé vers son propre profil.
 
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
@@ -12,85 +14,161 @@ import { useLangue } from '../../../lib/useLangue'
 import { getTraductions } from '../../../lib/i18n'
 import { BADGES_CONTRIBUTEUR, BADGES_ORGANISATEUR } from '../../../lib/badges'
 import { segmentEvenement } from '../../../lib/lienEvenement'
-import type { EvenementMembre, PageMembre } from '../../../lib/social'
+import { getEventImage } from '../../../lib/fallbackImages'
+import { cssUrl } from '../../../lib/cssUrl'
+import type { BadgeMembre, EvenementMembre, PageMembre } from '../../../lib/social'
+import CompteurAnime from '../../../components/CompteurAnime'
+import { Couverture, TitreAnime } from '../../../components/mouvement/Couverture'
+import { IconeSociale } from '../../../components/social/IconesSociales'
 import {
   AvatarMembre, FenetreSociale, SignalerSocial, boutonClair, boutonPlein, entetesSociaux, remplirTexte,
 } from '../../../components/social/OutilsSociaux'
 
+type Onglet = 'publies' | 'a_venir' | 'passees'
+const APERCU = 5
+
+const STYLES = `
+.mb-page { min-height: 100dvh; background: #F7F2E8; color: #1A1410; }
+.mb-barre { background: #1A1410; color: #F7F2E8; display: flex; align-items: center; gap: 8px; padding: 12px 14px; }
+.mb-barre button { background: none; border: none; color: #F7F2E8; cursor: pointer; padding: 4px; display: grid; place-items: center; border-radius: 8px; }
+.mb-corps { max-width: 1080px; margin: 0 auto; padding-bottom: 110px; }
+.mb-couv { height: 150px; }
+.mb-plus { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border-radius: 50%; border: none; background: rgba(26,20,16,.72); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.mb-tete { position: relative; z-index: 2; margin-top: -46px; padding: 0 16px 14px; display: flex; flex-direction: column; gap: 12px; }
+.mb-avatar { width: 92px; height: 92px; border-radius: 50%; padding: 4px; background: linear-gradient(140deg, #E9C85A, #D4A820 45%, #C8431A); box-shadow: 0 6px 16px rgba(26,20,16,.25); }
+.mb-avatar > * { width: 100% !important; height: 100% !important; border: 3px solid #F7F2E8; box-sizing: border-box; }
+.mb-nom { font-size: 24px; font-weight: 800; margin: 0; line-height: 1.15; }
+.mb-meta { color: #8C5A40; font-size: 13px; margin: 4px 0 0; display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+.mb-badge { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; background: linear-gradient(135deg, #F3D774, #D4A820); color: #3A2A05; font-weight: 800; font-size: 13px; border-radius: 999px; padding: 6px 14px 6px 10px; box-shadow: 0 3px 10px rgba(212,168,32,.35); }
+.mb-actions { display: flex; gap: 8px; }
+.mb-actions button, .mb-actions a { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.mb-suivi { background: #1A1410 !important; color: #F7F2E8 !important; border-color: #1A1410 !important; }
+.mb-toast { margin: 0 16px 14px; background: #1A1410; color: #F7F2E8; border-radius: 12px; padding: 10px 12px; font-size: 13px; display: flex; gap: 8px; align-items: center; }
+.mb-chiffres { display: grid; grid-template-columns: repeat(var(--mb-col, 3), 1fr); gap: 8px; padding: 0 16px 14px; }
+.mb-chiffre { background: #fff; border: 1px solid #E8E0D0; border-radius: 16px; padding: 12px 8px; text-align: center; color: #C8431A; transition: transform var(--mvt-moyenne) var(--mvt-courbe), box-shadow var(--mvt-moyenne) var(--mvt-courbe); }
+.mb-chiffre:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(26,20,16,.08); }
+.mb-chiffre b { display: block; font-size: 20px; color: #1A1410; margin-top: 4px; }
+.mb-chiffre small { color: #8C5A40; font-size: 11.5px; }
+.mb-chiffre.or { background: linear-gradient(160deg, #FFF7DD, #FAF0D2); border-color: #EBD48A; color: #9A7410; }
+.mb-chiffre.or b { font-size: 13px; color: #9A7410; }
+.mb-section { margin: 0 16px 14px; background: #fff; border: 1px solid #E8E0D0; border-radius: 18px; overflow: hidden; }
+.mb-section h2 { margin: 0; padding: 12px 14px; font-size: 15px; display: flex; gap: 8px; align-items: center; background: #1A1410; color: #F7F2E8; }
+.mb-section h2 button { margin-left: auto; background: none; border: none; color: #F3C3A9; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; }
+.mb-onglets { display: flex; gap: 6px; padding: 10px 12px 4px; flex-wrap: wrap; }
+.mb-onglets button { font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; border: none; background: #F3ECE0; color: #8C5A40; cursor: pointer; }
+.mb-onglets button[aria-selected="true"] { background: #C8431A; color: #fff; }
+.mb-ev { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-top: 1px solid #F0E8DA; text-decoration: none; color: inherit; transition: background-color var(--mvt-rapide) var(--mvt-courbe); }
+.mb-ev:first-child { border-top: none; }
+.mb-ev:hover { background: #FBF8F2; }
+.mb-ev:hover .mb-chev { transform: translateX(3px); }
+.mb-vign { width: 64px; height: 52px; border-radius: 10px; object-fit: cover; flex: none; background: #FAF0D2; display: grid; place-items: center; color: #9A7410; }
+.mb-tag { display: inline-block; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(200,67,26,.1); color: #C8431A; }
+.mb-tag.badge { background: #FAF0D2; color: #9A7410; }
+.mb-tag.sombre { background: #1A1410; color: #F7F2E8; }
+.mb-ev p { margin: 3px 0 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mb-ev small { color: #8C5A40; font-size: 12px; }
+.mb-chev { color: #C8431A; transition: transform var(--mvt-rapide) var(--mvt-courbe); }
+.mb-vide { font-size: 13px; color: #8C5A40; padding: 12px 14px; margin: 0; }
+.mb-grille { display: block; }
+@media (min-width: 900px) {
+  .mb-couv { height: 240px; border-radius: 0 0 20px 20px; }
+  .mb-tete { flex-direction: row; align-items: flex-end; margin-top: -60px; padding: 0 28px 18px; gap: 18px; }
+  .mb-avatar { width: 124px; height: 124px; flex: none; }
+  .mb-ident { flex: 1; padding-top: 70px; }
+  .mb-actions { flex: 0 0 320px; }
+  .mb-toast { margin: 0 28px 16px; }
+  .mb-grille { display: grid; grid-template-columns: 1fr 1.7fr; gap: 16px; padding: 0 28px; align-items: start; }
+  .mb-grille .mb-chiffres { grid-template-columns: 1fr 1fr; padding: 0; }
+  .mb-grille .mb-section { margin: 0; }
+}
+`
+
 export default function PageMembrePublique() {
   const params = useParams()
   const router = useRouter()
-  const id = params?.id as string
+  const segment = params?.id as string
   const { langue } = useLangue()
   const t = getTraductions(langue)
   const ts = t.social
   const locale = langue === 'ht' ? 'fr' : langue
   const [page, setPage] = useState<PageMembre | null>(null)
   const [fenetre, setFenetre] = useState<'feliciter' | 'menu' | 'signaler' | null>(null)
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useState<{ texte: string; ok: boolean } | null>(null)
   const [envoi, setEnvoi] = useState(false)
+  const [onglet, setOnglet] = useState<Onglet>('publies')
+  const [tout, setTout] = useState(false)
 
   const charger = useCallback(async () => {
-    const r = await fetch(`/api/membre/${encodeURIComponent(id)}`, { headers: await entetesSociaux() }).catch(() => null)
+    const r = await fetch(`/api/membre/${encodeURIComponent(segment)}`, { headers: await entetesSociaux() }).catch(() => null)
     const d = r?.ok ? await r.json() as PageMembre : null
     if (d && !d.visible) { window.location.replace('/profil?utm_source=share&utm_medium=deeplink&utm_campaign=profile'); return }
     setPage(d ?? { visible: true, active: false, introuvable: true })
-  }, [id])
+    // Ancien lien (code) ou nom de profil changé : l'adresse affichée devient /membre/<nom-de-profil>
+    const pseudo = d?.membre?.pseudo
+    if (pseudo && decodeURIComponent(segment).toLowerCase() !== pseudo) {
+      window.history.replaceState(null, '', `/membre/${pseudo}${window.location.search}`)
+    }
+  }, [segment])
 
   useEffect(() => {
     const minuterie = setTimeout(() => { void charger() }, 0)
     return () => clearTimeout(minuterie)
   }, [charger])
 
-  const date = (iso: string | null, mois: 'long' | 'short' = 'short') => iso
-    ? new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: mois, ...(mois === 'long' ? { year: 'numeric' as const } : {}) })
-    : ''
+  useEffect(() => {
+    if (!message) return
+    const minuterie = setTimeout(() => setMessage(null), 5000)
+    return () => clearTimeout(minuterie)
+  }, [message])
+
+  const date = (iso: string | null) => iso ? new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short' }) : ''
+  const membreId = page?.membre?.id ?? ''
 
   const action = async (chemin: string, methode: 'POST' | 'DELETE') => {
-    setEnvoi(true); setMessage('')
-    const r = await fetch(`/api/membre/${encodeURIComponent(id)}/${chemin}`, { method: methode, headers: await entetesSociaux() }).catch(() => null)
-    const d = r ? await r.json().catch(() => ({})) as { error?: string; prochaine?: string } : { error: 'RESEAU' }
+    setEnvoi(true); setMessage(null)
+    const r = await fetch(`/api/membre/${membreId}/${chemin}`, { method: methode, headers: await entetesSociaux() }).catch(() => null)
+    const d = r ? await r.json().catch(() => ({})) as { error?: string } : { error: 'RESEAU' }
     setEnvoi(false)
-    if (r?.ok) return d
-    if (d.error === 'CONNEXION') router.push(`/login?redirect=/membre/${id}`)
-    else if (d.error === 'RESTREINT') setMessage(ts.membre.restreint)
-    else if (d.error !== 'DEJA') setMessage(ts.membre.erreur)
-    return null
+    if (r?.ok) return true
+    if (d.error === 'CONNEXION') router.push(`/login?redirect=/membre/${segment}`)
+    else if (d.error === 'RESTREINT') setMessage({ texte: ts.membre.restreint, ok: false })
+    else if (d.error !== 'DEJA') setMessage({ texte: ts.membre.erreur, ok: false })
+    return false
   }
 
+  const nomAffiche = page?.membre?.nom || t.classement?.membreParDefaut || '—'
   const basculerSuivi = async () => {
     if (!page?.relation) return
-    const ok = await action('suivre', page.relation.je_suis ? 'DELETE' : 'POST')
-    if (ok) void charger()
+    const suivait = page.relation.je_suis
+    if (await action('suivre', suivait ? 'DELETE' : 'POST')) {
+      if (!suivait) setMessage({ texte: remplirTexte(ts.membre.suiviOk, { nom: nomAffiche }), ok: true })
+      void charger()
+    }
   }
   const feliciter = async () => {
     const ok = await action('feliciter', 'POST')
     setFenetre(null)
-    if (ok) { setMessage(ts.membre.felicitationEnvoyee); void charger() }
+    if (ok) { setMessage({ texte: ts.membre.felicitationEnvoyee, ok: true }); void charger() }
   }
   const basculerBlocage = async () => {
     if (!page?.relation) return
     const bloque = page.relation.bloque_par_moi
     const ok = await action('bloquer', bloque ? 'DELETE' : 'POST')
     setFenetre(null)
-    if (ok) { if (!bloque) setMessage(ts.membre.bloque); void charger() }
+    if (ok) { if (!bloque) setMessage({ texte: ts.membre.bloque, ok: true }); void charger() }
   }
 
-  const fond: React.CSSProperties = { minHeight: '100dvh', background: '#F7F2E8', color: '#1A1410' }
-  const carte: React.CSSProperties = { background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: 16, marginBottom: 12 }
-
-  if (!page) return <div style={{ ...fond, display: 'grid', placeItems: 'center' }}><p style={{ color: '#8C5A40' }}>…</p></div>
-
-  const entete = (
-    <header style={{ background: '#1A1410', color: '#F7F2E8', padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 10 }}>
-      <button type="button" onClick={() => router.back()} aria-label="‹" style={{ background: 'none', border: 'none', color: '#F7F2E8', fontSize: 22, cursor: 'pointer', padding: 0 }}>‹</button>
+  const barre = (
+    <div className="mb-barre">
+      <button type="button" onClick={() => router.back()} aria-label={ts.membre.retour}><IconeSociale nom="retour" taille={22} /></button>
       <span style={{ fontWeight: 700 }}>{ts.membre.retour}</span>
-    </header>
+    </div>
   )
 
+  if (!page) return <div className="mb-page"><style>{STYLES}</style>{barre}</div>
   if (page.introuvable || page.prive || !page.membre) {
     return (
-      <div style={fond}>{entete}
+      <div className="mb-page"><style>{STYLES}</style>{barre}
         <p style={{ textAlign: 'center', color: '#8C5A40', padding: 40 }}>{page.prive ? ts.membre.prive : ts.membre.introuvable}</p>
       </div>
     )
@@ -98,102 +176,144 @@ export default function PageMembrePublique() {
 
   const m = page.membre
   const rel = page.relation
-  const nom = m.nom || t.classement?.membreParDefaut || '—'
-  const libelleBadge = (type: 'contributeur' | 'organisateur', badgeId: string) => {
-    const liste = type === 'contributeur' ? BADGES_CONTRIBUTEUR : BADGES_ORGANISATEUR
-    const def = liste.find(b => b.id === badgeId)
-    const trad = (t.profil.badges[type] as Record<string, { label?: string }>)[badgeId]?.label ?? def?.label ?? badgeId
-    return `${def?.emoji ?? '🏅'} ${trad}`
+  const defBadge = (b: BadgeMembre) => (b.type === 'contributeur' ? BADGES_CONTRIBUTEUR : BADGES_ORGANISATEUR).find(x => x.id === b.id)
+  const libelleBadge = (b: BadgeMembre) => (t.profil.badges[b.type] as Record<string, { label?: string }>)[b.id]?.label ?? defBadge(b)?.label ?? b.id
+  const badgePrincipal = m.badges[0] ?? null
+  const fondCouverture = m.couverture_url
+    ? `center / cover no-repeat ${cssUrl(m.couverture_url)}`
+    : 'linear-gradient(135deg, #1A1410 0%, #5A2410 55%, #C8431A 100%)'
+  const accord = (n: number, formes: string[]) => formes[n > 1 ? 1 : 0]
+
+  const listes: Record<Onglet, { evs: EvenementMembre[]; tag: string; classe: string }> = {
+    publies: { evs: m.publies, tag: ts.membre.publie, classe: '' },
+    a_venir: { evs: m.participations?.a_venir ?? [], tag: ts.membre.seraLa, classe: 'sombre' },
+    passees: { evs: m.participations?.passees ?? [], tag: ts.membre.aEteA, classe: '' },
   }
-  const ligneEv = (e: EvenementMembre, etiquette: string) => (
-    <Link key={`${etiquette}-${e.id}`} href={`/evenement/${segmentEvenement(e.id, e.titre)}`}
-      style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '10px 0', borderTop: '1px solid #F0E8DA', textDecoration: 'none', color: 'inherit' }}>
-      <span style={{ fontSize: 11, fontWeight: 700, color: '#C8431A', background: 'rgba(200,67,26,.1)', borderRadius: 999, padding: '2px 8px', flex: 'none' }}>{etiquette}</span>
-      <span style={{ fontSize: 14, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-        {e.titre}{e.ville ? ` · ${e.ville}` : ''}{e.date_debut ? ` · ${date(e.date_debut)}` : ''}
-      </span>
-    </Link>
-  )
-  const nbAbonnes = m.nb_abonnes ?? 0
+  const onglets: { cle: Onglet; libelle: string }[] = [
+    { cle: 'publies', libelle: ts.membre.onglePublies },
+    ...(m.participations?.a_venir.length ? [{ cle: 'a_venir' as const, libelle: ts.membre.seraLa }] : []),
+    ...(m.participations?.passees.length ? [{ cle: 'passees' as const, libelle: ts.membre.aEteA }] : []),
+  ]
+  const courant = listes[onglets.some(o => o.cle === onglet) ? onglet : 'publies']
+  const visibles = tout ? courant.evs : courant.evs.slice(0, APERCU)
 
   return (
-    <div style={fond}>
-      {entete}
-      <main style={{ maxWidth: 560, margin: '0 auto', padding: 16 }}>
-        {!page.active && <p style={{ background: '#FBE7DC', color: '#7A3A18', borderRadius: 10, padding: '8px 12px', fontSize: 12, margin: '0 0 12px' }}>{ts.membre.apercuAdmin}</p>}
-        {page.moi && <p style={{ background: 'white', border: '1px solid #E8E0D0', color: '#8C5A40', borderRadius: 10, padding: '8px 12px', fontSize: 12, margin: '0 0 12px' }}>{ts.membre.moi}</p>}
+    <div className="mb-page">
+      <style>{STYLES}</style>
+      {barre}
+      <main className="mb-corps">
+        {!page.active && <p style={{ background: '#FBE7DC', color: '#7A3A18', padding: '8px 16px', fontSize: 12, margin: 0 }}>{ts.membre.apercuAdmin}</p>}
+        {page.moi && <p style={{ background: '#fff', borderBottom: '1px solid #E8E0D0', color: '#8C5A40', padding: '8px 16px', fontSize: 12, margin: 0 }}>{ts.membre.moi}</p>}
 
-        <section style={{ ...carte, textAlign: 'center', padding: 20 }}>
-          <div style={{ display: 'flex', justifyContent: 'center' }}><AvatarMembre nom={nom} photo={m.photo_url} taille={72} /></div>
-          <h1 style={{ fontSize: 20, margin: '10px 0 2px' }}>{nom}</h1>
-          <p style={{ color: '#8C5A40', fontSize: 13, margin: 0 }}>
-            {[m.ville, m.membre_depuis ? remplirTexte(ts.membre.membreDepuis, { date: new Date(m.membre_depuis).toLocaleDateString(locale, { month: 'long', year: 'numeric' }) }) : null].filter(Boolean).join(' · ')}
-          </p>
-          {m.badges.length > 0 && (
-            <div style={{ display: 'flex', gap: 6, justifyContent: 'center', flexWrap: 'wrap', marginTop: 10 }}>
-              {m.badges.map(b => <span key={b.type} style={{ fontSize: 12, background: '#FAF0D2', color: '#9A7410', borderRadius: 999, padding: '3px 10px', fontWeight: 700 }}>{libelleBadge(b.type, b.id)}</span>)}
-            </div>
+        <Couverture fond={fondCouverture} className="mb-couv">
+          {!page.moi && rel?.connecte && (
+            <button type="button" className="mb-plus" onClick={() => setFenetre('menu')} aria-label={ts.membre.plus}><IconeSociale nom="plusActions" taille={22} /></button>
           )}
-          {m.nb_abonnes !== null && <p style={{ fontSize: 13, color: '#3D2F25', margin: '10px 0 0' }}><b>{nbAbonnes}</b> {ts.membre.abonnes[nbAbonnes > 1 ? 1 : 0]}</p>}
+        </Couverture>
 
-          {!page.moi && (
-            <>
-              {!m.autorise_abonnes && <p style={{ fontSize: 13, color: '#8C5A40', margin: '10px 0 0' }}>{ts.membre.nonSuivable}</p>}
-              {rel?.connecte ? (
-                <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
-                  {m.autorise_abonnes && (
-                    <button type="button" onClick={basculerSuivi} disabled={envoi}
-                      style={rel.je_suis ? { ...boutonClair, flex: 1 } : boutonPlein}>{rel.je_suis ? ts.membre.suivi : ts.membre.suivre}</button>
-                  )}
-                  <button type="button" onClick={() => setFenetre('feliciter')} disabled={envoi || !!rel.felicite_jusqu_au}
-                    style={{ ...boutonClair, flex: 1, opacity: rel.felicite_jusqu_au ? 0.55 : 1, cursor: rel.felicite_jusqu_au ? 'not-allowed' : 'pointer' }}>
-                    {rel.felicite_jusqu_au ? remplirTexte(ts.membre.dejaFelicite, { date: date(rel.felicite_jusqu_au) }) : ts.membre.feliciter}
-                  </button>
-                  <button type="button" onClick={() => setFenetre('menu')} aria-label={ts.membre.plus} style={{ ...boutonClair, padding: '12px 14px' }}>⋯</button>
-                </div>
-              ) : (
-                <div style={{ marginTop: 14 }}>
-                  <p style={{ fontSize: 13, color: '#8C5A40', margin: '0 0 8px' }}>{ts.membre.connexion}</p>
-                  <Link href={`/login?redirect=/membre/${id}`} style={{ ...boutonPlein, display: 'inline-block', textDecoration: 'none' }}>{ts.membre.seConnecter}</Link>
-                </div>
+        <section className="mb-tete">
+          <div className="mb-avatar"><AvatarMembre nom={nomAffiche} photo={m.photo_url} taille={84} /></div>
+          <div className="mb-ident">
+            <h1 className="mb-nom"><TitreAnime texte={nomAffiche} delai={200} /></h1>
+            <p className="mb-meta">
+              {m.ville && <><IconeSociale nom="lieu" taille={15} style={{ color: '#C8431A' }} /><span>{m.ville}</span><span aria-hidden="true">·</span></>}
+              {m.membre_depuis && <span>{remplirTexte(ts.membre.membreDepuis, { date: new Date(m.membre_depuis).toLocaleDateString(locale, { month: 'long', year: 'numeric' }) })}</span>}
+            </p>
+            {badgePrincipal && <span className="mb-badge"><IconeSociale nom="pousse" taille={16} />{libelleBadge(badgePrincipal)}</span>}
+            {!page.moi && !m.autorise_abonnes && <p style={{ fontSize: 13, color: '#8C5A40', margin: '10px 0 0' }}>{ts.membre.nonSuivable}</p>}
+          </div>
+
+          {!page.moi && (rel?.connecte ? (
+            <div className="mb-actions">
+              {m.autorise_abonnes && (
+                <button type="button" onClick={basculerSuivi} disabled={envoi} className={rel.je_suis ? 'mb-suivi' : undefined}
+                  style={rel.je_suis ? { ...boutonClair, flex: 1 } : boutonPlein}>
+                  <IconeSociale nom={rel.je_suis ? 'coche' : 'plus'} taille={17} />{rel.je_suis ? ts.membre.suivi : ts.membre.suivre}
+                </button>
               )}
-              {message && <p role="status" style={{ fontSize: 13, color: '#3D2F25', margin: '10px 0 0' }}>{message}</p>}
-            </>
-          )}
+              <button type="button" onClick={() => setFenetre('feliciter')} disabled={envoi || !!rel.felicite_jusqu_au}
+                style={{ ...boutonClair, flex: 1, opacity: rel.felicite_jusqu_au ? 0.6 : 1, cursor: rel.felicite_jusqu_au ? 'not-allowed' : 'pointer' }}>
+                <IconeSociale nom="bravo" taille={17} style={{ color: '#C8431A' }} />
+                {rel.felicite_jusqu_au ? (() => {
+                  const [haut, bas] = remplirTexte(ts.membre.dejaFelicite, { date: date(rel.felicite_jusqu_au) }).split(' · ')
+                  return <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2, textAlign: 'left' }}><span>{haut}</span>{bas && <small style={{ fontWeight: 500, fontSize: 11.5 }}>{bas}</small>}</span>
+                })() : ts.membre.feliciter}
+              </button>
+            </div>
+          ) : (
+            <div className="mb-actions">
+              <Link href={`/login?redirect=/membre/${segment}`} style={{ ...boutonPlein, textDecoration: 'none' }}>{ts.membre.seConnecter}</Link>
+            </div>
+          ))}
         </section>
 
-        <section style={carte}>
-          <h2 style={{ fontSize: 15, margin: '0 0 4px' }}>{ts.membre.contributions}</h2>
-          {m.publies.length === 0 && m.badges.length === 0
-            ? <p style={{ fontSize: 13, color: '#8C5A40', margin: '8px 0 0' }}>{ts.membre.aucuneContribution}</p>
-            : <>
-                {m.publies.map(e => ligneEv(e, ts.membre.publie))}
-                {m.badges.map(b => (
-                  <div key={`badge-${b.type}`} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '10px 0', borderTop: '1px solid #F0E8DA' }}>
-                    <span style={{ fontSize: 11, fontWeight: 700, color: '#9A7410', background: '#FAF0D2', borderRadius: 999, padding: '2px 8px' }}>{ts.membre.badge}</span>
-                    <span style={{ fontSize: 14 }}>{libelleBadge(b.type, b.id)} ({b.type === 'contributeur' ? ts.membre.badgeContributeur : ts.membre.badgeOrganisateur}, {b.nb})</span>
-                  </div>
-                ))}
-              </>}
-        </section>
-
-        {m.participations && (m.participations.a_venir.length > 0 || m.participations.passees.length > 0) && (
-          <section style={carte}>
-            {m.participations.a_venir.length > 0 && <>
-              <h2 style={{ fontSize: 15, margin: '0 0 4px' }}>{ts.membre.seraLa}</h2>
-              {m.participations.a_venir.map(e => ligneEv(e, ts.membre.seraLa))}
-            </>}
-            {m.participations.passees.length > 0 && <>
-              <h2 style={{ fontSize: 15, margin: m.participations.a_venir.length ? '14px 0 4px' : '0 0 4px' }}>{ts.membre.aEteA}</h2>
-              {m.participations.passees.map(e => ligneEv(e, ts.membre.aEteA))}
-            </>}
-          </section>
+        {message && (
+          <p role="status" className="mb-toast lb-apparait" style={message.ok ? undefined : { background: '#FBE7DC', color: '#7A3A18' }}>
+            {message.ok && <IconeSociale nom="coche" taille={16} />}{message.texte}
+          </p>
         )}
+
+        <div className="mb-grille">
+          <div className="mb-chiffres" style={{ '--mb-col': (m.nb_abonnes !== null ? 1 : 0) + 2 + m.badges.length === 4 ? 2 : 3 } as React.CSSProperties}>
+            {m.nb_abonnes !== null && (
+              <div className="mb-chiffre lb-apparait"><IconeSociale nom="abonnes" taille={22} /><b><CompteurAnime valeur={m.nb_abonnes} locale={locale} /></b><small>{accord(m.nb_abonnes, ts.membre.abonnes)}</small></div>
+            )}
+            <div className="mb-chiffre lb-apparait"><IconeSociale nom="bravo" taille={22} /><b><CompteurAnime valeur={m.nb_felicitations} locale={locale} /></b><small>{accord(m.nb_felicitations, ts.membre.nbFelicitations)}</small></div>
+            <div className="mb-chiffre lb-apparait"><IconeSociale nom="calendrier" taille={22} /><b><CompteurAnime valeur={m.nb_publies} locale={locale} /></b><small>{accord(m.nb_publies, ts.membre.nbPublies)}</small></div>
+            {m.badges.map(b => (
+              <div key={b.type} className="mb-chiffre or lb-apparait">
+                <IconeSociale nom="trophee" taille={24} /><b>{libelleBadge(b)}</b>
+                <small>{b.type === 'contributeur' ? ts.membre.badgeContributeur : ts.membre.badgeOrganisateur}, {b.nb}</small>
+              </div>
+            ))}
+          </div>
+
+          <section className="mb-section">
+            <h2>
+              <IconeSociale nom="etoile" taille={18} /> {ts.membre.contributions}
+              {courant.evs.length > APERCU && (
+                <button type="button" onClick={() => setTout(v => !v)}>{tout ? ts.membre.voirMoins : ts.membre.voirTout}<IconeSociale nom="chevron" taille={14} /></button>
+              )}
+            </h2>
+            {onglets.length > 1 && (
+              <div className="mb-onglets" role="tablist">
+                {onglets.map(o => (
+                  <button key={o.cle} type="button" role="tab" aria-selected={courant === listes[o.cle]} onClick={() => { setOnglet(o.cle); setTout(false) }}>{o.libelle}</button>
+                ))}
+              </div>
+            )}
+            <div key={onglet}>
+              {visibles.length === 0 && m.badges.length === 0 && <p className="mb-vide">{ts.membre.aucuneContribution}</p>}
+              {visibles.map(e => (
+                <Link key={e.id} href={`/evenement/${segmentEvenement(e.id, e.titre)}`} className="mb-ev lb-apparait">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className="mb-vign" src={getEventImage(e.image_url, e.categorie ?? '')} alt="" loading="lazy" />
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span className={`mb-tag ${courant.classe}`}>{courant.tag}</span>
+                    <p>{e.titre}</p>
+                    <small>{[e.ville, date(e.date_debut)].filter(Boolean).join(' · ')}</small>
+                  </span>
+                  <span className="mb-chev"><IconeSociale nom="chevron" taille={20} /></span>
+                </Link>
+              ))}
+              {courant === listes.publies && m.badges.map(b => (
+                <div key={`badge-${b.type}`} className="mb-ev lb-apparait">
+                  <span className="mb-vign"><IconeSociale nom="pousse" taille={26} /></span>
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span className="mb-tag badge">{ts.membre.badge}</span>
+                    <p>{libelleBadge(b)}</p>
+                    <small>{b.type === 'contributeur' ? ts.membre.badgeContributeur : ts.membre.badgeOrganisateur} · {b.nb}</small>
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
       </main>
 
       {fenetre === 'feliciter' && (
-        <FenetreSociale titre={remplirTexte(ts.feliciter.titre, { nom })} onFermer={() => setFenetre(null)}>
-          <p style={{ fontSize: 40, textAlign: 'center', margin: '4px 0' }} aria-hidden="true">👏</p>
+        <FenetreSociale titre={remplirTexte(ts.feliciter.titre, { nom: nomAffiche })} onFermer={() => setFenetre(null)}>
+          <div style={{ display: 'grid', placeItems: 'center', color: '#C8431A', margin: '4px 0 8px' }}><IconeSociale nom="bravo" taille={44} epaisseur={1.6} /></div>
           <p style={{ color: '#3D2F25', fontSize: 14, lineHeight: 1.5, margin: '0 0 16px' }}>{ts.feliciter.texte}</p>
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" onClick={feliciter} disabled={envoi} style={boutonPlein}>{ts.feliciter.envoyer}</button>
@@ -202,17 +322,19 @@ export default function PageMembrePublique() {
         </FenetreSociale>
       )}
       {fenetre === 'menu' && (
-        <FenetreSociale titre={nom} onFermer={() => setFenetre(null)}>
+        <FenetreSociale titre={nomAffiche} onFermer={() => setFenetre(null)}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <button type="button" onClick={basculerBlocage} disabled={envoi} style={{ ...boutonClair, textAlign: 'left' }}>
-              {remplirTexte(rel?.bloque_par_moi ? ts.membre.debloquer : ts.membre.bloquer, { nom })}
+            <button type="button" onClick={basculerBlocage} disabled={envoi} style={{ ...boutonClair, display: 'flex', alignItems: 'center', gap: 10, textAlign: 'left' }}>
+              <IconeSociale nom="bloquer" taille={18} />{remplirTexte(rel?.bloque_par_moi ? ts.membre.debloquer : ts.membre.bloquer, { nom: nomAffiche })}
             </button>
-            <button type="button" onClick={() => setFenetre('signaler')} style={{ ...boutonClair, textAlign: 'left', color: '#b42828' }}>{ts.membre.signaler}</button>
+            <button type="button" onClick={() => setFenetre('signaler')} style={{ ...boutonClair, display: 'flex', alignItems: 'center', gap: 10, textAlign: 'left', color: '#b42828' }}>
+              <IconeSociale nom="drapeau" taille={18} />{ts.membre.signaler}
+            </button>
           </div>
         </FenetreSociale>
       )}
       {fenetre === 'signaler' && (
-        <SignalerSocial cibleType="profil" cibleId={m.id} titre={remplirTexte(ts.signaler.titreProfil, { nom })} t={ts} onFermer={() => setFenetre(null)} />
+        <SignalerSocial cibleType="profil" cibleId={m.id} titre={remplirTexte(ts.signaler.titreProfil, { nom: nomAffiche })} t={ts} onFermer={() => setFenetre(null)} />
       )}
     </div>
   )
