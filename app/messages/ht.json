@@ -813,7 +813,7 @@
     "palier_2ans": "Batisè premye lè a",
     "palier_5ans": "Lejann vivan LOTBO",
     "anciennete": "Lontan",
-    "titre": "🎂 Anivèsè",
+    "titre": "Anivèsè",
     "enregistrement": "L'ap anrejistre...",
     "enregistrer": "Anrejistre",
     "dateEnregistree": "✓ Dat la anrejistre"
@@ -879,7 +879,7 @@
       "pays": "Peyi"
     },
     "parrainage": {
-      "titre": "🔗 Parennaj",
+      "titre": "Parennaj",
       "tonLien": "Lyen parennaj ou",
       "copierLien": "📋 Kopye lyen an",
       "copie": "✓ Kopye!",
@@ -915,13 +915,13 @@
       "explorer": "Eksplore evènman yo"
     },
     "parametres": {
-      "infosPersoTitre": "👤 Enfòmasyon pèsonèl",
+      "infosPersoTitre": "Enfòmasyon pèsonèl",
       "nomAffiche": "Non ki afiche",
       "placeholderPrenom": "Prenon ou ti non ou",
       "email": "Imèl",
       "emailNonModifiable": "Imèl la pa ka modifye isit la",
       "enregistrerNom": "Anrejistre non an",
-      "preferencesTitre": "🎛️ Preferans",
+      "preferencesTitre": "Preferans",
       "genre": "Sèks",
       "genreMasculin": "Gason",
       "genreFeminin": "Fi",
@@ -934,9 +934,17 @@
       "languePreferee": "Lang ou pi pito",
       "enregistrerPreferences": "Anrejistre preferans yo",
       "preferencesEnregistrees": "✓ Preferans anrejistre",
-      "zoneDanger": "⚠️ Zòn danje",
+      "zoneDanger": "Zòn danje",
       "zoneDangerTexte": "Efase kont ou se definitif. Done pèsonèl ou yo ap efase. Evènman ou yo ki deja apwouve epi pibliye ap rete vizib, men non ou p ap asosye ak yo ankò.",
-      "supprimerCompte": "Efase kont mwen"
+      "supprimerCompte": "Efase kont mwen",
+      "compteTitre": "Kont",
+      "motDePasse": "Modpas",
+      "modifierMdp": "Chanje",
+      "connexion": "Koneksyon",
+      "connexionEmail": "Imèl ak modpas",
+      "confidentialiteTitre": "Konfidansyalite",
+      "notificationsTitre": "Notifikasyon",
+      "suppressionEnCours": "Efasman kont lan ap fèt"
     },
     "modalSuppression": {
       "titre": "Efase kont ou definitivman?",
@@ -1213,6 +1221,39 @@
       "sansNom": "Manm LOTBO",
       "inscritLe": "Enskripsyon: {date}",
       "publies": "Pibliye: {n}"
+    },
+    "entete": {
+      "voirPage": "Wè paj piblik mwen",
+      "partager": "Pataje",
+      "partagerTitre": "Pataje pwofil mwen",
+      "whatsapp": "WhatsApp",
+      "copierLien": "Kopye lyen an",
+      "lienCopie": "Lyen an kopye",
+      "qr": "Montre kòd QR mwen",
+      "qrAide": "Eskane kòd sa a pou louvri pwofil mwen sou LOTBO.",
+      "autres": "Lòt aplikasyon",
+      "fermer": "Fèmen",
+      "messagePartage": "Jwenn mwen sou LOTBO :",
+      "ajouterCouverture": "Mete yon kouvèti",
+      "changerCouverture": "Chanje",
+      "changerPhoto": "Chanje foto a",
+      "modifierNom": "Chanje non an",
+      "membreDepuis": "manm depi {date}",
+      "abonnes": "abòne",
+      "felicitations": "konpliman",
+      "publies": "evènman pibliye",
+      "enAttente": "ap tann",
+      "pays": "peyi",
+      "completeTitre": "Pwofil la konplete {n}/{total}",
+      "completeAide": "Konplete pwofil ou pou manm yo ka rekonèt ou.",
+      "etapePhoto": "Foto",
+      "etapeNom": "Non",
+      "etapeContribution": "1ye kontribisyon",
+      "etapeCouverture": "Kouvèti",
+      "etapeSuivre": "Swiv yon manm",
+      "tousBadges": "Wè tout badj mwen yo",
+      "envoiEnCours": "Ap voye…",
+      "telecharger": "Telechaje"
     }
   },
   "consent": {

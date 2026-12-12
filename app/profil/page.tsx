@@ -89,6 +89,9 @@ interface EvMien {
 }
 import { BADGES_CONTRIBUTEUR, BADGES_ORGANISATEUR } from '../../lib/badges'
 import ProfilSocial from '../../components/social/ProfilSocial'
+import EnteteProfil, { type PastilleProfil, type RubriqueProfil } from '../../components/profil/EnteteProfil'
+import { IconeSociale, type NomIconeSociale } from '../../components/social/IconesSociales'
+import { villePrincipale } from '../../lib/social'
 import RechercheVilleSuivre from '../../components/RechercheVilleSuivre'
 import Icone3D, { type NomIcone3D } from '../../components/Icone3D'
 import CollectionBadges from '../../components/CollectionBadges'
@@ -99,12 +102,12 @@ import TiroirMobile from '../../components/TiroirMobile'
 
 // ── Système de badges ─────────────────────────────────────────────────────────
 const PALIERS_ANCIENNETE = [
-  { id: 'mois1',  mois: 1,  badge: '🌱' },
-  { id: 'mois3',  mois: 3,  badge: '🔥' },
-  { id: 'mois6',  mois: 6,  badge: '⭐' },
-  { id: 'mois12', mois: 12, badge: '🏅' },
-  { id: 'mois24', mois: 24, badge: '🥇' },
-  { id: 'mois60', mois: 60, badge: '👑' },
+  { id: 'mois1',  mois: 1 },
+  { id: 'mois3',  mois: 3 },
+  { id: 'mois6',  mois: 6 },
+  { id: 'mois12', mois: 12 },
+  { id: 'mois24', mois: 24 },
+  { id: 'mois60', mois: 60 },
 ]
 
 function getBadgeActuel(nb: number, badges: typeof BADGES_CONTRIBUTEUR) {
@@ -130,9 +133,7 @@ function ProfilInner() {
   const [pageEv, setPageEv]         = useState(0)
   const [profile, setProfile] = useState<any>(null)
   const [loading, setLoading] = useState(true)
-  const [editNom, setEditNom] = useState(false)
   const [nomInput, setNomInput] = useState('')
-  const [savingNom, setSavingNom] = useState(false)
   const [photoUrl, setPhotoUrl] = useState<string | null>(null)
   const [badgeSelectionne, setBadgeSelectionne] = useState<{ emoji: string; label: string; desc: string; id: string } | null>(null)
   const [uploadingPhoto, setUploadingPhoto] = useState(false)
@@ -346,13 +347,11 @@ function ProfilInner() {
     router.push('/')
   }
 
-  const handleSaveNom = async () => {
-    if (!nomInput.trim() || !user) return
-    setSavingNom(true)
-    await supabase.from('profiles').upsert({ id: user.id, nom: nomInput.trim(), updated_at: new Date().toISOString() })
-    setProfile((p: any) => ({ ...p, nom: nomInput.trim() }))
-    setEditNom(false)
-    setSavingNom(false)
+  const enregistrerNom = async (nom: string) => {
+    if (!nom.trim() || !user) return
+    await supabase.from('profiles').upsert({ id: user.id, nom: nom.trim(), updated_at: new Date().toISOString() })
+    setProfile((p: any) => ({ ...p, nom: nom.trim() }))
+    setNomInput(nom.trim())
   }
 
   const handleUploadPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -489,6 +488,32 @@ function ProfilInner() {
     seuil: prochainDef.seuil,
     seuilPrecedent: badgeContribActuel?.seuil ?? 0,
   } : null
+  // En-tête (12 déc. 2026) : pastilles de rôle, 3 affichées puis « +N »
+  const pastillesProfil: PastilleProfil[] = [
+    ...(isAdmin ? [{ cle: 'admin', label: sansEmoji(t.profil.badgesRoles.admin), icone: 'admin' as const, couleur: '#9A7410', fond: 'rgba(212,168,32,0.15)' }] : []),
+    ...(rolesActifs.includes('organisateur') || nbOrga > 0 ? [{ cle: 'organisateur', label: sansEmoji(t.profil.badgesRoles.organisateur), icone: 'trophee' as const, couleur: '#C8431A', fond: 'rgba(200,67,26,0.12)' }] : []),
+    ...(badgeContribActuel ? [{ cle: 'palier', label: t.profil.badges.contributeur[badgeContribActuel.id as keyof typeof t.profil.badges.contributeur]?.label ?? badgeContribActuel.id, icone: 'badge' as const, couleur: '#9A7410', fond: 'rgba(212,168,32,0.15)' }] : []),
+    ...(rolesActifs.includes('contributeur_terrain') ? [{ cle: 'terrain', label: sansEmoji(t.profil.badgesRoles.contributeurTerrain), icone: 'lieu' as const, couleur: '#9A7410', fond: 'rgba(200,160,32,0.15)' }] : []),
+    ...(rolesActifs.includes('contributeur') && !rolesActifs.includes('contributeur_terrain') && profile?.charte_acceptee ? [{ cle: 'engage', label: sansEmoji(t.profil.badgesRoles.engage), icone: 'palier' as const, couleur: '#9A7410', fond: 'rgba(212,168,32,0.15)' }] : []),
+    ...(rolesActifs.includes('ambassadeur') ? [{ cle: 'ambassadeur', label: sansEmoji(t.profil.badgesRoles.ambassadeur), icone: 'nouveauMembre' as const, couleur: '#5C4A3E', fond: 'rgba(140,90,64,0.15)' }] : []),
+    ...(enqueteurData ? [{ cle: 'enqueteur', label: sansEmoji(t.profil.badgesRoles.enqueteurTerrain), icone: 'cible' as const, couleur: '#8B4513', fond: 'rgba(139,69,19,0.15)' }] : []),
+  ]
+  const recadrageTextes = {
+    titre: t.organisation.v_recadrerTitre, glisser: t.organisation.v_recadrerGlisser, zoom: t.organisation.v_recadrerZoom,
+    apercu: t.organisation.v_recadrerApercu, telephone: t.organisation.v_recadrerTelephone, ordinateur: t.organisation.v_recadrerOrdinateur,
+    annuler: t.organisation.v_recadrerAnnuler, enregistrer: t.organisation.v_recadrerEnregistrer, erreur: t.organisation.v_recadrerErreur,
+  }
+  // Un chiffre de l'en-tête ouvre sa rubrique ; l'ancre éventuelle (abonnés, félicitations) est ensuite amenée à l'écran
+  const allerRubrique = (r: RubriqueProfil, ancre?: string) => {
+    choisirRubrique(r)
+    if (ancre) setTimeout(() => document.getElementById(ancre)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350)
+  }
+  const fournisseur = (user?.app_metadata?.provider as string | undefined) ?? 'email'
+  const titreReglage = (icone: NomIconeSociale, texte: string, couleur = '#1A1410') => (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: couleur }}>
+      <IconeSociale nom={icone} taille={18} style={{ color: couleur === '#1A1410' ? '#C8431A' : couleur }} />{texte}
+    </span>
+  )
   const initiales = nomAffiche.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2)
 
   return (
@@ -547,62 +572,28 @@ function ProfilInner() {
                   badges={badgesApercu}
                   onVoirBadges={() => choisirRubrique('badges')}
                   entete={<>
-            {/* Carte profil */}
-            <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: 24, marginBottom: 16 }}>
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 16, marginBottom: 20 }}>
-
-                {/* Avatar */}
-                <div style={{ position: 'relative', flexShrink: 0 }}>
-                  {photoUrl ? (
-                    <img src={photoUrl} alt="photo profil" style={{ width: 64, height: 64, borderRadius: '50%', objectFit: 'cover', border: '3px solid rgba(200,67,26,0.3)' }} />
-                  ) : (
-                    <div style={{ width: 64, height: 64, background: '#C8431A', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, fontWeight: 'bold', color: '#F7F2E8', border: '3px solid rgba(200,67,26,0.3)' }}>
-                      {initiales}
-                    </div>
-                  )}
-                  <label style={{ position: 'absolute', bottom: -2, right: -2, background: '#1A1410', border: '1px solid #2a2a2a', borderRadius: '50%', width: 22, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: 12 }}>
-                    {uploadingPhoto ? '⏳' : '📷'}
-                    <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleUploadPhoto} style={{ display: 'none' }} />
-                  </label>
-                </div>
-
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  {/* Nom modifiable */}
-                  {editNom ? (
-                    <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 4 }}>
-                      <input value={nomInput} onChange={e => setNomInput(e.target.value)} maxLength={40} placeholder={t.profil.parametres.placeholderPrenom} autoFocus
-                        style={{ background: 'white', border: '1px solid #C8431A', borderRadius: 8, padding: '6px 12px', color: '#1A1410', fontSize: 15, outline: 'none', flex: 1 }}
-                        onKeyDown={e => { if (e.key === 'Enter') handleSaveNom() }} />
-                      <button onClick={handleSaveNom} disabled={savingNom} style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 8, padding: '6px 14px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer' }}>{savingNom ? '...' : 'Enregistrer'}</button>
-                      <button onClick={() => { setEditNom(false); setNomInput(profile?.nom || '') }} style={{ background: 'none', border: 'none', color: '#8C5A40', fontSize: 18, cursor: 'pointer' }}>✕</button>
-                    </div>
-                  ) : (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                      <p style={{ fontWeight: 'bold', fontSize: 17, color: '#1A1410' }}>{nomAffiche}</p>
-                      <button onClick={() => setEditNom(true)} style={{ background: 'none', border: 'none', color: '#8C5A40', fontSize: 12, cursor: 'pointer', padding: '2px 6px', borderRadius: 4, textDecoration: 'underline' }}>✏️ Modifier</button>
-                    </div>
-                  )}
-                  <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 4 }}>{user?.email?.replace(/(.{2}).*(@.*)/, '$1***$2')}</p>
-                  <p style={{ color: '#8C5A40', fontSize: 13 }}>
-                    {profile?.role === 'admin' ? t.profil.roles.administrateur
-                      : profile?.role === 'ambassadeur' ? t.profil.roles.ambassadeur
-                      : profile?.role === 'organisateur' ? t.profil.roles.organisateur
-                      : profile?.role === 'contributeur_terrain' ? t.profil.roles.contributeurTerrain
-                      : profile?.role === 'contributeur' ? t.profil.roles.engage
-                      : profile?.role === 'membre' ? t.profil.roles.membre
-                      : t.profil.roles.membreLotbo}
-                  </p>
-
-                  {/* Badges rôles */}
-                  <div style={{ display: 'flex', gap: 6, marginTop: 10, flexWrap: 'wrap' }}>
-                    {isAdmin && <span style={{ background: 'rgba(212,168,32,0.15)', color: '#D4A820', padding: '3px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' , display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icone nom="admin" taille={12} />{sansEmoji(t.profil.badgesRoles.admin)}</span>}
-                    {(rolesActifs.includes('contributeur_terrain')) && <span style={{ background: 'rgba(200,160,32,0.15)', color: '#C8A020', padding: '3px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' , display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icone nom="lieu" taille={12} />{sansEmoji(t.profil.badgesRoles.contributeurTerrain)}</span>}
-                    {(rolesActifs.includes('contributeur') && !rolesActifs.includes('contributeur_terrain')) && profile?.charte_acceptee && <span style={{ background: 'rgba(212,168,32,0.15)', color: '#D4A820', padding: '3px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' , display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icone nom="palier" taille={12} />{sansEmoji(t.profil.badgesRoles.engage)}</span>}
-                    {rolesActifs.includes('ambassadeur') && <span style={{ background: 'rgba(140,90,64,0.15)', color: '#5C4A3E', padding: '3px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' , display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icone nom="nouveauMembre" taille={12} />{sansEmoji(t.profil.badgesRoles.ambassadeur)}</span>}
-                    {(rolesActifs.includes('organisateur') || nbOrga > 0) && <span style={{ background: 'rgba(200,67,26,0.15)', color: '#C8431A', padding: '3px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' , display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icone nom="trophee" taille={12} />{sansEmoji(t.profil.badgesRoles.organisateur)}</span>}
-                    {badgeContribActuel && <span style={{ background: 'rgba(212,168,32,0.15)', color: '#D4A820', padding: '3px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' }}>{badgeContribActuel.emoji} {t.profil.badges.contributeur[badgeContribActuel.id as keyof typeof t.profil.badges.contributeur]?.label ?? badgeContribActuel.id}</span>}
-                    {!!enqueteurData && <span style={{ background: 'rgba(139,69,19,0.15)', color: '#8B4513', padding: '3px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' , display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icone nom="cible" taille={12} />{sansEmoji(t.profil.badgesRoles.enqueteurTerrain)}</span>}
-                  </div>
+            <EnteteProfil
+              t={t.profil.entete}
+              recadrage={recadrageTextes}
+              locale={langue === 'ht' ? 'fr' : langue}
+              userId={user?.id}
+              nom={nomAffiche}
+              nomEnregistre={profile?.nom ?? ''}
+              photoUrl={photoUrl}
+              envoiPhoto={uploadingPhoto}
+              onPhoto={handleUploadPhoto}
+              onNom={enregistrerNom}
+              ville={villePrincipale(evenements.map(e => ({ ville: e.ville ?? null })))}
+              inscritLe={user?.created_at ?? null}
+              pastilles={pastillesProfil}
+              nbPublies={nbApprouves}
+              nbEnAttente={nbEnAttente}
+              nbPays={paysCouverts}
+              aContribue={nbTotal > 0}
+              onRubrique={allerRubrique}
+            >
+              {(enqueteurData || candidatureStatut === 'en_attente' || candidatureStatut === 'valide') && (
+                <div>
                   {enqueteurData && (
                     <div style={{ marginTop: 16, background: 'rgba(139,69,19,0.06)', borderRadius: 10, padding: '12px 14px' }}>
                       <p style={{ color: '#8B4513', fontSize: 12, marginBottom: 6 }}>
@@ -653,7 +644,7 @@ function ProfilInner() {
                         rel="noopener noreferrer"
                         style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(139,69,19,0.1)', color: '#8B4513', border: '1px solid rgba(139,69,19,0.3)', borderRadius: 8, padding: '8px 16px', fontSize: 13, fontWeight: 'bold', textDecoration: 'none' }}
                       >
-                        📋 Remplir une fiche terrain →
+                        Remplir une fiche terrain →
                       </a>
                       <a
                         href="https://cwshefnimydmycttzish.supabase.co/storage/v1/object/public/guides-enqueteurs/guides/fr.pdf"
@@ -661,7 +652,7 @@ function ProfilInner() {
                         rel="noopener noreferrer"
                         style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(139,69,19,0.1)', color: '#8B4513', border: '1px solid rgba(139,69,19,0.3)', borderRadius: 8, padding: '8px 16px', fontSize: 13, fontWeight: 'bold', textDecoration: 'none' }}
                       >
-                        📄 Guide complet (PDF) →
+                        Guide complet (PDF) →
                       </a>
                     </div>
                   )}
@@ -681,23 +672,8 @@ function ProfilInner() {
                     </div>
                   )}
                 </div>
-              </div>
-
-              {/* Stats */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 6, marginTop: 12 }}>
-                {[
-                  { val: nbTotal, label: t.profil.stats.total, color: '#1A1410', bg: 'rgba(26,20,16,0.04)' },
-                  { val: nbApprouves, label: t.profil.stats.approuves, color: '#C8431A', bg: 'rgba(200,67,26,0.08)' },
-                  { val: nbEnAttente, label: t.profil.stats.enAttente, color: '#D4A820', bg: 'rgba(212,168,32,0.08)' },
-                  { val: paysCouverts, label: t.profil.stats.pays, color: '#5C4A3E', bg: 'rgba(140,90,64,0.08)' },
-                ].map(s => (
-                  <div key={s.label} style={{ background: s.bg, borderRadius: 10, padding: '10px 4px', textAlign: 'center', minWidth: 0 }}>
-                    <p style={{ fontSize: 19, fontWeight: 'bold', color: s.color, margin: 0 }}><CompteurAnime valeur={s.val} /></p>
-                    <p style={{ color: '#8C5A40', fontSize: 10, marginTop: 2, lineHeight: 1.25, overflowWrap: 'anywhere' }}>{s.label}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
+              )}
+            </EnteteProfil>
 
                   </>}
                 />
@@ -711,7 +687,7 @@ function ProfilInner() {
             {/* 🔗 Parrainage */}
             {profile?.referral_code && (
               <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: 20, marginBottom: 24 }}>
-                <h3 style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold', marginBottom: 12 }}>{t.profil.parrainage.titre}</h3>
+                <h3 style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold', marginBottom: 12 }}>{titreReglage('lien', t.profil.parrainage.titre)}</h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   <div>
                     <label style={{ color: '#8C5A40', fontSize: 12, display: 'block', marginBottom: 4 }}>{t.profil.parrainage.tonLien}</label>
@@ -1015,7 +991,7 @@ function ProfilInner() {
               <div className="pf-reglages">
             {/* 🎂 Anniversaire */}
             <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: 20, marginBottom: 24 }}>
-              <h3 style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold', marginBottom: 12 }}>{t.anniversaire.titre}</h3>
+              <h3 style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold', marginBottom: 12 }}>{titreReglage('gateau', t.anniversaire.titre)}</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <div>
                   <label style={{ color: '#8C5A40', fontSize: 12, display: 'block', marginBottom: 4 }}>{t.anniversaire.date_naissance}</label>
@@ -1053,19 +1029,28 @@ function ProfilInner() {
 
                 {/* Infos perso */}
                 <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid #E8E0D0' }}>
-                  <h3 style={{ fontSize: 14, fontWeight: 'bold', color: '#1A1410', marginBottom: 16 }}>{t.profil.parametres.infosPersoTitre}</h3>
+                  <h3 style={{ fontSize: 14, fontWeight: 'bold', color: '#1A1410', marginBottom: 16 }}>{titreReglage('utilisateur', t.profil.parametres.compteTitre)}</h3>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     <div>
                       <label style={{ fontSize: 12, color: '#8C5A40', display: 'block', marginBottom: 4 }}>{t.profil.parametres.nomAffiche}</label>
                       <input value={nomInput} onChange={e => setNomInput(e.target.value)}
                         style={{ width: '100%', background: '#F7F2E8', border: '1px solid #E8E0D0', borderRadius: 10, padding: '10px 14px', fontSize: 14, color: '#1A1410', outline: 'none' }} />
                     </div>
-                    <div>
-                      <label style={{ fontSize: 12, color: '#8C5A40', display: 'block', marginBottom: 4 }}>{t.profil.parametres.email}</label>
-                      <input value={user?.email || ''} disabled
-                        style={{ width: '100%', background: '#F0EBE3', border: '1px solid #E8E0D0', borderRadius: 10, padding: '10px 14px', fontSize: 14, color: '#8C5A40', outline: 'none', cursor: 'not-allowed' }} />
-                      <p style={{ fontSize: 11, color: '#8C5A40', marginTop: 4 }}>{t.profil.parametres.emailNonModifiable}</p>
+                    {/* E-mail (retiré de l'en-tête le 12 déc. 2026), mot de passe et mode de connexion */}
+                    <div style={{ border: '1px solid #EFE6D8', borderRadius: 12, overflow: 'hidden' }}>
+                      {[
+                        { cle: 'email', icone: 'mail' as const, label: t.profil.parametres.email, valeur: <span style={{ fontWeight: 700 }}>{user?.email?.replace(/(.{2}).*(@.*)/, '$1•••$2')}</span> },
+                        ...(fournisseur === 'email' ? [{ cle: 'mdp', icone: 'cle' as const, label: t.profil.parametres.motDePasse, valeur: <a href="/mot-de-passe-oublie" style={{ color: '#C8431A', fontWeight: 700, textDecoration: 'none' }}>{t.profil.parametres.modifierMdp}</a> }] : []),
+                        { cle: 'connexion', icone: 'cadenas' as const, label: t.profil.parametres.connexion, valeur: <span style={{ fontWeight: 700 }}>{fournisseur === 'email' ? t.profil.parametres.connexionEmail : fournisseur.charAt(0).toUpperCase() + fournisseur.slice(1)}</span> },
+                      ].map((l, i) => (
+                        <div key={l.cle} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 12px', borderTop: i ? '1px solid #EFE6D8' : 'none', fontSize: 13, color: '#1A1410' }}>
+                          <IconeSociale nom={l.icone} taille={16} style={{ color: '#8C5A40' }} />
+                          <span style={{ color: '#8C5A40', flex: 1 }}>{l.label}</span>
+                          <span style={{ minWidth: 0, overflowWrap: 'anywhere', textAlign: 'right' }}>{l.valeur}</span>
+                        </div>
+                      ))}
                     </div>
+                    <p style={{ fontSize: 11, color: '#8C5A40', marginTop: -4 }}>{t.profil.parametres.emailNonModifiable}</p>
                     <button onClick={async () => {
                       if (!user?.id || !nomInput.trim()) return
                       await supabase.from('profiles').update({ nom: nomInput.trim(), updated_at: new Date().toISOString() }).eq('id', user.id)
@@ -1077,7 +1062,7 @@ function ProfilInner() {
 
                 {/* Préférences */}
                 <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid #E8E0D0' }}>
-                  <h3 style={{ fontSize: 14, fontWeight: 'bold', color: '#1A1410', marginBottom: 16 }}>{t.profil.parametres.preferencesTitre}</h3>
+                  <h3 style={{ fontSize: 14, fontWeight: 'bold', color: '#1A1410', marginBottom: 16 }}>{titreReglage('reglages', t.profil.parametres.preferencesTitre)}</h3>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
 
                     {/* Genre */}
@@ -1160,7 +1145,7 @@ function ProfilInner() {
 
                 {/* Confidentialité */}
                 <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid #E8E0D0' }}>
-                  <h3 style={{ fontSize: 14, fontWeight: 'bold', color: '#1A1410', marginBottom: 4 }}>🔒 Confidentialité</h3>
+                  <h3 style={{ fontSize: 14, fontWeight: 'bold', color: '#1A1410', marginBottom: 4 }}>{titreReglage('cadenas', t.profil.parametres.confidentialiteTitre)}</h3>
                   <p style={{ fontSize: 12, color: '#8C5A40', marginBottom: 16, lineHeight: 1.5 }}>
                     Contrôle ce que les autres membres peuvent voir de ton profil.
                   </p>
@@ -1184,14 +1169,16 @@ function ProfilInner() {
                 </div>
 
                 {/* N° 16 : abonnés, félicitations et confidentialité sociale (interrupteur « social_leger ») */}
+                <div id="profil-social" style={{ scrollMarginTop: 70 }}>
                 <ProfilSocial t={t.social} locale={langue === 'ht' ? 'fr' : langue} userId={user?.id}
                   recadrage={{ titre: t.organisation.v_recadrerTitre, glisser: t.organisation.v_recadrerGlisser, zoom: t.organisation.v_recadrerZoom,
                     apercu: t.organisation.v_recadrerApercu, telephone: t.organisation.v_recadrerTelephone, ordinateur: t.organisation.v_recadrerOrdinateur,
                     annuler: t.organisation.v_recadrerAnnuler, enregistrer: t.organisation.v_recadrerEnregistrer, erreur: t.organisation.v_recadrerErreur }} />
+                </div>
 
                 {/* Notifications */}
                 <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid #E8E0D0' }}>
-                  <h3 style={{ fontSize: 14, fontWeight: 'bold', color: '#1A1410', marginBottom: 4 }}>🔔 Notifications</h3>
+                  <h3 style={{ fontSize: 14, fontWeight: 'bold', color: '#1A1410', marginBottom: 4 }}>{titreReglage('cloche', t.profil.parametres.notificationsTitre)}</h3>
                   <p style={{ fontSize: 12, color: '#8C5A40', marginBottom: 16, lineHeight: 1.5 }}>
                     Choisis ce que LOTBO peut t&apos;envoyer.
                     Les modifications sont sauvegardées avec tes préférences.
@@ -1277,7 +1264,7 @@ function ProfilInner() {
                 {suppressionDemandeeAt && (
                   <div style={{ background: 'rgba(180,40,40,0.08)', border: '1px solid rgba(180,40,40,0.3)', borderRadius: 16, padding: 20 }}>
                     <h3 style={{ fontSize: 14, fontWeight: 'bold', color: '#b42828', marginBottom: 8 }}>
-                      ⏳ Suppression de compte en cours
+                      {titreReglage('horloge', t.profil.parametres.suppressionEnCours, '#b42828')}
                     </h3>
                     <p style={{ fontSize: 13, color: '#8C5A40', lineHeight: 1.6, marginBottom: 16 }}>
                       Votre demande de suppression a été enregistrée le{' '}
@@ -1306,7 +1293,7 @@ function ProfilInner() {
 
                 {/* ⚠️ Zone de danger */}
                 <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid rgba(180,40,40,0.3)' }}>
-                  <h3 style={{ fontSize: 14, fontWeight: 'bold', color: '#b42828', marginBottom: 8 }}>{t.profil.parametres.zoneDanger}</h3>
+                  <h3 style={{ fontSize: 14, fontWeight: 'bold', color: '#b42828', marginBottom: 8 }}>{titreReglage('alerte', t.profil.parametres.zoneDanger, '#b42828')}</h3>
                   <p style={{ fontSize: 13, color: '#8C5A40', marginBottom: 16 }}>
                     {t.profil.parametres.zoneDangerTexte}
                   </p>
