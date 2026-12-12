@@ -39,6 +39,19 @@
   --radius-md:  10px;
   --radius-lg:  14px;
   --radius-xl:  20px;
+
+  /* Charte de mouvement (validée le 11 déc. 2026) : 3 vitesses, 1 courbe */
+  --mvt-rapide:  150ms;  /* boutons, puces, onglets */
+  --mvt-moyenne: 250ms;  /* cartes, panneaux, listes */
+  --mvt-lente:   400ms;  /* pages, couvertures, grands titres */
+  --mvt-courbe:  cubic-bezier(.2, .7, .2, 1);
+}
+
+/* Réduire les animations : réglage de l'appareil, ou classe posée sur <html> par l'option LOTBO (n° 18).
+   Tout apparaît directement, rien ne disparaît. */
+html.lb-sans-anim { --mvt-rapide: 0ms; --mvt-moyenne: 0ms; --mvt-lente: 0ms; }
+@media (prefers-reduced-motion: reduce) {
+  :root { --mvt-rapide: 0ms; --mvt-moyenne: 0ms; --mvt-lente: 0ms; }
 }
 
 /* ══════════════════════════════════════
@@ -355,3 +368,30 @@ body {
 ══════════════════════════════════════ */
 .l-vagues { background: #F7F2E8 url(/fond-vagues.svg) center / cover no-repeat; }
 .l-vagues-anime { background: #F7F2E8 url(/fond-vagues-anime.svg) center / cover no-repeat; }
+
+
+/* ══════════════════════════════════════
+   Charte de mouvement — étape 1 (11 déc. 2026)
+   · Entrée de page : fondu lent (opacité seule : ne déplace pas les éléments fixes)
+   · Apparition progressive des listes : cartes l'une après l'autre (60 ms), une fois au montage, 8 au plus décalées
+   fill-mode « backwards » : l'état de départ ne bloque pas les effets au survol après l'animation
+══════════════════════════════════════ */
+.lb-entree-page { animation: lb-fondu var(--mvt-lente) var(--mvt-courbe) backwards; }
+@keyframes lb-fondu { from { opacity: 0; } to { opacity: 1; } }
+
+.lotbo-event-card, .ov-grille > *, .lb-apparait {
+  animation: lb-apparait var(--mvt-moyenne) var(--mvt-courbe) backwards;
+}
+@keyframes lb-apparait { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+:is(.lotbo-event-card, .ov-grille > *, .lb-apparait):nth-child(2) { animation-delay: 60ms; }
+:is(.lotbo-event-card, .ov-grille > *, .lb-apparait):nth-child(3) { animation-delay: 120ms; }
+:is(.lotbo-event-card, .ov-grille > *, .lb-apparait):nth-child(4) { animation-delay: 180ms; }
+:is(.lotbo-event-card, .ov-grille > *, .lb-apparait):nth-child(5) { animation-delay: 240ms; }
+:is(.lotbo-event-card, .ov-grille > *, .lb-apparait):nth-child(6) { animation-delay: 300ms; }
+:is(.lotbo-event-card, .ov-grille > *, .lb-apparait):nth-child(7) { animation-delay: 360ms; }
+:is(.lotbo-event-card, .ov-grille > *, .lb-apparait):nth-child(n+8) { animation-delay: 420ms; }
+
+html.lb-sans-anim :is(.lb-entree-page, .lotbo-event-card, .ov-grille > *, .lb-apparait) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.lb-entree-page, .lotbo-event-card, .ov-grille > *, .lb-apparait) { animation: none; }
+}

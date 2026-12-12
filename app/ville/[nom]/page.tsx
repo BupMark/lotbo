@@ -515,7 +515,7 @@ export default function FicheVillePage() {
                 <>
                   <div className="vp-liste">
                     {aVenir.map((ev, i) => (
-                      <div key={ev.id} className={i >= NB_A_VENIR && !aVenirTous ? 'vp-cache-mobile' : undefined}>
+                      <div key={ev.id} className={i >= NB_A_VENIR && !aVenirTous ? 'lb-apparait vp-cache-mobile' : 'lb-apparait'}>
                         <CarteEvenement ev={ev} langue={langue} t={t} />
                       </div>
                     ))}

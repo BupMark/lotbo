@@ -92,7 +92,7 @@ export default function CarteFilAnsanm({ entree, href, photoVille, creditPhoto, 
   }
 
   const contenu = (
-    <div className="cfa" style={{
+    <div className="cfa lb-apparait" style={{
       position: 'relative', overflow: 'hidden', display: 'flex', gap: 12, alignItems: 'center',
       background: sombre ? '#1A1410' : entree.type === 'anniversaire' ? '#FFF6F3' : '#FFFFFF',
       border: `1px solid ${sombre ? '#1A1410' : entree.type === 'anniversaire' ? '#F3CFC2' : '#EBE2D4'}`,
