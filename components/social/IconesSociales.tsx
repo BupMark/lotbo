@@ -5,7 +5,7 @@ export type NomIconeSociale =
   | 'abonnes' | 'bravo' | 'calendrier' | 'lieu' | 'coche' | 'plus' | 'plusActions' | 'trophee' | 'etoile'
   | 'chevron' | 'drapeau' | 'bloquer' | 'photo' | 'lien' | 'retour' | 'pousse' | 'billet'
   | 'crayon' | 'camera' | 'oeil' | 'partager' | 'whatsapp' | 'qr' | 'mail' | 'cadenas' | 'cloche' | 'cle'
-  | 'gateau' | 'utilisateur' | 'reglages' | 'alerte' | 'horloge' | 'fermer' | 'envoyer'
+  | 'gateau' | 'utilisateur' | 'reglages' | 'alerte' | 'horloge' | 'fermer' | 'envoyer' | 'grille' | 'cible' | 'orga' | 'loupe'
 
 const TRACES: Record<NomIconeSociale, React.ReactNode> = {
   abonnes: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5" /><circle cx="17" cy="9" r="2.8" /><path d="M16.5 14.6c2.6.2 4.5 1.9 5 4.9" /></>,
@@ -41,6 +41,10 @@ const TRACES: Record<NomIconeSociale, React.ReactNode> = {
   horloge: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>,
   fermer: <path d="M6 6l12 12M18 6 6 18" />,
   envoyer: <><path d="M20.5 3.5 10 14" /><path d="m20.5 3.5-6.5 17-4-6.5-6.5-4z" /></>,
+  grille: <><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></>,
+  cible: <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="1" /></>,
+  orga: <><path d="M4 20.5V9l8-5 8 5v11.5" /><path d="M9.5 20.5v-6h5v6" /></>,
+  loupe: <><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></>,
   billet: <><path d="M3.5 8a2 2 0 0 0 0 4v4.5a1.5 1.5 0 0 0 1.5 1.5h14a1.5 1.5 0 0 0 1.5-1.5V12a2 2 0 0 1 0-4V5.5A1.5 1.5 0 0 0 19 4H5a1.5 1.5 0 0 0-1.5 1.5z" transform="translate(0 1)" /><path d="M14 5v14" strokeDasharray="2 2.2" /></>,
 }
 

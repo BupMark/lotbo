@@ -1352,7 +1352,10 @@
       "annonceUn": "1 new event added",
       "annoncePlusieurs": "{n} new events added",
       "voirEvenements": "See the events",
-      "voirEvenement": "See the event"
+      "voirEvenement": "See the event",
+      "personnelUn": "{nom} published 1 event in {ville}",
+      "personnelPlusieurs": "{nom} published {n} events in {ville}",
+      "tuLeSuis": "You follow them"
     },
     "fil": {
       "bienvenue": "Welcome",
@@ -1399,6 +1402,36 @@
       },
       "sponsorise": "Sponsored",
       "decouvrirVille": "Discover {ville}"
+    },
+    "nouveauFil": {
+      "monFil": "My feed",
+      "fil": "Feed:",
+      "melange": "mixed, refreshed on every visit",
+      "rienFiltre": "Nothing to show for this filter yet.",
+      "chargementSuite": "Loading more…",
+      "filtres": {
+        "tout": "All",
+        "evenements": "Events",
+        "suivis": "People I follow",
+        "badges": "Badges and milestones",
+        "anniversaires": "Birthdays",
+        "enqueteurs": "Field investigators"
+      },
+      "suggestions": {
+        "titre": "To follow near you",
+        "aide": "Based on events published in {ville}",
+        "nbUn": "1 event published in {ville}",
+        "nbPlusieurs": "{n} events published in {ville}",
+        "organisation": "Organisation · {ville}",
+        "suivre": "Follow",
+        "suivi": "Following"
+      },
+      "choisirVille": {
+        "titre": "Choose your city",
+        "aide": "So we can suggest events, members and organisations near you.",
+        "placeholder": "Search for a city…",
+        "erreur": "The city could not be added. Try again."
+      }
     }
   },
   "podium": {

@@ -8,6 +8,8 @@
 import { cssUrl } from '../lib/cssUrl'
 import { getEventImage } from '../lib/fallbackImages'
 import { type CreditPhoto, texteCredit } from '../lib/creditCommons'
+import type { AuteurAnnonce } from '../lib/filAnsanm'
+import { AvatarMembre } from './social/OutilsSociaux'
 
 export interface ApercuEvenementAnnonce {
   id: string
@@ -25,17 +27,31 @@ interface Props {
   photoVille: string | null
   creditPhoto?: CreditPhoto | null
   libellePhoto?: string
-  textes: { annonceUn: string, annoncePlusieurs: string, voirEvenements: string, voirEvenement: string }
+  textes: { annonceUn: string, annoncePlusieurs: string, voirEvenements: string, voirEvenement: string,
+    personnelUn?: string, personnelPlusieurs?: string, tuLeSuis?: string }
+  /** Fil du 12 déc. 2026 : « il y a 12 min » */
+  quand?: string | null
+  /** Personne que je suis : carte personnalisée « John a publié 3 événements à Jacmel » */
+  auteur?: AuteurAnnonce | null
 }
 
-export default function CarteAnnonceAnsanm({ href, ville, nombre, evenements, photoVille, creditPhoto, libellePhoto, textes }: Props) {
+const IcLieu = () => (
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#C8431A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none' }}>
+    <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.4" />
+  </svg>
+)
+
+export default function CarteAnnonceAnsanm({ href, ville, nombre, evenements, photoVille, creditPhoto, libellePhoto, textes, quand, auteur }: Props) {
   const titre = nombre > 1 ? textes.annoncePlusieurs.replace('{n}', String(nombre)) : textes.annonceUn
   const [chiffre, ...reste] = titre.split(' ')
   const categories = Array.from(new Set(evenements.map(e => e.categorie).filter((c): c is string => !!c))).slice(0, 3)
   const affiches = evenements.slice(0, 3)
   const Conteneur = href ? 'a' : 'div'
 
-  return (
+  const modele = nombre > 1 ? textes.personnelPlusieurs : textes.personnelUn
+  const phrase = (modele ?? '{nom} · {n} · {ville}').replace('{n}', String(nombre)).replace('{ville}', ville ?? '')
+  const [avantNom, apresNom] = phrase.split('{nom}')
+  const carte = (
     <Conteneur {...(href ? { href } : {})} className="caa" style={{ textDecoration: 'none', color: '#1A1410' }}>
       <style>{`
         .caa{display:block;container-type:inline-size}
@@ -50,7 +66,8 @@ export default function CarteAnnonceAnsanm({ href, ville, nombre, evenements, ph
         .caa-t{padding:30px 14px 14px}
         .caa-h{font-size:16px;font-weight:bold;margin:0;line-height:1.25}
         .caa-h b{color:#C8431A}
-        .caa-l{font-size:13px;font-weight:bold;margin:4px 0 0}
+        .caa-l{font-size:13px;font-weight:bold;margin:4px 0 0;display:flex;align-items:center;gap:4px}
+        .caa-q{font-size:12px;color:#8C5A40;margin:2px 0 0}
         .caa-k{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#8C5A40;margin:6px 0 0}
         .caa-btn{display:inline-block;background:#C8431A;color:#fff;border-radius:18px;padding:7px 14px;font-size:12px;font-weight:bold;margin-top:10px}
         @container (min-width:520px){
@@ -77,8 +94,9 @@ export default function CarteAnnonceAnsanm({ href, ville, nombre, evenements, ph
           )}
         </div>
         <div className="caa-t">
-          <p className="caa-h"><b>{chiffre}</b> {reste.join(' ')}</p>
-          {ville && <p className="caa-l">📍 {ville}</p>}
+          {!auteur && <p className="caa-h"><b>{chiffre}</b> {reste.join(' ')}</p>}
+          {!auteur && quand && <p className="caa-q">{quand}</p>}
+          {ville && <p className="caa-l"><IcLieu /> {ville}</p>}
           {categories.length > 0 && <div className="caa-k">{categories.map(c => <span key={c}>{c}</span>)}</div>}
           <span className="caa-btn">{nombre > 1 ? textes.voirEvenements : textes.voirEvenement} →</span>
         </div>
@@ -99,5 +117,36 @@ export default function CarteAnnonceAnsanm({ href, ville, nombre, evenements, ph
         )}
       </div>
     </Conteneur>
+  )
+  if (!auteur) return carte
+
+  return (
+    <div className="caa-p">
+      <style>{`
+        .caa-p{background:#fff;border:1px solid rgba(200,67,26,.35);box-shadow:0 0 0 3px rgba(200,67,26,.06);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px;animation:caa-in .5s ease-out both}
+        .caa-p-t{display:flex;gap:10px;align-items:center;min-width:0}
+        .caa-p-t p{margin:0;font-size:13.5px;line-height:1.35;color:#1A1410}
+        .caa-p-t a{color:inherit;text-decoration:none;font-weight:700}
+        .caa-p-q{font-size:11.5px;color:#8C5A40;margin:2px 0 0 !important;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+        .caa-p-s{display:inline-flex;gap:3px;align-items:center;color:#C8431A;font-weight:700}
+        @media (prefers-reduced-motion:reduce){.caa-p{animation:none}}
+      `}</style>
+      <div className="caa-p-t">
+        <a href={`/membre/${auteur.id}`} aria-label={auteur.nom}><AvatarMembre nom={auteur.nom || '?'} photo={auteur.photo_url} taille={38} /></a>
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <p>{avantNom}<a href={`/membre/${auteur.id}`}>{auteur.nom}</a>{apresNom}</p>
+          <p className="caa-p-q">
+            {quand}
+            {textes.tuLeSuis && (
+              <span className="caa-p-s">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                {textes.tuLeSuis}
+              </span>
+            )}
+          </p>
+        </div>
+      </div>
+      {carte}
+    </div>
   )
 }
