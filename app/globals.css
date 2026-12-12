@@ -395,3 +395,15 @@ html.lb-sans-anim :is(.lb-entree-page, .lotbo-event-card, .ov-grille > *, .lb-ap
 @media (prefers-reduced-motion: reduce) {
   :is(.lb-entree-page, .lotbo-event-card, .ov-grille > *, .lb-apparait) { animation: none; }
 }
+
+/* ══════════════════════════════════════
+   Charte de mouvement — étape 2 (11 déc. 2026) : couvertures et titres
+   .lb-couv-photo : photo de couverture dévoilée de gauche à droite (400 ms)
+   .lb-mot        : mots d'un grand titre qui montent l'un après l'autre
+══════════════════════════════════════ */
+.lb-couv-photo { animation: lb-devoile var(--mvt-lente) var(--mvt-courbe) backwards; will-change: transform; }
+@keyframes lb-devoile { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.lb-mot { display: inline-block; animation: lb-mot var(--mvt-lente) var(--mvt-courbe) backwards; }
+@keyframes lb-mot { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+html.lb-sans-anim :is(.lb-couv-photo, .lb-mot) { animation: none; }
+@media (prefers-reduced-motion: reduce) { :is(.lb-couv-photo, .lb-mot) { animation: none; } }

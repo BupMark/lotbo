@@ -13,6 +13,8 @@ import PastilleAnnule, { IMAGE_ANNULEE } from '../../../components/evenement/Pas
 import { useLangue } from '../../../lib/useLangue'
 import { getTraductions, type Langue } from '../../../lib/i18n'
 import CarteVilleCelebration from '../../../components/CarteVilleCelebration'
+import { Couverture, TitreAnime } from '../../../components/mouvement/Couverture'
+import CompteurAnime from '../../../components/CompteurAnime'
 
 // Page ville — étape 1 (29 nov. 2026) : bandeau, chiffres, à venir en cartes,
 // mini-carte Mapbox, événements passés repliés, dates et textes en 5 langues.
@@ -411,13 +413,12 @@ export default function FicheVillePage() {
               @media (min-width:1280px){.vp-wrap{padding:0 48px}.vp-hero-in{padding-left:48px;padding-right:48px}.vp-credit{padding:0 48px 8px}.vp-liste{grid-template-columns:repeat(4,minmax(0,1fr))}}
       `}</style>
 
-      <div className="vp-hero" style={fiche?.image_url ? {
-        backgroundImage: `linear-gradient(rgba(26,20,16,.55), rgba(26,20,16,.75)), ${cssUrl(fiche.image_url)}`,
-        backgroundSize: 'cover', backgroundPosition: 'center',
-      } : undefined}>
+      <Couverture className="vp-hero" flux fond={fiche?.image_url
+        ? `linear-gradient(rgba(26,20,16,.55), rgba(26,20,16,.75)), ${cssUrl(fiche.image_url)} center/cover no-repeat`
+        : '#1A1410'}>
         <div className="vp-hero-in">
           {pays && <p className="vp-kick">{pays}</p>}
-          <h1 className="vp-nom">{nomAffiche}</h1>
+          <h1 className="vp-nom"><TitreAnime texte={nomAffiche} /></h1>
           {description && <p className="vp-desc">{description.texte}</p>}
           {posMeteo && <MeteoVille lat={posMeteo.lat} lng={posMeteo.lng} t={t} />}
           <div className="vp-suivre">
@@ -431,7 +432,7 @@ export default function FicheVillePage() {
             <a href={fiche.image_page || 'https://commons.wikimedia.org'} target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>
           </p>
         )}
-      </div>
+      </Couverture>
 
       <div className="vp-wrap">
         {chargement ? (
@@ -460,9 +461,9 @@ export default function FicheVillePage() {
                     <div className="vp-chiffre"><Icone nom="habitants" /><b>{formatNombre(fiche.population)}</b>
                       <span>{t.habitants}{fiche.population_annee ? ` (${fiche.population_annee})` : ''}</span></div>
                   ) : null}
-                  <div className="vp-chiffre"><Icone nom="aVenir" /><b>{aVenir.length}</b><span>{t.aVenir}</span></div>
-                  <div className="vp-chiffre"><Icone nom="passes" /><b>{formatNombre(nbPasses)}</b><span>{t.passes}</span></div>
-                  <div className="vp-chiffre"><Icone nom="lieux" /><b>{nbLieux}</b><span>{t.lieux}</span></div>
+                  <div className="vp-chiffre"><Icone nom="aVenir" /><b><CompteurAnime valeur={aVenir.length} locale={LOCALES[langue]} /></b><span>{t.aVenir}</span></div>
+                  <div className="vp-chiffre"><Icone nom="passes" /><b><CompteurAnime valeur={nbPasses} locale={LOCALES[langue]} /></b><span>{t.passes}</span></div>
+                  <div className="vp-chiffre"><Icone nom="lieux" /><b><CompteurAnime valeur={nbLieux} locale={LOCALES[langue]} /></b><span>{t.lieux}</span></div>
                 </div>
                 {region && <div className="vp-region"><Icone nom="region" /><div><span className="vp-region-k">{t.region}</span><b>{region.texte}</b></div></div>}
                 {languesOff && <div className="vp-region"><Icone nom="langues" /><div><span className="vp-region-k">{t.languesOfficielles}</span><b>{languesOff.texte}</b></div></div>}

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { cssUrl } from '../../lib/cssUrl'
 import { CHAMPS_PUBLICS, destinationBouton, enLangue, visiblePour, type Campagne, type TypeCampagne } from '../../lib/campagnesAnsanm'
+import { TitreAnime } from '../mouvement/Couverture'
 
 // Campagnes visuelles d'Ansanm (n° 13, maquette validée le 7 déc. 2026) : grande carte photo sous les statistiques.
 // Plusieurs campagnes : glissement (points) sur mobile, flèches et défilement toutes les 9 s sur ordinateur
@@ -17,7 +18,7 @@ export interface TextesCampagnes {
 type CampagnePublique = Pick<Campagne, 'id' | 'type' | 'titre' | 'description' | 'bouton' | 'image_url_wikimedia' | 'lien_source' | 'credit_auteur' | 'licence' | 'lien' | 'filtre_ville' | 'filtre_categorie' | 'filtre_mot_cle' | 'ciblage' | 'ciblage_pays' | 'ciblage_villes' | 'sponsorise' | 'sponsor_nom' | 'date_debut' | 'date_fin' | 'ordre'>
 
 /** Carte d'une campagne (réutilisée par l'aperçu de l'admin). */
-export function CarteCampagne({ c, langue, t, large }: { c: CampagnePublique; langue: string; t: TextesCampagnes; large: boolean }) {
+export function CarteCampagne({ c, langue, t, large, anime = true }: { c: CampagnePublique; langue: string; t: TextesCampagnes; large: boolean; anime?: boolean }) {
   const titre = enLangue(c.titre, langue)
   const texte = enLangue(c.description, langue)
   const bouton = enLangue(c.bouton, langue) || t.boutonDefaut
@@ -49,7 +50,7 @@ export function CarteCampagne({ c, langue, t, large }: { c: CampagnePublique; la
             {t.sponsorise} · {c.sponsor_nom}
           </span>
         )}
-        <h3 style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: large ? 32 : 24, margin: '8px 0 4px', lineHeight: 1.15, color: '#F7F2E8', textShadow: '0 1px 3px rgba(26,20,16,.75)' }}>{titre}</h3>
+        <h3 style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: large ? 32 : 24, margin: '8px 0 4px', lineHeight: 1.15, color: '#F7F2E8', textShadow: '0 1px 3px rgba(26,20,16,.75)' }}>{anime ? <TitreAnime key={c.id} texte={titre} delai={100} /> : titre}</h3>
         {texte && <p style={{ margin: 0, fontSize: large ? 15 : 13.5, lineHeight: 1.45, color: '#F7F2E8', textShadow: '0 1px 2px rgba(26,20,16,.8)' }}>{texte}</p>}
         {(href || c.filtre_ville) && (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>

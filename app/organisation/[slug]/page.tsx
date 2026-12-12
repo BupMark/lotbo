@@ -15,6 +15,7 @@ import { cheminEvenement } from '../../../lib/lienEvenement'
 import { supabase } from '../../../lib/supabase'
 import { envoyerLogoOrganisation } from '../../../lib/logoOrganisation'
 import AvisOrganisation, { Etoiles } from '../../../components/organisation/AvisOrganisation'
+import { Couverture } from '../../../components/mouvement/Couverture'
 import type { ResumeAvis } from '../../../lib/avisOrganisations'
 import { getSessionId } from '../../../lib/getSessionId'
 import ModalSignalerOrganisation from '../../../components/ModalSignalerOrganisation'
@@ -422,7 +423,7 @@ export default function PageOrganisation() {
       )}
 
       {/* Couverture */}
-      <div className="ov-cover" style={{ position: 'relative', background: coverUrl ? `#7A5C4A ${cssUrl(coverUrl)} center/cover no-repeat` : 'linear-gradient(135deg, #C8431A 0%, #8C3A18 55%, #1A1410 100%)' }}>
+      <Couverture className="ov-cover" fond={coverUrl ? `#7A5C4A ${cssUrl(coverUrl)} center/cover no-repeat` : 'linear-gradient(135deg, #C8431A 0%, #8C3A18 55%, #1A1410 100%)'}>
         <button type="button" onClick={() => { if (window.history.length > 1) router.back(); else router.push('/organisations') }}
           style={{ position: 'absolute', top: 12, left: 12, display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 36, background: 'rgba(26,20,16,.6)', color: '#F7F2E8', border: '1px solid rgba(247,242,232,.4)', borderRadius: 999, padding: '6px 12px', fontSize: 13, cursor: 'pointer' }}>
           <Icone nom="retour" taille={15} />{tv.v_retour}
@@ -441,7 +442,7 @@ export default function PageOrganisation() {
             </label>
           </div>
         )}
-      </div>
+      </Couverture>
 
       <div className="ov-pad">
         {/* Identité */}

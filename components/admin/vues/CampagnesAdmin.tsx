@@ -530,7 +530,7 @@ function FormulaireCampagne({ initiale, tc, tPublic, langue, entetes, onFermer, 
             </select>
           </div>
           <CarteCampagne c={{ id: c.id ?? 'apercu', ...c, lien: destination === 'lien' ? c.lien : null }} langue={langueApercu}
-            t={getTraductions(langueApercu as Langue).ansanm.campagnes} large={false} />
+            t={getTraductions(langueApercu as Langue).ansanm.campagnes} large={false} anime={false} />
         </div>
       </div>
     </section>
