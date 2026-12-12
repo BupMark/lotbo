@@ -944,7 +944,12 @@
       "connexionEmail": "Imèl ak modpas",
       "confidentialiteTitre": "Konfidansyalite",
       "notificationsTitre": "Notifikasyon",
-      "suppressionEnCours": "Efasman kont lan ap fèt"
+      "suppressionEnCours": "Efasman kont lan ap fèt",
+      "verifieTitre": "Kont verifye",
+      "verifieBientot": "Talè konsa",
+      "verifieTexte": "Mak verifye a bò kote non ou, menm jan ak òganizasyon yo. Fonksyon sa a poko disponib. Yo pa mande w okenn peman.",
+      "verifieObtenu": "Kont ou verifye : mak la parèt bò kote non ou.",
+      "verifieEquipe": "Se ekip LOTBO ki fè verifikasyon an."
     },
     "modalSuppression": {
       "titre": "Efase kont ou definitivman?",
@@ -2261,7 +2266,11 @@
       "triRole": "Wòl",
       "triEvenements": "Evènman",
       "triStatut": "Estati (sispann yo anvan)",
-      "trierPar": "Klase pa {col}"
+      "trierPar": "Klase pa {col}",
+      "verifier": "Verifye",
+      "retirerVerification": "Retire verifikasyon an",
+      "verifie": "Verifye",
+      "confirmerVerifier": "Bay {nom} mak « kont verifye » a ?"
     },
     "fenetres": {
       "villes": "Vil",
@@ -2628,10 +2637,14 @@
       "confirmerActiver": "Aktive « {nom} » pou tout moun ?",
       "modifieLe": "Modifye {date}",
       "noms": {
-        "avis_organisations": "Avi ak zetwal sou òganizasyon yo"
+        "avis_organisations": "Avi ak zetwal sou òganizasyon yo",
+        "social_leger": "Sosyal lejè (swiv, felisite, bloke)",
+        "compte_verifie": "Mak « kont verifye » pou manm yo"
       },
       "descriptions": {
-        "avis_organisations": "Nòt 1 a 5 ak kòmantè sou paj òganizasyon yo. Pou aktive apre kloz « Avi sou òganizasyon » nan CGU v3."
+        "avis_organisations": "Nòt 1 a 5 ak kòmantè sou paj òganizasyon yo. Pou aktive apre kloz « Avi sou òganizasyon » nan CGU v3.",
+        "social_leger": "Swiv yon manm, felisite l, bloke l, paj piblik /membre ak fil pèsonèl. Pou aktive apre CGU v3 ak politik konfidansyalite v3.",
+        "compte_verifie": "Mak verifye a bò kote non manm yon admin verifye. Rezève pou plan peye k ap vini an : pandan tan sa a, pwofil la montre « Talè konsa »."
       }
     },
     "decisionModeration": {
@@ -2911,6 +2924,11 @@
       "aObtenuBadge": "jwenn badj {badge}",
       "vide": "Swiv kèk manm nan klasman an pou w wè kontribisyon yo isit la.",
       "rien": "Pa gen anyen nouvo bò kote yo pou kounye a."
+    },
+    "verifie": {
+      "libelle": "Kont verifye",
+      "explication": "Ekip LOTBO a konfime idantite manm sa a. Badj sa a pa garanti evènman li yo ap fèt.",
+      "apercuAdmin": "Apèsi admin : piblik la poko wè mak la."
     }
   }
 }

@@ -14,6 +14,7 @@ import { Couverture, TitreAnime } from '../mouvement/Couverture'
 import CompteurAnime from '../CompteurAnime'
 import RecadrageCouverture, { type TextesRecadrage } from '../RecadrageCouverture'
 import { Icone } from '../IconesEvenement'
+import CocheVerifie from '../social/CocheVerifie'
 import { IconeSociale, type NomIconeSociale } from '../social/IconesSociales'
 import { AvatarMembre, entetesSociaux } from '../social/OutilsSociaux'
 
@@ -115,6 +116,8 @@ export default function EnteteProfil(props: {
   nbPays: number
   aContribue: boolean
   onRubrique: (r: RubriqueProfil, ancre?: string) => void
+  /** Coche « compte vérifié » (interrupteur compte_verifie) : null tant qu'elle n'est pas montrée */
+  coche?: { libelle: string; explication: string } | null
   children?: ReactNode
 }) {
   const { t, userId } = props
@@ -261,7 +264,7 @@ export default function EnteteProfil(props: {
               </div>
             ) : (
               <div className="ep-nom-l">
-                <h1 className="ep-nom"><TitreAnime texte={props.nom} delai={200} /></h1>
+                <h1 className="ep-nom"><TitreAnime texte={props.nom} delai={200} />{props.coche && <CocheVerifie libelle={props.coche.libelle} explication={props.coche.explication} taille={22} />}</h1>
                 <button type="button" className="ep-rond" onClick={() => { setSaisie(props.nomEnregistre || props.nom); setEdition(true) }} title={t.modifierNom} aria-label={t.modifierNom}>
                   <IconeSociale nom="crayon" taille={15} />
                 </button>

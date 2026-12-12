@@ -420,7 +420,7 @@ export default function AnsanmPage() {
   const doitChoisirVille = !!userId && villesChargees && mesVilles.length === 0 && !localisation
   const villeRef = localisation?.ville ?? mesVilles[0] ?? null
   const blocSuggestions = (forme: 'liste' | 'rangee') => (
-    <SuggestionsProches ville={villeRef} userId={userId} textes={tn.suggestions} forme={forme} />
+    <SuggestionsProches ville={villeRef} userId={userId} textes={tn.suggestions} forme={forme} libelleVerifie={t.social.verifie.libelle} />
   )
   const cleEntree = (e: EntreeFil, i: number) => `${e.type}-${e.ville}-${e.derniere_activite}-${e.auteur?.id ?? ''}-${i}`
   const rendreEntree = (entree: EntreeFil) => {
@@ -439,6 +439,7 @@ export default function AnsanmPage() {
           creditPhoto={entree.ville ? creditsVilles[entree.ville] ?? null : null}
           libellePhoto={t.villePage.creditPhoto}
           textes={t.ansanm.annonce}
+          libelleVerifie={t.social.verifie.libelle}
           quand={maintenant ? ilYa(entree.derniere_activite, maintenant, langue) : null}
           auteur={entree.personnel ? entree.auteur ?? null : null}
         />

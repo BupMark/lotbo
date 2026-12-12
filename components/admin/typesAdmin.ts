@@ -105,6 +105,7 @@ export interface UserAdmin {
   banned_until: string | null
   nb_soumis: number
   nb_approuves: number
+  verifie?: boolean
 }
 
 export type FiltreRole    = 'tous' | 'membre' | 'contributeur' | 'contributeur_terrain' | 'organisateur' | 'ambassadeur' | 'admin' | 'admin_enqueteur'

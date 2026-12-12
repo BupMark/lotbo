@@ -10,6 +10,7 @@ import { getEventImage } from '../lib/fallbackImages'
 import { type CreditPhoto, texteCredit } from '../lib/creditCommons'
 import type { AuteurAnnonce } from '../lib/filAnsanm'
 import { AvatarMembre } from './social/OutilsSociaux'
+import CocheVerifie from './social/CocheVerifie'
 
 export interface ApercuEvenementAnnonce {
   id: string
@@ -27,6 +28,8 @@ interface Props {
   photoVille: string | null
   creditPhoto?: CreditPhoto | null
   libellePhoto?: string
+  /** Libellé de la coche « compte vérifié » (interrupteur compte_verifie) */
+  libelleVerifie?: string
   textes: { annonceUn: string, annoncePlusieurs: string, voirEvenements: string, voirEvenement: string,
     personnelUn?: string, personnelPlusieurs?: string, tuLeSuis?: string }
   /** Fil du 12 déc. 2026 : « il y a 12 min » */
@@ -41,7 +44,7 @@ const IcLieu = () => (
   </svg>
 )
 
-export default function CarteAnnonceAnsanm({ href, ville, nombre, evenements, photoVille, creditPhoto, libellePhoto, textes, quand, auteur }: Props) {
+export default function CarteAnnonceAnsanm({ href, ville, nombre, evenements, photoVille, creditPhoto, libellePhoto, textes, quand, auteur, libelleVerifie }: Props) {
   const titre = nombre > 1 ? textes.annoncePlusieurs.replace('{n}', String(nombre)) : textes.annonceUn
   const [chiffre, ...reste] = titre.split(' ')
   const categories = Array.from(new Set(evenements.map(e => e.categorie).filter((c): c is string => !!c))).slice(0, 3)
@@ -134,7 +137,7 @@ export default function CarteAnnonceAnsanm({ href, ville, nombre, evenements, ph
       <div className="caa-p-t">
         <a href={`/membre/${auteur.id}`} aria-label={auteur.nom}><AvatarMembre nom={auteur.nom || '?'} photo={auteur.photo_url} taille={38} /></a>
         <div style={{ minWidth: 0, flex: 1 }}>
-          <p>{avantNom}<a href={`/membre/${auteur.id}`}>{auteur.nom}</a>{apresNom}</p>
+          <p>{avantNom}<a href={`/membre/${auteur.id}`}>{auteur.nom}</a>{auteur.verifie && libelleVerifie && <CocheVerifie libelle={libelleVerifie} taille={15} />}{apresNom}</p>
           <p className="caa-p-q">
             {quand}
             {textes.tuLeSuis && (

@@ -12,6 +12,7 @@ import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { useLangue } from '../../../lib/useLangue'
 import { getTraductions } from '../../../lib/i18n'
+import CocheVerifie from '../../../components/social/CocheVerifie'
 import { BADGES_CONTRIBUTEUR, BADGES_ORGANISATEUR } from '../../../lib/badges'
 import { segmentEvenement } from '../../../lib/lienEvenement'
 import { getEventImage } from '../../../lib/fallbackImages'
@@ -214,7 +215,7 @@ export default function PageMembrePublique() {
         <section className="mb-tete">
           <div className="mb-avatar"><AvatarMembre nom={nomAffiche} photo={m.photo_url} taille={84} /></div>
           <div className="mb-ident">
-            <h1 className="mb-nom"><TitreAnime texte={nomAffiche} delai={200} /></h1>
+            <h1 className="mb-nom"><TitreAnime texte={nomAffiche} delai={200} />{m.verifie && <CocheVerifie libelle={ts.verifie.libelle} explication={ts.verifie.explication} taille={22} />}</h1>
             <p className="mb-meta">
               {m.ville && <><IconeSociale nom="lieu" taille={15} style={{ color: '#C8431A' }} /><span>{m.ville}</span><span aria-hidden="true">·</span></>}
               {m.membre_depuis && <span>{remplirTexte(ts.membre.membreDepuis, { date: new Date(m.membre_depuis).toLocaleDateString(locale, { month: 'long', year: 'numeric' }) })}</span>}

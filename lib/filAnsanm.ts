@@ -7,7 +7,7 @@ export const FILTRES_ANSANM: FiltreAnsanm[] = ['tout', 'evenements', 'suivis', '
 export const CLE_FILTRE_ANSANM = 'lotbo_ansanm_filtre'
 
 /** Auteur d'une annonce personnalisée (une personne que je suis). */
-export interface AuteurAnnonce { id: string; nom: string; photo_url: string | null }
+export interface AuteurAnnonce { id: string; nom: string; photo_url: string | null; verifie?: boolean }
 
 /** Entrée minimale du fil utilisée pour filtrer et classer. */
 export interface EntreeClassable {

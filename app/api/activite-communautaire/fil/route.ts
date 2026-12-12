@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import { verifierUtilisateurConnecte } from '../../../../lib/adminAuth'
 import { fonctionnaliteVisible } from '../../../../lib/fonctionnalites'
 import { acteurs, type ActeurPublic } from '../../../../lib/social'
+import { verifiesParmi } from '../../../../lib/compteVerifie'
 
 function makeAdminClient() {
   return createClient(
@@ -217,6 +218,11 @@ export async function GET(request: Request) {
       for (const e of (evsSuivis ?? []) as { id: string; user_id: string }[]) auteurParEvenement.set(e.id, e.user_id)
     }
     const auteurs = suivis.size ? await acteurs(admin, [...new Set(auteurParEvenement.values())]) : new Map<string, ActeurPublic>()
+    // Coche « compte vérifié » (interrupteur compte_verifie, fermé : admins seulement)
+    if (auteurs.size) {
+      const verifies = await verifiesParmi(admin, [...auteurs.keys()], acces.userId)
+      for (const [id, a] of auteurs) if (verifies.has(id)) auteurs.set(id, { ...a, verifie: true })
+    }
     const groupesFinaux: Groupe[] = []
     for (const g of fil) {
       const suivi = g.type !== 'evenement_approuve' && suivis.size > 0

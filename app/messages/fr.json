@@ -944,7 +944,12 @@
       "connexionEmail": "E-mail et mot de passe",
       "confidentialiteTitre": "Confidentialité",
       "notificationsTitre": "Notifications",
-      "suppressionEnCours": "Suppression de compte en cours"
+      "suppressionEnCours": "Suppression de compte en cours",
+      "verifieTitre": "Compte vérifié",
+      "verifieBientot": "Bientôt disponible",
+      "verifieTexte": "La coche vérifiée à côté de ton nom, comme pour les organisations. Cette fonction n'est pas encore disponible. Aucun paiement n'est demandé.",
+      "verifieObtenu": "Ton compte est vérifié : la coche apparaît à côté de ton nom.",
+      "verifieEquipe": "La vérification est faite par l'équipe LOTBO."
     },
     "modalSuppression": {
       "titre": "Supprimer définitivement ton compte ?",
@@ -2226,7 +2231,11 @@
       "triRole": "Rôle",
       "triEvenements": "Événements soumis",
       "triStatut": "Statut (suspendus d'abord)",
-      "trierPar": "Trier par {col}"
+      "trierPar": "Trier par {col}",
+      "verifier": "Vérifier",
+      "retirerVerification": "Retirer la vérification",
+      "verifie": "Vérifié",
+      "confirmerVerifier": "Donner la coche « compte vérifié » à {nom} ?"
     },
     "fenetres": {
       "villes": "Villes",
@@ -2593,10 +2602,14 @@
       "confirmerActiver": "Activer « {nom} » pour tout le monde ?",
       "modifieLe": "Modifié le {date}",
       "noms": {
-        "avis_organisations": "Avis et étoiles sur les organisations"
+        "avis_organisations": "Avis et étoiles sur les organisations",
+        "social_leger": "Social léger (suivre, féliciter, bloquer)",
+        "compte_verifie": "Coche « compte vérifié » des membres"
       },
       "descriptions": {
-        "avis_organisations": "Note de 1 à 5 et commentaire sur les pages des organisations. À activer après la clause « Avis d'organisations » des CGU v3."
+        "avis_organisations": "Note de 1 à 5 et commentaire sur les pages des organisations. À activer après la clause « Avis d'organisations » des CGU v3.",
+        "social_leger": "Suivre un membre, le féliciter, le bloquer, page publique /membre et fil personnalisé. À activer après les CGU v3 et la politique de confidentialité v3.",
+        "compte_verifie": "La coche vérifiée à côté du nom des membres vérifiés par un admin. Réservée au futur plan payant : en attendant, le profil affiche « Bientôt disponible »."
       }
     },
     "decisionModeration": {
@@ -2876,6 +2889,11 @@
       "aObtenuBadge": "a obtenu le badge {badge}",
       "vide": "Suis des membres depuis le classement pour voir ici leurs contributions.",
       "rien": "Rien de nouveau de leur côté pour l'instant."
+    },
+    "verifie": {
+      "libelle": "Compte vérifié",
+      "explication": "L'équipe LOTBO a confirmé l'identité de ce membre. Ce badge ne garantit pas la tenue de ses événements.",
+      "apercuAdmin": "Aperçu admin : la coche n'est pas encore visible du public."
     }
   }
 }

@@ -7,19 +7,21 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { AvatarMembre, entetesSociaux } from '../social/OutilsSociaux'
 import { IconeSociale } from '../social/IconesSociales'
+import CocheVerifie from '../social/CocheVerifie'
 import type { SuggestionMembre, SuggestionOrganisation } from '../../app/api/ansanm/suggestions/route'
 
 export interface TextesSuggestions {
   titre: string; aide: string; nbUn: string; nbPlusieurs: string; organisation: string; suivre: string; suivi: string
 }
 
-type Ligne = { cle: string; id: string; nom: string; photo: string | null; desc: string; lien: string; genre: 'membre' | 'orga' }
+type Ligne = { cle: string; id: string; nom: string; photo: string | null; desc: string; lien: string; genre: 'membre' | 'orga'; verifie?: boolean }
 
-export default function SuggestionsProches({ ville, userId, textes, forme }: {
+export default function SuggestionsProches({ ville, userId, textes, forme, libelleVerifie }: {
   ville: string | null
   userId: string | null
   textes: TextesSuggestions
   forme: 'liste' | 'rangee'
+  libelleVerifie?: string
 }) {
   const [lignes, setLignes] = useState<Ligne[] | null>(null)
   const [suivis, setSuivis] = useState<Set<string>>(new Set())
@@ -31,7 +33,7 @@ export default function SuggestionsProches({ ville, userId, textes, forme }: {
       const r = await fetch(`/api/ansanm/suggestions?ville=${encodeURIComponent(ville)}`, { headers: await entetesSociaux() }).catch(() => null)
       const d = r?.ok ? await r.json() as { membres: SuggestionMembre[]; organisations: SuggestionOrganisation[] } : { membres: [], organisations: [] }
       const membres: Ligne[] = d.membres.map(m => ({
-        cle: `m-${m.id}`, id: m.id, nom: m.nom, photo: m.photo_url, lien: `/membre/${m.id}`, genre: 'membre',
+        cle: `m-${m.id}`, id: m.id, nom: m.nom, photo: m.photo_url, lien: `/membre/${m.id}`, genre: 'membre', verifie: m.verifie,
         desc: (m.nb_evenements > 1 ? textes.nbPlusieurs : textes.nbUn).replace('{n}', String(m.nb_evenements)).replace('{ville}', ville),
       }))
       const orgs: Ligne[] = d.organisations.map(o => ({
@@ -96,7 +98,7 @@ export default function SuggestionsProches({ ville, userId, textes, forme }: {
             <li key={l.cle}>
               <a href={l.lien} aria-label={l.nom}><AvatarMembre nom={l.nom} photo={l.photo} taille={36} /></a>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <a href={l.lien} className="sp-nom"><span>{l.nom}</span>{l.genre === 'orga' && <IconeSociale nom="orga" taille={13} style={{ color: '#8C5A40' }} />}</a>
+                <a href={l.lien} className="sp-nom"><span>{l.nom}</span>{l.verifie && libelleVerifie && <CocheVerifie libelle={libelleVerifie} taille={14} />}{l.genre === 'orga' && <IconeSociale nom="orga" taille={13} style={{ color: '#8C5A40' }} />}</a>
                 <p className="sp-desc">{l.desc}</p>
               </div>
               {bouton(l, false)}
@@ -108,7 +110,7 @@ export default function SuggestionsProches({ ville, userId, textes, forme }: {
           {lignes.map(l => (
             <div key={l.cle} className="sp-c">
               <a href={l.lien} aria-label={l.nom}><AvatarMembre nom={l.nom} photo={l.photo} taille={54} /></a>
-              <a href={l.lien} className="sp-nom" style={{ justifyContent: 'center', maxWidth: '100%' }}><span>{l.nom}</span></a>
+              <a href={l.lien} className="sp-nom" style={{ justifyContent: 'center', maxWidth: '100%' }}><span>{l.nom}</span>{l.verifie && libelleVerifie && <CocheVerifie libelle={libelleVerifie} taille={14} />}</a>
               <p className="sp-desc">{l.desc}</p>
               {bouton(l, true)}
             </div>

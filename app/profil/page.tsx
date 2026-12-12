@@ -89,6 +89,8 @@ interface EvMien {
 }
 import { BADGES_CONTRIBUTEUR, BADGES_ORGANISATEUR } from '../../lib/badges'
 import ProfilSocial from '../../components/social/ProfilSocial'
+import CocheVerifie from '../../components/social/CocheVerifie'
+import { entetesSociaux } from '../../components/social/OutilsSociaux'
 import EnteteProfil, { type PastilleProfil, type RubriqueProfil } from '../../components/profil/EnteteProfil'
 import { IconeSociale, type NomIconeSociale } from '../../components/social/IconesSociales'
 import { villePrincipale } from '../../lib/social'
@@ -134,6 +136,17 @@ function ProfilInner() {
   const [profile, setProfile] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [nomInput, setNomInput] = useState('')
+  // Coche « compte vérifié » (interrupteur compte_verifie, fermé : « Bientôt disponible »)
+  const [etatVerifie, setEtatVerifie] = useState<{ visible: boolean; active: boolean; verifie: boolean } | null>(null)
+  useEffect(() => {
+    if (!user?.id) return
+    let actif = true
+    void (async () => {
+      const r = await fetch('/api/compte-verifie', { headers: await entetesSociaux() }).catch(() => null)
+      if (actif && r?.ok) setEtatVerifie(await r.json() as { visible: boolean; active: boolean; verifie: boolean })
+    })()
+    return () => { actif = false }
+  }, [user?.id])
   const [photoUrl, setPhotoUrl] = useState<string | null>(null)
   const [badgeSelectionne, setBadgeSelectionne] = useState<{ emoji: string; label: string; desc: string; id: string } | null>(null)
   const [uploadingPhoto, setUploadingPhoto] = useState(false)
@@ -591,6 +604,7 @@ function ProfilInner() {
               nbPays={paysCouverts}
               aContribue={nbTotal > 0}
               onRubrique={allerRubrique}
+              coche={etatVerifie?.visible && etatVerifie.verifie ? t.social.verifie : null}
             >
               {(enqueteurData || candidatureStatut === 'en_attente' || candidatureStatut === 'valide') && (
                 <div>
@@ -1051,6 +1065,29 @@ function ProfilInner() {
                       ))}
                     </div>
                     <p style={{ fontSize: 11, color: '#8C5A40', marginTop: -4 }}>{t.profil.parametres.emailNonModifiable}</p>
+                    {/* Coche « compte vérifié » (12 déc. 2026) : construite, réservée au futur plan payant. « Bientôt disponible » en attendant. */}
+                    {(() => {
+                      const pv = t.profil.parametres
+                      const obtenu = !!(etatVerifie?.visible && etatVerifie.verifie)
+                      return (
+                        <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', border: '1px solid #EFE6D8', borderRadius: 12, padding: '11px 12px', background: obtenu ? '#FBF1E6' : '#fff' }}>
+                          <span style={{ filter: obtenu ? 'none' : 'grayscale(1)', opacity: obtenu ? 1 : 0.5, display: 'inline-flex', marginTop: 1 }}>
+                            <CocheVerifie libelle={pv.verifieTitre} taille={20} />
+                          </span>
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <p style={{ margin: 0, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', fontSize: 13, fontWeight: 700, color: '#1A1410' }}>
+                              {pv.verifieTitre}
+                              {!obtenu && !etatVerifie?.active && (
+                                <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.04em', background: '#EFE6D6', color: '#8C5A40', borderRadius: 999, padding: '2px 8px' }}>{pv.verifieBientot}</span>
+                              )}
+                            </p>
+                            <p style={{ margin: '3px 0 0', fontSize: 12, lineHeight: 1.45, color: '#5C4A3E' }}>
+                              {obtenu ? pv.verifieObtenu : etatVerifie?.active ? pv.verifieEquipe : pv.verifieTexte}
+                            </p>
+                          </div>
+                        </div>
+                      )
+                    })()}
                     <button onClick={async () => {
                       if (!user?.id || !nomInput.trim()) return
                       await supabase.from('profiles').update({ nom: nomInput.trim(), updated_at: new Date().toISOString() }).eq('id', user.id)

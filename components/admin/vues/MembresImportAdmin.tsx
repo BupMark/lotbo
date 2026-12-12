@@ -181,7 +181,7 @@ export function ImportAdmin({ statsImport, repartitionPays, countApprouves, coun
   )
 }
 
-export function UtilisateursAdmin({ users, loadingUsers, countMembres, parRole, filtreRole, setFiltreRole, filtreStatutUser, setFiltreStatutUser, rechercheUser, setRechercheUser, changingRole, inviteStates, changerRole, toggleSuspendre, genererInvitation, ta, locale }: {
+export function UtilisateursAdmin({ users, loadingUsers, countMembres, parRole, filtreRole, setFiltreRole, filtreStatutUser, setFiltreStatutUser, rechercheUser, setRechercheUser, changingRole, inviteStates, changerRole, toggleSuspendre, basculerVerifie, genererInvitation, ta, locale }: {
   ta: TextesAdmin
   locale: string
   users: UserAdmin[]
@@ -198,6 +198,7 @@ export function UtilisateursAdmin({ users, loadingUsers, countMembres, parRole, 
   inviteStates: Record<string, 'idle' | 'loading' | 'copied' | 'error'>
   changerRole: (id: string, role: string) => void
   toggleSuspendre: (user: UserAdmin) => void
+  basculerVerifie?: (user: UserAdmin) => void
   genererInvitation: (userId: string, email: string) => void
 }) {
   const tu = ta.membresVue
@@ -413,8 +414,10 @@ export function UtilisateursAdmin({ users, loadingUsers, countMembres, parRole, 
                                 {initiales(u)}
                               </div>
                               <div style={{ minWidth: 0 }} title={u.email}>
-                                <p style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 160 }}>
-                                  {u.nom || u.email.split('@')[0]}
+                                <p style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 160, display: 'flex', alignItems: 'center', gap: 4 }}>
+                                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{u.nom || u.email.split('@')[0]}</span>
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  {u.verifie && <img src="/badge-verifie.svg" alt={tu.verifie} title={tu.verifie} width={14} height={14} style={{ flex: 'none' }} />}
                                 </p>
                               </div>
                             </div>
@@ -498,6 +501,19 @@ export function UtilisateursAdmin({ users, loadingUsers, countMembres, parRole, 
                                   </button>
                                 )
                               })()}
+                              {basculerVerifie && (
+                                <button type="button" onClick={() => basculerVerifie(u)} disabled={busy}
+                                  style={{
+                                    background: u.verifie ? 'rgba(140,90,64,0.12)' : 'rgba(200,67,26,0.12)',
+                                    color: u.verifie ? '#8C5A40' : '#C8431A',
+                                    border: 'none', borderRadius: 6, padding: '4px 10px', display: 'inline-flex', alignItems: 'center', gap: 4,
+                                    fontSize: 11, cursor: busy ? 'not-allowed' : 'pointer', whiteSpace: 'nowrap',
+                                  }}>
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  {!u.verifie && <img src="/badge-verifie.svg" alt="" width={12} height={12} />}
+                                  {u.verifie ? tu.retirerVerification : tu.verifier}
+                                </button>
+                              )}
                               <button
                                 onClick={() => toggleSuspendre(u)}
                                 disabled={busy}

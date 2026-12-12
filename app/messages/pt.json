@@ -944,7 +944,12 @@
       "connexionEmail": "E-mail e senha",
       "confidentialiteTitre": "Privacidade",
       "notificationsTitre": "Notificações",
-      "suppressionEnCours": "Exclusão de conta em andamento"
+      "suppressionEnCours": "Exclusão de conta em andamento",
+      "verifieTitre": "Conta verificada",
+      "verifieBientot": "Em breve",
+      "verifieTexte": "O selo de verificação ao lado do seu nome, como nas organizações. Esta função ainda não está disponível. Nenhum pagamento é pedido.",
+      "verifieObtenu": "Sua conta está verificada: o selo aparece ao lado do seu nome.",
+      "verifieEquipe": "A verificação é feita pela equipe LOTBO."
     },
     "modalSuppression": {
       "titre": "Excluir sua conta permanentemente?",
@@ -2226,7 +2231,11 @@
       "triRole": "Função",
       "triEvenements": "Eventos enviados",
       "triStatut": "Status (suspensos primeiro)",
-      "trierPar": "Ordenar por {col}"
+      "trierPar": "Ordenar por {col}",
+      "verifier": "Verificar",
+      "retirerVerification": "Retirar a verificação",
+      "verifie": "Verificada",
+      "confirmerVerifier": "Dar o selo «conta verificada» a {nom}?"
     },
     "fenetres": {
       "villes": "Cidades",
@@ -2593,10 +2602,14 @@
       "confirmerActiver": "Ativar «{nom}» para todos?",
       "modifieLe": "Alterado em {date}",
       "noms": {
-        "avis_organisations": "Avaliações e estrelas das organizações"
+        "avis_organisations": "Avaliações e estrelas das organizações",
+        "social_leger": "Social leve (seguir, felicitar, bloquear)",
+        "compte_verifie": "Selo «conta verificada» dos membros"
       },
       "descriptions": {
-        "avis_organisations": "Nota de 1 a 5 e comentário nas páginas das organizações. Ativar após a cláusula «Avaliações de organizações» dos Termos v3."
+        "avis_organisations": "Nota de 1 a 5 e comentário nas páginas das organizações. Ativar após a cláusula «Avaliações de organizações» dos Termos v3.",
+        "social_leger": "Seguir um membro, felicitá-lo, bloqueá-lo, página pública /membre e feed personalizado. Ativar após os Termos v3 e a política de privacidade v3.",
+        "compte_verifie": "O selo de verificação ao lado do nome dos membros verificados por um admin. Reservado ao futuro plano pago: enquanto isso, o perfil mostra «Em breve»."
       }
     },
     "decisionModeration": {
@@ -2876,6 +2889,11 @@
       "aObtenuBadge": "ganhou o badge {badge}",
       "vide": "Siga membros pelo ranking para ver aqui as contribuições deles.",
       "rien": "Nada de novo deles por enquanto."
+    },
+    "verifie": {
+      "libelle": "Conta verificada",
+      "explication": "A equipe LOTBO confirmou a identidade deste membro. Este selo não garante a realização dos seus eventos.",
+      "apercuAdmin": "Pré-visualização de admin: o selo ainda não está visível ao público."
     }
   }
 }

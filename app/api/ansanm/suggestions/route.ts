@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { makeAdminClient, verifierUtilisateurConnecte } from '../../../../lib/adminAuth'
 import { fonctionnaliteVisible } from '../../../../lib/fonctionnalites'
 import { acteurs } from '../../../../lib/social'
+import { verifiesParmi } from '../../../../lib/compteVerifie'
 
 // « À suivre près de toi » (fil Ansanm, maquette validée le 12 déc. 2026).
 // GET ?ville=Jacmel → { membres, organisations }
@@ -12,7 +13,7 @@ import { acteurs } from '../../../../lib/social'
 
 const MAX = 4
 
-export interface SuggestionMembre { id: string; nom: string; photo_url: string | null; nb_evenements: number }
+export interface SuggestionMembre { id: string; nom: string; photo_url: string | null; nb_evenements: number; verifie: boolean }
 export interface SuggestionOrganisation { id: string; slug: string; nom: string; logo_url: string | null; verified: boolean }
 
 export async function GET(request: Request) {
@@ -56,9 +57,9 @@ export async function GET(request: Request) {
           && !(p.social_restreint_jusqu_au && new Date(p.social_restreint_jusqu_au).getTime() > maintenant))
         .map(p => p.id))
       const retenus = candidats.filter(id => ok.has(id)).slice(0, MAX)
-      const noms = await acteurs(db, retenus)
+      const [noms, verifies] = await Promise.all([acteurs(db, retenus), verifiesParmi(db, retenus, userId)])
       membres = retenus.map(id => noms.get(id)).filter((a): a is NonNullable<typeof a> => !!a && !!a.nom)
-        .map(a => ({ id: a.id, nom: a.nom, photo_url: a.photo_url, nb_evenements: nb.get(a.id) ?? 0 }))
+        .map(a => ({ id: a.id, nom: a.nom, photo_url: a.photo_url, nb_evenements: nb.get(a.id) ?? 0, verifie: verifies.has(a.id) }))
     }
   }
 
