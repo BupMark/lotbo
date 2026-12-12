@@ -45,7 +45,9 @@ function sansAccents(s: string): string {
 }
 
 function decoderEntites(s: string): string {
+  // og:title is double-encoded ("d&amp;#039;amour"): decode &amp; first
   return s
+    .replace(/&amp;/g, '&')
     .replace(/&#0?39;/g, '\'')
     .replace(/&quot;/g, '"')
     .replace(/&amp;/g, '&')
