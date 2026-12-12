@@ -169,7 +169,9 @@ export async function GET(request: Request) {
       const ev = extraireJsonLd(html)
       if (!ev) { illisibles++; continue }
 
-      const titre = decoderEntites(ev.name ?? '').trim().slice(0, 300)
+      // The JSON-LD name is cut at ~30 characters ("…inn..."): prefer og:title
+      const ogTitre = html.match(/property="og:title"\s+content="([^"]+)"/)?.[1]
+      const titre = decoderEntites(ogTitre || ev.name || '').trim().slice(0, 300)
       const startRaw = ev.startDate ?? ''
       const dateDebut = startRaw.slice(0, 10)
       if (!titre || !/^\d{4}-\d{2}-\d{2}$/.test(dateDebut)) { illisibles++; continue }
