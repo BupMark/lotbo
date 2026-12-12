@@ -407,3 +407,22 @@ html.lb-sans-anim :is(.lb-entree-page, .lotbo-event-card, .ov-grille > *, .lb-ap
 @keyframes lb-mot { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 html.lb-sans-anim :is(.lb-couv-photo, .lb-mot) { animation: none; }
 @media (prefers-reduced-motion: reduce) { :is(.lb-couv-photo, .lb-mot) { animation: none; } }
+
+/* ══════════════════════════════════════
+   Charte de mouvement — étape 3 (11 déc. 2026) : boutons, onglets, puces de filtre, accordéons
+   Règles « :where » (priorité nulle) : un style déjà défini sur un composant garde toujours la main.
+══════════════════════════════════════ */
+:where(button, [role="tab"], a.l-btn, a.l-btn-clair) {
+  transition: background-color var(--mvt-rapide) var(--mvt-courbe), color var(--mvt-rapide) var(--mvt-courbe),
+    border-color var(--mvt-rapide) var(--mvt-courbe), box-shadow var(--mvt-rapide) var(--mvt-courbe),
+    opacity var(--mvt-rapide) var(--mvt-courbe), transform var(--mvt-rapide) var(--mvt-courbe);
+}
+:where(button):active:not(:disabled) { transform: scale(.97); }
+/* Accordéons natifs : le contenu apparaît en douceur à l'ouverture */
+details[open] > :not(summary) { animation: lb-apparait var(--mvt-moyenne) var(--mvt-courbe) backwards; }
+html.lb-sans-anim details[open] > :not(summary) { animation: none; }
+html.lb-sans-anim :where(button):active:not(:disabled) { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  details[open] > :not(summary) { animation: none; }
+  :where(button):active:not(:disabled) { transform: none; }
+}
