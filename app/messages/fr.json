@@ -2693,21 +2693,21 @@
         "abonné",
         "abonnés"
       ],
-      "suivre": "+ Suivre",
-      "suivi": "✓ Suivi",
-      "feliciter": "👏 Féliciter",
+      "suivre": "Suivre",
+      "suivi": "Suivi",
+      "feliciter": "Féliciter",
       "dejaFelicite": "Déjà félicité · à nouveau le {date}",
       "felicitationEnvoyee": "Félicitations envoyées",
       "nonSuivable": "Ce membre a choisi de ne pas être suivi.",
       "contributions": "Ses contributions",
       "publie": "Publié",
       "badge": "Badge",
-      "seraLa": "Je serai là",
+      "seraLa": "Sera là",
       "aEteA": "A été à",
       "aucuneContribution": "Pas encore de contribution publiée.",
-      "bloquer": "🚫 Bloquer {nom}",
+      "bloquer": "Bloquer {nom}",
       "debloquer": "Débloquer {nom}",
-      "signaler": "⚑ Signaler ce profil",
+      "signaler": "Signaler ce profil",
       "prive": "Ce profil est privé.",
       "introuvable": "Ce membre est introuvable.",
       "connexion": "Connecte-toi pour suivre ou féliciter ce membre.",
@@ -2719,12 +2719,24 @@
       "plus": "Plus d'actions",
       "badgeContributeur": "contributeur",
       "badgeOrganisateur": "organisateur",
-      "seConnecter": "Se connecter"
+      "seConnecter": "Se connecter",
+      "onglePublies": "Publiés",
+      "voirTout": "Voir tout",
+      "nbFelicitations": [
+        "félicitation",
+        "félicitations"
+      ],
+      "nbPublies": [
+        "événement publié",
+        "événements publiés"
+      ],
+      "suiviOk": "Tu suis {nom}. Ses nouveaux événements apparaîtront dans Ansanm.",
+      "voirMoins": "Voir moins"
     },
     "feliciter": {
       "titre": "Féliciter {nom} ?",
       "texte": "Un simple « bravo », sans message. Une fois par semaine par personne.",
-      "envoyer": "Envoyer 👏",
+      "envoyer": "Envoyer",
       "annuler": "Annuler"
     },
     "signaler": {
@@ -2761,7 +2773,27 @@
       "bloques": "Membres bloqués ({n})",
       "debloquer": "Débloquer",
       "bloquesAide": "Bloquer coupe tout suivi dans les deux sens, sans prévenir la personne.",
-      "voirMaPage": "Voir ma page publique ›"
+      "voirMaPage": "Voir ma page publique ›",
+      "adresseTitre": "Mon adresse publique",
+      "adresseAide": "Créée à partir de ton nom. Lettres, chiffres et tirets, 3 à 30 caractères. Tu peux la changer une fois tous les 30 jours.",
+      "adresseProchain": "Prochain changement possible : {date}.",
+      "adresseMaintenant": "Tu peux la changer dès maintenant.",
+      "copier": "Copier le lien",
+      "copie": "Lien copié",
+      "modifier": "Modifier",
+      "enregistrer": "Enregistrer",
+      "annuler": "Annuler",
+      "erreursAdresse": {
+        "FORMAT": "Utilise 3 à 30 lettres, chiffres ou tirets.",
+        "RESERVE": "Ce nom est réservé.",
+        "PRIS": "Ce nom est déjà pris.",
+        "DELAI": "Tu pourras la changer à nouveau le {date}."
+      },
+      "couvertureTitre": "Photo de couverture",
+      "couvertureAide": "Format large (3 × 1). Tu recadres l'image avant l'envoi.",
+      "couvertureAjouter": "Ajouter une couverture",
+      "couvertureChanger": "Changer",
+      "couvertureRetirer": "Retirer"
     },
     "fil": {
       "titre": "Les personnes que tu suis",

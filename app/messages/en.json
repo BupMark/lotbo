@@ -2693,21 +2693,21 @@
         "follower",
         "followers"
       ],
-      "suivre": "+ Follow",
-      "suivi": "✓ Following",
-      "feliciter": "👏 Congratulate",
+      "suivre": "Follow",
+      "suivi": "Following",
+      "feliciter": "Congratulate",
       "dejaFelicite": "Already congratulated · again on {date}",
       "felicitationEnvoyee": "Congratulations sent",
       "nonSuivable": "This member chose not to be followed.",
       "contributions": "Contributions",
       "publie": "Published",
       "badge": "Badge",
-      "seraLa": "I'll be there",
+      "seraLa": "Will be there",
       "aEteA": "Went to",
       "aucuneContribution": "No published contribution yet.",
-      "bloquer": "🚫 Block {nom}",
+      "bloquer": "Block {nom}",
       "debloquer": "Unblock {nom}",
-      "signaler": "⚑ Report this profile",
+      "signaler": "Report this profile",
       "prive": "This profile is private.",
       "introuvable": "This member could not be found.",
       "connexion": "Sign in to follow or congratulate this member.",
@@ -2719,12 +2719,24 @@
       "plus": "More actions",
       "badgeContributeur": "contributor",
       "badgeOrganisateur": "organizer",
-      "seConnecter": "Sign in"
+      "seConnecter": "Sign in",
+      "onglePublies": "Published",
+      "voirTout": "See all",
+      "nbFelicitations": [
+        "congratulation",
+        "congratulations"
+      ],
+      "nbPublies": [
+        "published event",
+        "published events"
+      ],
+      "suiviOk": "You follow {nom}. Their new events will appear in Ansanm.",
+      "voirMoins": "See less"
     },
     "feliciter": {
       "titre": "Congratulate {nom}?",
       "texte": "A simple \"well done\", no message. Once a week per person.",
-      "envoyer": "Send 👏",
+      "envoyer": "Send",
       "annuler": "Cancel"
     },
     "signaler": {
@@ -2761,7 +2773,27 @@
       "bloques": "Blocked members ({n})",
       "debloquer": "Unblock",
       "bloquesAide": "Blocking removes any follow in both directions, without notifying the person.",
-      "voirMaPage": "See my public page ›"
+      "voirMaPage": "See my public page ›",
+      "adresseTitre": "My public address",
+      "adresseAide": "Made from your name. Letters, numbers and hyphens, 3 to 30 characters. You can change it once every 30 days.",
+      "adresseProchain": "Next change possible: {date}.",
+      "adresseMaintenant": "You can change it now.",
+      "copier": "Copy link",
+      "copie": "Link copied",
+      "modifier": "Edit",
+      "enregistrer": "Save",
+      "annuler": "Cancel",
+      "erreursAdresse": {
+        "FORMAT": "Use 3 to 30 letters, numbers or hyphens.",
+        "RESERVE": "This name is reserved.",
+        "PRIS": "This name is already taken.",
+        "DELAI": "You can change it again on {date}."
+      },
+      "couvertureTitre": "Cover photo",
+      "couvertureAide": "Wide format (3 × 1). You crop the image before sending it.",
+      "couvertureAjouter": "Add a cover",
+      "couvertureChanger": "Change",
+      "couvertureRetirer": "Remove"
     },
     "fil": {
       "titre": "People you follow",

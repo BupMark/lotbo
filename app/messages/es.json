@@ -2693,21 +2693,21 @@
         "seguidor",
         "seguidores"
       ],
-      "suivre": "+ Seguir",
-      "suivi": "✓ Siguiendo",
-      "feliciter": "👏 Felicitar",
+      "suivre": "Seguir",
+      "suivi": "Siguiendo",
+      "feliciter": "Felicitar",
       "dejaFelicite": "Ya felicitado · de nuevo el {date}",
       "felicitationEnvoyee": "Felicitaciones enviadas",
       "nonSuivable": "Este miembro eligió no ser seguido.",
       "contributions": "Sus contribuciones",
       "publie": "Publicado",
       "badge": "Insignia",
-      "seraLa": "Estaré ahí",
+      "seraLa": "Estará ahí",
       "aEteA": "Estuvo en",
       "aucuneContribution": "Aún no hay contribuciones publicadas.",
-      "bloquer": "🚫 Bloquear a {nom}",
+      "bloquer": "Bloquear a {nom}",
       "debloquer": "Desbloquear a {nom}",
-      "signaler": "⚑ Denunciar este perfil",
+      "signaler": "Denunciar este perfil",
       "prive": "Este perfil es privado.",
       "introuvable": "No se encontró a este miembro.",
       "connexion": "Inicia sesión para seguir o felicitar a este miembro.",
@@ -2719,12 +2719,24 @@
       "plus": "Más acciones",
       "badgeContributeur": "colaborador",
       "badgeOrganisateur": "organizador",
-      "seConnecter": "Iniciar sesión"
+      "seConnecter": "Iniciar sesión",
+      "onglePublies": "Publicados",
+      "voirTout": "Ver todo",
+      "nbFelicitations": [
+        "felicitación",
+        "felicitaciones"
+      ],
+      "nbPublies": [
+        "evento publicado",
+        "eventos publicados"
+      ],
+      "suiviOk": "Sigues a {nom}. Sus nuevos eventos aparecerán en Ansanm.",
+      "voirMoins": "Ver menos"
     },
     "feliciter": {
       "titre": "¿Felicitar a {nom}?",
       "texte": "Un simple « bravo », sin mensaje. Una vez por semana por persona.",
-      "envoyer": "Enviar 👏",
+      "envoyer": "Enviar",
       "annuler": "Cancelar"
     },
     "signaler": {
@@ -2761,7 +2773,27 @@
       "bloques": "Miembros bloqueados ({n})",
       "debloquer": "Desbloquear",
       "bloquesAide": "Bloquear elimina todo seguimiento en ambos sentidos, sin avisar a la persona.",
-      "voirMaPage": "Ver mi página pública ›"
+      "voirMaPage": "Ver mi página pública ›",
+      "adresseTitre": "Mi dirección pública",
+      "adresseAide": "Creada a partir de tu nombre. Letras, números y guiones, de 3 a 30 caracteres. Puedes cambiarla una vez cada 30 días.",
+      "adresseProchain": "Próximo cambio posible: {date}.",
+      "adresseMaintenant": "Puedes cambiarla ahora.",
+      "copier": "Copiar el enlace",
+      "copie": "Enlace copiado",
+      "modifier": "Modificar",
+      "enregistrer": "Guardar",
+      "annuler": "Cancelar",
+      "erreursAdresse": {
+        "FORMAT": "Usa de 3 a 30 letras, números o guiones.",
+        "RESERVE": "Este nombre está reservado.",
+        "PRIS": "Este nombre ya está en uso.",
+        "DELAI": "Podrás cambiarla de nuevo el {date}."
+      },
+      "couvertureTitre": "Foto de portada",
+      "couvertureAide": "Formato ancho (3 × 1). Recortas la imagen antes de enviarla.",
+      "couvertureAjouter": "Añadir una portada",
+      "couvertureChanger": "Cambiar",
+      "couvertureRetirer": "Quitar"
     },
     "fil": {
       "titre": "Las personas que sigues",

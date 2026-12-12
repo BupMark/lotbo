@@ -6,15 +6,22 @@
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import type { MonSocial } from '../../lib/social'
-import { AvatarMembre, SignalerSocial, entetesSociaux, remplirTexte, type TextesSocial } from './OutilsSociaux'
+import { AvatarMembre, SignalerSocial, boutonClair, boutonPlein, entetesSociaux, remplirTexte, type TextesSocial } from './OutilsSociaux'
+import RecadrageCouverture, { type TextesRecadrage } from '../RecadrageCouverture'
+import { IconeSociale } from './IconesSociales'
+import { cssUrl } from '../../lib/cssUrl'
 
 type Liste = 'abonnes' | 'abonnements' | 'felicitations'
 
-export default function ProfilSocial({ t, locale, userId }: { t: TextesSocial; locale: string; userId: string | undefined }) {
+export default function ProfilSocial({ t, locale, userId, recadrage }: { t: TextesSocial; locale: string; userId: string | undefined; recadrage: TextesRecadrage }) {
   const [donnees, setDonnees] = useState<MonSocial | null>(null)
   const [liste, setListe] = useState<Liste>('abonnes')
   const [signaler, setSignaler] = useState<{ id: string; nom: string } | null>(null)
   const [erreur, setErreur] = useState(false)
+  const [edition, setEdition] = useState<string | null>(null)        // nom de profil en cours de saisie
+  const [erreurAdresse, setErreurAdresse] = useState('')
+  const [copie, setCopie] = useState(false)
+  const [aRecadrer, setARecadrer] = useState<File | null>(null)
 
   const charger = useCallback(async () => {
     const r = await fetch('/api/social/moi', { headers: await entetesSociaux() }).catch(() => null)
@@ -43,6 +50,29 @@ export default function ProfilSocial({ t, locale, userId }: { t: TextesSocial; l
     void appeler('/api/social/moi', 'PATCH', { [cle]: valeur })
   }
   const date = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
+  const dateLongue = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })
+  const adresse = donnees.pseudo ? `lotbo.app/membre/${donnees.pseudo}` : ''
+  const copier = async () => {
+    if (!donnees.pseudo) return
+    await navigator.clipboard?.writeText(`https://app.lotbo.app/membre/${donnees.pseudo}`).catch(() => {})
+    setCopie(true); setTimeout(() => setCopie(false), 2000)
+  }
+  const enregistrerAdresse = async () => {
+    if (edition === null) return
+    setErreurAdresse('')
+    const r = await fetch('/api/social/pseudo', { method: 'POST', headers: await entetesSociaux(), body: JSON.stringify({ pseudo: edition }) }).catch(() => null)
+    const d = r ? await r.json().catch(() => ({})) as { error?: string; pseudo_modifiable_le?: string } : { error: 'RESEAU' }
+    if (r?.ok) { setEdition(null); void charger(); return }
+    const e = (tp.erreursAdresse as Record<string, string>)[d.error ?? ''] ?? t.membre.erreur
+    setErreurAdresse(remplirTexte(e, { date: d.pseudo_modifiable_le ? dateLongue(d.pseudo_modifiable_le) : '' }))
+  }
+  const envoyerCouverture = async (image: Blob) => {
+    const h = await entetesSociaux()
+    const r = await fetch('/api/social/couverture', { method: 'POST', headers: { ...h, 'Content-Type': image.type || 'image/webp' }, body: image }).catch(() => null)
+    if (!r?.ok) throw new Error('envoi')
+    setARecadrer(null)
+    void charger()
+  }
 
   const carte: React.CSSProperties = { background: 'white', borderRadius: 16, padding: 20, border: '1px solid #E8E0D0' }
   const onglet = (actif: boolean): React.CSSProperties => ({
@@ -70,6 +100,51 @@ export default function ProfilSocial({ t, locale, userId }: { t: TextesSocial; l
 
   return (
     <>
+      <div style={carte}>
+        <h3 style={{ fontSize: 14, fontWeight: 'bold', color: '#1A1410', margin: '0 0 10px', display: 'flex', gap: 8, alignItems: 'center' }}>
+          <IconeSociale nom="lien" taille={18} style={{ color: '#C8431A' }} />{tp.adresseTitre}
+        </h3>
+        <div style={{ display: 'flex', alignItems: 'center', border: '1px solid #E8E0D0', borderRadius: 10, overflow: 'hidden', fontSize: 14 }}>
+          <span style={{ background: '#F3ECE0', color: '#8C5A40', padding: '10px 8px 10px 10px', whiteSpace: 'nowrap' }}>lotbo.app/membre/</span>
+          {edition === null
+            ? <b style={{ padding: 10, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis' }}>{donnees.pseudo ?? '…'}</b>
+            : <input value={edition} onChange={e => setEdition(e.target.value.toLowerCase())} maxLength={30} autoFocus aria-label={tp.adresseTitre}
+                style={{ flex: 1, minWidth: 0, border: 'none', padding: 10, font: 'inherit', fontSize: 14, outline: 'none' }} />}
+        </div>
+        <p style={{ fontSize: 12, color: '#8C5A40', margin: '6px 0 0', lineHeight: 1.5 }}>
+          {tp.adresseAide} {donnees.pseudo_modifiable_le ? remplirTexte(tp.adresseProchain, { date: dateLongue(donnees.pseudo_modifiable_le) }) : tp.adresseMaintenant}
+        </p>
+        {erreurAdresse && <p role="alert" style={{ color: '#b42828', fontSize: 13, margin: '6px 0 0' }}>{erreurAdresse}</p>}
+        <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+          {edition === null ? <>
+            <button type="button" onClick={copier} disabled={!adresse} style={{ ...boutonClair, flex: 1, padding: '10px 12px', fontSize: 13 }}>{copie ? tp.copie : tp.copier}</button>
+            <button type="button" onClick={() => { setEdition(donnees.pseudo ?? ''); setErreurAdresse('') }} disabled={!!donnees.pseudo_modifiable_le}
+              style={{ ...boutonPlein, padding: '10px 12px', fontSize: 13, opacity: donnees.pseudo_modifiable_le ? 0.5 : 1 }}>{tp.modifier}</button>
+          </> : <>
+            <button type="button" onClick={() => { setEdition(null); setErreurAdresse('') }} style={{ ...boutonClair, flex: 1, padding: '10px 12px', fontSize: 13 }}>{tp.annuler}</button>
+            <button type="button" onClick={enregistrerAdresse} style={{ ...boutonPlein, padding: '10px 12px', fontSize: 13 }}>{tp.enregistrer}</button>
+          </>}
+        </div>
+      </div>
+
+      <div style={carte}>
+        <h3 style={{ fontSize: 14, fontWeight: 'bold', color: '#1A1410', margin: '0 0 10px', display: 'flex', gap: 8, alignItems: 'center' }}>
+          <IconeSociale nom="photo" taille={18} style={{ color: '#C8431A' }} />{tp.couvertureTitre}
+        </h3>
+        <div style={{ height: 90, borderRadius: 12, position: 'relative', overflow: 'hidden',
+          background: donnees.couverture_url ? `center / cover no-repeat ${cssUrl(donnees.couverture_url)}` : 'linear-gradient(135deg, #1A1410 0%, #5A2410 55%, #C8431A 100%)' }}>
+          <label style={{ position: 'absolute', right: 8, bottom: 8, background: 'rgba(26,20,16,.75)', color: '#fff', fontSize: 12, fontWeight: 700, padding: '6px 12px', borderRadius: 999, cursor: 'pointer' }}>
+            {donnees.couverture_url ? tp.couvertureChanger : tp.couvertureAjouter}
+            <input type="file" accept="image/jpeg,image/png,image/webp" style={{ display: 'none' }}
+              onChange={e => { const f = e.target.files?.[0]; if (f) setARecadrer(f); e.target.value = '' }} />
+          </label>
+        </div>
+        <p style={{ fontSize: 12, color: '#8C5A40', margin: '6px 0 0', lineHeight: 1.5 }}>{tp.couvertureAide}</p>
+        {donnees.couverture_url && (
+          <button type="button" style={{ ...lien, marginTop: 6 }} onClick={() => appeler('/api/social/couverture', 'DELETE')}>{tp.couvertureRetirer}</button>
+        )}
+      </div>
+
       <div id="social" style={carte}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, marginBottom: 8 }}>
           <h3 style={{ fontSize: 14, fontWeight: 'bold', color: '#1A1410', margin: 0 }}>{tp.titre}</h3>
@@ -103,6 +178,7 @@ export default function ProfilSocial({ t, locale, userId }: { t: TextesSocial; l
         {erreur && <p style={{ color: '#b42828', fontSize: 13, margin: '8px 0 0' }}>{t.membre.erreur}</p>}
       </div>
 
+      {aRecadrer && <RecadrageCouverture source={aRecadrer} t={recadrage} onAnnuler={() => setARecadrer(null)} onEnregistrer={envoyerCouverture} />}
       {signaler && (
         <SignalerSocial cibleType="felicitation" cibleId={signaler.id} titre={remplirTexte(t.signaler.titreFelicitation, { nom: signaler.nom || '—' })} t={t} onFermer={() => setSignaler(null)} />
       )}
