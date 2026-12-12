@@ -26,6 +26,7 @@ import ScrapersAdmin from './vues/ScrapersAdmin'
 import ParametresAdmin from './vues/ParametresAdmin'
 import EvenementsAdmin from './vues/EvenementsAdmin'
 import { SignalementsAdmin, ReclamationsAdmin, ReclamationsOrgAdmin } from './vues/ModerationAdmin'
+import SignalementsSociauxAdmin from './vues/SignalementsSociauxAdmin'
 import type { Signalement, Reclamation, ReclamationOrganisation, EnqueteurCandidature, PropositionModification, BadgeEnAttente, EntreeRevisionGeo, UserAdmin, FiltreRole, FiltreStatutUser } from './typesAdmin'
 import { ImportAdmin, UtilisateursAdmin } from './vues/MembresImportAdmin'
 import { CandidaturesAdmin, PropositionsAdmin, RevisionGeoAdmin } from './vues/QualiteAdmin'
@@ -565,7 +566,8 @@ export default function Admin() {
       if (ev.mis_en_avant) cfgs[ev.id] = { ville: ev.mis_en_avant_ville || '', jusqu_au: ev.mis_en_avant_jusqu_au || '' }
     }
     setMisEnAvantConfigs(cfgs)
-    setSignalements((sigs as Signalement[]) || [])
+    // N° 16 : les signalements sociaux (profil, félicitation, suivi) ont leur propre bloc
+    setSignalements(((sigs as Signalement[]) || []).filter(x => !['profil', 'felicitation', 'suivi'].includes(x.cible_type ?? 'evenement')))
     const reclsBase = (reclsData as Reclamation[]) || []
     const reclsOrgBase = (reclsOrgData as ReclamationOrganisation[]) || []
     const reclamantIds = [...new Set([...reclsBase.map(r => r.reclamant_id), ...reclsOrgBase.map(r => r.reclamant_id)])]
@@ -1546,7 +1548,10 @@ export default function Admin() {
         {/* ══════════════════════════════════════════════════════════════
             ONGLET SIGNALEMENTS
         ══════════════════════════════════════════════════════════════ */}
-        {onglet === 'signalements' && <SignalementsAdmin ta={ta} locale={locale} signalements={signalements} evenements={evenements} traiterSignalement={traiterSignalement} />}
+        {onglet === 'signalements' && <>
+          {accessToken && <SignalementsSociauxAdmin jeton={accessToken} ta={ta} locale={locale} />}
+          <SignalementsAdmin ta={ta} locale={locale} signalements={signalements} evenements={evenements} traiterSignalement={traiterSignalement} />
+        </>}
 
         {/* ══════════════════════════════════════════════════════════════
             ONGLET RÉCLAMATIONS — CLAIM-1

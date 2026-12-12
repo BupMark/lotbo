@@ -2553,6 +2553,37 @@
         "hors_sujet": "fora do assunto",
         "autre": "outro (ver o detalhe)"
       }
+    },
+    "socialModeration": {
+      "titre": "Perfis, parabéns e seguimentos denunciados",
+      "aide": "A pessoa visada é sempre avisada (motivo, duração, recurso). Quem denunciou, nunca.",
+      "cibles": {
+        "profil": "Perfil",
+        "felicitation": "Parabéns",
+        "suivi": "Seguimento"
+      },
+      "actions": {
+        "classer": "Arquivar sem ação",
+        "avertir": "Advertir",
+        "restreindre": "Retirar « seguir e parabenizar »",
+        "supprimer_felicitations": "Excluir os parabéns enviados",
+        "suspendre": "Suspender a conta",
+        "supprimer": "Excluir",
+        "supprimer_deux_sens": "Excluir nos dois sentidos",
+        "bloquer": "Bloquear o emissor para o destinatário"
+      },
+      "actionsFelicitation": {
+        "avertir": "Advertir o emissor",
+        "restreindre": "Restringir o emissor"
+      },
+      "signalePar": "Denunciado por",
+      "visee": "Pessoa visada",
+      "autre": "Envolve",
+      "disparu": "Já excluído",
+      "jours": "Duração da restrição (dias)",
+      "traite": "Tratado: {action}",
+      "aucun": "Nenhuma denúncia social.",
+      "erreur": "A ação falhou."
     }
   },
   "avisOrga": {
@@ -2616,7 +2647,15 @@
       "compte_suspendu": "Sua conta LOTBO está suspensa",
       "avis_retire": "Sua avaliação foi retirada",
       "reponse_avis_retire": "Sua resposta a uma avaliação foi retirada",
-      "defaut": "Decisão de moderação"
+      "defaut": "Decisão de moderação",
+      "profil_social_averti": "Advertência da equipe LOTBO",
+      "profil_social_restreint": "Por enquanto você não pode seguir nem parabenizar",
+      "profil_social_supprime": "Os parabéns que você enviou foram excluídos",
+      "felicitation_supprime": "Uns parabéns que você enviou foram excluídos",
+      "felicitation_averti": "Advertência da equipe LOTBO",
+      "felicitation_restreint": "Por enquanto você não pode seguir nem parabenizar",
+      "suivi_supprime": "Um dos seus seguimentos foi removido",
+      "suivi_bloque": "Você não pode mais seguir um membro"
     },
     "libMotif": "Motivo",
     "libPrecision": "Detalhe",
@@ -2644,6 +2683,93 @@
       "non_autorise": "publicação não autorizada pelo organizador",
       "hors_sujet": "fora do assunto",
       "autre": "outro (ver o detalhe)"
+    }
+  },
+  "social": {
+    "membre": {
+      "retour": "Membro",
+      "membreDepuis": "membro desde {date}",
+      "abonnes": [
+        "seguidor",
+        "seguidores"
+      ],
+      "suivre": "+ Seguir",
+      "suivi": "✓ Seguindo",
+      "feliciter": "👏 Parabenizar",
+      "dejaFelicite": "Já parabenizado · de novo em {date}",
+      "felicitationEnvoyee": "Parabéns enviados",
+      "nonSuivable": "Este membro escolheu não ser seguido.",
+      "contributions": "Contribuições",
+      "publie": "Publicado",
+      "badge": "Badge",
+      "seraLa": "Vou estar lá",
+      "aEteA": "Esteve em",
+      "aucuneContribution": "Ainda não há contribuições publicadas.",
+      "bloquer": "🚫 Bloquear {nom}",
+      "debloquer": "Desbloquear {nom}",
+      "signaler": "⚑ Denunciar este perfil",
+      "prive": "Este perfil é privado.",
+      "introuvable": "Membro não encontrado.",
+      "connexion": "Entre para seguir ou parabenizar este membro.",
+      "restreint": "Por enquanto você não pode seguir nem parabenizar.",
+      "bloque": "Membro bloqueado. Ele não é avisado.",
+      "erreur": "Ocorreu um erro. Tente mais tarde.",
+      "apercuAdmin": "Prévia admin: esta página ainda está fechada ao público.",
+      "moi": "Esta é a sua página pública, como os outros membros a veem.",
+      "plus": "Mais ações",
+      "badgeContributeur": "colaborador",
+      "badgeOrganisateur": "organizador",
+      "seConnecter": "Entrar"
+    },
+    "feliciter": {
+      "titre": "Parabenizar {nom}?",
+      "texte": "Um simples « parabéns », sem mensagem. Uma vez por semana por pessoa.",
+      "envoyer": "Enviar 👏",
+      "annuler": "Cancelar"
+    },
+    "signaler": {
+      "titreProfil": "Denunciar o perfil de {nom}",
+      "titreFelicitation": "Denunciar estes parabéns de {nom}",
+      "motifs": {
+        "insistance": "Me segue ou me parabeniza de forma insistente",
+        "usurpation": "Falsidade de identidade",
+        "contenu_inapproprie": "Conteúdo impróprio",
+        "autre": "Outro"
+      },
+      "detail": "Detalhe (opcional)",
+      "discretion": "Sua identidade nunca é comunicada a essa pessoa.",
+      "envoyer": "Enviar",
+      "annuler": "Cancelar",
+      "merci": "Obrigado. A equipe LOTBO vai analisar sua denúncia."
+    },
+    "profil": {
+      "titre": "👥 Seguidores e parabéns",
+      "abonnes": "Seguidores",
+      "abonnements": "Seguindo",
+      "felicitations": "👏",
+      "supprimer": "Excluir",
+      "signaler": "Denunciar",
+      "aucun": "Nada por enquanto.",
+      "reglagesTitre": "👥 Privacidade social",
+      "autoriserAbonnes": "Permitir seguidores",
+      "autoriserAbonnesAide": "Desativar também remove definitivamente todos os seus seguidores atuais.",
+      "confirmerRetrait": "{n} seguidor(es) serão removidos. Continuar?",
+      "profilPrive": "Perfil privado",
+      "profilPriveAide": "Sua página pública deixa de ser visível para os outros membros.",
+      "montrerParticipations": "Mostrar minhas presenças na minha página",
+      "montrerParticipationsAide": "« Vou estar lá » e « Esteve em » aparecem na sua página pública. Desativado por padrão.",
+      "bloques": "Membros bloqueados ({n})",
+      "debloquer": "Desbloquear",
+      "bloquesAide": "Bloquear remove qualquer seguimento nos dois sentidos, sem avisar a pessoa.",
+      "voirMaPage": "Ver minha página pública ›"
+    },
+    "fil": {
+      "titre": "Pessoas que você segue",
+      "aPublie": "publicou « {titre} »",
+      "aVille": " em {ville}",
+      "aObtenuBadge": "ganhou o badge {badge}",
+      "vide": "Siga membros pelo ranking para ver aqui as contribuições deles.",
+      "rien": "Nada de novo deles por enquanto."
     }
   }
 }

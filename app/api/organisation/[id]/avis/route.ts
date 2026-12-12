@@ -48,9 +48,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const ids = [...new Set([...lignes.map(l => l.user_id), ...(mien ? [mien.user_id] : [])])]
   const { data: profils } = ids.length ? await db.from('profiles').select('id, nom').in('id', ids) : { data: [] }
   const noms = new Map(((profils ?? []) as { id: string; nom: string | null }[]).map(p => [p.id, p.nom?.trim() || '']))
+  const social = (await fonctionnaliteVisible(db, 'social_leger', userId)).visible
   const versPublic = (l: Ligne): AvisPublic => ({
     id: l.id, note: l.note, texte: l.texte, created_at: l.created_at, modifie_le: l.modifie_le,
-    auteur: noms.get(l.user_id) || '', reponse_texte: l.reponse_texte, reponse_le: l.reponse_le, moi: l.user_id === userId,
+    auteur: noms.get(l.user_id) || '', auteur_id: social ? l.user_id : null, reponse_texte: l.reponse_texte, reponse_le: l.reponse_le, moi: l.user_id === userId,
   })
 
   const reponse: ReponseAvis = {

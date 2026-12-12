@@ -18,6 +18,7 @@ import Icone3D from '../../components/Icone3D'
 import type fr from '../messages/fr.json'
 import CreditPhotosCommons from '../../components/CreditPhotosCommons'
 import type { CreditPhoto } from '../../lib/creditCommons'
+import { useSocialVisible } from '../../components/social/useSocialVisible'
 
 interface Membre { id: string; nom: string | null; photo_url: string | null; points_total: number; niveau: string }
 interface Ville { ville: string; pays: string | null; evenements: number; photo: string | null; credit: CreditPhoto | null }
@@ -69,6 +70,7 @@ export default function Classement() {
   const accorder = (n: number, f: string[]) => `${nb(n)} ${n > 1 ? f[1] : f[0]}`
 
   const [onglet, setOnglet] = useState<'membres' | 'villes'>('membres')
+  const socialVisible = useSocialVisible()
   const [membres, setMembres] = useState<Membre[]>([])
   const [chargement, setChargement] = useState(true)
   const [villes, setVilles] = useState<Ville[] | null>(null)
@@ -110,7 +112,9 @@ export default function Classement() {
   const totalPoints = membres.reduce((s, m) => s + (m.points_total || 0), 0)
   const libelleNiveau = (m: Membre) => { const n = NIVEAUX[calculerNiveau(m.points_total)] ?? NIVEAUX.decouvreur; return n.label }
 
-  const marchesMembres: Marche[] = membres.slice(0, 3).map(m => ({ cle: m.id, nom: m.nom || t.membreParDefaut, photo: m.photo_url, valeur: `${nb(m.points_total)} ${t.pts}` }))
+  // N° 16 : noms cliquables vers la page publique du membre quand le social léger est ouvert
+  const lienMembre = (mid: string) => socialVisible ? `/membre/${mid}` : undefined
+  const marchesMembres: Marche[] = membres.slice(0, 3).map(m => ({ cle: m.id, nom: m.nom || t.membreParDefaut, photo: m.photo_url, valeur: `${nb(m.points_total)} ${t.pts}`, lien: lienMembre(m.id) }))
   const marchesVilles: Marche[] = (villes ?? []).slice(0, 3).map(v => ({ cle: v.ville, nom: v.ville, photo: v.photo, valeur: accorder(v.evenements, t.avenir), lien: `/ville/${encodeURIComponent(v.ville)}` }))
   const maxVille = villes?.[0]?.evenements || 1
 
@@ -218,7 +222,7 @@ export default function Classement() {
                       {barre((m.points_total / leader) * 100)}
                     </div>
                     <b style={{ color: '#C8431A', fontSize: 14, flex: 'none' }}>{nb(m.points_total)}</b>
-                  </>, estMoi, m.id)
+                  </>, estMoi, m.id, lienMembre(m.id))
                 })}
               </section>
             </div>

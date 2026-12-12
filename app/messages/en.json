@@ -2553,6 +2553,37 @@
         "hors_sujet": "off topic",
         "autre": "other (see details)"
       }
+    },
+    "socialModeration": {
+      "titre": "Reported profiles, congratulations and follows",
+      "aide": "The person concerned is always notified (reason, duration, appeal). The reporter never is.",
+      "cibles": {
+        "profil": "Profile",
+        "felicitation": "Congratulation",
+        "suivi": "Follow"
+      },
+      "actions": {
+        "classer": "Dismiss",
+        "avertir": "Warn",
+        "restreindre": "Remove \"follow and congratulate\"",
+        "supprimer_felicitations": "Delete congratulations they sent",
+        "suspendre": "Suspend account",
+        "supprimer": "Delete",
+        "supprimer_deux_sens": "Delete in both directions",
+        "bloquer": "Block sender for recipient"
+      },
+      "actionsFelicitation": {
+        "avertir": "Warn sender",
+        "restreindre": "Restrict sender"
+      },
+      "signalePar": "Reported by",
+      "visee": "Person concerned",
+      "autre": "Involves",
+      "disparu": "Already deleted",
+      "jours": "Restriction length (days)",
+      "traite": "Handled: {action}",
+      "aucun": "No social reports.",
+      "erreur": "The action failed."
     }
   },
   "avisOrga": {
@@ -2616,7 +2647,15 @@
       "compte_suspendu": "Your LOTBO account is suspended",
       "avis_retire": "Your review was removed",
       "reponse_avis_retire": "Your reply to a review was removed",
-      "defaut": "Moderation decision"
+      "defaut": "Moderation decision",
+      "profil_social_averti": "Warning from the LOTBO team",
+      "profil_social_restreint": "You can't follow or congratulate for now",
+      "profil_social_supprime": "The congratulations you sent were deleted",
+      "felicitation_supprime": "A congratulation you sent was deleted",
+      "felicitation_averti": "Warning from the LOTBO team",
+      "felicitation_restreint": "You can't follow or congratulate for now",
+      "suivi_supprime": "One of your follows was removed",
+      "suivi_bloque": "You can no longer follow a member"
     },
     "libMotif": "Reason",
     "libPrecision": "Details",
@@ -2644,6 +2683,93 @@
       "non_autorise": "published without the organiser's permission",
       "hors_sujet": "off topic",
       "autre": "other (see details)"
+    }
+  },
+  "social": {
+    "membre": {
+      "retour": "Member",
+      "membreDepuis": "member since {date}",
+      "abonnes": [
+        "follower",
+        "followers"
+      ],
+      "suivre": "+ Follow",
+      "suivi": "✓ Following",
+      "feliciter": "👏 Congratulate",
+      "dejaFelicite": "Already congratulated · again on {date}",
+      "felicitationEnvoyee": "Congratulations sent",
+      "nonSuivable": "This member chose not to be followed.",
+      "contributions": "Contributions",
+      "publie": "Published",
+      "badge": "Badge",
+      "seraLa": "I'll be there",
+      "aEteA": "Went to",
+      "aucuneContribution": "No published contribution yet.",
+      "bloquer": "🚫 Block {nom}",
+      "debloquer": "Unblock {nom}",
+      "signaler": "⚑ Report this profile",
+      "prive": "This profile is private.",
+      "introuvable": "This member could not be found.",
+      "connexion": "Sign in to follow or congratulate this member.",
+      "restreint": "You can't follow or congratulate anyone for now.",
+      "bloque": "Member blocked. They are not notified.",
+      "erreur": "Something went wrong. Please try again later.",
+      "apercuAdmin": "Admin preview: this page is still closed to the public.",
+      "moi": "This is your public page, as other members see it.",
+      "plus": "More actions",
+      "badgeContributeur": "contributor",
+      "badgeOrganisateur": "organizer",
+      "seConnecter": "Sign in"
+    },
+    "feliciter": {
+      "titre": "Congratulate {nom}?",
+      "texte": "A simple \"well done\", no message. Once a week per person.",
+      "envoyer": "Send 👏",
+      "annuler": "Cancel"
+    },
+    "signaler": {
+      "titreProfil": "Report {nom}'s profile",
+      "titreFelicitation": "Report this congratulation from {nom}",
+      "motifs": {
+        "insistance": "Follows or congratulates me insistently",
+        "usurpation": "Impersonation",
+        "contenu_inapproprie": "Inappropriate content",
+        "autre": "Other"
+      },
+      "detail": "Details (optional)",
+      "discretion": "Your identity is never shared with this person.",
+      "envoyer": "Send",
+      "annuler": "Cancel",
+      "merci": "Thank you. The LOTBO team will review your report."
+    },
+    "profil": {
+      "titre": "👥 Followers and congratulations",
+      "abonnes": "Followers",
+      "abonnements": "Following",
+      "felicitations": "👏",
+      "supprimer": "Delete",
+      "signaler": "Report",
+      "aucun": "Nothing yet.",
+      "reglagesTitre": "👥 Social privacy",
+      "autoriserAbonnes": "Allow followers",
+      "autoriserAbonnesAide": "Turning this off also permanently removes all your current followers.",
+      "confirmerRetrait": "{n} follower(s) will be removed. Continue?",
+      "profilPrive": "Private profile",
+      "profilPriveAide": "Your public page is no longer visible to other members.",
+      "montrerParticipations": "Show my attendance on my page",
+      "montrerParticipationsAide": "\"I'll be there\" and \"Went to\" appear on your public page. Off by default.",
+      "bloques": "Blocked members ({n})",
+      "debloquer": "Unblock",
+      "bloquesAide": "Blocking removes any follow in both directions, without notifying the person.",
+      "voirMaPage": "See my public page ›"
+    },
+    "fil": {
+      "titre": "People you follow",
+      "aPublie": "published \"{titre}\"",
+      "aVille": " in {ville}",
+      "aObtenuBadge": "earned the {badge} badge",
+      "vide": "Follow members from the leaderboard to see their contributions here.",
+      "rien": "Nothing new from them for now."
     }
   }
 }

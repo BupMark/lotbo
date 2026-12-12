@@ -13,6 +13,7 @@ import PodiumTop3 from '../../components/PodiumTop3'
 import MenuLateralAnsanm from '../../components/MenuLateralAnsanm'
 import { BADGES_CONTRIBUTEUR, BADGES_ORGANISATEUR } from '../../lib/badges'
 import VillesSuiviesAnsanm from '../../components/VillesSuiviesAnsanm'
+import FilSuivis from '../../components/social/FilSuivis'
 import CampagnesAnsanm from '../../components/ansanm/CampagnesAnsanm'
 import { normaliserVille } from '../../lib/normalisation'
 import { CHAMPS_CREDIT, creditDepuisFiche, type CreditPhoto, type FicheCredit } from '../../lib/creditCommons'
@@ -649,6 +650,9 @@ export default function AnsanmPage() {
                     <a href='https://app.lotbo.app/enqueteur/consentement' style={{ display: 'block', textAlign: 'center', border: '1px solid #C8431A', color: '#C8431A', borderRadius: 18, padding: '8px', fontSize: 13, fontWeight: 'bold', textDecoration: 'none', marginTop: 10 }}>{t.ansanm.devenirEnqueteur}</a>
                   </div>
                 )}
+
+                {/* N° 16 : activité des personnes suivies (interrupteur « social_leger ») */}
+                <FilSuivis t={t} locale={langue === 'ht' ? 'fr' : langue} userId={userId} />
 
                 {/* Fil d'activité communautaire */}
                 <div id="ansanm-fil" style={carte}>

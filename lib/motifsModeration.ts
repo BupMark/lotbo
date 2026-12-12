@@ -6,8 +6,8 @@ export const MOTIFS_MODERATION = [
 ] as const
 export type MotifModeration = typeof MOTIFS_MODERATION[number]
 
-export type ObjetModeration = 'evenement' | 'organisation' | 'compte' | 'avis' | 'reponse_avis'
-export type DecisionModeration = 'refuse' | 'hors_ligne' | 'suspendu' | 'retire'
+export type ObjetModeration = 'evenement' | 'organisation' | 'compte' | 'avis' | 'reponse_avis' | 'profil_social' | 'felicitation' | 'suivi'
+export type DecisionModeration = 'refuse' | 'hors_ligne' | 'suspendu' | 'retire' | 'averti' | 'restreint' | 'supprime' | 'bloque'
 export type DureeModeration = { type: 'definitive' } | { type: 'correction' } | { type: 'jusqua'; date: string }
 
 /** Motifs proposés à l'admin selon l'objet. */
@@ -17,6 +17,10 @@ export const MOTIFS_PAR_OBJET: Record<ObjetModeration, MotifModeration[]> = {
   compte: ['spam', 'usurpation', 'insulte', 'contenu_inapproprie', 'faux_avis', 'autre'],
   avis: ['faux_avis', 'insulte', 'donnees_personnelles', 'hors_sujet', 'contenu_inapproprie', 'autre'],
   reponse_avis: ['insulte', 'donnees_personnelles', 'hors_sujet', 'contenu_inapproprie', 'autre'],
+  // N° 16 : social léger (profil, félicitation, relation de suivi)
+  profil_social: ['insulte', 'usurpation', 'spam', 'contenu_inapproprie', 'autre'],
+  felicitation: ['insulte', 'spam', 'contenu_inapproprie', 'autre'],
+  suivi: ['insulte', 'spam', 'autre'],
 }
 
 /** Motif de l'ancienne liste de refus (texte français enregistré dans raison_rejet). */
