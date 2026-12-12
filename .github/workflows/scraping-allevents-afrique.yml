@@ -1,0 +1,24 @@
+name: Scraping Haïti + Afrique francophone — AllEvents.in (culture)
+on:
+  schedule:
+    - cron: '30 3 * * *'    # 03h30 UTC
+    - cron: '30 15 * * *'   # 15h30 UTC (second pass for events left over by the 60 s limit)
+  workflow_dispatch:
+jobs:
+  scrape-allevents-afrique:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Import AllEvents — 11 zones
+        run: |
+          echoue=0
+          for zone in port-au-prince jacmel cotonou porto-novo abidjan dakar douala yaounde lome ouagadougou kinshasa; do
+            echo "── $zone"
+            if ! curl -f -s --max-time 70 "https://app.lotbo.app/api/import-allevents-afrique?zone=$zone" \
+                 -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" | head -c 800; then
+              echo " → échec pour $zone"
+              echoue=1
+            fi
+            echo
+            sleep 8
+          done
+          exit $echoue
