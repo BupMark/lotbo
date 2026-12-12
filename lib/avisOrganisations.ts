@@ -15,6 +15,7 @@ export interface AvisPublic {
   created_at: string
   modifie_le: string | null
   auteur: string
+  auteur_id?: string | null  // n° 16 : lien vers la page publique, seulement si le social léger est ouvert
   reponse_texte: string | null
   reponse_le: string | null
   moi: boolean

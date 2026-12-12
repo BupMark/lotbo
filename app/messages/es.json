@@ -2553,6 +2553,37 @@
         "hors_sujet": "fuera de tema",
         "autre": "otro (ver la precisión)"
       }
+    },
+    "socialModeration": {
+      "titre": "Perfiles, felicitaciones y seguimientos denunciados",
+      "aide": "La persona afectada siempre recibe aviso (motivo, duración, recurso). Quien denunció, nunca.",
+      "cibles": {
+        "profil": "Perfil",
+        "felicitation": "Felicitación",
+        "suivi": "Seguimiento"
+      },
+      "actions": {
+        "classer": "Archivar sin acción",
+        "avertir": "Advertir",
+        "restreindre": "Quitar « seguir y felicitar »",
+        "supprimer_felicitations": "Eliminar sus felicitaciones enviadas",
+        "suspendre": "Suspender la cuenta",
+        "supprimer": "Eliminar",
+        "supprimer_deux_sens": "Eliminar en ambos sentidos",
+        "bloquer": "Bloquear al emisor para el destinatario"
+      },
+      "actionsFelicitation": {
+        "avertir": "Advertir al emisor",
+        "restreindre": "Restringir al emisor"
+      },
+      "signalePar": "Denunciado por",
+      "visee": "Persona afectada",
+      "autre": "Concierne a",
+      "disparu": "Ya eliminado",
+      "jours": "Duración de la restricción (días)",
+      "traite": "Tratado: {action}",
+      "aucun": "Ninguna denuncia social.",
+      "erreur": "La acción falló."
     }
   },
   "avisOrga": {
@@ -2616,7 +2647,15 @@
       "compte_suspendu": "Tu cuenta de LOTBO está suspendida",
       "avis_retire": "Tu opinión fue retirada",
       "reponse_avis_retire": "Tu respuesta a una opinión fue retirada",
-      "defaut": "Decisión de moderación"
+      "defaut": "Decisión de moderación",
+      "profil_social_averti": "Advertencia del equipo de LOTBO",
+      "profil_social_restreint": "Por ahora no puedes seguir ni felicitar",
+      "profil_social_supprime": "Se eliminaron las felicitaciones que enviaste",
+      "felicitation_supprime": "Se eliminó una felicitación que enviaste",
+      "felicitation_averti": "Advertencia del equipo de LOTBO",
+      "felicitation_restreint": "Por ahora no puedes seguir ni felicitar",
+      "suivi_supprime": "Se eliminó uno de tus seguimientos",
+      "suivi_bloque": "Ya no puedes seguir a un miembro"
     },
     "libMotif": "Motivo",
     "libPrecision": "Precisión",
@@ -2644,6 +2683,93 @@
       "non_autorise": "publicación no autorizada por el organizador",
       "hors_sujet": "fuera de tema",
       "autre": "otro (ver la precisión)"
+    }
+  },
+  "social": {
+    "membre": {
+      "retour": "Miembro",
+      "membreDepuis": "miembro desde {date}",
+      "abonnes": [
+        "seguidor",
+        "seguidores"
+      ],
+      "suivre": "+ Seguir",
+      "suivi": "✓ Siguiendo",
+      "feliciter": "👏 Felicitar",
+      "dejaFelicite": "Ya felicitado · de nuevo el {date}",
+      "felicitationEnvoyee": "Felicitaciones enviadas",
+      "nonSuivable": "Este miembro eligió no ser seguido.",
+      "contributions": "Sus contribuciones",
+      "publie": "Publicado",
+      "badge": "Insignia",
+      "seraLa": "Estaré ahí",
+      "aEteA": "Estuvo en",
+      "aucuneContribution": "Aún no hay contribuciones publicadas.",
+      "bloquer": "🚫 Bloquear a {nom}",
+      "debloquer": "Desbloquear a {nom}",
+      "signaler": "⚑ Denunciar este perfil",
+      "prive": "Este perfil es privado.",
+      "introuvable": "No se encontró a este miembro.",
+      "connexion": "Inicia sesión para seguir o felicitar a este miembro.",
+      "restreint": "Por ahora no puedes seguir ni felicitar.",
+      "bloque": "Miembro bloqueado. No se le avisa.",
+      "erreur": "Ocurrió un error. Inténtalo más tarde.",
+      "apercuAdmin": "Vista previa admin: esta página aún está cerrada al público.",
+      "moi": "Es tu página pública, tal como la ven los demás miembros.",
+      "plus": "Más acciones",
+      "badgeContributeur": "colaborador",
+      "badgeOrganisateur": "organizador",
+      "seConnecter": "Iniciar sesión"
+    },
+    "feliciter": {
+      "titre": "¿Felicitar a {nom}?",
+      "texte": "Un simple « bravo », sin mensaje. Una vez por semana por persona.",
+      "envoyer": "Enviar 👏",
+      "annuler": "Cancelar"
+    },
+    "signaler": {
+      "titreProfil": "Denunciar el perfil de {nom}",
+      "titreFelicitation": "Denunciar esta felicitación de {nom}",
+      "motifs": {
+        "insistance": "Me sigue o me felicita de forma insistente",
+        "usurpation": "Suplantación de identidad",
+        "contenu_inapproprie": "Contenido inapropiado",
+        "autre": "Otro"
+      },
+      "detail": "Detalle (opcional)",
+      "discretion": "Tu identidad nunca se comunica a esta persona.",
+      "envoyer": "Enviar",
+      "annuler": "Cancelar",
+      "merci": "Gracias. El equipo de LOTBO revisará tu denuncia."
+    },
+    "profil": {
+      "titre": "👥 Seguidores y felicitaciones",
+      "abonnes": "Seguidores",
+      "abonnements": "Siguiendo",
+      "felicitations": "👏",
+      "supprimer": "Eliminar",
+      "signaler": "Denunciar",
+      "aucun": "Nada por ahora.",
+      "reglagesTitre": "👥 Privacidad social",
+      "autoriserAbonnes": "Permitir seguidores",
+      "autoriserAbonnesAide": "Desactivarlo también elimina definitivamente a todos tus seguidores actuales.",
+      "confirmerRetrait": "Se eliminarán {n} seguidor(es). ¿Continuar?",
+      "profilPrive": "Perfil privado",
+      "profilPriveAide": "Tu página pública deja de ser visible para los demás miembros.",
+      "montrerParticipations": "Mostrar mis asistencias en mi página",
+      "montrerParticipationsAide": "« Estaré ahí » y « Estuvo en » aparecen en tu página pública. Desactivado por defecto.",
+      "bloques": "Miembros bloqueados ({n})",
+      "debloquer": "Desbloquear",
+      "bloquesAide": "Bloquear elimina todo seguimiento en ambos sentidos, sin avisar a la persona.",
+      "voirMaPage": "Ver mi página pública ›"
+    },
+    "fil": {
+      "titre": "Las personas que sigues",
+      "aPublie": "publicó « {titre} »",
+      "aVille": " en {ville}",
+      "aObtenuBadge": "obtuvo la insignia {badge}",
+      "vide": "Sigue a miembros desde la clasificación para ver aquí sus contribuciones.",
+      "rien": "Nada nuevo de su parte por ahora."
     }
   }
 }

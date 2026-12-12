@@ -88,6 +88,7 @@ interface EvMien {
   soumis_en_tant_que?: string | null
 }
 import { BADGES_CONTRIBUTEUR, BADGES_ORGANISATEUR } from '../../lib/badges'
+import ProfilSocial from '../../components/social/ProfilSocial'
 import RechercheVilleSuivre from '../../components/RechercheVilleSuivre'
 import Icone3D, { type NomIcone3D } from '../../components/Icone3D'
 import CollectionBadges from '../../components/CollectionBadges'
@@ -1181,6 +1182,9 @@ function ProfilInner() {
                     </label>
                   </div>
                 </div>
+
+                {/* N° 16 : abonnés, félicitations et confidentialité sociale (interrupteur « social_leger ») */}
+                <ProfilSocial t={t.social} locale={langue === 'ht' ? 'fr' : langue} userId={user?.id} />
 
                 {/* Notifications */}
                 <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid #E8E0D0' }}>

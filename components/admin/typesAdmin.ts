@@ -3,6 +3,7 @@
 export interface Signalement {
   id: string
   evenement_id: string
+  cible_type?: string | null
   raison: string
   user_id: string | null
   statut: string

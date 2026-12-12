@@ -2588,6 +2588,37 @@
         "hors_sujet": "pa gen rapò",
         "autre": "lòt (gade presizyon an)"
       }
+    },
+    "socialModeration": {
+      "titre": "Pwofil, felisitasyon ak swivi yo siyale",
+      "aide": "Moun desizyon an vize a toujou resevwa avi (rezon, dire, rekou). Moun ki siyale a pa janm resevwa avi.",
+      "cibles": {
+        "profil": "Pwofil",
+        "felicitation": "Felisitasyon",
+        "suivi": "Swivi"
+      },
+      "actions": {
+        "classer": "Klase san swit",
+        "avertir": "Avèti",
+        "restreindre": "Retire « swiv ak felisite »",
+        "supprimer_felicitations": "Efase felisitasyon li voye yo",
+        "suspendre": "Sispann kont lan",
+        "supprimer": "Efase",
+        "supprimer_deux_sens": "Efase nan de sans yo",
+        "bloquer": "Bloke moun ki voye a pou moun ki resevwa a"
+      },
+      "actionsFelicitation": {
+        "avertir": "Avèti moun ki voye a",
+        "restreindre": "Limite moun ki voye a"
+      },
+      "signalePar": "Siyale pa",
+      "visee": "Moun ki vize",
+      "autre": "Konsène",
+      "disparu": "Deja efase",
+      "jours": "Dire restriksyon an (jou)",
+      "traite": "Trete : {action}",
+      "aucun": "Pa gen siyalman sosyal.",
+      "erreur": "Aksyon an pa mache."
     }
   },
   "avisOrga": {
@@ -2651,7 +2682,15 @@
       "compte_suspendu": "Yo sispann kont LOTBO ou a",
       "avis_retire": "Yo retire avi ou a",
       "reponse_avis_retire": "Yo retire repons ou te bay sou yon avi",
-      "defaut": "Desizyon moderasyon"
+      "defaut": "Desizyon moderasyon",
+      "profil_social_averti": "Avètisman ekip LOTBO a",
+      "profil_social_restreint": "Ou pa ka swiv ni felisite pou kounye a",
+      "profil_social_supprime": "Felisitasyon ou te voye yo efase",
+      "felicitation_supprime": "Yon felisitasyon ou te voye efase",
+      "felicitation_averti": "Avètisman ekip LOTBO a",
+      "felicitation_restreint": "Ou pa ka swiv ni felisite pou kounye a",
+      "suivi_supprime": "Youn nan swivi ou yo retire",
+      "suivi_bloque": "Ou pa ka swiv yon manm ankò"
     },
     "libMotif": "Rezon",
     "libPrecision": "Presizyon",
@@ -2679,6 +2718,93 @@
       "non_autorise": "piblikasyon òganizatè a pa otorize",
       "hors_sujet": "pa gen rapò",
       "autre": "lòt (gade presizyon an)"
+    }
+  },
+  "social": {
+    "membre": {
+      "retour": "Manm",
+      "membreDepuis": "manm depi {date}",
+      "abonnes": [
+        "abòne",
+        "abòne"
+      ],
+      "suivre": "+ Swiv",
+      "suivi": "✓ W ap swiv",
+      "feliciter": "👏 Felisite",
+      "dejaFelicite": "Ou deja felisite l · ankò {date}",
+      "felicitationEnvoyee": "Felisitasyon voye",
+      "nonSuivable": "Manm sa a chwazi pou moun pa swiv li.",
+      "contributions": "Kontribisyon li yo",
+      "publie": "Pibliye",
+      "badge": "Badj",
+      "seraLa": "M ap la",
+      "aEteA": "Te ale nan",
+      "aucuneContribution": "Poko gen kontribisyon pibliye.",
+      "bloquer": "🚫 Bloke {nom}",
+      "debloquer": "Debloke {nom}",
+      "signaler": "⚑ Siyale pwofil sa a",
+      "prive": "Pwofil sa a prive.",
+      "introuvable": "Nou pa jwenn manm sa a.",
+      "connexion": "Konekte pou w swiv oswa felisite manm sa a.",
+      "restreint": "Ou pa ka swiv ni felisite pou kounye a.",
+      "bloque": "Manm nan bloke. Yo pa avèti l.",
+      "erreur": "Gen yon erè. Eseye ankò pita.",
+      "apercuAdmin": "Apèsi admin : paj sa a poko louvri pou piblik la.",
+      "moi": "Sa se paj piblik ou, jan lòt manm yo wè l.",
+      "plus": "Plis aksyon",
+      "badgeContributeur": "kontribitè",
+      "badgeOrganisateur": "òganizatè",
+      "seConnecter": "Konekte"
+    },
+    "feliciter": {
+      "titre": "Felisite {nom} ?",
+      "texte": "Yon senp « bravo », san mesaj. Yon fwa pa semèn pou chak moun.",
+      "envoyer": "Voye 👏",
+      "annuler": "Anile"
+    },
+    "signaler": {
+      "titreProfil": "Siyale pwofil {nom}",
+      "titreFelicitation": "Siyale felisitasyon sa a {nom} voye",
+      "motifs": {
+        "insistance": "Li swiv mwen oswa felisite m twòp",
+        "usurpation": "Li pran idantite yon lòt moun",
+        "contenu_inapproprie": "Kontni ki pa apwopriye",
+        "autre": "Lòt bagay"
+      },
+      "detail": "Presizyon (si w vle)",
+      "discretion": "Nou pa janm bay moun sa a idantite w.",
+      "envoyer": "Voye",
+      "annuler": "Anile",
+      "merci": "Mèsi. Ekip LOTBO a pral egzamine siyalman w lan."
+    },
+    "profil": {
+      "titre": "👥 Abòne ak felisitasyon",
+      "abonnes": "Abòne",
+      "abonnements": "Moun w ap swiv",
+      "felicitations": "👏",
+      "supprimer": "Efase",
+      "signaler": "Siyale",
+      "aucun": "Anyen pou kounye a.",
+      "reglagesTitre": "👥 Konfidansyalite sosyal",
+      "autoriserAbonnes": "Pèmèt moun swiv mwen",
+      "autoriserAbonnesAide": "Si w dezaktive l, tout abòne w genyen kounye a ap retire nèt.",
+      "confirmerRetrait": "{n} abòne pral retire. Kontinye ?",
+      "profilPrive": "Pwofil prive",
+      "profilPriveAide": "Lòt manm pa ka wè paj piblik ou ankò.",
+      "montrerParticipations": "Montre patisipasyon mwen sou paj mwen",
+      "montrerParticipationsAide": "« M ap la » ak « Te ale nan » parèt sou paj piblik ou. Li dezaktive pa defo.",
+      "bloques": "Manm ki bloke ({n})",
+      "debloquer": "Debloke",
+      "bloquesAide": "Bloke yon moun koupe tout swivi nan de sans yo, san yo pa avèti l.",
+      "voirMaPage": "Wè paj piblik mwen ›"
+    },
+    "fil": {
+      "titre": "Moun w ap swiv yo",
+      "aPublie": "pibliye « {titre} »",
+      "aVille": " nan {ville}",
+      "aObtenuBadge": "jwenn badj {badge}",
+      "vide": "Swiv kèk manm nan klasman an pou w wè kontribisyon yo isit la.",
+      "rien": "Pa gen anyen nouvo bò kote yo pou kounye a."
     }
   }
 }

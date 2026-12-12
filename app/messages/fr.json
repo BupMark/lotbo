@@ -2553,6 +2553,37 @@
         "hors_sujet": "hors sujet",
         "autre": "autre (voir la précision)"
       }
+    },
+    "socialModeration": {
+      "titre": "Profils, félicitations et suivis signalés",
+      "aide": "La personne visée est toujours prévenue (motif, durée, recours). La personne qui a signalé ne l'est jamais.",
+      "cibles": {
+        "profil": "Profil",
+        "felicitation": "Félicitation",
+        "suivi": "Relation de suivi"
+      },
+      "actions": {
+        "classer": "Classer sans suite",
+        "avertir": "Avertir",
+        "restreindre": "Retirer « suivre et féliciter »",
+        "supprimer_felicitations": "Supprimer ses félicitations envoyées",
+        "suspendre": "Suspendre le compte",
+        "supprimer": "Supprimer",
+        "supprimer_deux_sens": "Supprimer dans les deux sens",
+        "bloquer": "Bloquer l'émetteur pour le destinataire"
+      },
+      "actionsFelicitation": {
+        "avertir": "Avertir l'émetteur",
+        "restreindre": "Restreindre l'émetteur"
+      },
+      "signalePar": "Signalé par",
+      "visee": "Personne visée",
+      "autre": "Concerne",
+      "disparu": "Déjà supprimé",
+      "jours": "Durée de la restriction (jours)",
+      "traite": "Traité : {action}",
+      "aucun": "Aucun signalement social.",
+      "erreur": "L'action a échoué."
     }
   },
   "avisOrga": {
@@ -2616,7 +2647,15 @@
       "compte_suspendu": "Ton compte LOTBO est suspendu",
       "avis_retire": "Ton avis a été retiré",
       "reponse_avis_retire": "Ta réponse à un avis a été retirée",
-      "defaut": "Décision de modération"
+      "defaut": "Décision de modération",
+      "profil_social_averti": "Avertissement de l'équipe LOTBO",
+      "profil_social_restreint": "Tu ne peux plus suivre ni féliciter pour le moment",
+      "profil_social_supprime": "Tes félicitations envoyées ont été supprimées",
+      "felicitation_supprime": "Une félicitation que tu as envoyée a été supprimée",
+      "felicitation_averti": "Avertissement de l'équipe LOTBO",
+      "felicitation_restreint": "Tu ne peux plus suivre ni féliciter pour le moment",
+      "suivi_supprime": "Un de tes abonnements a été supprimé",
+      "suivi_bloque": "Tu ne peux plus suivre un membre"
     },
     "libMotif": "Motif",
     "libPrecision": "Précision",
@@ -2644,6 +2683,93 @@
       "non_autorise": "publication non autorisée par l'organisateur",
       "hors_sujet": "hors sujet",
       "autre": "autre (voir la précision)"
+    }
+  },
+  "social": {
+    "membre": {
+      "retour": "Membre",
+      "membreDepuis": "membre depuis {date}",
+      "abonnes": [
+        "abonné",
+        "abonnés"
+      ],
+      "suivre": "+ Suivre",
+      "suivi": "✓ Suivi",
+      "feliciter": "👏 Féliciter",
+      "dejaFelicite": "Déjà félicité · à nouveau le {date}",
+      "felicitationEnvoyee": "Félicitations envoyées",
+      "nonSuivable": "Ce membre a choisi de ne pas être suivi.",
+      "contributions": "Ses contributions",
+      "publie": "Publié",
+      "badge": "Badge",
+      "seraLa": "Je serai là",
+      "aEteA": "A été à",
+      "aucuneContribution": "Pas encore de contribution publiée.",
+      "bloquer": "🚫 Bloquer {nom}",
+      "debloquer": "Débloquer {nom}",
+      "signaler": "⚑ Signaler ce profil",
+      "prive": "Ce profil est privé.",
+      "introuvable": "Ce membre est introuvable.",
+      "connexion": "Connecte-toi pour suivre ou féliciter ce membre.",
+      "restreint": "Tu ne peux plus suivre ni féliciter pour le moment.",
+      "bloque": "Membre bloqué. Il n'en est pas prévenu.",
+      "erreur": "Une erreur est survenue. Réessaie plus tard.",
+      "apercuAdmin": "Aperçu admin : cette page est encore fermée au public.",
+      "moi": "C'est ta page publique, telle que les autres membres la voient.",
+      "plus": "Plus d'actions",
+      "badgeContributeur": "contributeur",
+      "badgeOrganisateur": "organisateur",
+      "seConnecter": "Se connecter"
+    },
+    "feliciter": {
+      "titre": "Féliciter {nom} ?",
+      "texte": "Un simple « bravo », sans message. Une fois par semaine par personne.",
+      "envoyer": "Envoyer 👏",
+      "annuler": "Annuler"
+    },
+    "signaler": {
+      "titreProfil": "Signaler le profil de {nom}",
+      "titreFelicitation": "Signaler cette félicitation de {nom}",
+      "motifs": {
+        "insistance": "Me suit ou me félicite de façon insistante",
+        "usurpation": "Usurpation d'identité",
+        "contenu_inapproprie": "Contenu inapproprié",
+        "autre": "Autre"
+      },
+      "detail": "Précision (facultatif)",
+      "discretion": "Ton identité n'est jamais communiquée à cette personne.",
+      "envoyer": "Envoyer",
+      "annuler": "Annuler",
+      "merci": "Merci. L'équipe LOTBO va examiner ton signalement."
+    },
+    "profil": {
+      "titre": "👥 Abonnés et félicitations",
+      "abonnes": "Abonnés",
+      "abonnements": "Abonnements",
+      "felicitations": "👏",
+      "supprimer": "Supprimer",
+      "signaler": "Signaler",
+      "aucun": "Rien pour l'instant.",
+      "reglagesTitre": "👥 Confidentialité sociale",
+      "autoriserAbonnes": "Autoriser les abonnés",
+      "autoriserAbonnesAide": "Désactiver supprime aussi tous tes abonnés actuels, définitivement.",
+      "confirmerRetrait": "{n} abonné(s) seront retirés. Continuer ?",
+      "profilPrive": "Profil privé",
+      "profilPriveAide": "Ta page publique n'est plus visible par les autres membres.",
+      "montrerParticipations": "Montrer mes participations sur ma page",
+      "montrerParticipationsAide": "« Je serai là » et « A été à » apparaissent sur ta page publique. Désactivé par défaut.",
+      "bloques": "Membres bloqués ({n})",
+      "debloquer": "Débloquer",
+      "bloquesAide": "Bloquer coupe tout suivi dans les deux sens, sans prévenir la personne.",
+      "voirMaPage": "Voir ma page publique ›"
+    },
+    "fil": {
+      "titre": "Les personnes que tu suis",
+      "aPublie": "a publié « {titre} »",
+      "aVille": " à {ville}",
+      "aObtenuBadge": "a obtenu le badge {badge}",
+      "vide": "Suis des membres depuis le classement pour voir ici leurs contributions.",
+      "rien": "Rien de nouveau de leur côté pour l'instant."
     }
   }
 }

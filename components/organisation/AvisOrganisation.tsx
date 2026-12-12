@@ -217,7 +217,7 @@ export default function AvisOrganisation({ orgId, orgNom, t, locale, onResume }:
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span aria-hidden="true" style={{ width: 30, height: 30, borderRadius: '50%', background: '#EFE6D8', color: '#8C5A40', display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 12, flex: 'none' }}>{initiales(a.auteur || t.anonyme)}</span>
             <div style={{ minWidth: 0 }}>
-              <div style={{ fontWeight: 700, fontSize: 13 }}>{a.auteur || t.anonyme}</div>
+              <div style={{ fontWeight: 700, fontSize: 13 }}>{a.auteur_id ? <Link href={`/membre/${a.auteur_id}`} style={{ color: 'inherit' }}>{a.auteur || t.anonyme}</Link> : (a.auteur || t.anonyme)}</div>
               <div style={{ fontSize: 11.5, color: '#8C5A40' }}>{date(a.created_at)}{a.modifie_le ? ` · ${t.modifie}` : ''}</div>
             </div>
             <span style={{ marginLeft: 'auto' }}><Etoiles note={a.note} libelle={remplir(t.etoilesSur, { n: a.note })} /></span>
