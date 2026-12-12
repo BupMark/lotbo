@@ -1,8 +1,7 @@
 name: Scrape Pamevent (Haïti)
 on:
   schedule:
-    - cron: '50 4 * * *'    # 04h50 UTC
-    - cron: '50 16 * * *'   # 16h50 UTC (events left over by the 60 s limit)
+    - cron: '50 */6 * * *'  # every 6 h: about 13 new events per call (geocoding), backlog of ~60
   workflow_dispatch:
 jobs:
   scrape:
