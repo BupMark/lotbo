@@ -1352,7 +1352,10 @@
       "annonceUn": "1 nouvel événement ajouté",
       "annoncePlusieurs": "{n} nouveaux événements ajoutés",
       "voirEvenements": "Voir les événements",
-      "voirEvenement": "Voir l'événement"
+      "voirEvenement": "Voir l'événement",
+      "personnelUn": "{nom} a publié 1 événement à {ville}",
+      "personnelPlusieurs": "{nom} a publié {n} événements à {ville}",
+      "tuLeSuis": "Tu le suis"
     },
     "fil": {
       "bienvenue": "Bienvenue",
@@ -1399,6 +1402,36 @@
       },
       "sponsorise": "Sponsorisé",
       "decouvrirVille": "Découvrir {ville}"
+    },
+    "nouveauFil": {
+      "monFil": "Mon fil",
+      "fil": "Fil :",
+      "melange": "mélangé, se renouvelle à chaque visite",
+      "rienFiltre": "Rien à afficher pour ce filtre pour l'instant.",
+      "chargementSuite": "Chargement de la suite…",
+      "filtres": {
+        "tout": "Tout",
+        "evenements": "Événements",
+        "suivis": "Personnes suivies",
+        "badges": "Badges et paliers",
+        "anniversaires": "Anniversaires",
+        "enqueteurs": "Enquêteurs"
+      },
+      "suggestions": {
+        "titre": "À suivre près de toi",
+        "aide": "D'après les événements publiés à {ville}",
+        "nbUn": "1 événement publié à {ville}",
+        "nbPlusieurs": "{n} événements publiés à {ville}",
+        "organisation": "Organisation · {ville}",
+        "suivre": "Suivre",
+        "suivi": "Suivi"
+      },
+      "choisirVille": {
+        "titre": "Choisis ta ville",
+        "aide": "Pour te proposer des événements, des membres et des organisations près de toi.",
+        "placeholder": "Cherche une ville…",
+        "erreur": "La ville n'a pas pu être ajoutée. Réessaie."
+      }
     }
   },
   "podium": {

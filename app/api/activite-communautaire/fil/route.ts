@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { verifierUtilisateurConnecte } from '../../../../lib/adminAuth'
+import { fonctionnaliteVisible } from '../../../../lib/fonctionnalites'
+import { acteurs, type ActeurPublic } from '../../../../lib/social'
 
 function makeAdminClient() {
   return createClient(
@@ -114,6 +116,22 @@ export async function GET(request: Request) {
   const admin = makeAdminClient()
 
   try {
+    // Personnes que je suis (n° 16, social ouvert) : seulement celles qui apparaissent dans Ansanm et n'ont pas un profil privé
+    const suivis = new Set<string>()
+    if (acces.userId) {
+      const { visible } = await fonctionnaliteVisible(admin, 'social_leger', acces.userId)
+      if (visible) {
+        const { data: lignes } = await admin.from('suivis_utilisateurs').select('suivi_id').eq('suiveur_id', acces.userId).limit(500)
+        const ids = ((lignes ?? []) as { suivi_id: string }[]).map(l => l.suivi_id)
+        if (ids.length) {
+          const { data: profs } = await admin.from('profiles').select('id, visible_ansanm, profil_prive').in('id', ids)
+          for (const p of (profs ?? []) as { id: string; visible_ansanm: boolean | null; profil_prive: boolean | null }[]) {
+            if (p.visible_ansanm !== false && !p.profil_prive) suivis.add(p.id)
+          }
+        }
+      }
+    }
+
     const { data: entrees } = await admin
       .from('activite_communautaire')
       .select('id, type, user_id, ville, contenu, created_at')
@@ -189,11 +207,52 @@ export async function GET(request: Request) {
       }
     })
 
-    const trierParRecence = (a: typeof fil[number], b: typeof fil[number]) =>
+    // Règle des annonces (12 déc. 2026) : les événements publiés par une personne que je suis forment
+    // une carte personnalisée par personne, ville et jour ; ils sont retirés de la carte impersonnelle de la ville.
+    type Groupe = typeof fil[number] & { personnel: boolean; suivi: boolean; auteur: ActeurPublic | null }
+    const auteurParEvenement = new Map<string, string>()
+    if (suivis.size) {
+      const { data: evsSuivis } = await admin.from('evenements').select('id, user_id').in('user_id', [...suivis]).eq('statut', 'approuve')
+        .order('created_at', { ascending: false }).limit(1000)
+      for (const e of (evsSuivis ?? []) as { id: string; user_id: string }[]) auteurParEvenement.set(e.id, e.user_id)
+    }
+    const auteurs = suivis.size ? await acteurs(admin, [...new Set(auteurParEvenement.values())]) : new Map<string, ActeurPublic>()
+    const groupesFinaux: Groupe[] = []
+    for (const g of fil) {
+      const suivi = g.type !== 'evenement_approuve' && suivis.size > 0
+        && (groupes.get(`${g.type}|${g.ville || ''}|${g.derniere_activite.slice(0, 10)}`) ?? []).some(i => !!i.user_id && suivis.has(i.user_id))
+      if (g.type !== 'evenement_approuve' || !auteurParEvenement.size) { groupesFinaux.push({ ...g, personnel: false, suivi, auteur: null }); continue }
+      const items = groupes.get(`${g.type}|${g.ville || ''}|${g.derniere_activite.slice(0, 10)}`) ?? []
+      const parAuteur = new Map<string, { ids: string[]; derniere: string }>()
+      const restants: string[] = []
+      for (const i of items) {
+        const id = contenuDe(i.contenu).evenement_id
+        if (typeof id !== 'string' || !id) continue
+        const auteur = auteurParEvenement.get(id)
+        if (auteur && auteurs.has(auteur)) {
+          const p = parAuteur.get(auteur) ?? { ids: [] as string[], derniere: i.created_at }
+          p.ids.push(id)
+          parAuteur.set(auteur, p)
+        } else restants.push(id)
+      }
+      for (const [auteurId, p] of parAuteur) {
+        groupesFinaux.push({ ...g, evenement_ids: p.ids, count: p.ids.length, derniere_activite: p.derniere,
+          libelle: g.libelle, personnel: true, suivi: true, auteur: auteurs.get(auteurId) ?? null })
+      }
+      const nbRetires = [...parAuteur.values()].reduce((n, p) => n + p.ids.length, 0)
+      if (!parAuteur.size) groupesFinaux.push({ ...g, personnel: false, suivi: false, auteur: null })
+      else if (g.count - nbRetires > 0) {
+        const n = g.count - nbRetires
+        groupesFinaux.push({ ...g, evenement_ids: restants, count: n, libelle: LIBELLES.evenement_approuve[langue](n, g.ville),
+          personnel: false, suivi: false, auteur: null })
+      }
+    }
+
+    const trierParRecence = (a: Groupe, b: Groupe) =>
       new Date(b.derniere_activite).getTime() - new Date(a.derniere_activite).getTime()
 
-    const groupesEvenements = fil.filter(g => g.type === 'evenement_approuve').sort(trierParRecence)
-    const groupesAutres     = fil.filter(g => g.type !== 'evenement_approuve').sort(trierParRecence)
+    const groupesEvenements = groupesFinaux.filter(g => g.type === 'evenement_approuve').sort(trierParRecence)
+    const groupesAutres     = groupesFinaux.filter(g => g.type !== 'evenement_approuve').sort(trierParRecence)
       .map(g => ({ ...g, actuel: false }))
     // Plusieurs paliers « ville n° 1 » : la plus récente est l'actuelle, les autres sont passées
     let actuelleTrouvee = false
@@ -205,8 +264,8 @@ export async function GET(request: Request) {
 
     return NextResponse.json({
       fil_evenements: groupesEvenements,
-      fil_autres: groupesAutres.slice(0, 20),
-    })
+      fil_autres: groupesAutres.slice(0, 40),
+    }, { headers: { 'Cache-Control': 'private, no-store' } })
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Erreur inconnue'
     return NextResponse.json({ error: message }, { status: 500 })

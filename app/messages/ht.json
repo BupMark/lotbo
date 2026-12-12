@@ -1352,7 +1352,10 @@
       "annonceUn": "1 nouvo evènman ajoute",
       "annoncePlusieurs": "{n} nouvo evènman ajoute",
       "voirEvenements": "Gade evènman yo",
-      "voirEvenement": "Gade evènman an"
+      "voirEvenement": "Gade evènman an",
+      "personnelUn": "{nom} pibliye 1 evènman nan {ville}",
+      "personnelPlusieurs": "{nom} pibliye {n} evènman nan {ville}",
+      "tuLeSuis": "Ou swiv li"
     },
     "fil": {
       "bienvenue": "Byenveni",
@@ -1399,6 +1402,36 @@
       },
       "sponsorise": "Piblisite",
       "decouvrirVille": "Dekouvri {ville}"
+    },
+    "nouveauFil": {
+      "monFil": "Fil mwen",
+      "fil": "Fil :",
+      "melange": "melanje, li chanje chak fwa ou vini",
+      "rienFiltre": "Pa gen anyen pou montre ak filt sa a pou kounye a.",
+      "chargementSuite": "Ap chaje rès la…",
+      "filtres": {
+        "tout": "Tout",
+        "evenements": "Evènman",
+        "suivis": "Moun mwen swiv",
+        "badges": "Badj ak etap",
+        "anniversaires": "Anivèsè",
+        "enqueteurs": "Anketè"
+      },
+      "suggestions": {
+        "titre": "Pou swiv toupre ou",
+        "aide": "Dapre evènman ki pibliye nan {ville}",
+        "nbUn": "1 evènman pibliye nan {ville}",
+        "nbPlusieurs": "{n} evènman pibliye nan {ville}",
+        "organisation": "Òganizasyon · {ville}",
+        "suivre": "Swiv",
+        "suivi": "Ou swiv"
+      },
+      "choisirVille": {
+        "titre": "Chwazi vil ou",
+        "aide": "Pou nou ka pwopoze w evènman, manm ak òganizasyon toupre ou.",
+        "placeholder": "Chèche yon vil…",
+        "erreur": "Nou pa t ka ajoute vil la. Eseye ankò."
+      }
     }
   },
   "podium": {

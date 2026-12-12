@@ -1352,7 +1352,10 @@
       "annonceUn": "1 nuevo evento añadido",
       "annoncePlusieurs": "{n} nuevos eventos añadidos",
       "voirEvenements": "Ver los eventos",
-      "voirEvenement": "Ver el evento"
+      "voirEvenement": "Ver el evento",
+      "personnelUn": "{nom} publicó 1 evento en {ville}",
+      "personnelPlusieurs": "{nom} publicó {n} eventos en {ville}",
+      "tuLeSuis": "Lo sigues"
     },
     "fil": {
       "bienvenue": "Bienvenida",
@@ -1399,6 +1402,36 @@
       },
       "sponsorise": "Patrocinado",
       "decouvrirVille": "Descubrir {ville}"
+    },
+    "nouveauFil": {
+      "monFil": "Mi feed",
+      "fil": "Feed:",
+      "melange": "mezclado, se renueva en cada visita",
+      "rienFiltre": "Nada que mostrar con este filtro por ahora.",
+      "chargementSuite": "Cargando más…",
+      "filtres": {
+        "tout": "Todo",
+        "evenements": "Eventos",
+        "suivis": "Personas que sigo",
+        "badges": "Insignias y etapas",
+        "anniversaires": "Cumpleaños",
+        "enqueteurs": "Investigadores"
+      },
+      "suggestions": {
+        "titre": "Para seguir cerca de ti",
+        "aide": "Según los eventos publicados en {ville}",
+        "nbUn": "1 evento publicado en {ville}",
+        "nbPlusieurs": "{n} eventos publicados en {ville}",
+        "organisation": "Organización · {ville}",
+        "suivre": "Seguir",
+        "suivi": "Siguiendo"
+      },
+      "choisirVille": {
+        "titre": "Elige tu ciudad",
+        "aide": "Para proponerte eventos, miembros y organizaciones cerca de ti.",
+        "placeholder": "Busca una ciudad…",
+        "erreur": "No se pudo añadir la ciudad. Inténtalo de nuevo."
+      }
     }
   },
   "podium": {

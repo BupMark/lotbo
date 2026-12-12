@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import CarteAnnonceAnsanm, { type ApercuEvenementAnnonce } from '../../components/CarteAnnonceAnsanm'
 import CompteurAnime from '../../components/CompteurAnime'
 import CarteFilAnsanm, { type PersonneFil } from '../../components/CarteFilAnsanm'
@@ -13,7 +13,11 @@ import PodiumTop3 from '../../components/PodiumTop3'
 import MenuLateralAnsanm from '../../components/MenuLateralAnsanm'
 import { BADGES_CONTRIBUTEUR, BADGES_ORGANISATEUR } from '../../lib/badges'
 import VillesSuiviesAnsanm from '../../components/VillesSuiviesAnsanm'
-import FilSuivis from '../../components/social/FilSuivis'
+import FiltresAnsanm from '../../components/ansanm/FiltresAnsanm'
+import SuggestionsProches from '../../components/ansanm/SuggestionsProches'
+import ChoisirVille from '../../components/ansanm/ChoisirVille'
+import { useSocialVisible } from '../../components/social/useSocialVisible'
+import { CLE_FILTRE_ANSANM, FILTRES_ANSANM, compter, ilYa, ordonner, type AuteurAnnonce, type FiltreAnsanm } from '../../lib/filAnsanm'
 import CampagnesAnsanm from '../../components/ansanm/CampagnesAnsanm'
 import { normaliserVille } from '../../lib/normalisation'
 import { CHAMPS_CREDIT, creditDepuisFiche, type CreditPhoto, type FicheCredit } from '../../lib/creditCommons'
@@ -36,7 +40,41 @@ interface EntreeFil {
   actuel?: boolean
   personnes?: PersonneFil[]
   details?: { palier: string | null, pays: string | null, nb_evenements: number | null }
+  personnel?: boolean
+  suivi?: boolean
+  auteur?: AuteurAnnonce | null
 }
+
+// Mise en page du fil (12 déc. 2026). Grand écran : 3 colonnes, les deux colonnes de côté font la hauteur
+// de l'écran et défilent seules. Écran moyen : fil + 1 colonne (droite puis gauche).
+const CSS_GRILLE = `
+.ans-grille{display:block;margin-top:8px}
+.ans-centre{min-width:0;display:flex;flex-direction:column;gap:14px}
+.ans-centre>*{margin-bottom:0 !important}
+.ans-flux{display:flex;flex-direction:column;gap:12px}
+.ans-trier{margin:0;font-size:12px;color:#8C5A40}.ans-trier b{color:#1A1410}
+.ans-vide{color:#8C5A40;font-size:13px;text-align:center;margin:12px 0;background:#fff;border:1px solid #E8E0D0;border-radius:16px;padding:20px}
+.ans-charge{display:flex;gap:8px;align-items:center;justify-content:center;color:#8C5A40;font-size:12px;padding:10px 0 4px}
+.ans-charge span{width:14px;height:14px;border-radius:50%;border:2px solid #EADCCB;border-top-color:#C8431A;animation:ans-tourne .8s linear infinite}
+@keyframes ans-tourne{to{transform:rotate(360deg)}}
+.ans-inter{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#8C5A40;margin:6px 4px -6px}
+.ans-defil{display:flex;flex-direction:column;gap:14px}
+.ans-defil>*{margin:0 !important}
+@media (min-width:900px){
+  .ans-grille{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+  .ans-cotes{grid-column:2;grid-row:1;position:sticky;top:16px;max-height:calc(100dvh - 112px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#D9C9B3 transparent;padding:2px 4px 16px 2px;display:flex;flex-direction:column;gap:14px}
+  .ans-centre{grid-column:1;grid-row:1}
+}
+@media (min-width:1200px){
+  .ans-grille.ans-large{grid-template-columns:280px minmax(0,1fr) 320px}
+  .ans-large .ans-cotes{display:contents}
+  .ans-large .ans-g,.ans-large .ans-d{position:sticky;top:16px;max-height:calc(100dvh - 112px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#D9C9B3 transparent;padding:2px 4px 16px 2px;grid-row:1}
+  .ans-large .ans-g{grid-column:1}
+  .ans-large .ans-d{grid-column:3}
+  .ans-large .ans-centre{grid-column:2}
+}
+@media (prefers-reduced-motion:reduce){.ans-charge span{animation:none}}
+`
 
 interface ContextePayload {
   type: string
@@ -52,15 +90,6 @@ interface ContextePayload {
   messages: Record<string, string>
 }
 
-const STYLE_PAR_TYPE: Record<string, { icone: string; couleur: string }> = {
-  evenement_approuve: { icone: '🔴', couleur: '#C8431A' },
-  badge_debloque: { icone: '🏅', couleur: '#D4A820' },
-  palier_anciennete: { icone: '⭐', couleur: '#8C5A40' },
-  anniversaire: { icone: '🎂', couleur: '#E88A9A' },
-  nouveau_membre: { icone: '👋', couleur: '#2D9E6B' },
-  objectif_enqueteur: { icone: '🎯', couleur: '#4A90D9' },
-  ville_top_changee: { icone: '🏆', couleur: '#D4A820' },
-}
 
 export default function AnsanmPage() {
   const [isDesktop, setIsDesktop] = useState(false)
@@ -78,20 +107,6 @@ export default function AnsanmPage() {
     calme.addEventListener('change', choisir)
     return () => { large.removeEventListener('change', choisir); calme.removeEventListener('change', choisir) }
   }, [])
-  // Colonne latérale (ordinateur) : défile avec la page puis se fixe quand sa fin atteint
-  // le bas de l'écran ; le fil continue de défiler (30 nov. 2026)
-  const colonneRef = useRef<HTMLDivElement>(null)
-  const [hautColonne, setHautColonne] = useState(24)
-  useEffect(() => {
-    const el = colonneRef.current
-    if (!el || !isDesktop) return
-    const calculer = () => setHautColonne(Math.min(24, window.innerHeight - el.offsetHeight - 24))
-    calculer()
-    const obs = new ResizeObserver(calculer)
-    obs.observe(el)
-    window.addEventListener('resize', calculer)
-    return () => { obs.disconnect(); window.removeEventListener('resize', calculer) }
-  }, [isDesktop])
   const { langue } = useLangue()
   const t = getTraductions(langue)
 
@@ -140,7 +155,17 @@ export default function AnsanmPage() {
   const [apercusEv, setApercusEv] = useState<Record<string, ApercuEvenementAnnonce>>({})
   const [photosVilles, setPhotosVilles] = useState<Record<string, string>>({})
   const [creditsVilles, setCreditsVilles] = useState<Record<string, CreditPhoto>>({})
-  const [accordeonOuvert, setAccordeonOuvert] = useState(false)
+  // Fil mélangé (12 déc. 2026) : filtre retenu, tirage au sort fait une fois par visite, défilement continu
+  const [filtre, setFiltre] = useState<FiltreAnsanm>('tout')
+  const [tirages, setTirages] = useState<Map<EntreeFil, number>>(new Map())
+  const [maintenant, setMaintenant] = useState(0)
+  const [nbVisibles, setNbVisibles] = useState(12)
+  const sentinelle = useRef<HTMLDivElement>(null)
+  const [format, setFormat] = useState<'mobile' | 'moyen' | 'large'>('mobile')
+  const [mesVilles, setMesVilles] = useState<string[]>([])
+  const [villesChargees, setVillesChargees] = useState(false)
+  const [villesVersion, setVillesVersion] = useState(0)
+  const socialVisible = useSocialVisible()
   const [loadingFil, setLoadingFil] = useState(true)
 
   // ── Bloc 3 — Enquêteurs actifs ──
@@ -244,7 +269,7 @@ export default function AnsanmPage() {
   }, [])
 
   useEffect(() => {
-    const entrees = filEvenements.filter(e => e.type === 'evenement_approuve').slice(0, 30)
+    const entrees = filEvenements.filter(e => e.type === 'evenement_approuve').slice(0, 80)
     const ids = Array.from(new Set(entrees.flatMap(e => (e.evenement_ids || []).slice(0, 3))))
     const villes = Array.from(new Set([...entrees, ...filAutres.filter(e => e.type === 'ville_top_changee')]
       .map(e => e.ville).filter((v): v is string => !!v)))
@@ -286,8 +311,12 @@ export default function AnsanmPage() {
     })
       .then(r => r.json())
       .then(filData => {
-        setFilEvenements(filData.fil_evenements || [])
-        setFilAutres(filData.fil_autres || [])
+        const evs: EntreeFil[] = filData.fil_evenements || []
+        const autres: EntreeFil[] = filData.fil_autres || []
+        setFilEvenements(evs)
+        setFilAutres(autres)
+        setTirages(new Map([...evs, ...autres].map(e => [e, Math.random()])))
+        setMaintenant(Date.now())
       })
       .catch(() => {
         setFilEvenements([])
@@ -295,6 +324,51 @@ export default function AnsanmPage() {
       })
       .finally(() => setLoadingFil(false))
   }, [accessToken, langue])
+
+  useEffect(() => {
+    const moyen = window.matchMedia('(min-width: 900px)')
+    const large = window.matchMedia('(min-width: 1200px)')
+    const choisir = () => setFormat(large.matches ? 'large' : moyen.matches ? 'moyen' : 'mobile')
+    const depart = setTimeout(() => {
+      choisir()
+      const memo = localStorage.getItem(CLE_FILTRE_ANSANM)
+      if (memo && (FILTRES_ANSANM as string[]).includes(memo)) setFiltre(memo as FiltreAnsanm)
+    }, 0)
+    moyen.addEventListener('change', choisir)
+    large.addEventListener('change', choisir)
+    return () => { clearTimeout(depart); moyen.removeEventListener('change', choisir); large.removeEventListener('change', choisir) }
+  }, [])
+
+  useEffect(() => {
+    if (!userId) return
+    supabase.from('villes_suivies').select('ville').eq('user_id', userId).order('created_at', { ascending: false }).limit(50)
+      .then(({ data }) => {
+        setMesVilles(((data ?? []) as { ville: string }[]).map(v => v.ville))
+        setVillesChargees(true)
+      })
+  }, [userId, villesVersion])
+
+  // Défilement continu : 10 cartes de plus quand le bas du fil approche
+  useEffect(() => {
+    const el = sentinelle.current
+    if (!el) return
+    const obs = new IntersectionObserver(e => { if (e[0]?.isIntersecting) setNbVisibles(n => n + 10) }, { rootMargin: '600px 0px' })
+    obs.observe(el)
+    return () => obs.disconnect()
+  }, [nbVisibles, loadingFil, filtre, format])
+
+  const choisirFiltre = useCallback((f: FiltreAnsanm) => {
+    setFiltre(f)
+    setNbVisibles(12)
+    try { localStorage.setItem(CLE_FILTRE_ANSANM, f) } catch { /* sans effet */ }
+    const fil = document.getElementById('ansanm-fil')
+    if (fil && fil.getBoundingClientRect().top < 0) fil.scrollIntoView({ block: 'start' })
+  }, [])
+
+  const villeChoisie = useCallback((ville: string) => {
+    setMesVilles(v => [ville, ...v])
+    setVillesVersion(n => n + 1)
+  }, [])
 
   const toggleVisibleAnsanm = async () => {
     if (!userId || savingToggle) return
@@ -339,8 +413,52 @@ export default function AnsanmPage() {
     desc: t.profil.badges.organisateur[b.id as keyof typeof t.profil.badges.organisateur]?.desc,
   }))
 
-  // Progression + classement : colonne latérale sur ordinateur, à leur place sur mobile (30 nov. 2026)
-  const progressionEtClassement = (
+  const tn = t.ansanm.nouveauFil
+  const tous = [...filEvenements, ...filAutres]
+  const comptes = compter(tous)
+  const filOrdonne = ordonner(tous, filtre === 'suivis' && !socialVisible ? 'tout' : filtre, maintenant, [...mesVilles, ...(localisation ? [localisation.ville] : [])], tirages)
+  const doitChoisirVille = !!userId && villesChargees && mesVilles.length === 0 && !localisation
+  const villeRef = localisation?.ville ?? mesVilles[0] ?? null
+  const blocSuggestions = (forme: 'liste' | 'rangee') => (
+    <SuggestionsProches ville={villeRef} userId={userId} textes={tn.suggestions} forme={forme} />
+  )
+  const cleEntree = (e: EntreeFil, i: number) => `${e.type}-${e.ville}-${e.derniere_activite}-${e.auteur?.id ?? ''}-${i}`
+  const rendreEntree = (entree: EntreeFil) => {
+    if (entree.type === 'evenement_approuve') {
+      const ids = entree.evenement_ids || []
+      const href = ids.length === 1
+        ? `/evenement/${ids[0]}`
+        : ids.length > 1 ? `/?ville=${encodeURIComponent(entree.ville || '')}&date=${entree.derniere_activite.slice(0, 10)}` : null
+      return (
+        <CarteAnnonceAnsanm
+          href={href}
+          ville={entree.ville}
+          nombre={Math.max(entree.count || ids.length || 1, 1)}
+          evenements={ids.slice(0, 3).map(id => apercusEv[id]).filter((e): e is ApercuEvenementAnnonce => !!e)}
+          photoVille={entree.ville ? photosVilles[entree.ville] ?? null : null}
+          creditPhoto={entree.ville ? creditsVilles[entree.ville] ?? null : null}
+          libellePhoto={t.villePage.creditPhoto}
+          textes={t.ansanm.annonce}
+          quand={maintenant ? ilYa(entree.derniere_activite, maintenant, langue) : null}
+          auteur={entree.personnel ? entree.auteur ?? null : null}
+        />
+      )
+    }
+    return (
+      <CarteFilAnsanm
+        entree={entree}
+        href={entree.celebration_ville && entree.ville ? `/ville/${encodeURIComponent(entree.ville)}${entree.actuel ? '?numero1=1' : ''}` : null}
+        photoVille={entree.ville ? photosVilles[entree.ville] ?? null : null}
+        creditPhoto={entree.ville ? creditsVilles[entree.ville] ?? null : null}
+        libellePhoto={t.villePage.creditPhoto}
+        textes={t.ansanm.fil}
+        locale={{ fr: 'fr-FR', en: 'en-GB', es: 'es-ES', pt: 'pt-BR', ht: 'fr-HT' }[langue]}
+      />
+    )
+  }
+
+  // Blocs des colonnes de côté (glissés dans le fil sur téléphone)
+  const blocProgression = (
     <>
                 <div id="ansanm-progression">
                   {loadingProgression ? (
@@ -362,6 +480,10 @@ export default function AnsanmPage() {
                   )}
                 </div>
 
+    </>
+  )
+  const blocClassement = (
+    <>
                 {top3Classement.length > 0 && (
                   <div id="ansanm-classement" style={{ marginTop: 16 }}>
                     <p style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', marginBottom: 14 }}>{t.ansanm.top3Classement}</p>
@@ -371,6 +493,227 @@ export default function AnsanmPage() {
                 )}
     </>
   )
+  const blocMoi = loadingSession ? null : !userId ? (
+              <div style={carte}>
+                <p style={{ color: '#1A1410', fontSize: 14, textAlign: 'center', marginBottom: 12 }}>
+                  {t.ansanm.connecteToiPourProgression}
+                </p>
+                <a href="/login" style={{ display: 'block', textAlign: 'center', background: '#C8431A', color: 'white', padding: '10px 16px', borderRadius: 999, fontSize: 13, fontWeight: 'bold', textDecoration: 'none' }}>
+                  {t.ansanm.seConnecter}
+                </a>
+              </div>
+  ) : (
+    <>
+      {blocProgression}
+                {/* Toggle visible_ansanm */}
+                <div style={carte}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                    <div>
+                      <p style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold', margin: 0 }}>{t.ansanm.apparaitreFil}</p>
+                      <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 4, marginBottom: 0 }}>{t.ansanm.resteAnonyme}</p>
+                    </div>
+                    <button
+                      onClick={toggleVisibleAnsanm}
+                      disabled={savingToggle}
+                      aria-pressed={visibleAnsanm}
+                      aria-label={t.ansanm.apparaitreFil}
+                      style={{
+                        flexShrink: 0, width: 46, height: 26, borderRadius: 999, border: 'none',
+                        background: visibleAnsanm ? '#C8431A' : '#E8E0D0',
+                        position: 'relative', cursor: savingToggle ? 'default' : 'pointer',
+                        opacity: savingToggle ? 0.6 : 1, transition: 'background 0.2s ease',
+                      }}
+                    >
+                      <span style={{
+                        position: 'absolute', top: 3, left: visibleAnsanm ? 23 : 3,
+                        width: 20, height: 20, borderRadius: '50%', background: 'white',
+                        transition: 'left 0.2s ease', boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
+                      }} />
+                    </button>
+                  </div>
+                </div>
+
+    </>
+  )
+  const blocContexte = (
+    <>
+            {/* Contexte dynamique */}
+            {contexteActif && (
+              <div style={{ borderRadius: 12, height: 160, marginBottom: 16, overflow: 'hidden', position: 'relative' }}>
+                {contexteActif.illustration ? (
+                  <img src={contexteActif.illustration} alt='' style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                ) : (
+                  <div style={{ background: 'rgba(200,67,26,0.1)', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <span style={{ fontSize: 48 }}>🌍</span>
+                  </div>
+                )}
+                <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'linear-gradient(transparent, rgba(26,20,16,0.7))', padding: '24px 16px 12px' }}>
+                  <p style={{ color: 'white', fontSize: 15, fontWeight: 500, textShadow: '0 1px 3px rgba(0,0,0,0.3)' }}>{contexteActif.message}</p>
+                </div>
+              </div>
+            )}
+
+    </>
+  )
+  const blocEnCours = (
+    <>
+            {/* Bloc 1 — Aujourd'hui dans le monde */}
+            {enCours && (
+              <div id="ansanm-autour-de-moi" style={{
+                background: 'linear-gradient(135deg, #1A1410, #2C1810)',
+                borderRadius: 12, padding: 20, marginBottom: 16,
+                position: 'relative', overflow: 'hidden',
+              }}>
+                <style>{`
+                  @keyframes lotboRadarSweep {
+                    from { transform: rotate(0deg); }
+                    to { transform: rotate(360deg); }
+                  }
+                  @keyframes lotboPinTwinkle {
+                    0%, 100% { opacity: 0.2; transform: scale(0.8); }
+                    50% { opacity: 1; transform: scale(1.2); }
+                  }
+                  .lotbo-radar-sweep {
+                    animation: lotboRadarSweep 3s linear infinite;
+                    transform-origin: center;
+                  }
+                  .lotbo-pin-twinkle { animation: lotboPinTwinkle 2.4s ease-in-out infinite; }
+                `}</style>
+
+                <div style={{ position: 'absolute', top: 10, right: 16, width: 60, height: 60, borderRadius: '50%', border: '1px solid rgba(200,67,26,0.25)' }}>
+                  <div className="lotbo-radar-sweep" style={{
+                    position: 'absolute', inset: 0, borderRadius: '50%',
+                    background: 'conic-gradient(from 0deg, rgba(200,67,26,0.5), transparent 40%)',
+                  }} />
+                </div>
+
+                <div className="lotbo-pin-twinkle" style={{ position: 'absolute', top: 30, left: 40, width: 5, height: 5, borderRadius: '50%', background: '#E88A5A', animationDelay: '0.4s' }} />
+                <div className="lotbo-pin-twinkle" style={{ position: 'absolute', top: 55, left: 90, width: 5, height: 5, borderRadius: '50%', background: '#E88A5A', animationDelay: '1.2s' }} />
+                <div className="lotbo-pin-twinkle" style={{ position: 'absolute', top: 20, left: 130, width: 5, height: 5, borderRadius: '50%', background: '#E88A5A', animationDelay: '0.8s' }} />
+
+                <div style={{ position: 'relative', zIndex: 1 }}>
+                  <p style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', marginBottom: 8 }}>{t.ansanm.aujourdhuiMonde}</p>
+                  <p style={{ color: 'white', fontSize: 15, marginBottom: 10 }}>
+                    {enCours.evenements_du_jour} {t.ansanm.evenements} · {enCours.villes} {t.ansanm.villes} · {enCours.pays} {t.ansanm.pays}
+                  </p>
+                  <a href='/' style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', textDecoration: 'none' }}>{t.ansanm.voirCarte}</a>
+                </div>
+              </div>
+            )}
+
+    </>
+  )
+  const blocEvenementDuJour = (
+    <>
+            {evenementDuJour && (
+              <a
+                href={`/evenement/${evenementDuJour.id}`}
+                style={{
+                  display: 'block', textDecoration: 'none',
+                  background: 'white', border: '1px solid #E8E0D0', borderRadius: 12,
+                  padding: 16, marginBottom: 16, overflow: 'hidden',
+                }}
+              >
+                <p style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', marginBottom: 10 }}>{t.ansanm.evenementDuJour}</p>
+                <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+                  {evenementDuJour.image_url && (
+                    <img
+                      src={evenementDuJour.image_url}
+                      alt=""
+                      style={{ width: 64, height: 64, borderRadius: 10, objectFit: 'cover', flexShrink: 0 }}
+                    />
+                  )}
+                  <div style={{ minWidth: 0 }}>
+                    <p style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {evenementDuJour.titre}
+                    </p>
+                    <p style={{ color: '#8C5A40', fontSize: 12 }}>
+                      {evenementDuJour.ville}{evenementDuJour.pays ? `, ${evenementDuJour.pays}` : ''}
+                    </p>
+                  </div>
+                </div>
+              </a>
+            )}
+
+    </>
+  )
+  const blocEnqueteurs = (
+    <>
+                {/* Bloc 3 — Enquêteurs actifs */}
+                {enqueteursActifs.length > 0 && (
+                  <div id="ansanm-enqueteurs" style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 14, marginTop: 16 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 }}>
+                      <p style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', margin: 0 }}>{t.ansanm.enqueteursActifs}</p>
+                      <a href='https://lotbo.app/enqueteurs' style={{ color: '#C8431A', fontSize: 12, fontWeight: 'bold', textDecoration: 'none' }}>{t.ansanm.voirTousEnqueteurs}</a>
+                    </div>
+                    <div style={{ display: 'flex', gap: 8, overflowX: 'auto', scrollSnapType: 'x mandatory', paddingBottom: 6, margin: '0 -4px', padding: '0 4px 6px' }}>
+                      {enqueteursActifs.map(e => (
+                        <div key={e.id} style={{ flex: '0 0 112px', scrollSnapAlign: 'start', background: '#FBF8F2', border: '1px solid #EBE2D4', borderRadius: 14, padding: '10px 8px', textAlign: 'center' }}>
+                          {e.photo_url ? (
+                            <img src={e.photo_url} alt='' style={{ width: 52, height: 52, borderRadius: '50%', objectFit: 'cover', display: 'block', margin: '0 auto 6px', border: '2px solid #F3E3D6' }} />
+                          ) : (
+                            <div style={{ width: 52, height: 52, borderRadius: '50%', background: '#F3E3D6', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 6px', fontSize: 20 }}>👤</div>
+                          )}
+                          <p style={{ color: '#1A1410', fontSize: 12, fontWeight: 'bold', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.nom_affichage}</p>
+                          <p style={{ color: '#8C5A40', fontSize: 11, margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.ville}</p>
+                          <div style={{ background: '#F1EBE1', borderRadius: 999, height: 4, marginTop: 6, overflow: 'hidden' }}>
+                            <div style={{ background: '#C8431A', height: '100%', width: Math.min(100, (e.fiches_total / (e.objectif_fiches || 1)) * 100) + '%' }} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <a href='https://app.lotbo.app/enqueteur/consentement' style={{ display: 'block', textAlign: 'center', border: '1px solid #C8431A', color: '#C8431A', borderRadius: 18, padding: '8px', fontSize: 13, fontWeight: 'bold', textDecoration: 'none', marginTop: 10 }}>{t.ansanm.devenirEnqueteur}</a>
+                  </div>
+                )}
+
+    </>
+  )
+  const blocVilles = (
+    <>
+      {userId && <VillesSuiviesAnsanm key={villesVersion} userId={userId} />}
+            {/* Bloc 2 — À votre ville */}
+            {!localisation && !demandeGeoEnCours && (
+              <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 20, marginBottom: 16, textAlign: 'center' }}>
+                <p style={{ color: '#1A1410', fontSize: 14, marginBottom: 12 }}>{t.ansanm.voirVotreVille}</p>
+                <button onClick={activerPosition} style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 8, padding: '10px 20px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer' }}>
+                  {t.ansanm.activerPosition}
+                </button>
+                {geoRefusee && <p style={{ color: '#8C5A40', fontSize: 12, marginTop: 10 }}>{t.ansanm.aideActiverPosition}</p>}
+              </div>
+            )}
+
+            {demandeGeoEnCours && (
+              <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 20, marginBottom: 16, textAlign: 'center' }}>
+                <p style={{ color: '#8C5A40', fontSize: 13 }}>{t.ansanm.localisationEnCours}</p>
+              </div>
+            )}
+
+            {localisation && (
+              <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 20, marginBottom: 16 }}>
+                <p style={{ color: '#1A1410', fontSize: 15, fontWeight: 500, marginBottom: 4 }}>📍 À {localisation.ville}</p>
+                {localisation.evenements_locaux > 0 ? (
+                  <>
+                    <p style={{ color: '#8C5A40', fontSize: 13, marginBottom: 10 }}>{localisation.evenements_locaux} événement{localisation.evenements_locaux > 1 ? 's' : ''} aujourd'hui</p>
+                    <a href={`/?ville=${encodeURIComponent(localisation.ville)}&date=today`} style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', textDecoration: 'none' }}>{t.ansanm.voirEvenements}</a>
+                  </>
+                ) : (
+                  <>
+                    <p style={{ color: '#8C5A40', fontSize: 13, marginBottom: 10 }}>{t.ansanm.aucunEvenementAujourdhui}</p>
+                    <a href='/ajouter' style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', textDecoration: 'none' }}>{t.ansanm.connaisUnEvenement}</a>
+                  </>
+                )}
+              </div>
+            )}
+
+    </>
+  )
+  // Téléphone : encarts glissés dans le fil (avant la carte n° i)
+  const encartsMobile: React.ReactNode[] = []
+  encartsMobile[3] = blocSuggestions('rangee')
+  encartsMobile[7] = evenementDuJour ? blocEvenementDuJour : null
+  encartsMobile[12] = top3Classement.length > 0 ? blocClassement : null
+  encartsMobile[17] = enqueteursActifs.length > 0 ? blocEnqueteurs : null
+  encartsMobile[22] = blocVilles
 
   return (
     <main style={{ minHeight: '100dvh', background: '#F7F2E8', paddingBottom: 96 }}>
@@ -433,310 +776,60 @@ export default function AnsanmPage() {
         {/* Campagnes visuelles (n° 13, maquette validée le 7 déc. 2026) */}
         <CampagnesAnsanm langue={langue} t={t.ansanm.campagnes} large={isDesktop} villeVisiteur={localisation?.ville ?? null} userId={userId} />
 
-        <div style={{
-          display: isDesktop ? 'grid' : 'block',
-          gridTemplateColumns: isDesktop ? '360px minmax(0, 1fr)' : undefined,
-          gap: isDesktop ? 32 : 0,
-          alignItems: 'start',
-        }}>
+        {/* Fil Ansanm (maquette validée le 12 déc. 2026) : 3 colonnes sur grand écran, colonnes de côté qui
+            défilent seules ; fil + 1 colonne sur écran moyen ; une colonne sur téléphone, encarts glissés dans le fil */}
+        <style>{CSS_GRILLE}</style>
+        <div className={`ans-grille ans-${format}`}>
+          {format !== 'mobile' && (
+            <div className="ans-cotes">
+              <aside className="ans-d"><div className="ans-defil">
+                {doitChoisirVille && userId && <ChoisirVille userId={userId} textes={tn.choisirVille} onChoisie={villeChoisie} />}
+                {blocSuggestions('liste')}
+                {blocEvenementDuJour}
+                {blocClassement}
+                {blocEnqueteurs}
+              </div></aside>
+              <aside className="ans-g"><div className="ans-defil">
+                {blocMoi}
+                {format === 'large' && <>
+                  <p className="ans-inter">{tn.monFil}</p>
+                  <FiltresAnsanm forme="liste" actif={filtre} onChoisir={choisirFiltre} comptes={comptes} textes={tn.filtres} avecSuivis={socialVisible} />
+                </>}
+                {blocVilles}
+              </div></aside>
+            </div>
+          )}
 
-          {/* ── COLONNE GAUCHE — Contexte + Aujourd'hui + Ville ── */}
-          <div ref={colonneRef} style={{ minWidth: 0, position: isDesktop ? 'sticky' : 'static', top: isDesktop ? hautColonne : 'auto' }}>
+          <main className="ans-centre">
+            {blocContexte}
+            {blocEnCours}
+            {format !== 'large' && <FiltresAnsanm forme="pastilles" actif={filtre} onChoisir={choisirFiltre} comptes={comptes} textes={tn.filtres} avecSuivis={socialVisible} />}
+            {format === 'mobile' && doitChoisirVille && userId && <ChoisirVille userId={userId} textes={tn.choisirVille} onChoisie={villeChoisie} />}
+            {format === 'mobile' && blocMoi}
 
-            {/* Contexte dynamique */}
-            {contexteActif && (
-              <div style={{ borderRadius: 12, height: 160, marginBottom: 16, overflow: 'hidden', position: 'relative' }}>
-                {contexteActif.illustration ? (
-                  <img src={contexteActif.illustration} alt='' style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                ) : (
-                  <div style={{ background: 'rgba(200,67,26,0.1)', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <span style={{ fontSize: 48 }}>🌍</span>
-                  </div>
-                )}
-                <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'linear-gradient(transparent, rgba(26,20,16,0.7))', padding: '24px 16px 12px' }}>
-                  <p style={{ color: 'white', fontSize: 15, fontWeight: 500, textShadow: '0 1px 3px rgba(0,0,0,0.3)' }}>{contexteActif.message}</p>
-                </div>
-              </div>
-            )}
-
-            {/* Bloc 1 — Aujourd'hui dans le monde */}
-            {enCours && (
-              <div id="ansanm-autour-de-moi" style={{
-                background: 'linear-gradient(135deg, #1A1410, #2C1810)',
-                borderRadius: 12, padding: 20, marginBottom: 16,
-                position: 'relative', overflow: 'hidden',
-              }}>
-                <style>{`
-                  @keyframes lotboRadarSweep {
-                    from { transform: rotate(0deg); }
-                    to { transform: rotate(360deg); }
-                  }
-                  @keyframes lotboPinTwinkle {
-                    0%, 100% { opacity: 0.2; transform: scale(0.8); }
-                    50% { opacity: 1; transform: scale(1.2); }
-                  }
-                  .lotbo-radar-sweep {
-                    animation: lotboRadarSweep 3s linear infinite;
-                    transform-origin: center;
-                  }
-                  .lotbo-pin-twinkle { animation: lotboPinTwinkle 2.4s ease-in-out infinite; }
-                `}</style>
-
-                <div style={{ position: 'absolute', top: 10, right: 16, width: 60, height: 60, borderRadius: '50%', border: '1px solid rgba(200,67,26,0.25)' }}>
-                  <div className="lotbo-radar-sweep" style={{
-                    position: 'absolute', inset: 0, borderRadius: '50%',
-                    background: 'conic-gradient(from 0deg, rgba(200,67,26,0.5), transparent 40%)',
-                  }} />
-                </div>
-
-                <div className="lotbo-pin-twinkle" style={{ position: 'absolute', top: 30, left: 40, width: 5, height: 5, borderRadius: '50%', background: '#E88A5A', animationDelay: '0.4s' }} />
-                <div className="lotbo-pin-twinkle" style={{ position: 'absolute', top: 55, left: 90, width: 5, height: 5, borderRadius: '50%', background: '#E88A5A', animationDelay: '1.2s' }} />
-                <div className="lotbo-pin-twinkle" style={{ position: 'absolute', top: 20, left: 130, width: 5, height: 5, borderRadius: '50%', background: '#E88A5A', animationDelay: '0.8s' }} />
-
-                <div style={{ position: 'relative', zIndex: 1 }}>
-                  <p style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', marginBottom: 8 }}>{t.ansanm.aujourdhuiMonde}</p>
-                  <p style={{ color: 'white', fontSize: 15, marginBottom: 10 }}>
-                    {enCours.evenements_du_jour} {t.ansanm.evenements} · {enCours.villes} {t.ansanm.villes} · {enCours.pays} {t.ansanm.pays}
-                  </p>
-                  <a href='/' style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', textDecoration: 'none' }}>{t.ansanm.voirCarte}</a>
-                </div>
-              </div>
-            )}
-
-            {evenementDuJour && (
-              <a
-                href={`/evenement/${evenementDuJour.id}`}
-                style={{
-                  display: 'block', textDecoration: 'none',
-                  background: 'white', border: '1px solid #E8E0D0', borderRadius: 12,
-                  padding: 16, marginBottom: 16, overflow: 'hidden',
-                }}
-              >
-                <p style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', marginBottom: 10 }}>{t.ansanm.evenementDuJour}</p>
-                <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-                  {evenementDuJour.image_url && (
-                    <img
-                      src={evenementDuJour.image_url}
-                      alt=""
-                      style={{ width: 64, height: 64, borderRadius: 10, objectFit: 'cover', flexShrink: 0 }}
-                    />
-                  )}
-                  <div style={{ minWidth: 0 }}>
-                    <p style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {evenementDuJour.titre}
-                    </p>
-                    <p style={{ color: '#8C5A40', fontSize: 12 }}>
-                      {evenementDuJour.ville}{evenementDuJour.pays ? `, ${evenementDuJour.pays}` : ''}
-                    </p>
-                  </div>
-                </div>
-              </a>
-            )}
-
-            {/* Bloc 2 — À votre ville */}
-            {!localisation && !demandeGeoEnCours && (
-              <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 20, marginBottom: 16, textAlign: 'center' }}>
-                <p style={{ color: '#1A1410', fontSize: 14, marginBottom: 12 }}>{t.ansanm.voirVotreVille}</p>
-                <button onClick={activerPosition} style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 8, padding: '10px 20px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer' }}>
-                  {t.ansanm.activerPosition}
-                </button>
-                {geoRefusee && <p style={{ color: '#8C5A40', fontSize: 12, marginTop: 10 }}>{t.ansanm.aideActiverPosition}</p>}
-              </div>
-            )}
-
-            {demandeGeoEnCours && (
-              <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 20, marginBottom: 16, textAlign: 'center' }}>
-                <p style={{ color: '#8C5A40', fontSize: 13 }}>{t.ansanm.localisationEnCours}</p>
-              </div>
-            )}
-
-            {localisation && (
-              <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 20, marginBottom: 16 }}>
-                <p style={{ color: '#1A1410', fontSize: 15, fontWeight: 500, marginBottom: 4 }}>📍 À {localisation.ville}</p>
-                {localisation.evenements_locaux > 0 ? (
-                  <>
-                    <p style={{ color: '#8C5A40', fontSize: 13, marginBottom: 10 }}>{localisation.evenements_locaux} événement{localisation.evenements_locaux > 1 ? 's' : ''} aujourd'hui</p>
-                    <a href={`/?ville=${encodeURIComponent(localisation.ville)}&date=today`} style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', textDecoration: 'none' }}>{t.ansanm.voirEvenements}</a>
-                  </>
-                ) : (
-                  <>
-                    <p style={{ color: '#8C5A40', fontSize: 13, marginBottom: 10 }}>{t.ansanm.aucunEvenementAujourdhui}</p>
-                    <a href='/ajouter' style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', textDecoration: 'none' }}>{t.ansanm.connaisUnEvenement}</a>
-                  </>
-                )}
-              </div>
-            )}
-
-            {isDesktop && userId && !loadingSession && (
-              <div style={{ marginTop: 16 }}>{progressionEtClassement}</div>
-            )}
-
-          </div>
-
-          {/* ── COLONNE DROITE — Toggle + Progression + Fil ── */}
-          <div style={{ minWidth: 0 }}>
-
-            {/* 2. Progression personnelle */}
-            {loadingSession ? (
-              <div style={carte}>
-                <p style={{ color: '#8C5A40', fontSize: 13, textAlign: 'center', margin: 0 }}>{t.ansanm.chargement}</p>
-              </div>
-            ) : !userId ? (
-              <div style={carte}>
-                <p style={{ color: '#1A1410', fontSize: 14, textAlign: 'center', marginBottom: 12 }}>
-                  {t.ansanm.connecteToiPourProgression}
-                </p>
-                <a href="/login" style={{ display: 'block', textAlign: 'center', background: '#C8431A', color: 'white', padding: '10px 16px', borderRadius: 999, fontSize: 13, fontWeight: 'bold', textDecoration: 'none' }}>
-                  {t.ansanm.seConnecter}
-                </a>
-              </div>
-            ) : (
-              <>
-                {/* Toggle visible_ansanm */}
-                <div style={carte}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-                    <div>
-                      <p style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold', margin: 0 }}>{t.ansanm.apparaitreFil}</p>
-                      <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 4, marginBottom: 0 }}>{t.ansanm.resteAnonyme}</p>
-                    </div>
-                    <button
-                      onClick={toggleVisibleAnsanm}
-                      disabled={savingToggle}
-                      aria-pressed={visibleAnsanm}
-                      aria-label={t.ansanm.apparaitreFil}
-                      style={{
-                        flexShrink: 0, width: 46, height: 26, borderRadius: 999, border: 'none',
-                        background: visibleAnsanm ? '#C8431A' : '#E8E0D0',
-                        position: 'relative', cursor: savingToggle ? 'default' : 'pointer',
-                        opacity: savingToggle ? 0.6 : 1, transition: 'background 0.2s ease',
-                      }}
-                    >
-                      <span style={{
-                        position: 'absolute', top: 3, left: visibleAnsanm ? 23 : 3,
-                        width: 20, height: 20, borderRadius: '50%', background: 'white',
-                        transition: 'left 0.2s ease', boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
-                      }} />
-                    </button>
-                  </div>
-                </div>
-
-                {!isDesktop && progressionEtClassement}
-
-                {userId && <VillesSuiviesAnsanm userId={userId} />}
-
-                {/* Bloc 3 — Enquêteurs actifs */}
-                {enqueteursActifs.length > 0 && (
-                  <div id="ansanm-enqueteurs" style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 14, marginTop: 16 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 }}>
-                      <p style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', margin: 0 }}>{t.ansanm.enqueteursActifs}</p>
-                      <a href='https://lotbo.app/enqueteurs' style={{ color: '#C8431A', fontSize: 12, fontWeight: 'bold', textDecoration: 'none' }}>{t.ansanm.voirTousEnqueteurs}</a>
-                    </div>
-                    <div style={{ display: 'flex', gap: 8, overflowX: 'auto', scrollSnapType: 'x mandatory', paddingBottom: 6, margin: '0 -4px', padding: '0 4px 6px' }}>
-                      {enqueteursActifs.map(e => (
-                        <div key={e.id} style={{ flex: '0 0 112px', scrollSnapAlign: 'start', background: '#FBF8F2', border: '1px solid #EBE2D4', borderRadius: 14, padding: '10px 8px', textAlign: 'center' }}>
-                          {e.photo_url ? (
-                            <img src={e.photo_url} alt='' style={{ width: 52, height: 52, borderRadius: '50%', objectFit: 'cover', display: 'block', margin: '0 auto 6px', border: '2px solid #F3E3D6' }} />
-                          ) : (
-                            <div style={{ width: 52, height: 52, borderRadius: '50%', background: '#F3E3D6', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 6px', fontSize: 20 }}>👤</div>
-                          )}
-                          <p style={{ color: '#1A1410', fontSize: 12, fontWeight: 'bold', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.nom_affichage}</p>
-                          <p style={{ color: '#8C5A40', fontSize: 11, margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.ville}</p>
-                          <div style={{ background: '#F1EBE1', borderRadius: 999, height: 4, marginTop: 6, overflow: 'hidden' }}>
-                            <div style={{ background: '#C8431A', height: '100%', width: Math.min(100, (e.fiches_total / (e.objectif_fiches || 1)) * 100) + '%' }} />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                    <a href='https://app.lotbo.app/enqueteur/consentement' style={{ display: 'block', textAlign: 'center', border: '1px solid #C8431A', color: '#C8431A', borderRadius: 18, padding: '8px', fontSize: 13, fontWeight: 'bold', textDecoration: 'none', marginTop: 10 }}>{t.ansanm.devenirEnqueteur}</a>
-                  </div>
-                )}
-
-                {/* N° 16 : activité des personnes suivies (interrupteur « social_leger ») */}
-                <FilSuivis t={t} locale={langue === 'ht' ? 'fr' : langue} userId={userId} />
-
-                {/* Fil d'activité communautaire */}
-                <div id="ansanm-fil" style={carte}>
-                  <h3 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 14 }}>{t.ansanm.cePasseMoment}</h3>
-                  {loadingFil ? (
-                    <p style={{ color: '#8C5A40', fontSize: 13, textAlign: 'center', margin: 0 }}>{t.ansanm.chargementFil}</p>
-                  ) : filEvenements.length === 0 && filAutres.length === 0 ? (
-                    <p style={{ color: '#8C5A40', fontSize: 13, textAlign: 'center', margin: 0 }}>{t.ansanm.rienAAfficher}</p>
-                  ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                      {filEvenements.slice(0, accordeonOuvert ? undefined : 10).map((entree, i) => {
-                        const ids = entree.evenement_ids || []
-                        const href = ids.length === 1
-                          ? `/evenement/${ids[0]}`
-                          : ids.length > 1
-                            ? `/?ville=${encodeURIComponent(entree.ville || '')}&date=${entree.derniere_activite.slice(0, 10)}`
-                            : null
-
-                        const contenuStyle = {
-                          padding: '10px 12px', borderRadius: 10, fontSize: 13, color: '#1A1410',
-                          background: entree.highlight ? 'rgba(200,67,26,0.08)' : 'rgba(26,20,16,0.02)',
-                          border: entree.highlight ? '1px solid rgba(200,67,26,0.35)' : '1px solid #F0E8DC',
-                          borderLeft: `4px solid ${STYLE_PAR_TYPE[entree.type]?.couleur || '#E8E0D0'}`,
-                        }
-
-                        if (entree.type === 'evenement_approuve') {
-                          return (
-                            <CarteAnnonceAnsanm
-                              key={`${entree.type}-${entree.ville}-${i}`}
-                              href={href}
-                              ville={entree.ville}
-                              nombre={Math.max(entree.count || ids.length || 1, 1)}
-                              evenements={ids.slice(0, 3).map(id => apercusEv[id]).filter((e): e is ApercuEvenementAnnonce => !!e)}
-                              photoVille={entree.ville ? photosVilles[entree.ville] ?? null : null}
-                              creditPhoto={entree.ville ? creditsVilles[entree.ville] ?? null : null}
-                              libellePhoto={t.villePage.creditPhoto}
-                              textes={t.ansanm.annonce}
-                            />
-                          )
-                        }
-
-                        return href ? (
-                          <a
-                            key={`${entree.type}-${entree.ville}-${i}`}
-                            href={href}
-                            style={{ ...contenuStyle, textDecoration: 'none', display: 'block' }}
-                          >
-                            <span style={{ marginRight: 8 }}>{STYLE_PAR_TYPE[entree.type]?.icone || '•'}</span>{entree.libelle}
-                          </a>
-                        ) : (
-                          <div
-                            key={`${entree.type}-${entree.ville}-${i}`}
-                            style={contenuStyle}
-                          >
-                            <span style={{ marginRight: 8 }}>{STYLE_PAR_TYPE[entree.type]?.icone || '•'}</span>{entree.libelle}
-                          </div>
-                        )
-                      })}
-                      {filEvenements.length > 10 && (
-                        <button onClick={() => setAccordeonOuvert(!accordeonOuvert)} style={{ background: 'none', border: 'none', color: '#C8431A', fontSize: 13, fontWeight: 'bold', cursor: 'pointer', padding: '8px 0', textAlign: 'left' }}>
-                          {accordeonOuvert ? t.ansanm.voirMoins : t.ansanm.voirPlus.replace('{n}', String(filEvenements.length - 10))}
-                        </button>
-                      )}
-                      <div id="ansanm-paliers" />
-                      {filAutres.map((entree, i) => (
-                        <CarteFilAnsanm
-                          key={`${entree.type}-${entree.ville}-${i}`}
-                          entree={entree}
-                          href={entree.celebration_ville && entree.ville ? `/ville/${encodeURIComponent(entree.ville)}${entree.actuel ? '?numero1=1' : ''}` : null}
-                          photoVille={entree.ville ? photosVilles[entree.ville] ?? null : null}
-                              creditPhoto={entree.ville ? creditsVilles[entree.ville] ?? null : null}
-                              libellePhoto={t.villePage.creditPhoto}
-                          textes={t.ansanm.fil}
-                          locale={{ fr: 'fr-FR', en: 'en-GB', es: 'es-ES', pt: 'pt-BR', ht: 'fr-HT' }[langue]}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </>
-            )}
-
-          </div>
-
+            <div id="ansanm-fil" className="ans-flux">
+              {userId && !loadingFil && (
+                <p className="ans-trier">{tn.fil} <b>{tn.filtres[filtre]}</b>{filtre === 'tout' ? ` · ${tn.melange}` : ''}</p>
+              )}
+              {loadingFil ? (
+                <p className="ans-vide">{t.ansanm.chargementFil}</p>
+              ) : userId && filOrdonne.length === 0 ? (
+                <p className="ans-vide">{filtre === 'tout' ? t.ansanm.rienAAfficher : tn.rienFiltre}</p>
+              ) : (
+                filOrdonne.slice(0, nbVisibles).flatMap((entree, i) => {
+                  const noeuds: React.ReactNode[] = []
+                  const encart = format === 'mobile' ? encartsMobile[i] : undefined
+                  if (encart) noeuds.push(<div key={`encart-${i}`}>{encart}</div>)
+                  noeuds.push(<div key={cleEntree(entree, i)}>{rendreEntree(entree)}</div>)
+                  return noeuds
+                })
+              )}
+              {format === 'mobile' && !loadingFil && encartsMobile.slice(Math.min(nbVisibles, filOrdonne.length) + 1).filter(Boolean).map((e, i) => <div key={`fin-${i}`}>{e}</div>)}
+              {nbVisibles < filOrdonne.length && (
+                <div ref={sentinelle} className="ans-charge"><span />{tn.chargementSuite}</div>
+              )}
+            </div>
+          </main>
         </div>
 
       </div>
