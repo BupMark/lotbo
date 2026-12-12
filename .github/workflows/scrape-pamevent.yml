@@ -1,0 +1,16 @@
+name: Scrape Pamevent (Haïti)
+on:
+  schedule:
+    - cron: '50 4 * * *'    # 04h50 UTC
+    - cron: '50 16 * * *'   # 16h50 UTC (events left over by the 60 s limit)
+  workflow_dispatch:
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Appel route scrape-pamevent
+        run: |
+          set -o pipefail
+          curl -f -s -w "\nHTTP %{http_code}\n" --max-time 90 \
+            -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
+            "https://app.lotbo.app/api/scrape-pamevent" | tail -c 2500
