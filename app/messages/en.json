@@ -522,7 +522,10 @@
     "alune": "Featured",
     "topvilles": "Top cities",
     "evenements": "events",
-    "voirtous": "See all"
+    "voirtous": "See all",
+    "weekend": "This weekend",
+    "gratuits": "Free",
+    "nouveautes": "Just added"
   },
   "organisation": {
     "suivre": "Follow",
