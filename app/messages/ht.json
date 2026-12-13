@@ -2944,5 +2944,27 @@
       "explication": "Ekip LOTBO a konfime idantite manm sa a. Badj sa a pa garanti evènman li yo ap fèt.",
       "apercuAdmin": "Apèsi admin : piblik la poko wè mak la."
     }
+  },
+  "cookies": {
+    "titre": "Chwa ou sou LOTBO",
+    "texte": "LOTBO itilize cookies ki nesesè pou l mache. Si w dakò, nou mezire odyans lan tou pou amelyore app la, epi nou mezire piblisite nou yo sou Meta. Ou ka chanje lide nenpòt lè.",
+    "enSavoirPlus": "Konnen plis",
+    "toutRefuser": "Refize tout",
+    "toutAccepter": "Aksepte tout",
+    "personnaliser": "Pèsonalize",
+    "gerer": "Jere cookies mwen yo",
+    "retour": "Retounen",
+    "enregistrer": "Anrejistre chwa m yo",
+    "necessaires": "Nesesè",
+    "necessairesTexte": "Koneksyon, lang, vil ou chwazi, chwa cookies sa a. San yo, app la pa ka mache.",
+    "toujoursActifs": "Toujou aktif",
+    "audience": "Mezi odyans",
+    "audienceTexte": "Paj ou wè ak bouton ou itilize, san non w ni imèl ou (Amplitude). Sa ede nou konnen sa k itil tout bon.",
+    "publicite": "Piblisite",
+    "publiciteTexte": "Mezire si piblisite nou yo sou Facebook ak Instagram mache (Pixel Meta). Meta ka konekte vizit sa a ak kont Meta w.",
+    "resume": "Mezi odyans : {a} · Piblisite : {p}",
+    "oui": "wi",
+    "non": "non",
+    "pasEncore": "Ou poko chwazi"
   }
 }

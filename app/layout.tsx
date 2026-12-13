@@ -3,9 +3,8 @@ import { Suspense } from "react";
 import { DM_Sans, Playfair_Display } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
-import CookieBanner from "../components/CookieBanner";
+import BandeauCookies from "../components/BandeauCookies";
 import StoreBanner from "../components/StoreBanner";
-import AnalyticsBanner from "../components/AnalyticsBanner";
 import Preloader from "../components/Preloader";
 import TabBarGlobal from "../components/TabBarGlobal";
 import CelebrationVilleGlobal from "../components/CelebrationVilleGlobal";
@@ -86,16 +85,15 @@ export default function RootLayout({
         </LoyitaEtatVideProvider>
         <TabBarGlobal />
         <StoreBanner />
-        <CookieBanner />
-        <AnalyticsBanner />
+        <BandeauCookies />
         <Analytics />
         <AmplitudeInit />
-        {/* ── Pixel Meta — chargé uniquement si consentement analytics accordé ── */}
+        {/* ── Pixel Meta — chargé uniquement si la case « Publicité » est acceptée ── */}
         <Script id="meta-pixel" strategy="afterInteractive">
           {`
             (function() {
               function chargerPixel() {
-                if (window.fbq) return;
+                if (window.fbq) { window.fbq('consent', 'grant'); return; }
                 !function(f,b,e,v,n,t,s)
                 {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
                 n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -107,15 +105,22 @@ export default function RootLayout({
                 window.fbq('init', '1062568303390588');
                 window.fbq('track', 'PageView');
               }
+              // N° 17 : le Pixel suit la case « Publicité » (lib/consentementCookies.ts), 13 mois au plus
               function verifierConsentement() {
                 try {
-                  if (localStorage.getItem('lotbo_analytics_consent') === 'true') {
-                    chargerPixel();
+                  var brut = localStorage.getItem('lotbo_cookies_choix');
+                  var ok = false;
+                  if (brut) {
+                    var c = JSON.parse(brut);
+                    ok = !!(c && c.publicite === true && c.version === 1 && (Date.now() - new Date(c.le).getTime()) < 395 * 86400000);
+                  } else {
+                    ok = localStorage.getItem('lotbo_analytics_consent') === 'true';
                   }
+                  if (ok) chargerPixel();
                 } catch (e) {}
               }
               verifierConsentement();
-              window.addEventListener('lotbo:analytics_consent_granted', verifierConsentement);
+              window.addEventListener('lotbo:publicite_consent_granted', verifierConsentement);
             })();
           `}
         </Script>

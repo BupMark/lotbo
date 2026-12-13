@@ -7,6 +7,7 @@
 
 import { useState, useRef } from 'react'
 import { supabase } from '../../../lib/supabase'
+import { publiciteAcceptee } from '../../../lib/consentementCookies'
 
 type Langue = 'fr' | 'ht'
 type TypeAffichage = 'vrai_nom' | 'prenom_initiale' | 'username'
@@ -111,7 +112,7 @@ export default function PageConsentementEnqueteur() {
       setEtape(7)
 
       try {
-        if (window.fbq && localStorage.getItem('lotbo_analytics_consent') === 'true') {
+        if (window.fbq && publiciteAcceptee()) {
           window.fbq('trackCustom', 'CandidatureEnqueteur')
         }
       } catch (e) {}

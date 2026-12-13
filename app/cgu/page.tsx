@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { metaPage } from '../../lib/seo'
+import LienGererCookies from '../../components/LienGererCookies'
 
 export const metadata: Metadata = metaPage({
   titre: "Conditions Générales d'Utilisation",
@@ -297,6 +298,7 @@ export default function CGU() {
           }}>
             hello@lotbo.app
           </a>
+          <p style={{ fontSize: 13, marginTop: 16, color: '#8C5A40' }}><LienGererCookies /></p>
         </div>
 
       </div>

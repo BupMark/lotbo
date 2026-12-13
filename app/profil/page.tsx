@@ -16,6 +16,7 @@ import PrePermissionModal from '../../components/PrePermissionModal'
 import NotifCloche from '../../components/NotifCloche'
 import CompteurAnime from '../../components/CompteurAnime'
 import { Icone } from '../../components/IconesEvenement'
+import LienGererCookies from '../../components/LienGererCookies'
 
 // Retire l'émoji de tête d'un libellé (« ⚙️ Admin » → « Admin »)
 const sansEmoji = (txt: string) => txt.replace(/^[^\p{L}\p{N}]+/u, '')
@@ -1202,6 +1203,7 @@ function ProfilInner() {
                         Afficher mon anniversaire sur mon profil public
                       </span>
                     </label>
+                    <LienGererCookies variante="carte" />
                   </div>
                 </div>
 

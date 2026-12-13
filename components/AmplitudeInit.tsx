@@ -13,15 +13,12 @@
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import { initAmplitude, track, resetAmplitudeUser } from '../lib/amplitude'
-
-const STORAGE_KEY = 'lotbo_analytics_consent'
+import { lireChoixCookies } from '../lib/consentementCookies'
 
 function getAnalyticsConsent(): boolean {
   if (typeof window === 'undefined') return false
-  const stored = localStorage.getItem(STORAGE_KEY)
-  // Si jamais défini → ni oui ni non → on n'initialise pas
-  if (stored === null) return false
-  return stored === 'true'
+  // N° 17 : lireChoixCookies() reprend l'ancien choix et oublie un choix de plus de 13 mois
+  return !!lireChoixCookies()?.audience
 }
 
 export default function AmplitudeInit() {
@@ -41,7 +38,7 @@ export default function AmplitudeInit() {
     }
   }, [pathname])
 
-  // Écouter l'événement custom émis par AnalyticsBanner quand l'utilisateur accepte
+  // Écouter l'événement custom émis par BandeauCookies quand l'utilisateur accepte
   useEffect(() => {
     const handleConsentGranted = () => {
       initAmplitude()

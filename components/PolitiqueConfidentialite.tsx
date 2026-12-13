@@ -3,6 +3,7 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useLangue } from '../lib/useLangue'
+import LienGererCookies from './LienGererCookies'
 import type { Langue } from '../lib/i18n'
 import {
   TEXTES_CONFIDENTIALITE, EMAIL_CONFIDENTIALITE,
@@ -155,6 +156,7 @@ export default function PolitiqueConfidentialite() {
             background: BRIQUE, color: CREME, padding: '12px 24px', borderRadius: 10, minHeight: 44,
             fontSize: 14, fontWeight: 700, textDecoration: 'none', display: 'inline-flex', alignItems: 'center',
           }}>{EMAIL_CONFIDENTIALITE}</a>
+          <p style={{ fontSize: 13, margin: '16px 0 0', color: '#E8E0D0' }}><LienGererCookies /></p>
         </div>
       </div>
     </main>
