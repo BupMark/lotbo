@@ -17,6 +17,7 @@ import NotifCloche from '../../components/NotifCloche'
 import CompteurAnime from '../../components/CompteurAnime'
 import { Icone } from '../../components/IconesEvenement'
 import LienGererCookies from '../../components/LienGererCookies'
+import ReglagesAppareil from '../../components/profil/ReglagesAppareil'
 
 // Retire l'émoji de tête d'un libellé (« ⚙️ Admin » → « Admin »)
 const sansEmoji = (txt: string) => txt.replace(/^[^\p{L}\p{N}]+/u, '')
@@ -1180,6 +1181,9 @@ function ProfilInner() {
                     {paramsSaved && <p style={{ color: '#5C4A3E', fontSize: 12, fontWeight: 'bold', textAlign: 'center' }}>{t.profil.parametres.preferencesEnregistrees}</p>}
                   </div>
                 </div>
+
+                {/* N° 18 : Assistant IA LOTBO + Accessibilité (réglages de cet appareil) */}
+                <ReglagesAppareil t={t.profil.reglagesAppareil} />
 
                 {/* Confidentialité */}
                 <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid #E8E0D0' }}>

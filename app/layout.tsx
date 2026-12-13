@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DM_Sans, Playfair_Display } from "next/font/google";
 import Script from "next/script";
+import { SCRIPT_PREFERENCES_APPAREIL } from "@/lib/preferencesAppareil";
 import "./globals.css";
 import BandeauCookies from "../components/BandeauCookies";
 import StoreBanner from "../components/StoreBanner";
@@ -58,8 +59,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr">
+    <html lang="fr" suppressHydrationWarning>
       <head>
+        {/* N° 18 : « Réduire les animations » posé avant le premier rendu */}
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_PREFERENCES_APPAREIL }} />
         <meta name="google-site-verification" content="8wSKUg7KlocohGadZaoocuZIJiMhGtwWUtf8UNwzais" />
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#C8431A" />

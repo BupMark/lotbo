@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import { animationsReduites as reduitesAppareil } from '../lib/preferencesAppareil'
 
 // Compteur animé (charte de mouvement, 11 déc. 2026) : monte une seule fois, quand il apparaît à l'écran,
 // en 800 ms ; si la valeur change ensuite, il passe de l'ancienne à la nouvelle. Chiffre final affiché
@@ -7,7 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 
 export function animationsReduites(): boolean {
   if (typeof window === 'undefined') return true
-  return document.documentElement.classList.contains('lb-sans-anim') || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  return reduitesAppareil()
 }
 
 export default function CompteurAnime({ valeur, locale = 'fr-FR', duree = 800 }: { valeur: number, locale?: string, duree?: number }) {

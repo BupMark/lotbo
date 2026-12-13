@@ -22,6 +22,7 @@ import { CLE_FILTRE_ANSANM, FILTRES_ANSANM, compter, ilYa, ordonner, type Auteur
 import CampagnesAnsanm from '../../components/ansanm/CampagnesAnsanm'
 import { normaliserVille } from '../../lib/normalisation'
 import { CHAMPS_CREDIT, creditDepuisFiche, type CreditPhoto, type FicheCredit } from '../../lib/creditCommons'
+import { animationsReduites, EVT_PREFERENCES_APPAREIL } from '../../lib/preferencesAppareil'
 
 interface StatsGlobales {
   total: number
@@ -101,12 +102,13 @@ export default function AnsanmPage() {
     const calme = window.matchMedia('(prefers-reduced-motion: reduce)')
     const choisir = () => {
       setEnteteLarge(large.matches)
-      setVideoEntete(calme.matches ? null : large.matches ? '/ansanm/entete-large.mp4' : '/ansanm/entete-mobile.mp4')
+      setVideoEntete(calme.matches || animationsReduites() ? null : large.matches ? '/ansanm/entete-large.mp4' : '/ansanm/entete-mobile.mp4')
     }
     choisir()
     large.addEventListener('change', choisir)
     calme.addEventListener('change', choisir)
-    return () => { large.removeEventListener('change', choisir); calme.removeEventListener('change', choisir) }
+    window.addEventListener(EVT_PREFERENCES_APPAREIL, choisir)
+    return () => { large.removeEventListener('change', choisir); calme.removeEventListener('change', choisir); window.removeEventListener(EVT_PREFERENCES_APPAREIL, choisir) }
   }, [])
   const { langue } = useLangue()
   const t = getTraductions(langue)

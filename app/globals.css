@@ -50,6 +50,12 @@
 /* Réduire les animations : réglage de l'appareil, ou classe posée sur <html> par l'option LOTBO (n° 18).
    Tout apparaît directement, rien ne disparaît. */
 html.lb-sans-anim { --mvt-rapide: 0ms; --mvt-moyenne: 0ms; --mvt-lente: 0ms; }
+/* N° 18 « Réduire les animations » (Profil › Paramètres › Accessibilité) : tout apparaît directement,
+   à sa place finale. Rien n'est masqué : seules la durée et le délai des mouvements tombent à zéro. */
+html.lb-sans-anim *, html.lb-sans-anim *::before, html.lb-sans-anim *::after {
+  animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important;
+}
 @media (prefers-reduced-motion: reduce) {
   :root { --mvt-rapide: 0ms; --mvt-moyenne: 0ms; --mvt-lente: 0ms; }
 }
