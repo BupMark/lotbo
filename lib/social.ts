@@ -39,6 +39,8 @@ export interface PageMembre {
     id: string; pseudo: string | null; nom: string; photo_url: string | null; couverture_url: string | null
     verifie: boolean
     enqueteur: boolean
+    /** Palier de Supporteur Fondateur (graine, bouquet, lotbo_fam, batisseur, platine), sinon null */
+    supporteur: string | null
     membre_depuis: string | null; ville: string | null; nb_publies: number; nb_felicitations: number
     badges: BadgeMembre[]; nb_abonnes: number | null; autorise_abonnes: boolean
     publies: EvenementMembre[]

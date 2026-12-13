@@ -863,7 +863,8 @@
       "engage": "⭐ Engagé",
       "ambassadeur": "🤝 Ambassadeur",
       "organisateur": "🎪 Organisateur",
-      "enqueteurTerrain": "📍 Enquêteur Terrain"
+      "enqueteurTerrain": "📍 Enquêteur Terrain",
+      "supporteurFondateur": "Supporteur Fondateur"
     },
     "enqueteur": {
       "progressionCycle": "Progression du cycle",

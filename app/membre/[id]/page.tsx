@@ -16,6 +16,7 @@ import CocheVerifie from '../../../components/social/CocheVerifie'
 import { supabase } from '../../../lib/supabase'
 import RecadrageCouverture from '../../../components/RecadrageCouverture'
 import { BADGES_CONTRIBUTEUR, BADGES_ORGANISATEUR } from '../../../lib/badges'
+import { NOM_PALIER, estPalierSupporteur } from '../../../lib/supporteurs'
 import { segmentEvenement } from '../../../lib/lienEvenement'
 import { getEventImage } from '../../../lib/fallbackImages'
 import { cssUrl } from '../../../lib/cssUrl'
@@ -51,6 +52,7 @@ const STYLES = `
 .mb-meta { color: #8C5A40; font-size: 13px; margin: 4px 0 0; display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
 .mb-pastilles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .mb-pastilles .mb-badge { margin-top: 0; }
+.mb-badge.mb-supporteur { background: rgba(200,67,26,.12); color: #C8431A; box-shadow: none; }
 .mb-badge.mb-enqueteur { background: rgba(139,69,19,.12); color: #8B4513; box-shadow: none; }
 .mb-badge { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; background: linear-gradient(135deg, #F3D774, #D4A820); color: #3A2A05; font-weight: 800; font-size: 13px; border-radius: 999px; padding: 6px 14px 6px 10px; box-shadow: 0 3px 10px rgba(212,168,32,.35); }
 .mb-actions { display: flex; gap: 8px; }
@@ -291,9 +293,10 @@ export default function PageMembrePublique() {
               {m.ville && <><IconeSociale nom="lieu" taille={15} style={{ color: '#C8431A' }} /><span>{m.ville}</span><span aria-hidden="true">·</span></>}
               {m.membre_depuis && <span>{remplirTexte(ts.membre.membreDepuis, { date: new Date(m.membre_depuis).toLocaleDateString(locale, { month: 'long', year: 'numeric' }) })}</span>}
             </p>
-            {(badgePrincipal || m.enqueteur) && (
+            {(badgePrincipal || m.enqueteur || m.supporteur) && (
               <div className="mb-pastilles">
                 {badgePrincipal && <span className="mb-badge"><IconeSociale nom="pousse" taille={16} />{libelleBadge(badgePrincipal)}</span>}
+                {estPalierSupporteur(m.supporteur) && <span className="mb-badge mb-supporteur"><IconeSociale nom="etoile" taille={16} />{t.profil.badgesRoles.supporteurFondateur} · {NOM_PALIER[m.supporteur]}</span>}
                 {m.enqueteur && <span className="mb-badge mb-enqueteur"><IconeSociale nom="cible" taille={16} />{t.profil.badgesRoles.enqueteurTerrain.replace(/^[^\p{L}]+/u, '')}</span>}
               </div>
             )}

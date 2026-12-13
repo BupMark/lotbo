@@ -60,6 +60,9 @@ export default function Login() {
       localStorage.setItem('lotbo_invitation_token', inv)
     }
     if (modeParam === 'inscription') setMode('inscription')
+    // Lien des e-mails aux Supporteurs Fondateurs : adresse du paiement déjà remplie
+    const emailParam = p.get('email')
+    if (emailParam && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailParam)) setEmail(emailParam.trim())
     const ref = p.get('ref')
     if (ref) localStorage.setItem('lotbo_ref_code', ref)
   }, [])
@@ -221,6 +224,7 @@ export default function Login() {
     const versOrganisation = data.session ? await accepterInvitationSiPresente(data.session.access_token) : null
     if (data.session) {
       fetch('/api/enqueteur/lier-compte', { headers: { Authorization: `Bearer ${data.session.access_token}` } }).catch(() => {})
+      fetch('/api/supporter/lier', { headers: { Authorization: `Bearer ${data.session.access_token}` } }).catch(() => {})
     }
     track('user_logged_in', { user_id: data.session?.user?.id })
     let role = data.session?.user?.user_metadata?.role
@@ -321,8 +325,8 @@ export default function Login() {
         }
       } catch {}
 
-      // Badge supporter fondateur : attribué côté serveur par /auth/callback
-      // (lien de confirmation d'e-mail), plus depuis le navigateur (SEC lot 6)
+      // Badge Supporteur Fondateur : attribué côté serveur, par /auth/callback (lien de
+      // confirmation d'e-mail) ou par /api/supporter/lier plus bas (session immédiate)
 
       // Newsletter si opt-in
       if (newsletter) {
@@ -333,6 +337,7 @@ export default function Login() {
       const versOrganisation = data.session ? await accepterInvitationSiPresente(data.session.access_token) : null
       if (data.session) {
         fetch('/api/enqueteur/lier-compte', { headers: { Authorization: `Bearer ${data.session.access_token}` } }).catch(() => {})
+        fetch('/api/supporter/lier', { headers: { Authorization: `Bearer ${data.session.access_token}` } }).catch(() => {})
       }
       if (versOrganisation) {
         track('user_signed_up', { user_id: data.user.id, provider: 'email' })

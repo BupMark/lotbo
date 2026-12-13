@@ -21,3 +21,6 @@ export async function POST(request: Request) {
   const resultat = await lierEnqueteurSiEmailCorrespond(admin, user.id, user.email)
   return NextResponse.json(resultat)
 }
+
+// Les appels existants (connexion, profil) passent en GET : les deux méthodes sont acceptées
+export const GET = POST

@@ -5,6 +5,7 @@ import { BADGES_CONTRIBUTEUR, BADGES_ORGANISATEUR, getBadgeActuel } from '../../
 import { DELAI_FELICITATION_MS, villePrincipale, type EvenementMembre, type PageMembre, type BadgeMembre } from '../../../../lib/social'
 import { assurerPseudo, idDepuisAdresse } from '../../../../lib/pseudo'
 import { verifiesParmi } from '../../../../lib/compteVerifie'
+import { PALIERS_SUPPORTEUR, estPalierSupporteur } from '../../../../lib/supporteurs'
 
 // Page publique d'un membre (n° 16). GET → PageMembre.
 // Seulement des informations publiques : nom, photo, ville (déduite des événements publiés), badges,
@@ -41,7 +42,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (p.profil_prive && !moi) return NextResponse.json({ ...base, prive: true })
 
   const pseudo = await assurerPseudo(db, p.id, p.nom, p.pseudo)
-  const [{ data: evs }, { count: nbAbonnes }, { count: nbFelicitations }, verifies, { count: nbEnqueteur }] = await Promise.all([
+  const [{ data: evs }, { count: nbAbonnes }, { count: nbFelicitations }, verifies, { count: nbEnqueteur }, { data: soutiens }] = await Promise.all([
     db.from('evenements').select(`${CHAMPS_EV}, soumis_en_tant_que, created_at`).eq('user_id', id).eq('statut', 'approuve')
       .order('created_at', { ascending: false }).limit(2000),
     db.from('suivis_utilisateurs').select('id', { count: 'exact', head: true }).eq('suivi_id', id),
@@ -49,7 +50,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     verifiesParmi(db, [id], userId),
     // Enquêteur terrain actif : pastille sur la page publique (décision du fondateur, 12 déc. 2026)
     db.from('enqueteurs').select('id', { count: 'exact', head: true }).eq('user_id', id).eq('statut', 'actif'),
+    // Supporteur Fondateur (campagne de mai 2026) : pastille avec son palier
+    db.from('supporters').select('palier').eq('user_id', id),
   ])
+  const paliers = ((soutiens ?? []) as { palier: string | null }[]).map(x => x.palier).filter(estPalierSupporteur)
+  const supporteur = paliers.length ? paliers.reduce((a, b) => (PALIERS_SUPPORTEUR.indexOf(b) > PALIERS_SUPPORTEUR.indexOf(a) ? b : a)) : null
   const publies = (evs ?? []) as (EvenementMembre & { soumis_en_tant_que: string | null })[]
   const badges: BadgeMembre[] = []
   const nbC = publies.filter(e => e.soumis_en_tant_que === 'contributeur').length
@@ -93,7 +98,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const page: PageMembre = {
     ...base, moi,
     membre: {
-      id: p.id, pseudo, nom: p.nom?.trim() || '', photo_url: p.photo_url, couverture_url: p.couverture_url, verifie: verifies.has(p.id), enqueteur: (nbEnqueteur ?? 0) > 0, membre_depuis: p.created_at,
+      id: p.id, pseudo, nom: p.nom?.trim() || '', photo_url: p.photo_url, couverture_url: p.couverture_url, verifie: verifies.has(p.id), enqueteur: (nbEnqueteur ?? 0) > 0, supporteur, membre_depuis: p.created_at,
       nb_publies: publies.length, nb_felicitations: nbFelicitations ?? 0,
       ville: villePrincipale(publies), badges,
       autorise_abonnes: p.autoriser_abonnes !== false,
