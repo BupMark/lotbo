@@ -1,15 +1,16 @@
 import { NextResponse } from 'next/server'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { contexteSocial } from '../../../../lib/socialServeur'
+import { contexteMembre } from '../../../../lib/socialServeur'
 
 // Photo de couverture du profil (n° 16 suite). POST : image WebP recadrée (1 500 × 500) dans le corps ;
 // DELETE : retour au dégradé LOTBO. Envoi par le serveur seulement (bucket « covers-profils »).
+// Ouverte à tous les membres, même interrupteur « social_leger » fermé (décision du 12 déc. 2026).
 
 const TAILLE_MAX = 3 * 1024 * 1024
 const TYPES: Record<string, string> = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' }
 
 export async function POST(request: Request) {
-  const ctx = await contexteSocial(request)
+  const ctx = await contexteMembre(request)
   if (!ctx.ok) return ctx.reponse
   const { db, userId } = ctx
   const type = (request.headers.get('content-type') ?? '').split(';')[0].trim()
@@ -31,7 +32,7 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const ctx = await contexteSocial(request)
+  const ctx = await contexteMembre(request)
   if (!ctx.ok) return ctx.reponse
   const { db, userId } = ctx
   const { data: avant } = await db.from('profiles').select('couverture_url').eq('id', userId).maybeSingle()

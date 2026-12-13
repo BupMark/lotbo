@@ -8,6 +8,13 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export type ContexteSocial = { ok: true; db: SupabaseClient; userId: string } | { ok: false; reponse: NextResponse }
 
+/** Membre connecté, sans regarder l'interrupteur (ex. couverture du profil, ouverte à tous). */
+export async function contexteMembre(request: Request): Promise<ContexteSocial> {
+  const acces = await verifierUtilisateurConnecte(request)
+  if (!acces.ok || !acces.userId) return { ok: false, reponse: NextResponse.json({ error: 'CONNEXION' }, { status: 401 }) }
+  return { ok: true, db: makeAdminClient(), userId: acces.userId }
+}
+
 /** Membre connecté + interrupteur « social_leger » ouvert (ou compte admin LOTBO). */
 export async function contexteSocial(request: Request): Promise<ContexteSocial> {
   const acces = await verifierUtilisateurConnecte(request)

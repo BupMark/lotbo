@@ -4,7 +4,7 @@
 // membre publique. Couverture, avatar dans l'anneau doré, nom modifiable, ville et ancienneté,
 // 3 pastilles au plus (+N ouvre les badges), « Voir ma page publique » et « Partager »,
 // 3 chiffres cliquables et barre « Profil complété ». Icônes au trait, aucun émoji.
-// La couverture, le partage, les abonnés et les félicitations suivent l'interrupteur « social_leger ».
+// Le partage, les abonnés et les félicitations suivent l'interrupteur « social_leger » ; la couverture est ouverte à tous.
 
 import { useCallback, useEffect, useState, type ChangeEvent, type ReactNode } from 'react'
 import QRCode from 'qrcode'
@@ -157,7 +157,7 @@ export default function EnteteProfil(props: {
   const visible = !!social?.visible
   const pseudo = visible ? social?.pseudo ?? null : null
   const lien = pseudo ? `https://app.lotbo.app/membre/${pseudo}` : ''
-  const couverture = visible ? social?.couverture_url ?? null : null
+  const couverture = social?.couverture_url ?? null
 
   const enregistrerNom = async () => {
     const n = saisie.trim()
@@ -229,7 +229,7 @@ export default function EnteteProfil(props: {
     <section className="ep lb-apparait" aria-label={props.nom}>
       <style>{CSS}</style>
       <Couverture fond={couverture ? `center / cover no-repeat ${cssUrl(couverture)}` : DEGRADE} className="ep-couv">
-        {visible && (
+        {social && (
           <label className="ep-couv-btn">
             <IconeSociale nom="camera" taille={15} />
             {couverture ? t.changerCouverture : t.ajouterCouverture}
