@@ -381,7 +381,7 @@
       "scanAnalyse": "Analyse en cours...",
       "scanVerifier": "Vérifie et complète les informations avant de publier",
       "scanErreurLecture": "On n'a pas pu lire l'affiche. Tu peux remplir le formulaire manuellement.",
-      "scanLimite": "Tu as atteint la limite de scans pour aujourd'hui (20). Tu peux remplir le formulaire manuellement.",
+      "scanLimite": "Tu as atteint la limite de scans pour aujourd'hui ({limite}). Tu peux remplir le formulaire manuellement.",
       "scanErreurService": "Service temporairement indisponible. Réessaie dans quelques instants."
     },
     "succes": {
@@ -476,7 +476,7 @@
       "prendrePhoto": "Prendre une photo",
       "choisirGalerie": "Choisir dans la galerie",
       "choisirFichier": "Choisir un fichier",
-      "limites": "JPG, PNG, WEBP ou HEIC · 12 Mo max · 20 scans par jour",
+      "limites": "JPG, PNG, WEBP ou HEIC · 12 Mo max · {limite} scans par jour",
       "sansAffiche": "Pas d'affiche ? Remplir le formulaire",
       "lectureTitre": "Lecture de l'affiche…",
       "lectureTexte": "Ça prend quelques secondes.",

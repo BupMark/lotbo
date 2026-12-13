@@ -381,7 +381,7 @@
       "scanAnalyse": "Ap analize...",
       "scanVerifier": "Verifye epi konplete enfòmasyon yo anvan ou pibliye",
       "scanErreurLecture": "Nou pa t kapab li afich la. Ou ka ranpli fòmilè a manyèlman.",
-      "scanLimite": "Ou rive nan limit eskanè pou jodi a (20). Ou ka ranpli fòmilè a manyèlman.",
+      "scanLimite": "Ou rive nan limit eskanè pou jodi a ({limite}). Ou ka ranpli fòmilè a manyèlman.",
       "scanErreurService": "Sèvis la pa disponib kounye a. Eseye ankò nan kèk segond."
     },
     "succes": {
@@ -476,7 +476,7 @@
       "prendrePhoto": "Pran yon foto",
       "choisirGalerie": "Chwazi nan galri a",
       "choisirFichier": "Chwazi yon fichye",
-      "limites": "JPG, PNG, WEBP oswa HEIC · 12 Mo maksimòm · 20 eskan pa jou",
+      "limites": "JPG, PNG, WEBP oswa HEIC · 12 Mo maksimòm · {limite} eskan pa jou",
       "sansAffiche": "Pa gen afich? Ranpli fòmilè a",
       "lectureTitre": "N ap li afich la…",
       "lectureTexte": "Sa pran kèk segond.",

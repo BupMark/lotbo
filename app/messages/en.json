@@ -381,7 +381,7 @@
       "scanAnalyse": "Analyzing...",
       "scanVerifier": "Check and complete the information before publishing",
       "scanErreurLecture": "We couldn't read the poster. You can fill in the form manually.",
-      "scanLimite": "You've reached today's scan limit (20). You can fill in the form manually.",
+      "scanLimite": "You've reached today's scan limit ({limite}). You can fill in the form manually.",
       "scanErreurService": "Service temporarily unavailable. Please try again in a moment."
     },
     "succes": {
@@ -476,7 +476,7 @@
       "prendrePhoto": "Take a photo",
       "choisirGalerie": "Choose from gallery",
       "choisirFichier": "Choose a file",
-      "limites": "JPG, PNG, WEBP or HEIC · 12 MB max · 20 scans per day",
+      "limites": "JPG, PNG, WEBP or HEIC · 12 MB max · {limite} scans per day",
       "sansAffiche": "No poster? Fill in the form",
       "lectureTitre": "Reading the poster…",
       "lectureTexte": "This takes a few seconds.",

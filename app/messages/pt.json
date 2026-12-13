@@ -381,7 +381,7 @@
       "scanAnalyse": "A analisar...",
       "scanVerifier": "Verifique e complete as informações antes de publicar",
       "scanErreurLecture": "Não conseguimos ler o cartaz. Pode preencher o formulário manualmente.",
-      "scanLimite": "Você atingiu o limite de digitalizações de hoje (20). Pode preencher o formulário manualmente.",
+      "scanLimite": "Você atingiu o limite de digitalizações de hoje ({limite}). Pode preencher o formulário manualmente.",
       "scanErreurService": "Serviço temporariamente indisponível. Tente novamente em instantes."
     },
     "succes": {
@@ -476,7 +476,7 @@
       "prendrePhoto": "Tirar uma foto",
       "choisirGalerie": "Escolher da galeria",
       "choisirFichier": "Escolher um arquivo",
-      "limites": "JPG, PNG, WEBP ou HEIC · 12 MB máx. · 20 leituras por dia",
+      "limites": "JPG, PNG, WEBP ou HEIC · 12 MB máx. · {limite} leituras por dia",
       "sansAffiche": "Sem cartaz? Preencha o formulário",
       "lectureTitre": "Lendo o cartaz…",
       "lectureTexte": "Leva alguns segundos.",

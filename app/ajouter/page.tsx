@@ -22,6 +22,7 @@ import { lancerConfettis } from '../../lib/confettis'
 import Icone3D from '../../components/Icone3D'
 import { ouvrirChatLoyita } from '../../lib/celebrerAction'
 import { useLoyitaEtatVide } from '../../lib/contexteLoyitaEtatVide'
+import { texteAvecLimiteScan } from '../../lib/limiteScan'
 
 // ── Système de badges ─────────────────────────────────────────────────────────
 const BADGE_PIONEER_SCAN: Badge = { id: 'pioneer_scan', emoji: '📸', label: 'Pioneer Scan & Publie', seuil: 0, desc: '1er scan publié' }
@@ -1058,7 +1059,7 @@ function AjouterEvenement() {
             body: JSON.stringify({ imageBase64: base64, mimeType }),
           })
           if (res.status === 429) {
-            setScanMessage({ type: 'erreur', texte: t.ajouter.image.scanLimite })
+            setScanMessage({ type: 'erreur', texte: texteAvecLimiteScan(t.ajouter.image.scanLimite) })
             setScanLoading(false)
             return
           }
@@ -2047,7 +2048,7 @@ function AjouterEvenement() {
                   <span className="scan-bureau">{t.ajouter.scanSimple.choisirFichier}</span>
                 </button>
               </div>
-              <p style={{ fontSize: 11, color: '#8C5A40', margin: 0 }}>{t.ajouter.scanSimple.limites}</p>
+              <p style={{ fontSize: 11, color: '#8C5A40', margin: 0 }}>{texteAvecLimiteScan(t.ajouter.scanSimple.limites)}</p>
             </div>
           )}
 
