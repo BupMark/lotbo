@@ -135,7 +135,7 @@ export default function CarteAnnonceAnsanm({ href, ville, nombre, evenements, ph
         @media (prefers-reduced-motion:reduce){.caa-p{animation:none}}
       `}</style>
       <div className="caa-p-t">
-        <a href={`/membre/${auteur.id}`} aria-label={auteur.nom}><AvatarMembre nom={auteur.nom || '?'} photo={auteur.photo_url} taille={38} /></a>
+        <a href={`/membre/${auteur.id}`} aria-label={auteur.nom}><AvatarMembre nom={auteur.nom || '?'} photo={auteur.photo_url} taille={38} userId={auteur.id} /></a>
         <div style={{ minWidth: 0, flex: 1 }}>
           <p>{avantNom}<a href={`/membre/${auteur.id}`}>{auteur.nom}</a>{auteur.verifie && libelleVerifie && <CocheVerifie libelle={libelleVerifie} taille={15} />}{apresNom}</p>
           <p className="caa-p-q">

@@ -96,7 +96,7 @@ export default function SuggestionsProches({ ville, userId, textes, forme, libel
         <ul>
           {lignes.map(l => (
             <li key={l.cle}>
-              <a href={l.lien} aria-label={l.nom}><AvatarMembre nom={l.nom} photo={l.photo} taille={36} /></a>
+              <a href={l.lien} aria-label={l.nom}><AvatarMembre nom={l.nom} photo={l.photo} taille={36} userId={l.genre === 'membre' ? l.id : null} /></a>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <a href={l.lien} className="sp-nom"><span>{l.nom}</span>{l.verifie && libelleVerifie && <CocheVerifie libelle={libelleVerifie} taille={14} />}{l.genre === 'orga' && <IconeSociale nom="orga" taille={13} style={{ color: '#8C5A40' }} />}</a>
                 <p className="sp-desc">{l.desc}</p>
@@ -109,7 +109,7 @@ export default function SuggestionsProches({ ville, userId, textes, forme, libel
         <div className="sp-rang" style={{ marginTop: 10 }}>
           {lignes.map(l => (
             <div key={l.cle} className="sp-c">
-              <a href={l.lien} aria-label={l.nom}><AvatarMembre nom={l.nom} photo={l.photo} taille={54} /></a>
+              <a href={l.lien} aria-label={l.nom}><AvatarMembre nom={l.nom} photo={l.photo} taille={54} userId={l.genre === 'membre' ? l.id : null} /></a>
               <a href={l.lien} className="sp-nom" style={{ justifyContent: 'center', maxWidth: '100%' }}><span>{l.nom}</span>{l.verifie && libelleVerifie && <CocheVerifie libelle={libelleVerifie} taille={14} />}</a>
               <p className="sp-desc">{l.desc}</p>
               {bouton(l, true)}
