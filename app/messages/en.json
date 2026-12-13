@@ -864,7 +864,9 @@
       "ambassadeur": "🤝 Ambassador",
       "organisateur": "🎪 Organizer",
       "enqueteurTerrain": "📍 Field Investigator",
-      "supporteurFondateur": "Founding Supporter"
+      "supporteurFondateur": "Founding Supporter",
+      "supporteurAsoutenu": "Supported LOTBO in May 2026, before it launched.",
+      "supporteurVoirTous": "See all Founding Supporters"
     },
     "enqueteur": {
       "progressionCycle": "Cycle progress",

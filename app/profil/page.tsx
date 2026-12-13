@@ -104,6 +104,7 @@ import ApercuProfil from '../../components/profil/ApercuProfil'
 import ParrainageFilleuls from '../../components/profil/ParrainageFilleuls'
 import TiroirMobile from '../../components/TiroirMobile'
 import { NOM_PALIER, estPalierSupporteur, type PalierSupporteur } from '../../lib/supporteurs'
+import { CarteSupporteur, MedailleSupporteur } from '../../components/social/CarteSupporteur'
 
 // ── Système de badges ─────────────────────────────────────────────────────────
 const PALIERS_ANCIENNETE = [
@@ -619,7 +620,12 @@ function ProfilInner() {
               aContribue={nbTotal > 0}
               onRubrique={allerRubrique}
               coche={etatVerifie?.visible && etatVerifie.verifie ? t.social.verifie : null}
+              medaille={palierSupporteur ? <MedailleSupporteur palier={palierSupporteur} titre={t.profil.badgesRoles.supporteurFondateur} /> : null}
             >
+              {palierSupporteur && (
+                <CarteSupporteur palier={palierSupporteur} titre={t.profil.badgesRoles.supporteurFondateur}
+                  texte={t.profil.badgesRoles.supporteurAsoutenu} lien={t.profil.badgesRoles.supporteurVoirTous} />
+              )}
               {(enqueteurData || candidatureStatut === 'en_attente' || candidatureStatut === 'valide') && (
                 <div>
                   {enqueteurData && (
