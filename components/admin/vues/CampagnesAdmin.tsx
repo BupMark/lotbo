@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Icone } from '../../IconesEvenement'
 import { type TextesAdmin, remplir } from '../../../lib/textesAdmin'
 import { getTraductions, type Langue } from '../../../lib/i18n'
+import { supabase } from '../../../lib/supabase'
 import { CarteCampagne } from '../../ansanm/CampagnesAnsanm'
 import {
   TYPES_CAMPAGNE, LANGUES_CAMPAGNE, CIBLAGES, LIMITES_TEXTE, TONS_CAMPAGNE, aujourdhuiIso, etatCampagne, languesManquantes, promptCampagne,
@@ -68,20 +69,32 @@ export default function CampagnesAdmin({ filtre, jeton, ta, locale, langue, onCo
     return () => { annule = true }
   }, [entetes, rechargement, onCompteur, auj, tc.erreur])
 
+  // Always send the current session token (it is refreshed every hour), not the one from page load.
+  const entetesFrais = async (): Promise<Record<string, string>> => {
+    const { data: { session } } = await supabase.auth.getSession()
+    return { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token ?? jeton}` }
+  }
+  // Show the server's reason next to the generic message, so a failure can be diagnosed.
+  const messageErreur = async (r: Response | null): Promise<string> => {
+    if (!r) return tc.erreur
+    const code = ((await r.json().catch(() => ({}))) as { error?: string }).error
+    return code ? `${tc.erreur} (${r.status} · ${code})` : `${tc.erreur} (${r.status})`
+  }
+
   const recharger = () => setRechargement(n => n + 1)
   const dateCourte = (iso: string | null) => iso ? new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${iso.slice(0, 10)}T12:00:00Z`)) : '…'
 
   const agir = async (c: Campagne, action: string, extra: Record<string, unknown> = {}) => {
     if (action === 'ignorer' && !window.confirm(tc.confirmerIgnorer)) return
-    const r = await fetch('/api/admin/campagnes', { method: 'PATCH', headers: entetes, body: JSON.stringify({ id: c.id, action, ...extra }) })
-    if (!r.ok) { window.alert(tc.erreur); return }
+    const r = await fetch('/api/admin/campagnes', { method: 'PATCH', headers: await entetesFrais(), body: JSON.stringify({ id: c.id, action, ...extra }) }).catch(() => null)
+    if (!r?.ok) { window.alert(await messageErreur(r)); return }
     setFenetre(null)
     recharger()
   }
   const supprimer = async (c: Campagne) => {
     if (!window.confirm(tc.confirmerSupprimer)) return
-    const r = await fetch(`/api/admin/campagnes?id=${encodeURIComponent(c.id)}`, { method: 'DELETE', headers: entetes })
-    if (!r.ok) { window.alert(tc.erreur); return }
+    const r = await fetch(`/api/admin/campagnes?id=${encodeURIComponent(c.id)}`, { method: 'DELETE', headers: await entetesFrais() }).catch(() => null)
+    if (!r?.ok) { window.alert(await messageErreur(r)); return }
     recharger()
   }
 
@@ -195,8 +208,14 @@ function FenetreDate({ type, c, tc, auj, onFermer, onValider }: {
   const reference = c.date_fin ?? c.date_debut
   const [debut, setDebut] = useState(type === 'programmer' ? [c.date_debut, auj].sort().pop() as string : decaler(auj, 3))
   const [fin, setFin] = useState<string>(c.date_fin ?? '')
+  // A start date after the planned end would be refused by the server: drop the end date then.
+  const choisirDebut = (d: string) => {
+    setDebut(d)
+    if (fin && d && fin < d) setFin('')
+  }
+  const valide = /^\d{4}-\d{2}-\d{2}$/.test(debut) && (!fin || fin >= debut)
   const raccourci = (d: string) => (
-    <button key={d} type="button" onClick={() => setDebut(d < auj ? auj : d)}
+    <button key={d} type="button" onClick={() => choisirDebut(d < auj ? auj : d)}
       style={{ border: '1px solid #D9C9B0', borderRadius: 999, padding: '4px 10px', fontSize: 12, margin: '3px 4px 3px 0', background: '#FBF6EE', cursor: 'pointer' }}>
       {d === auj ? tc.raccourciMaintenant : d}
     </button>
@@ -208,7 +227,7 @@ function FenetreDate({ type, c, tc, auj, onFermer, onValider }: {
       <div role="dialog" aria-modal="true" style={{ position: 'fixed', zIndex: 91, top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: 'min(340px, 92vw)', background: '#fff', borderRadius: 14, padding: 16, boxShadow: '0 12px 32px rgba(26,20,16,.25)', fontSize: 13 }}>
         <h3 style={{ margin: '0 0 8px', fontSize: 15 }}>{type === 'programmer' ? tc.programmerTitre : tc.rappelTitre}</h3>
         <p style={{ margin: 0, color: '#5C4A3E' }}>{type === 'programmer' ? tc.programmerTexte : tc.rappelTexte}</p>
-        <input type="date" value={debut} min={auj} onChange={e => setDebut(e.target.value)} style={champ} />
+        <input type="date" value={debut} min={auj} onChange={e => choisirDebut(e.target.value)} style={champ} />
         {type === 'programmer' && (
           <>
             <span style={{ color: '#5C4A3E' }}>{tc.jusquau}</span>
@@ -222,8 +241,8 @@ function FenetreDate({ type, c, tc, auj, onFermer, onValider }: {
         </div>
         <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
           <button type="button" onClick={onFermer} style={{ flex: 1, borderRadius: 999, padding: '9px 12px', border: '1px solid #D9C9B0', background: '#fff', fontWeight: 700, cursor: 'pointer' }}>{tc.annuler}</button>
-          <button type="button" onClick={() => onValider(debut, type === 'programmer' ? (fin || null) : null)}
-            style={{ flex: 1, borderRadius: 999, padding: '9px 12px', border: 'none', background: '#C8431A', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+          <button type="button" disabled={!valide} onClick={() => onValider(debut, type === 'programmer' ? (fin || null) : null)}
+            style={{ flex: 1, borderRadius: 999, padding: '9px 12px', border: 'none', background: '#C8431A', color: '#fff', fontWeight: 700, cursor: valide ? 'pointer' : 'not-allowed', opacity: valide ? 1 : 0.5 }}>
             {type === 'programmer' ? tc.programmerOk : tc.rappelOk}
           </button>
         </div>
