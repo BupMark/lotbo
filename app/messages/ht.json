@@ -2982,5 +2982,14 @@
     "oui": "wi",
     "non": "non",
     "pasEncore": "Ou poko chwazi"
+  },
+  "soutien": {
+    "profilTitre": "Sipòte LOTBO",
+    "profilTexte": "LOTBO gratis. Ou ka ede peye frè teknik li yo, si ou vle.",
+    "profilLien": "Kontribye →",
+    "ansanmTitre": "Ansanm, nou kenbe LOTBO gratis.",
+    "ansanmTexte": "LOTBO pa viv sou piblisite ni sou komisyon. Kontribisyon ou, menm si li piti, ede peye sa ki fè l mache.",
+    "ansanmLien": "Mwen kontribye →",
+    "fermer": "Fèmen"
   }
 }

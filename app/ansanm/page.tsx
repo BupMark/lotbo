@@ -20,6 +20,7 @@ import ChoisirVille from '../../components/ansanm/ChoisirVille'
 import { useSocialVisible } from '../../components/social/useSocialVisible'
 import { CLE_FILTRE_ANSANM, FILTRES_ANSANM, compter, ilYa, ordonner, type AuteurAnnonce, type FiltreAnsanm } from '../../lib/filAnsanm'
 import CampagnesAnsanm from '../../components/ansanm/CampagnesAnsanm'
+import CarteSoutenir from '../../components/soutien/CarteSoutenir'
 import { normaliserVille } from '../../lib/normalisation'
 import { CHAMPS_CREDIT, creditDepuisFiche, type CreditPhoto, type FicheCredit } from '../../lib/creditCommons'
 import { animationsReduites, EVT_PREFERENCES_APPAREIL } from '../../lib/preferencesAppareil'
@@ -718,6 +719,9 @@ export default function AnsanmPage() {
   encartsMobile[12] = top3Classement.length > 0 ? blocClassement : null
   encartsMobile[17] = enqueteursActifs.length > 0 ? blocEnqueteurs : null
   encartsMobile[22] = blocVilles
+  // Soutenir LOTBO (13 déc. 2026) : carte discrète, refermable 90 jours, seulement dans un navigateur
+  const blocSoutien = <CarteSoutenir variante="ansanm" langue={langue} t={t.soutien} />
+  encartsMobile[10] = blocSoutien
 
   return (
     <main style={{ minHeight: '100dvh', background: '#F7F2E8', paddingBottom: 96 }}>
@@ -781,6 +785,7 @@ export default function AnsanmPage() {
                 {blocEvenementDuJour}
                 {blocClassement}
                 {blocEnqueteurs}
+                {blocSoutien}
               </div></aside>
               <aside className="ans-g"><div className="ans-defil">
                 {blocMoi}

@@ -2947,5 +2947,14 @@
     "oui": "oui",
     "non": "non",
     "pasEncore": "Pas encore choisi"
+  },
+  "soutien": {
+    "profilTitre": "Soutenir LOTBO",
+    "profilTexte": "LOTBO est gratuit. Tu peux aider à payer ses frais techniques, si tu le souhaites.",
+    "profilLien": "Contribuer →",
+    "ansanmTitre": "Ensemble, on garde LOTBO gratuit.",
+    "ansanmTexte": "LOTBO ne vit ni de publicité ni de commissions. Ta contribution, même petite, aide à payer ce qui le fait tourner.",
+    "ansanmLien": "Je contribue →",
+    "fermer": "Fermer"
   }
 }
