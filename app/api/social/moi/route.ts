@@ -22,7 +22,12 @@ export async function GET(request: Request) {
     pseudo: null, pseudo_modifiable_le: null, couverture_url: null,
     abonnes: [], abonnements: [], felicitations: [], bloques: [],
   }
-  if (!visible) return NextResponse.json(vide)
+  if (!visible) {
+    // La couverture reste disponible pour tous, même interrupteur fermé
+    const { data: c } = await db.from('profiles').select('couverture_url').eq('id', userId).maybeSingle()
+    vide.couverture_url = (c as { couverture_url: string | null } | null)?.couverture_url ?? null
+    return NextResponse.json(vide, { headers: { 'Cache-Control': 'private, no-store' } })
+  }
 
   const [{ data: prof }, { data: abonnes }, { data: abonnements }, { data: felic }, { data: bloques }] = await Promise.all([
     db.from('profiles').select('nom, autoriser_abonnes, profil_prive, montrer_participations, pseudo, pseudo_modifie_le, couverture_url').eq('id', userId).maybeSingle(),
