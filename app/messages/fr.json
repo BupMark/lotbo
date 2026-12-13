@@ -2909,5 +2909,27 @@
       "explication": "L'équipe LOTBO a confirmé l'identité de ce membre. Ce badge ne garantit pas la tenue de ses événements.",
       "apercuAdmin": "Aperçu admin : la coche n'est pas encore visible du public."
     }
+  },
+  "cookies": {
+    "titre": "Tes choix sur LOTBO",
+    "texte": "LOTBO utilise des cookies nécessaires pour fonctionner. Avec ton accord, on mesure aussi l'audience pour améliorer l'app, et on mesure nos publicités sur Meta. Tu peux changer d'avis à tout moment.",
+    "enSavoirPlus": "En savoir plus",
+    "toutRefuser": "Tout refuser",
+    "toutAccepter": "Tout accepter",
+    "personnaliser": "Personnaliser",
+    "gerer": "Gérer mes cookies",
+    "retour": "Retour",
+    "enregistrer": "Enregistrer mes choix",
+    "necessaires": "Nécessaires",
+    "necessairesTexte": "Connexion, langue, ville choisie, ce choix de cookies. Sans eux, l'app ne marche pas.",
+    "toujoursActifs": "Toujours actifs",
+    "audience": "Mesure d'audience",
+    "audienceTexte": "Pages vues et boutons utilisés, sans ton nom ni ton e-mail (Amplitude). Nous aide à savoir ce qui sert vraiment.",
+    "publicite": "Publicité",
+    "publiciteTexte": "Mesure l'efficacité de nos annonces sur Facebook et Instagram (Pixel Meta). Meta peut relier cette visite à ton compte Meta.",
+    "resume": "Mesure d'audience : {a} · Publicité : {p}",
+    "oui": "oui",
+    "non": "non",
+    "pasEncore": "Pas encore choisi"
   }
 }

@@ -2909,5 +2909,27 @@
       "explication": "A equipe LOTBO confirmou a identidade deste membro. Este selo não garante a realização dos seus eventos.",
       "apercuAdmin": "Pré-visualização de admin: o selo ainda não está visível ao público."
     }
+  },
+  "cookies": {
+    "titre": "Suas escolhas na LOTBO",
+    "texte": "A LOTBO usa cookies necessários para funcionar. Com o seu consentimento, também medimos a audiência para melhorar o app e medimos nossos anúncios na Meta. Você pode mudar de ideia a qualquer momento.",
+    "enSavoirPlus": "Saiba mais",
+    "toutRefuser": "Recusar tudo",
+    "toutAccepter": "Aceitar tudo",
+    "personnaliser": "Personalizar",
+    "gerer": "Gerenciar meus cookies",
+    "retour": "Voltar",
+    "enregistrer": "Salvar minhas escolhas",
+    "necessaires": "Necessários",
+    "necessairesTexte": "Login, idioma, cidade escolhida, esta escolha de cookies. Sem eles, o app não funciona.",
+    "toujoursActifs": "Sempre ativos",
+    "audience": "Medição de audiência",
+    "audienceTexte": "Páginas vistas e botões usados, sem seu nome nem seu e-mail (Amplitude). Ajuda a saber o que realmente serve.",
+    "publicite": "Publicidade",
+    "publiciteTexte": "Mede a eficácia dos nossos anúncios no Facebook e no Instagram (Pixel da Meta). A Meta pode ligar esta visita à sua conta Meta.",
+    "resume": "Medição de audiência: {a} · Publicidade: {p}",
+    "oui": "sim",
+    "non": "não",
+    "pasEncore": "Ainda não escolhido"
   }
 }

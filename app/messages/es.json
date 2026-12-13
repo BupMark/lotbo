@@ -2909,5 +2909,27 @@
       "explication": "El equipo de LOTBO ha confirmado la identidad de este miembro. Esta insignia no garantiza que sus eventos se celebren.",
       "apercuAdmin": "Vista previa de admin: la marca aún no es visible para el público."
     }
+  },
+  "cookies": {
+    "titre": "Tus opciones en LOTBO",
+    "texte": "LOTBO usa cookies necesarias para funcionar. Con tu permiso, también medimos la audiencia para mejorar la app y medimos nuestros anuncios en Meta. Puedes cambiar de opinión en cualquier momento.",
+    "enSavoirPlus": "Más información",
+    "toutRefuser": "Rechazar todo",
+    "toutAccepter": "Aceptar todo",
+    "personnaliser": "Personalizar",
+    "gerer": "Gestionar mis cookies",
+    "retour": "Volver",
+    "enregistrer": "Guardar mis opciones",
+    "necessaires": "Necesarias",
+    "necessairesTexte": "Inicio de sesión, idioma, ciudad elegida, esta elección de cookies. Sin ellas, la app no funciona.",
+    "toujoursActifs": "Siempre activas",
+    "audience": "Medición de audiencia",
+    "audienceTexte": "Páginas vistas y botones usados, sin tu nombre ni tu correo (Amplitude). Nos ayuda a saber qué sirve de verdad.",
+    "publicite": "Publicidad",
+    "publiciteTexte": "Mide la eficacia de nuestros anuncios en Facebook e Instagram (Píxel de Meta). Meta puede vincular esta visita a tu cuenta de Meta.",
+    "resume": "Medición de audiencia: {a} · Publicidad: {p}",
+    "oui": "sí",
+    "non": "no",
+    "pasEncore": "Aún sin elegir"
   }
 }

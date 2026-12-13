@@ -2909,5 +2909,27 @@
       "explication": "The LOTBO team has confirmed this member's identity. This badge does not guarantee their events will take place.",
       "apercuAdmin": "Admin preview: the tick is not yet visible to the public."
     }
+  },
+  "cookies": {
+    "titre": "Your choices on LOTBO",
+    "texte": "LOTBO uses necessary cookies to work. With your consent, we also measure audience to improve the app, and measure our ads on Meta. You can change your mind at any time.",
+    "enSavoirPlus": "Learn more",
+    "toutRefuser": "Reject all",
+    "toutAccepter": "Accept all",
+    "personnaliser": "Customise",
+    "gerer": "Manage my cookies",
+    "retour": "Back",
+    "enregistrer": "Save my choices",
+    "necessaires": "Necessary",
+    "necessairesTexte": "Sign-in, language, chosen city, this cookie choice. Without them, the app does not work.",
+    "toujoursActifs": "Always on",
+    "audience": "Audience measurement",
+    "audienceTexte": "Pages viewed and buttons used, without your name or email (Amplitude). Helps us know what is really useful.",
+    "publicite": "Advertising",
+    "publiciteTexte": "Measures how well our ads on Facebook and Instagram work (Meta Pixel). Meta may link this visit to your Meta account.",
+    "resume": "Audience measurement: {a} · Advertising: {p}",
+    "oui": "yes",
+    "non": "no",
+    "pasEncore": "Not chosen yet"
   }
 }
