@@ -70,6 +70,11 @@ export default function Classement() {
   const accorder = (n: number, f: string[]) => `${nb(n)} ${n > 1 ? f[1] : f[0]}`
 
   const [onglet, setOnglet] = useState<'membres' | 'villes'>('membres')
+  // Lien direct vers l'onglet Villes (/classement?onglet=villes, depuis la page d'une ville)
+  useEffect(() => {
+    const minuterie = setTimeout(() => { if (new URLSearchParams(window.location.search).get('onglet') === 'villes') setOnglet('villes') }, 0)
+    return () => clearTimeout(minuterie)
+  }, [])
   const socialVisible = useSocialVisible()
   const [membres, setMembres] = useState<Membre[]>([])
   const [chargement, setChargement] = useState(true)

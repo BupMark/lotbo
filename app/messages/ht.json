@@ -1627,7 +1627,11 @@
     "nouveautes": "Sa k fèk ajoute",
     "procheDe": "Tou pre {ville}",
     "aKm": "a {n} km",
-    "rangMondial": "Kounye a {rang}yèm nan klasman mondyal vil yo"
+    "rangMondial": "Kounye a {rang}yèm nan klasman mondyal vil yo",
+    "voirClassement": "Wè klasman an",
+    "chercherVille": "Chèche yon lòt vil",
+    "aucuneVille": "Pa jwenn okenn vil",
+    "nbEvenementsVille": "{n} evèn."
   },
   "pointFocal": {
     "pointFocalTitre": "Pati enpòtan nan imaj la",

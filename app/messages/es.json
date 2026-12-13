@@ -1613,7 +1613,11 @@
     "nouveautes": "Novedades",
     "procheDe": "Cerca de {ville}",
     "aKm": "a {n} km",
-    "rangMondial": "Actualmente {rang}.º en la clasificación mundial de ciudades"
+    "rangMondial": "Actualmente {rang}.º en la clasificación mundial de ciudades",
+    "voirClassement": "Ver la clasificación",
+    "chercherVille": "Buscar otra ciudad",
+    "aucuneVille": "Ninguna ciudad encontrada",
+    "nbEvenementsVille": "{n} ev."
   },
   "pointFocal": {
     "pointFocalTitre": "Parte importante de la imagen",
