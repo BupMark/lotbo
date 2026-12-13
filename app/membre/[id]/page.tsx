@@ -49,6 +49,9 @@ const STYLES = `
 .mb-avatar > * { width: 100% !important; height: 100% !important; border: 3px solid #F7F2E8; box-sizing: border-box; }
 .mb-nom { font-size: 24px; font-weight: 800; margin: 0; line-height: 1.15; }
 .mb-meta { color: #8C5A40; font-size: 13px; margin: 4px 0 0; display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+.mb-pastilles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.mb-pastilles .mb-badge { margin-top: 0; }
+.mb-badge.mb-enqueteur { background: rgba(139,69,19,.12); color: #8B4513; box-shadow: none; }
 .mb-badge { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; background: linear-gradient(135deg, #F3D774, #D4A820); color: #3A2A05; font-weight: 800; font-size: 13px; border-radius: 999px; padding: 6px 14px 6px 10px; box-shadow: 0 3px 10px rgba(212,168,32,.35); }
 .mb-actions { display: flex; gap: 8px; }
 .mb-actions button, .mb-actions a { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
@@ -288,7 +291,12 @@ export default function PageMembrePublique() {
               {m.ville && <><IconeSociale nom="lieu" taille={15} style={{ color: '#C8431A' }} /><span>{m.ville}</span><span aria-hidden="true">·</span></>}
               {m.membre_depuis && <span>{remplirTexte(ts.membre.membreDepuis, { date: new Date(m.membre_depuis).toLocaleDateString(locale, { month: 'long', year: 'numeric' }) })}</span>}
             </p>
-            {badgePrincipal && <span className="mb-badge"><IconeSociale nom="pousse" taille={16} />{libelleBadge(badgePrincipal)}</span>}
+            {(badgePrincipal || m.enqueteur) && (
+              <div className="mb-pastilles">
+                {badgePrincipal && <span className="mb-badge"><IconeSociale nom="pousse" taille={16} />{libelleBadge(badgePrincipal)}</span>}
+                {m.enqueteur && <span className="mb-badge mb-enqueteur"><IconeSociale nom="cible" taille={16} />{t.profil.badgesRoles.enqueteurTerrain.replace(/^[^\p{L}]+/u, '')}</span>}
+              </div>
+            )}
             {!page.moi && !m.autorise_abonnes && <p style={{ fontSize: 13, color: '#8C5A40', margin: '10px 0 0' }}>{ts.membre.nonSuivable}</p>}
           </div>
 

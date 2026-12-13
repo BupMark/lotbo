@@ -41,12 +41,14 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (p.profil_prive && !moi) return NextResponse.json({ ...base, prive: true })
 
   const pseudo = await assurerPseudo(db, p.id, p.nom, p.pseudo)
-  const [{ data: evs }, { count: nbAbonnes }, { count: nbFelicitations }, verifies] = await Promise.all([
+  const [{ data: evs }, { count: nbAbonnes }, { count: nbFelicitations }, verifies, { count: nbEnqueteur }] = await Promise.all([
     db.from('evenements').select(`${CHAMPS_EV}, soumis_en_tant_que, created_at`).eq('user_id', id).eq('statut', 'approuve')
       .order('created_at', { ascending: false }).limit(2000),
     db.from('suivis_utilisateurs').select('id', { count: 'exact', head: true }).eq('suivi_id', id),
     db.from('felicitations').select('id', { count: 'exact', head: true }).eq('destinataire_id', id),
     verifiesParmi(db, [id], userId),
+    // Enquêteur terrain actif : pastille sur la page publique (décision du fondateur, 12 déc. 2026)
+    db.from('enqueteurs').select('id', { count: 'exact', head: true }).eq('user_id', id).eq('statut', 'actif'),
   ])
   const publies = (evs ?? []) as (EvenementMembre & { soumis_en_tant_que: string | null })[]
   const badges: BadgeMembre[] = []
@@ -91,7 +93,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const page: PageMembre = {
     ...base, moi,
     membre: {
-      id: p.id, pseudo, nom: p.nom?.trim() || '', photo_url: p.photo_url, couverture_url: p.couverture_url, verifie: verifies.has(p.id), membre_depuis: p.created_at,
+      id: p.id, pseudo, nom: p.nom?.trim() || '', photo_url: p.photo_url, couverture_url: p.couverture_url, verifie: verifies.has(p.id), enqueteur: (nbEnqueteur ?? 0) > 0, membre_depuis: p.created_at,
       nb_publies: publies.length, nb_felicitations: nbFelicitations ?? 0,
       ville: villePrincipale(publies), badges,
       autorise_abonnes: p.autoriser_abonnes !== false,
