@@ -103,6 +103,7 @@ import BrouillonsPersonnels from '../../components/profil/BrouillonsPersonnels'
 import ApercuProfil from '../../components/profil/ApercuProfil'
 import ParrainageFilleuls from '../../components/profil/ParrainageFilleuls'
 import TiroirMobile from '../../components/TiroirMobile'
+import { NOM_PALIER, estPalierSupporteur, type PalierSupporteur } from '../../lib/supporteurs'
 
 // ── Système de badges ─────────────────────────────────────────────────────────
 const PALIERS_ANCIENNETE = [
@@ -191,6 +192,7 @@ function ProfilInner() {
   const [annulantSuppression, setAnnulantSuppression] = useState(false)
   const [deleteConfirmText, setDeleteConfirmText] = useState('')
   const [deletingAccount, setDeletingAccount] = useState(false)
+  const [palierSupporteur, setPalierSupporteur] = useState<PalierSupporteur | null>(null)
   const [enqueteurData, setEnqueteurData] = useState<{ ficheCycle: number, objectifFiches: number, ficheTotal: number } | null>(null)
   const [editingObjectif, setEditingObjectif] = useState(false)
   const [nouvelObjectif, setNouvelObjectif] = useState('')
@@ -253,6 +255,15 @@ function ProfilInner() {
         })
         const liaison = await liaisonRes.json()
         setCandidatureStatut(liaison.statutCandidature ?? null)
+      } catch { /* non bloquant */ }
+
+      // Supporteurs Fondateurs : relie le compte à son soutien (même e-mail) et lit son palier
+      try {
+        const supRes = await fetch('/api/supporter/lier', {
+          headers: { Authorization: `Bearer ${data.session.access_token}` },
+        })
+        const sup = await supRes.json()
+        setPalierSupporteur(estPalierSupporteur(sup.palier) ? sup.palier : null)
       } catch { /* non bloquant */ }
 
       const { data: enqRow } = await supabase
@@ -511,6 +522,7 @@ function ProfilInner() {
     ...(rolesActifs.includes('contributeur_terrain') ? [{ cle: 'terrain', label: sansEmoji(t.profil.badgesRoles.contributeurTerrain), icone: 'lieu' as const, couleur: '#9A7410', fond: 'rgba(200,160,32,0.15)' }] : []),
     ...(rolesActifs.includes('contributeur') && !rolesActifs.includes('contributeur_terrain') && profile?.charte_acceptee ? [{ cle: 'engage', label: sansEmoji(t.profil.badgesRoles.engage), icone: 'palier' as const, couleur: '#9A7410', fond: 'rgba(212,168,32,0.15)' }] : []),
     ...(rolesActifs.includes('ambassadeur') ? [{ cle: 'ambassadeur', label: sansEmoji(t.profil.badgesRoles.ambassadeur), icone: 'nouveauMembre' as const, couleur: '#5C4A3E', fond: 'rgba(140,90,64,0.15)' }] : []),
+    ...(palierSupporteur ? [{ cle: 'supporteur', label: `${t.profil.badgesRoles.supporteurFondateur} · ${NOM_PALIER[palierSupporteur]}`, icone: 'jaime' as const, couleur: '#C8431A', fond: 'rgba(200,67,26,0.12)' }] : []),
     ...(enqueteurData ? [{ cle: 'enqueteur', label: sansEmoji(t.profil.badgesRoles.enqueteurTerrain), icone: 'cible' as const, couleur: '#8B4513', fond: 'rgba(139,69,19,0.15)' }] : []),
   ]
   const recadrageTextes = {

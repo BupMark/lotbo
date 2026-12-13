@@ -3,36 +3,21 @@ import { createServerClient } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { lierEnqueteurSiEmailCorrespond } from '../../../lib/enqueteurLink'
+import { lierSupporterSiEmailCorrespond } from '../../../lib/supporterLink'
 import { cheminInterne } from '../../../lib/redirection'
 import { cheminApresInvitation } from '../../../lib/organisation/destinationInvitation'
 
-// ── Helper : attribuer badge supporter si email trouvé ────────────────────────
-// SEC lot 6 — exécuté avec la clé service : la table supporters n'est plus
-// lisible publiquement et profiles.badge n'est plus modifiable par le navigateur
-async function attribuerBadgeSupporter(
-  _supabaseUtilisateur: ReturnType<typeof createServerClient>,
-  userId: string,
-  email: string
-) {
+// ── Helper : badge Supporteur Fondateur si l'e-mail est celui d'un soutien ───────
+// Clé service (la table supporters n'est pas lisible publiquement) ; voir lib/supporterLink.ts
+async function attribuerBadgeSupporter(userId: string, email: string) {
   try {
     const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.SUPABASE_SERVICE_ROLE_KEY!,
       { auth: { autoRefreshToken: false, persistSession: false } }
     )
-    const { data: supporter } = await supabase
-      .from('supporters')
-      .select('id, palier, badge_attribue')
-      .eq('email', email.toLowerCase().trim())
-      .eq('badge_attribue', false)
-      .single()
-
-    if (!supporter) return
-
-    await supabase.from('profiles').update({ badge: supporter.palier }).eq('id', userId)
-    await supabase.from('supporters').update({ badge_attribue: true, user_id: userId }).eq('id', supporter.id)
-
-    console.log(`[Badge] ✅ Badge "${supporter.palier}" attribué à user ${userId}`)
+    const { palier, nouveau } = await lierSupporterSiEmailCorrespond(supabase, userId, email)
+    if (nouveau) console.log(`[Badge] ✅ Badge "${palier}" attribué à user ${userId}`)
   } catch (error) {
     console.error('[Badge] ❌ Erreur attribution badge:', error)
   }
@@ -153,9 +138,9 @@ async function traiterSession(
       id: userId, nom, role: 'membre', created_at: new Date().toISOString(),
     })
 
-    if (userEmail) await attribuerBadgeSupporter(supabase, userId, userEmail)
+    if (userEmail) await attribuerBadgeSupporter(userId, userEmail)
   } else {
-    if (userEmail) await attribuerBadgeSupporter(supabase, userId, userEmail)
+    if (userEmail) await attribuerBadgeSupporter(userId, userEmail)
   }
 
   // Après une invitation acceptée, retour vers l'organisation (sauf destination déjà demandée)
