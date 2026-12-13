@@ -371,11 +371,20 @@ export default function Home() {
   }, [])
 
   // BUG-LIMIT1000-1 Phase A — stats globales exactes (indépendantes du plafond)
+  // Disk IO (13 déc. 2026) : via /api/stats-app (cache Vercel 10 min), lecture directe en secours.
   useEffect(() => {
-    supabase.rpc('stats_app').then(({ data }) => {
-      const row = (data as StatsApp[] | null)?.[0]
-      if (row) setStatsApp(row)
-    })
+    fetch('/api/stats-app')
+      .then(res => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+      .then((d: { stats?: StatsApp[] }) => {
+        const row = d.stats?.[0]
+        if (row) setStatsApp(row)
+      })
+      .catch(() => {
+        supabase.rpc('stats_app').then(({ data }) => {
+          const row = (data as StatsApp[] | null)?.[0]
+          if (row) setStatsApp(row)
+        })
+      })
   }, [])
 
   useEffect(() => {

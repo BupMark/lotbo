@@ -1,6 +1,6 @@
 -- Disk IO : index pour éviter de relire des tables entières — 13 déc. 2026
 -- À NE LANCER qu'après le diagnostic (2026-12-13_disk_io_diagnostic.sql) et l'accord de Handgod :
--- Liste ajustée d'après le diagnostic n° 1 (13 déc.).
+-- Liste ajustée d'après les diagnostics n° 1 et n° 2 (13 déc.).
 --
 -- Ce que ça fait : ajoute des « index » (comme l'index alphabétique d'un livre) pour que
 -- la base trouve les lignes demandées sans lire toute la table sur le disque.
@@ -19,7 +19,14 @@
 create index if not exists evenements_approuve_debut_idx  on public.evenements (date_debut) where statut = 'approuve';
 create index if not exists evenements_approuve_fin_idx    on public.evenements (date_fin)   where statut = 'approuve';
 
--- Détection des doublons (date + position) et statistiques admin (date de création)
+-- Page d'un événement : « événements similaires » (même catégorie, à venir) — 0,7 s par appel sans index
+create index if not exists evenements_approuve_categorie_date_idx on public.evenements (categorie, date) where statut = 'approuve';
+
+-- Page d'une ville : événements approuvés à venir de cette ville — 0,3 s par appel sans index
+create index if not exists evenements_approuve_ville_debut_idx    on public.evenements (ville, date_debut) where statut = 'approuve';
+
+-- Détection des doublons (date + position) et liste de l'admin triée par date de création.
+-- Sans index, ce tri recopiait toute la table dans des fichiers temporaires sur le disque.
 create index if not exists evenements_date_idx            on public.evenements (date);
 create index if not exists evenements_created_at_idx      on public.evenements (created_at);
 
