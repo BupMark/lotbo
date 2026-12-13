@@ -446,6 +446,19 @@ export default function Admin() {
     })
   }, [])
 
+  // The Supabase access token expires after one hour. supabase-js refreshes it in the
+  // background, but the copy kept here was never updated, so every admin action made more
+  // than an hour after opening the page failed with 401 ("Une erreur est survenue").
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((evenement, session) => {
+      if ((evenement === 'TOKEN_REFRESHED' || evenement === 'SIGNED_IN') && session?.access_token) {
+        jetonRef.current = session.access_token
+        setAccessToken(session.access_token)
+      }
+    })
+    return () => subscription.unsubscribe()
+  }, [])
+
   // Phase 2 (29 nov.) : villes et pays comptés par la base (stats_app), comme la
   // page d'accueil. Les listes locales sont plafonnées par Supabase (2 000 à
   // 5 000 lignes) : elles servaient de compteur et affichaient 853 villes / 23 pays.

@@ -140,7 +140,10 @@ export async function PATCH(request: Request) {
     maj = { rappel_le: rappel, a_traiter: true, actif: false }
   }
   const { data, error } = await db.from('ansanm_campagnes').update(maj).eq('id', id).select('*').single()
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (error) {
+    console.error(`[admin/campagnes] ${action} :`, error.message)
+    return NextResponse.json({ error: error.message }, { status: 500 })
+  }
   return NextResponse.json({ campagne: data })
 }
 
