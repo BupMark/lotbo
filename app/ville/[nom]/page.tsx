@@ -77,6 +77,7 @@ interface TextesVille extends TextesMeteo {
   weekendA: string
   nouveautes: string
   procheDe: string
+  rangMondial: string
   aKm: string
 }
 
@@ -296,6 +297,20 @@ export default function FicheVillePage() {
   const fiche = fiches.find(f => f.pays === pays) || (fiches.length === 1 ? fiches[0] : null)
 
   // Colonne enrichie (12 déc. 2026) : ce week-end, nouveautés, autres villes du pays
+  // Rang mondial (12 déc. 2026) : « 12e au classement mondial » pour les villes qui ne sont pas n° 1
+  const [rang, setRang] = useState<{ rang: number | null; total: number } | null>(null)
+  useEffect(() => {
+    if (!ville) return
+    let actif = true
+    fetch(`/api/classement-villes/rang?ville=${encodeURIComponent(ville)}`).then(r => r.ok ? r.json() : null)
+      .then((d: { rang: number | null; total: number } | null) => { if (actif) setRang(d) }).catch(() => {})
+    return () => { actif = false }
+  }, [ville])
+  const ordinal = (n: number) => {
+    if (langue === 'en') { const d = n % 100; return `${n}${d >= 11 && d <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}` }
+    return String(n)
+  }
+
   // « Proche de {ville} » : événements à venir dans les villes voisines, les plus proches d'abord (~80 km)
   const [proches, setProches] = useState<(EvenementCarte & { ville: string; km: number })[]>([])
   const centreVille = useMemo(() => centre(points), [points])
@@ -425,6 +440,10 @@ export default function FicheVillePage() {
         .vp-n1-t{font-size:15px;font-weight:bold;margin:0}
         .vp-n1-s{font-size:12px;color:#FBE3D8;margin:2px 0 0}
         .vp-n1-b{flex:none;background:#fff;color:#C8431A;border:none;border-radius:18px;padding:8px 14px;font-size:13px;font-weight:bold;cursor:pointer}
+        .vp-rang{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #E8E0D0;border-radius:14px;padding:10px 14px;margin-top:14px;animation:vp-n1 .5s ease-out both}
+        .vp-rang-ic{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:18px;background:radial-gradient(circle at 35% 30%,#F2D36E,#D4A820 55%,#B98C14)}
+        .vp-rang-t{margin:0;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;font-size:15px;color:#1A1410}
+        .vp-rang-t span{font-size:12.5px;color:#8C5A40}
         .vp-n1-passe{display:flex;align-items:center;gap:12px;background:#FBF1E6;border:1px solid #EBD9C3;border-radius:14px;padding:12px 14px;margin:14px 0 4px}
         .vp-n1p-t{font-size:14px;font-weight:bold;color:#1A1410;margin:0}
         .vp-n1p-s{font-size:12px;color:#8C5A40;margin:2px 0 0}
@@ -516,6 +535,14 @@ export default function FicheVillePage() {
                 </p>
               </div>
               <button type="button" className="vp-n1-b" onClick={() => setCelebrationOuverte(true)}>{t.partagerCelebration}</button>
+            </section>
+          )}
+          {!numeroUn?.actuel && rang?.rang && rang.rang > 1 && (
+            <section className="vp-rang">
+              <span className="vp-rang-ic" aria-hidden="true">🌍</span>
+              <p className="vp-rang-t">
+                <b>{t.rangMondial.replace('{rang}', ordinal(rang.rang))}</b>
+              </p>
             </section>
           )}
           <div className="vp-layout">

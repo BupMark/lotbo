@@ -1626,7 +1626,8 @@
     "weekendA": "Wikenn sa a {ville}",
     "nouveautes": "Sa k fèk ajoute",
     "procheDe": "Tou pre {ville}",
-    "aKm": "a {n} km"
+    "aKm": "a {n} km",
+    "rangMondial": "Kounye a {rang}yèm nan klasman mondyal vil yo"
   },
   "pointFocal": {
     "pointFocalTitre": "Pati enpòtan nan imaj la",
