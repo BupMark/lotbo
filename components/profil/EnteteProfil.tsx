@@ -119,6 +119,8 @@ export default function EnteteProfil(props: {
   onRubrique: (r: RubriqueProfil, ancre?: string) => void
   /** Coche « compte vérifié » (interrupteur compte_verifie) : null tant qu'elle n'est pas montrée */
   coche?: { libelle: string; explication: string } | null
+  /** Médaillon posé sur l'avatar (Supporteur Fondateur) */
+  medaille?: ReactNode
   children?: ReactNode
 }) {
   const { t, userId } = props
@@ -242,6 +244,7 @@ export default function EnteteProfil(props: {
         <div className="ep-haut">
           <div className="ep-av-zone">
             <div className="ep-av"><AvatarMembre nom={props.nom} photo={props.photoUrl} taille={84} /></div>
+            {props.medaille}
             <label className="ep-av-btn" title={t.changerPhoto} aria-label={t.changerPhoto}>
               {props.envoiPhoto
                 ? <span role="status" aria-label={t.envoiEnCours} style={{ width: 14, height: 14, borderRadius: '50%', border: '2px solid rgba(247,242,232,.35)', borderTopColor: '#F7F2E8', display: 'inline-block', animation: 'ep-tourne 0.8s linear infinite' }} />

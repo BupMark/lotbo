@@ -10,3 +10,8 @@ export const NOM_PALIER: Record<PalierSupporteur, string> = {
 export function estPalierSupporteur(v: unknown): v is PalierSupporteur {
   return typeof v === 'string' && (PALIERS_SUPPORTEUR as readonly string[]).includes(v)
 }
+
+/** Médaillon du palier (public/paliers, repris des visuels de la campagne de mai 2026) */
+export function imagePalier(p: PalierSupporteur): string {
+  return `/paliers/${p}.webp`
+}

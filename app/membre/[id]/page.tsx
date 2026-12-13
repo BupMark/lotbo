@@ -17,6 +17,7 @@ import { supabase } from '../../../lib/supabase'
 import RecadrageCouverture from '../../../components/RecadrageCouverture'
 import { BADGES_CONTRIBUTEUR, BADGES_ORGANISATEUR } from '../../../lib/badges'
 import { NOM_PALIER, estPalierSupporteur } from '../../../lib/supporteurs'
+import { CarteSupporteur, MedailleSupporteur } from '../../../components/social/CarteSupporteur'
 import { segmentEvenement } from '../../../lib/lienEvenement'
 import { getEventImage } from '../../../lib/fallbackImages'
 import { cssUrl } from '../../../lib/cssUrl'
@@ -278,6 +279,7 @@ export default function PageMembrePublique() {
         <section className="mb-tete">
           <div className="mb-av-zone">
             <div className="mb-avatar"><AvatarMembre nom={nomAffiche} photo={m.photo_url} taille={84} /></div>
+            {estPalierSupporteur(m.supporteur) && <MedailleSupporteur palier={m.supporteur} titre={t.profil.badgesRoles.supporteurFondateur} />}
             {page.moi && (
               <label className="mb-av-btn" title={t.profil.entete.changerPhoto} aria-label={t.profil.entete.changerPhoto}>
                 {envoiPhoto
@@ -299,6 +301,10 @@ export default function PageMembrePublique() {
                 {estPalierSupporteur(m.supporteur) && <span className="mb-badge mb-supporteur"><IconeSociale nom="etoile" taille={16} />{t.profil.badgesRoles.supporteurFondateur} · {NOM_PALIER[m.supporteur]}</span>}
                 {m.enqueteur && <span className="mb-badge mb-enqueteur"><IconeSociale nom="cible" taille={16} />{t.profil.badgesRoles.enqueteurTerrain.replace(/^[^\p{L}]+/u, '')}</span>}
               </div>
+            )}
+            {estPalierSupporteur(m.supporteur) && (
+              <CarteSupporteur palier={m.supporteur} titre={t.profil.badgesRoles.supporteurFondateur}
+                texte={t.profil.badgesRoles.supporteurAsoutenu} lien={t.profil.badgesRoles.supporteurVoirTous} />
             )}
             {!page.moi && !m.autorise_abonnes && <p style={{ fontSize: 13, color: '#8C5A40', margin: '10px 0 0' }}>{ts.membre.nonSuivable}</p>}
           </div>
