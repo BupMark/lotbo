@@ -11,6 +11,8 @@ const VILLE_MAP: Record<string, string> = {
   'okap':           'Cap-Haïtien',
   'les cayes':      'Les Cayes',
   'cayes':          'Les Cayes',
+  'ville des cayes': 'Les Cayes',
+  'aux cayes':      'Les Cayes',
   'brussels':       'Bruxelles',
   'port-au-prince': 'Port-au-Prince',
   'pap':            'Port-au-Prince',
