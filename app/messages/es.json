@@ -1820,7 +1820,64 @@
         "actualiser": "Actualizar estadísticas"
       },
       "joursLongs": [],
-      "moisLongs": []
+      "moisLongs": [],
+      "tableau": {
+        "titre": "Cifras de la plataforma",
+        "chargement": "Cargando…",
+        "aucuneDonnee": "No hay datos para este periodo.",
+        "granularites": {
+          "jour": "Por día",
+          "semaine": "Por semana",
+          "mois": "Por mes"
+        },
+        "cettePeriode": {
+          "jour": "hoy",
+          "semaine": "esta semana",
+          "mois": "este mes"
+        },
+        "evenementsTitre": "Eventos enviados y aprobados",
+        "evenementsSous": {
+          "jour": "Últimos 30 días",
+          "semaine": "Últimas 12 semanas",
+          "mois": "Últimos 12 meses"
+        },
+        "soumis": "Enviados",
+        "approuves": "Aprobados",
+        "membresTitre": "Miembros",
+        "nouveaux": "Nuevos miembros",
+        "connectes": "Conectados",
+        "membresSous": "«Conectados»: última conexión dentro del periodo",
+        "villesTitre": "Ciudades más activas",
+        "villesSous": "Número de eventos",
+        "unite": "eventos",
+        "sourcesTitre": "De dónde vienen los nuevos eventos",
+        "sourcesSous": "Eventos añadidos en las últimas 24 h",
+        "centreAjouts": "añadidos",
+        "autre": "Otro",
+        "formulaire": "Formulario",
+        "aucunAjout": "Ningún evento añadido en las últimas 24 h.",
+        "grattTitre": "Estado de los scrapers",
+        "grattSous": "Última ejecución de cada scraper activo",
+        "colGratteur": "Scraper",
+        "colDernier": "Última ejecución",
+        "colEtat": "Estado",
+        "toutVoir": "Ver todo ›",
+        "ok": "OK",
+        "enCours": "En curso",
+        "echec": "Con fallos",
+        "jamais": "Nunca ejecutado",
+        "annule": "Cancelado",
+        "pointsTitre": "Puntos clave",
+        "pointSoumis": {
+          "jour": "Ayer: {n} eventos enviados ({pc} respecto al día anterior).",
+          "semaine": "La semana pasada: {n} eventos enviados ({pc} respecto a la anterior).",
+          "mois": "El mes pasado: {n} eventos enviados ({pc} respecto al anterior)."
+        },
+        "pointMembres": "{n} nuevos miembros {periode}.",
+        "pointEchec": "Scrapers con fallos: {noms}. Revisa «Estado de los scrapers».",
+        "pointGrattOk": "Todos los scrapers activos funcionaron en su última ejecución.",
+        "pointVille": "{ville} es la ciudad más activa ({n} eventos)."
+      }
     },
     "parametres": {
       "titre": "Ajustes de admin",
@@ -2956,5 +3013,113 @@
     "ansanmTexte": "LOTBO no vive de publicidad ni de comisiones. Tu contribución, aunque sea pequeña, ayuda a pagar lo que lo mantiene en marcha.",
     "ansanmLien": "Contribuyo →",
     "fermer": "Cerrar"
+  },
+  "statsTableau": {
+    "titre": "Estadísticas",
+    "chargement": "Cargando…",
+    "erreur": "Error de carga",
+    "nonConnecte": "No has iniciado sesión",
+    "periodes": {
+      "jour": "Hoy",
+      "semaine": "Esta semana",
+      "mois": "Este mes",
+      "tous": "Todo"
+    },
+    "vues": "Vistas",
+    "partages": "Compartidos",
+    "jeSeraiLa": "Estaré allí",
+    "favoris": "Favoritos",
+    "commentaires": "Comentarios",
+    "vuesFiche": "Vistas de la ficha",
+    "followers": "Seguidores",
+    "auTotal": "en total",
+    "vsPrecedent": {
+      "jour": "vs ayer",
+      "semaine": "vs semana pasada",
+      "mois": "vs mes pasado"
+    },
+    "noteComparaison": "Las variaciones comparan con el mismo momento del periodo anterior.",
+    "graphTitre": {
+      "jour": "Vistas por hora",
+      "semaine": "Vistas por día",
+      "mois": "Vistas por día",
+      "tous": "Vistas por mes"
+    },
+    "graphSous": {
+      "jour": "Hoy, comparado con ayer",
+      "semaine": "Esta semana, comparada con la pasada",
+      "mois": "Este mes, comparado con el pasado",
+      "tous": "Últimos 12 meses"
+    },
+    "serieEnCours": {
+      "jour": "Hoy",
+      "semaine": "Esta semana",
+      "mois": "Este mes",
+      "tous": "Vistas"
+    },
+    "serieAvant": {
+      "jour": "Ayer",
+      "semaine": "Semana pasada",
+      "mois": "Mes pasado"
+    },
+    "partagesTitre": "De dónde vienen tus compartidos",
+    "centrePartages": "compartidos",
+    "aucunPartage": "Ningún compartido en el periodo.",
+    "canaux": {
+      "whatsapp": "WhatsApp",
+      "facebook": "Facebook",
+      "x": "X",
+      "natif": "Compartir nativo",
+      "autre": "Otro"
+    },
+    "topTitre": "Tus eventos más vistos",
+    "topSous": "Vistas en el periodo",
+    "aucuneVue": "Ninguna vista en el periodo.",
+    "tableTitre": "Evento por evento",
+    "tableSous": "«Interés» = «Estaré allí» por cada 100 vistas",
+    "colEvenement": "Evento",
+    "colVues": "Vistas",
+    "colJeSeraiLa": "Estaré allí",
+    "colPartages": "Compartidos",
+    "colInteret": "Interés",
+    "colTendance": "Tendencia",
+    "enHausse": "Al alza",
+    "stable": "Estable",
+    "enBaisse": "A la baja",
+    "pointsTitre": "Puntos clave",
+    "pointMeilleur": {
+      "heure": "Tu mejor hora: {quand}, con {n} vistas.",
+      "jour": "Tu mejor día: {quand}, con {n} vistas.",
+      "mois": "Tu mejor mes: {quand}, con {n} vistas."
+    },
+    "pointVariationHausse": "Tus vistas suben ({pc}) respecto al mismo momento del periodo anterior.",
+    "pointVariationBaisse": "Tus vistas bajan ({pc}) respecto al mismo momento del periodo anterior.",
+    "pointCanal": "{canal} aporta el {pc} % de tus compartidos.",
+    "pointInteretFaible": "«{titre}» se ve mucho, pero pocas personas pulsan «Estaré allí» ({n} por cada 100 vistas).",
+    "pointInteretFort": "«{titre}» despierta interés: {n} «Estaré allí» por cada 100 vistas.",
+    "aucunEvenement": "Todavía no hay eventos aprobados",
+    "joursCourts": [
+      "dom.",
+      "lun.",
+      "mar.",
+      "mié.",
+      "jue.",
+      "vie.",
+      "sáb."
+    ],
+    "moisCourts": [
+      "ene.",
+      "feb.",
+      "mar.",
+      "abr.",
+      "may.",
+      "jun.",
+      "jul.",
+      "ago.",
+      "sept.",
+      "oct.",
+      "nov.",
+      "dic."
+    ]
   }
 }

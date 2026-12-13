@@ -1855,7 +1855,64 @@
         "oktòb",
         "novanm",
         "desanm"
-      ]
+      ],
+      "tableau": {
+        "titre": "Chiffres de la plateforme",
+        "chargement": "Chargement…",
+        "aucuneDonnee": "Aucune donnée disponible pour cette période.",
+        "granularites": {
+          "jour": "Par jour",
+          "semaine": "Par semaine",
+          "mois": "Par mois"
+        },
+        "cettePeriode": {
+          "jour": "aujourd'hui",
+          "semaine": "cette semaine",
+          "mois": "ce mois-ci"
+        },
+        "evenementsTitre": "Événements soumis et approuvés",
+        "evenementsSous": {
+          "jour": "30 derniers jours",
+          "semaine": "12 dernières semaines",
+          "mois": "12 derniers mois"
+        },
+        "soumis": "Soumis",
+        "approuves": "Approuvés",
+        "membresTitre": "Membres",
+        "nouveaux": "Nouveaux membres",
+        "connectes": "Connectés",
+        "membresSous": "« Connectés » : dernière connexion dans la période",
+        "villesTitre": "Villes les plus actives",
+        "villesSous": "Nombre d'événements",
+        "unite": "événements",
+        "sourcesTitre": "D'où viennent les ajouts",
+        "sourcesSous": "Événements ajoutés ces dernières 24 h",
+        "centreAjouts": "ajouts",
+        "autre": "Autre",
+        "formulaire": "Formulaire",
+        "aucunAjout": "Aucun événement ajouté depuis 24 h.",
+        "grattTitre": "Santé des gratteurs",
+        "grattSous": "Dernier passage de chaque gratteur actif",
+        "colGratteur": "Gratteur",
+        "colDernier": "Dernier passage",
+        "colEtat": "État",
+        "toutVoir": "Tout voir ›",
+        "ok": "OK",
+        "enCours": "En cours",
+        "echec": "En échec",
+        "jamais": "Jamais lancé",
+        "annule": "Annulé",
+        "pointsTitre": "Points clés",
+        "pointSoumis": {
+          "jour": "Hier : {n} événements soumis ({pc} par rapport à la veille).",
+          "semaine": "La semaine dernière : {n} événements soumis ({pc} par rapport à la précédente).",
+          "mois": "Le mois dernier : {n} événements soumis ({pc} par rapport au précédent)."
+        },
+        "pointMembres": "{n} nouveaux membres {periode}.",
+        "pointEchec": "Gratteurs en échec : {noms}. À vérifier dans « État des scrapers ».",
+        "pointGrattOk": "Tous les gratteurs actifs ont réussi leur dernier passage.",
+        "pointVille": "{ville} est la ville la plus active ({n} événements)."
+      }
     },
     "parametres": {
       "titre": "Paramèt admin",
@@ -2991,5 +3048,113 @@
     "ansanmTexte": "LOTBO pa viv sou piblisite ni sou komisyon. Kontribisyon ou, menm si li piti, ede peye sa ki fè l mache.",
     "ansanmLien": "Mwen kontribye →",
     "fermer": "Fèmen"
+  },
+  "statsTableau": {
+    "titre": "Statistiques",
+    "chargement": "Chargement…",
+    "erreur": "Erreur de chargement",
+    "nonConnecte": "Non connecté",
+    "periodes": {
+      "jour": "Aujourd'hui",
+      "semaine": "Cette semaine",
+      "mois": "Ce mois",
+      "tous": "Tout"
+    },
+    "vues": "Vues",
+    "partages": "Partages",
+    "jeSeraiLa": "Je serai là",
+    "favoris": "Favoris",
+    "commentaires": "Commentaires",
+    "vuesFiche": "Vues de la fiche",
+    "followers": "Followers",
+    "auTotal": "au total",
+    "vsPrecedent": {
+      "jour": "vs hier",
+      "semaine": "vs semaine dernière",
+      "mois": "vs mois dernier"
+    },
+    "noteComparaison": "Les variations comparent au même moment de la période précédente.",
+    "graphTitre": {
+      "jour": "Vues heure par heure",
+      "semaine": "Vues jour par jour",
+      "mois": "Vues jour par jour",
+      "tous": "Vues mois par mois"
+    },
+    "graphSous": {
+      "jour": "Aujourd'hui, comparé à hier",
+      "semaine": "Cette semaine, comparée à la semaine dernière",
+      "mois": "Ce mois-ci, comparé au mois dernier",
+      "tous": "12 derniers mois"
+    },
+    "serieEnCours": {
+      "jour": "Aujourd'hui",
+      "semaine": "Cette semaine",
+      "mois": "Ce mois-ci",
+      "tous": "Vues"
+    },
+    "serieAvant": {
+      "jour": "Hier",
+      "semaine": "Semaine dernière",
+      "mois": "Mois dernier"
+    },
+    "partagesTitre": "D'où viennent vos partages",
+    "centrePartages": "partages",
+    "aucunPartage": "Aucun partage sur la période.",
+    "canaux": {
+      "whatsapp": "WhatsApp",
+      "facebook": "Facebook",
+      "x": "X",
+      "natif": "Partage natif",
+      "autre": "Autre"
+    },
+    "topTitre": "Vos événements les plus vus",
+    "topSous": "Vues sur la période",
+    "aucuneVue": "Aucune vue sur la période.",
+    "tableTitre": "Événement par événement",
+    "tableSous": "« Intérêt » = « Je serai là » pour 100 vues",
+    "colEvenement": "Événement",
+    "colVues": "Vues",
+    "colJeSeraiLa": "Je serai là",
+    "colPartages": "Partages",
+    "colInteret": "Intérêt",
+    "colTendance": "Tendance",
+    "enHausse": "En hausse",
+    "stable": "Stable",
+    "enBaisse": "En baisse",
+    "pointsTitre": "Points clés",
+    "pointMeilleur": {
+      "heure": "Votre meilleure heure : {quand}, avec {n} vues.",
+      "jour": "Votre meilleur jour : {quand}, avec {n} vues.",
+      "mois": "Votre meilleur mois : {quand}, avec {n} vues."
+    },
+    "pointVariationHausse": "Vos vues sont en hausse ({pc}) par rapport au même moment de la période précédente.",
+    "pointVariationBaisse": "Vos vues sont en baisse ({pc}) par rapport au même moment de la période précédente.",
+    "pointCanal": "{canal} apporte {pc} % de vos partages.",
+    "pointInteretFaible": "« {titre} » est beaucoup vu, mais peu de personnes cliquent « Je serai là » ({n} pour 100 vues).",
+    "pointInteretFort": "« {titre} » donne envie : {n} « Je serai là » pour 100 vues.",
+    "aucunEvenement": "Aucun événement approuvé pour l'instant",
+    "joursCourts": [
+      "dim.",
+      "lun.",
+      "mar.",
+      "mer.",
+      "jeu.",
+      "ven.",
+      "sam."
+    ],
+    "moisCourts": [
+      "janv.",
+      "févr.",
+      "mars",
+      "avr.",
+      "mai",
+      "juin",
+      "juil.",
+      "août",
+      "sept.",
+      "oct.",
+      "nov.",
+      "déc."
+    ]
   }
 }

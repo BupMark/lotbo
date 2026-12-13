@@ -5,7 +5,7 @@ import { supabase } from '../../lib/supabase'
 import { getEventImage } from '../../lib/fallbackImages'
 import { normaliserVille, normaliserPays, codeVersNomPays } from '../../lib/normalisation'
 import { useRouter } from 'next/navigation'
-import GraphiqueStatsAdmin from '../../components/GraphiqueStatsAdmin'
+import TableauBordAdmin from './TableauBordAdmin'
 import CadreAdmin, { type TypeRecherche } from './CadreAdmin'
 import AccueilAdmin, { type LigneATraiter, type LigneFait, type Activite } from './AccueilAdmin'
 import { type OngletAdmin, type CleCompteur, resoudreChemin, rubriquesPourRole } from './vuesAdmin'
@@ -1408,9 +1408,10 @@ export default function Admin() {
           </button>
         )}
 
-        {/* ── Stats — counts exacts ─────────────────────────────────────── */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 12, marginBottom: 16 }}>
-          {([
+        {/* ── Chiffres de la plateforme (tuiles + graphiques variés) ─────────── */}
+        {(() => {
+          const verrouEnqueteur = (cle: string) => userRole === 'admin_enqueteur' && ['villes', 'pays', 'regions', 'total', 'approuves'].includes(cle)
+          const tuiles = ([
             { cle: 'total', label: ta.accueil.stats.total,      valeur: countTotal,     couleur: '#1A1410', onClick: () => naviguer('/admin/evenements/tous'), public: true },
             { cle: 'enAttente', label: ta.accueil.stats.enAttente, valeur: countEnAttente, couleur: '#D4A820', onClick: () => naviguer('/admin/evenements/en-attente'), public: false },
             { cle: 'approuves', label: ta.accueil.stats.approuves,  valeur: countApprouves, couleur: '#1A1410', onClick: () => naviguer('/admin/evenements/approuves'), public: true },
@@ -1421,22 +1422,11 @@ export default function Admin() {
             { cle: 'regions', label: ta.accueil.stats.regions,    valeur: userRole === 'admin_enqueteur' ? nbRegionsPublic : nbRegions, couleur: '#8C5A40', onClick: () => setModalGeo('regions'), public: true },
           ] as Array<{ cle: string; label: string; valeur: number; couleur: string; onClick: () => void; public: boolean }>)
             .filter(c => userRole !== 'admin_enqueteur' || c.public)
-            .map((c, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={userRole === 'admin_enqueteur' && (c.cle === 'villes' || c.cle === 'pays' || c.cle === 'regions' || c.cle === 'total' || c.cle === 'approuves') ? undefined : c.onClick}
-              style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '16px 12px', textAlign: 'center', cursor: (userRole === 'admin_enqueteur' && (c.cle === 'villes' || c.cle === 'pays' || c.cle === 'regions' || c.cle === 'total' || c.cle === 'approuves')) ? 'default' : 'pointer', width: '100%', transition: 'background 0.15s, transform 0.1s' }}
-              onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = '#FFFDF8'; (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(-1px)' }}
-              onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'white'; (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(0)' }}
-            >
-              <p style={{ fontSize: 28, fontWeight: 'bold', color: c.couleur, marginBottom: 4 }}>{c.valeur}</p>
-              <p style={{ fontSize: 11, color: '#8C5A40', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{c.label}</p>
-            </button>
-          ))}
-        </div>
-
-        {accessToken && <GraphiqueStatsAdmin accessToken={accessToken} />}
+            .map(c => ({ cle: c.cle, label: c.label, valeur: c.valeur, couleur: c.couleur, onClick: verrouEnqueteur(c.cle) ? undefined : c.onClick }))
+          return accessToken
+            ? <TableauBordAdmin accessToken={accessToken} tuiles={tuiles} villes={repartitionVilles} ta={ta} locale={locale} onNaviguer={naviguer} onEchecsScrapers={recevoirEchecs} />
+            : null
+        })()}
           </AccueilAdmin>
         )}
 
