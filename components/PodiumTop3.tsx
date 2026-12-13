@@ -15,9 +15,11 @@ interface PodiumTop3Props {
   top3: { id: string; nom: string | null; photo_url: string | null; points_total: number; niveau: string }[]
   isDesktop: boolean
   langue?: Langue
+  /** N° 16 : lien vers la page du membre (seulement quand le social est ouvert) */
+  lienMembre?: (id: string) => string | undefined
 }
 
-export default function PodiumTop3({ top3, isDesktop, langue = 'fr' }: PodiumTop3Props) {
+export default function PodiumTop3({ top3, isDesktop, langue = 'fr', lienMembre }: PodiumTop3Props) {
   const t = getTraductions(langue)
   // Filigrane : photo du n° 1, sinon photo de la ville n° 1 du moment (fiche de ville)
   const [photoVilleTop, setPhotoVilleTop] = useState<string | null>(null)
@@ -81,7 +83,9 @@ export default function PodiumTop3({ top3, isDesktop, langue = 'fr' }: PodiumTop
                     {getInitiales(membre.nom)}
                   </div>
                 )}
-                <p className="pod3-n">{membre.nom || t.podium.membreParDefaut}</p>
+                {lienMembre?.(membre.id)
+                  ? <a className="pod3-n" href={lienMembre(membre.id)} style={{ color: 'inherit', textDecoration: 'none', display: 'block' }}>{membre.nom || t.podium.membreParDefaut}</a>
+                  : <p className="pod3-n">{membre.nom || t.podium.membreParDefaut}</p>}
                 <p className="pod3-p">{membre.points_total} {t.podium.points}</p>
                 <div className="pod3-b" style={{ height: hauteur, background: marche, color: pos === 1 ? '#fff' : '#D9C9B0' }}>
                   <span style={{ fontSize: pos === 1 ? 20 : 16 }}>{pos}</span>

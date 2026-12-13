@@ -17,6 +17,8 @@ import Icone3D from '../../../components/Icone3D'
 import { lancerConfettis, depuisElement } from '../../../lib/confettis'
 import { uuidDansSegment, urlEvenement as lienEvenement } from '../../../lib/lienEvenement'
 import { EntreesRetrait, FeuilleRetrait } from '../../../components/evenement/RetraitEvenement'
+import Link from 'next/link'
+import { useSocialVisible } from '../../../components/social/useSocialVisible'
 
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -363,6 +365,9 @@ function CarteCommentaire({
   t: any
 }) {
   const [showRepondre, setShowRepondre] = useState(false)
+  // N° 16 : nom et photo mènent à la page du membre quand le social est ouvert
+  const socialVisible = useSocialVisible()
+  const lienMembre = socialVisible && commentaire.user_id ? `/membre/${commentaire.user_id}` : null
 
   return (
     <div style={{
@@ -374,15 +379,20 @@ function CarteCommentaire({
       borderLeft: estReponse ? '3px solid rgba(200,67,26,0.3)' : '1px solid #E8E0D0',
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {commentaire.photo_url
-            ? <img src={commentaire.photo_url} alt="" style={{ width: 28, height: 28, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
-            : <div style={{ width: 28, height: 28, borderRadius: '50%', background: '#C8431A', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 'bold', color: 'white', flexShrink: 0 }}>
-                {commentaire.auteur[0]?.toUpperCase()}
-              </div>
-          }
-          <span style={{ fontWeight: 'bold', fontSize: 13, color: '#1A1410' }}>{commentaire.auteur}</span>
-        </div>
+        {(() => {
+          const contenu = <>
+            {commentaire.photo_url
+              ? <img src={commentaire.photo_url} alt="" style={{ width: 28, height: 28, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
+              : <div style={{ width: 28, height: 28, borderRadius: '50%', background: '#C8431A', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 'bold', color: 'white', flexShrink: 0 }}>
+                  {commentaire.auteur[0]?.toUpperCase()}
+                </div>
+            }
+            <span style={{ fontWeight: 'bold', fontSize: 13, color: '#1A1410' }}>{commentaire.auteur}</span>
+          </>
+          return lienMembre
+            ? <Link href={lienMembre} style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none' }}>{contenu}</Link>
+            : <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>{contenu}</div>
+        })()}
         <span style={{ fontSize: 11, color: '#8C5A40' }}>
           {new Date(commentaire.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}
         </span>
