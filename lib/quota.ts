@@ -11,10 +11,13 @@
 
 import { createHash } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
+import { limiteScanDuJour } from './limiteScan'
 
 export type ServiceQuota = 'scan' | 'chat' | 'places' | 'unsplash' | 'points' | 'email'
 
 // Limites par jour. Modifiables ici (une seule source).
+// Scan & Publie : la limite des membres connectés est fixée dans lib/limiteScan.ts
+// (hausses temporaires datées), la valeur ci-dessous n'est qu'un repli.
 export const LIMITES_QUOTA: Record<ServiceQuota, { anonyme: number; connecte: number }> = {
   scan:     { anonyme: 0,   connecte: 20 },   // Scan & Publie : connexion obligatoire
   chat:     { anonyme: 30,  connecte: 100 },  // Assistant IA LOTBO
@@ -53,7 +56,8 @@ export async function consommerQuota(
   userId: string | null
 ): Promise<ResultatQuota> {
   const limites = LIMITES_QUOTA[service]
-  const limite = userId ? limites.connecte : limites.anonyme
+  const limiteConnecte = service === 'scan' ? limiteScanDuJour() : limites.connecte
+  const limite = userId ? limiteConnecte : limites.anonyme
   if (limite <= 0) return { autorise: false }
 
   const identite = userId ? `u:${userId}` : `ip:${lireIp(request)}`

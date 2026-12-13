@@ -381,7 +381,7 @@
       "scanAnalyse": "Analizando...",
       "scanVerifier": "Verifica y completa la información antes de publicar",
       "scanErreurLecture": "No pudimos leer el cartel. Puedes rellenar el formulario manualmente.",
-      "scanLimite": "Has alcanzado el límite de escaneos de hoy (20). Puedes rellenar el formulario manualmente.",
+      "scanLimite": "Has alcanzado el límite de escaneos de hoy ({limite}). Puedes rellenar el formulario manualmente.",
       "scanErreurService": "Servicio temporalmente no disponible. Inténtalo de nuevo en un momento."
     },
     "succes": {
@@ -476,7 +476,7 @@
       "prendrePhoto": "Hacer una foto",
       "choisirGalerie": "Elegir de la galería",
       "choisirFichier": "Elegir un archivo",
-      "limites": "JPG, PNG, WEBP o HEIC · 12 MB máx. · 20 escaneos al día",
+      "limites": "JPG, PNG, WEBP o HEIC · 12 MB máx. · {limite} escaneos al día",
       "sansAffiche": "¿Sin cartel? Rellena el formulario",
       "lectureTitre": "Leyendo el cartel…",
       "lectureTexte": "Tarda unos segundos.",
