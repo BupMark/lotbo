@@ -5,6 +5,7 @@ import type fr from '../../app/messages/fr.json'
 import CompteurAnime from '../CompteurAnime'
 import { Icone } from '../IconesEvenement'
 import { jouerBipLoyita } from '../../lib/sonLoyita'
+import { animationsReduites } from '../../lib/preferencesAppareil'
 
 // Profil › Aperçu (5 déc. 2026) : bienvenue animée, chiffres clés, prochain badge, dernières activités
 // et un message de l'Assistant IA LOTBO, choisi par des règles sur les vraies données (jamais inventé,
@@ -79,7 +80,7 @@ export default function ApercuProfil({ t, statuts, locale, nom, publies, enAtten
 
   useEffect(() => {
     try { localStorage.setItem(CLE_BIENVENUE, '1') } catch { /* stockage indisponible */ }
-    const reduit = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    const reduit = animationsReduites()
     const minuteries: ReturnType<typeof setTimeout>[] = []
     if (reduit) {
       minuteries.push(setTimeout(() => { setMots(titre.length); setVisible(true) }, 0))

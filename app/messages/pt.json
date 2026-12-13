@@ -1264,6 +1264,19 @@
       "telecharger": "Baixar",
       "photoTropLourde": "A foto deve ter menos de 2 MB.",
       "photoErreur": "Não foi possível enviar a foto. Tente de novo."
+    },
+    "reglagesAppareil": {
+      "assistantTitre": "Assistente IA LOTBO",
+      "assistantSousTitre": "O assistente está sempre disponível pelo seu botão. Estas definições só mudam o que ele faz por iniciativa própria.",
+      "messagesSpontanes": "Mensagens espontâneas",
+      "messagesSpontanesTexte": "Um olá quando chegas, um parabéns depois de uma ação, pequenas dicas.",
+      "sonMessages": "Som das mensagens",
+      "sonMessagesTexte": "Um pequeno bipe quando o assistente fala contigo.",
+      "accessibiliteTitre": "Acessibilidade",
+      "accessibiliteSousTitre": "Para uma exibição mais calma.",
+      "reduireAnimations": "Reduzir as animações",
+      "reduireAnimationsTexte": "As páginas, cartões e contadores aparecem diretamente, sem movimento. Nada desaparece.",
+      "dejaActifAppareil": "Já ativo: o teu dispositivo pede"
     }
   },
   "consent": {

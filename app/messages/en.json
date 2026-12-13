@@ -1264,6 +1264,19 @@
       "telecharger": "Download",
       "photoTropLourde": "The photo must be under 2 MB.",
       "photoErreur": "The photo could not be uploaded. Please try again."
+    },
+    "reglagesAppareil": {
+      "assistantTitre": "LOTBO AI Assistant",
+      "assistantSousTitre": "The assistant is always available from its button. These settings only change what it does on its own.",
+      "messagesSpontanes": "Spontaneous messages",
+      "messagesSpontanesTexte": "A hello when you arrive, a well done after an action, quick tips.",
+      "sonMessages": "Message sound",
+      "sonMessagesTexte": "A short beep when the assistant talks to you.",
+      "accessibiliteTitre": "Accessibility",
+      "accessibiliteSousTitre": "For a calmer display.",
+      "reduireAnimations": "Reduce animations",
+      "reduireAnimationsTexte": "Pages, cards and counters appear straight away, without motion. Nothing is hidden.",
+      "dejaActifAppareil": "Already on: your device asks for it"
     }
   },
   "consent": {

@@ -1,3 +1,4 @@
+import { animationsReduites } from './preferencesAppareil'
 // Confettis aux couleurs de la charte (kit visuel, 30 nov. 2026) — canvas, sans librairie.
 // Une seule lecture (≈ 1,2 s), aucune si l'appareil demande moins d'animations.
 
@@ -22,7 +23,7 @@ export function depuisElement(el: Element | null): Pick<Options, 'x' | 'y'> {
 
 export function lancerConfettis(options: Options = {}): void {
   if (typeof window === 'undefined') return
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  if (animationsReduites()) return
 
   const canvas = document.createElement('canvas')
   const dpr = Math.min(window.devicePixelRatio || 1, 2)

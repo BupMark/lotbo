@@ -8,6 +8,7 @@ import { supabase } from '../lib/supabase'
 import type { ActionCelebrable, ActionAmbiante } from '../lib/celebrerAction'
 import { selectionnerContexte } from '../lib/contexteAnsanm'
 import { jouerBipLoyita } from '../lib/sonLoyita'
+import { EVT_PREFERENCES_APPAREIL, messagesSpontanesActifs } from '../lib/preferencesAppareil'
 import { useLoyitaEtatVide } from '../lib/contexteLoyitaEtatVide'
 
 const CLE_SALUT_VU = 'lotbo_guide_salut_vu'
@@ -53,7 +54,17 @@ const MAPPING_AMBIANT_CLES: Record<ActionAmbiante, string[]> = {
 }
 
 export default function GuideLotboGlobal() {
-  const { etatVideActif, positionCible, message } = useLoyitaEtatVide()
+  const { etatVideActif: etatVideSignale, positionCible, message } = useLoyitaEtatVide()
+  // N° 18 : « Messages spontanés » (Profil › Paramètres › Assistant IA LOTBO). Coupé = l'assistant ne parle
+  // plus de lui-même (bonjour, bravo, conseils, état vide) ; son bouton reste toujours là.
+  const [spontanes, setSpontanes] = useState(true)
+  useEffect(() => {
+    const lire = () => setSpontanes(messagesSpontanesActifs())
+    lire()
+    window.addEventListener(EVT_PREFERENCES_APPAREIL, lire)
+    return () => window.removeEventListener(EVT_PREFERENCES_APPAREIL, lire)
+  }, [])
+  const etatVideActif = etatVideSignale && spontanes
   const etatVidePrecedentRef = useRef(false)
   useEffect(() => {
     if (etatVideActif && !etatVidePrecedentRef.current) {
@@ -84,7 +95,7 @@ export default function GuideLotboGlobal() {
   useEffect(() => {
     setVisible(true)
     const dejaVu = localStorage.getItem(CLE_SALUT_VU)
-    if (!dejaVu) {
+    if (!dejaVu && messagesSpontanesActifs()) {
       setBulleSalut(true)
       const gesteAjoutDejaVu = localStorage.getItem(CLE_GESTE_AJOUT_VU)
       if (!gesteAjoutDejaVu) {
@@ -125,6 +136,7 @@ export default function GuideLotboGlobal() {
 
   useEffect(() => {
     const ecouter = (e: Event) => {
+      if (!messagesSpontanesActifs()) return
       const detail = (e as CustomEvent).detail as { action: ActionCelebrable }
       const cle = MAPPING_ACTION_CLE[detail.action]
       const texte = (t.loyita as Record<string, string>)[cle]
@@ -167,6 +179,7 @@ export default function GuideLotboGlobal() {
 
   useEffect(() => {
     const ecouterAmbiant = (e: Event) => {
+      if (!messagesSpontanesActifs()) return
       const detail = (e as CustomEvent).detail as { action: ActionAmbiante }
       const cles = MAPPING_AMBIANT_CLES[detail.action]
       if (!cles) return

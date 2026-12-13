@@ -5,6 +5,7 @@ import { Icone } from './IconesEvenement'
 import TiroirMobile from './TiroirMobile'
 import { useLangue } from '../lib/useLangue'
 import { getTraductions } from '../lib/i18n'
+import { animationsReduites } from '../lib/preferencesAppareil'
 
 // Menu de navigation de la page Ansanm (7 déc. 2026) : vraies icônes, 5 langues, même tiroir que le Profil.
 // Seules les sections réellement affichées sont proposées (certaines dépendent de la connexion,
@@ -41,7 +42,7 @@ export default function MenuLateralAnsanm() {
     requestAnimationFrame(() => requestAnimationFrame(() => {
       const el = document.getElementById(id)
       if (!el) return
-      const calme = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const calme = animationsReduites()
       const y = el.getBoundingClientRect().top + window.scrollY - 16
       window.scrollTo({ top: Math.max(0, y), behavior: calme ? 'auto' : 'smooth' })
     }))

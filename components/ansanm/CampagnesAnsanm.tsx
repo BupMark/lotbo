@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase'
 import { cssUrl } from '../../lib/cssUrl'
 import { CHAMPS_PUBLICS, destinationBouton, enLangue, visiblePour, type Campagne, type TypeCampagne } from '../../lib/campagnesAnsanm'
 import { TitreAnime } from '../mouvement/Couverture'
+import { animationsReduites } from '../../lib/preferencesAppareil'
 
 // Campagnes visuelles d'Ansanm (n° 13, maquette validée le 7 déc. 2026) : grande carte photo sous les statistiques.
 // Plusieurs campagnes : glissement (points) sur mobile, flèches et défilement toutes les 9 s sur ordinateur
@@ -110,7 +111,7 @@ export default function CampagnesAnsanm({ langue, t, large, villeVisiteur, userI
   // Défilement automatique (ordinateur), coupé si l'appareil demande moins d'animations
   useEffect(() => {
     if (!large || n < 2) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (animationsReduites()) return
     const minuterie = window.setInterval(() => aller(1), 9000)
     return () => window.clearInterval(minuterie)
   }, [large, n, aller])

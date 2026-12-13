@@ -1,4 +1,8 @@
+import { sonMessagesActif } from './preferencesAppareil'
+
+/** Bip de l'Assistant IA LOTBO : joué seulement si « Son des messages » est activé (n° 18). */
 export function jouerBipLoyita() {
+  if (!sonMessagesActif()) return
   try {
     const AudioContextClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
     const ctx = new AudioContextClass()

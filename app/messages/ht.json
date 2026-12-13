@@ -1264,6 +1264,19 @@
       "telecharger": "Telechaje",
       "photoTropLourde": "Foto a dwe mwens pase 2 Mo.",
       "photoErreur": "Nou pa t ka voye foto a. Eseye ankò."
+    },
+    "reglagesAppareil": {
+      "assistantTitre": "Asistan IA LOTBO",
+      "assistantSousTitre": "Asistan an toujou la ak bouton li. Paramèt sa yo chanje sèlman sa li fè pou kont li.",
+      "messagesSpontanes": "Mesaj pou kont li",
+      "messagesSpontanesTexte": "Bonjou lè w rive, bravo apre yon aksyon, ti konsèy.",
+      "sonMessages": "Son mesaj yo",
+      "sonMessagesTexte": "Yon ti bip lè asistan an pale avè w.",
+      "accessibiliteTitre": "Aksesibilite",
+      "accessibiliteSousTitre": "Pou yon afichaj ki pi kalm.",
+      "reduireAnimations": "Redwi animasyon yo",
+      "reduireAnimationsTexte": "Paj yo, kat yo ak kontè yo parèt dirèkteman, san mouvman. Anyen pa disparèt.",
+      "dejaActifAppareil": "Deja aktif : aparèy ou mande l"
     }
   },
   "consent": {

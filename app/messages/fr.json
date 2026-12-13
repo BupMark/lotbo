@@ -1264,6 +1264,19 @@
       "telecharger": "Télécharger",
       "photoTropLourde": "La photo doit faire moins de 2 Mo.",
       "photoErreur": "La photo n'a pas pu être envoyée. Réessaie."
+    },
+    "reglagesAppareil": {
+      "assistantTitre": "Assistant IA LOTBO",
+      "assistantSousTitre": "L'assistant reste toujours disponible avec son bouton. Ces réglages ne changent que ce qu'il fait de lui-même.",
+      "messagesSpontanes": "Messages spontanés",
+      "messagesSpontanesTexte": "Bonjour à l'arrivée, bravo après une action, petits conseils.",
+      "sonMessages": "Son des messages",
+      "sonMessagesTexte": "Un petit bip quand l'assistant te parle.",
+      "accessibiliteTitre": "Accessibilité",
+      "accessibiliteSousTitre": "Pour un affichage plus calme.",
+      "reduireAnimations": "Réduire les animations",
+      "reduireAnimationsTexte": "Les pages, cartes et compteurs apparaissent directement, sans mouvement. Rien ne disparaît.",
+      "dejaActifAppareil": "Déjà actif : ton appareil le demande"
     }
   },
   "consent": {
