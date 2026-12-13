@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { makeAdminClient, verifierUtilisateurConnecte } from '../../../../lib/adminAuth'
-import { fonctionnaliteVisible } from '../../../../lib/fonctionnalites'
+import { fonctionnaliteVisible, estAdminLotbo } from '../../../../lib/fonctionnalites'
 import { BADGES_CONTRIBUTEUR, BADGES_ORGANISATEUR, getBadgeActuel } from '../../../../lib/badges'
 import { DELAI_FELICITATION_MS, villePrincipale, type EvenementMembre, type PageMembre, type BadgeMembre } from '../../../../lib/social'
 import { assurerPseudo, idDepuisAdresse } from '../../../../lib/pseudo'
@@ -39,7 +39,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const p = brut as Profil | null
   if (!p) return NextResponse.json({ ...base, introuvable: true })
   const moi = userId === id
-  if (p.profil_prive && !moi) return NextResponse.json({ ...base, prive: true })
+  // Profil privé : caché à tous, sauf à son titulaire et à l'admin LOTBO (vérification depuis /admin)
+  if (p.profil_prive && !moi && !(await estAdminLotbo(db, userId))) return NextResponse.json({ ...base, prive: true })
 
   const pseudo = await assurerPseudo(db, p.id, p.nom, p.pseudo)
   const [{ data: evs }, { count: nbAbonnes }, { count: nbFelicitations }, verifies, { count: nbEnqueteur }, { data: soutiens }] = await Promise.all([

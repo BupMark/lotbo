@@ -476,7 +476,8 @@ export function UtilisateursAdmin({ users, loadingUsers, countMembres, parRole, 
                           <td style={{ padding: '10px 12px' }}>
                             <div style={{ display: 'flex', gap: 6, flexWrap: 'nowrap' }}>
                               <a
-                                href={`/profil?id=${u.id}`}
+                                href={`/membre/${u.id}`}
+                                rel="noopener"
                                 target="_blank"
                                 style={{ background: 'white', color: '#1A1410', padding: '4px 10px', borderRadius: 6, fontSize: 11, textDecoration: 'none', whiteSpace: 'nowrap' }}
                               >
