@@ -8,6 +8,7 @@ import mapboxgl from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import './popup.css'
 import { supabase } from '../lib/supabase'
+import { lireEvenementsPublics, type ModeEvenementsPublics } from '../lib/evenementsPublics'
 import { urlEvenement } from '../lib/lienEvenement'
 import Icone3D, { icone3DCategorie } from '../components/Icone3D'
 import { langues, type Langue, getTraductions } from '../lib/i18n'
@@ -332,22 +333,30 @@ export default function Home() {
     return () => ro.disconnect()
   }, [])
 
-  // Chargement des événements indépendant de Mapbox
-  const chargerEvenements = () => {
-    const aujourd_hui = new Date().toISOString().split('T')[0]
-    supabase
-      .from('evenements')
-      .select('*')
-      .eq('statut', 'approuve')
-      .or('date_debut.gte.' + aujourd_hui + ',date_debut.is.null,date_fin.gte.' + aujourd_hui)
-      .neq('statut', 'hors_ligne')
-      .order('date_debut', { ascending: true, nullsFirst: false })
-      .limit(2000)
-      .then(({ data }) => setEvenements((data as Evenement[]) || []))
+  // Chargement des événements indépendant de Mapbox.
+  // Disk IO (13 déc. 2026) : lecture via /api/evenements-publics (cache Vercel partagé
+  // par tous les visiteurs) ; lecture directe de secours si la route échoue.
+  // Au retour sur l'onglet, on ne relit que si la dernière lecture date de plus de 10 min.
+  const RELECTURE_MIN_MS = 10 * 60 * 1000
+  const derniereLectureRef = useRef<Record<ModeEvenementsPublics, number>>({ carte: 0, liste: 0 })
+  const chargerEvenementsPublics = (mode: ModeEvenementsPublics, appliquer: (evs: Evenement[]) => void) => {
+    derniereLectureRef.current[mode] = Date.now()
+    fetch(`/api/evenements-publics?mode=${mode}`)
+      .then(res => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+      .then((d: { evenements?: Evenement[] }) => appliquer(d.evenements || []))
+      .catch(() => {
+        lireEvenementsPublics(supabase, mode).then(({ donnees }) => appliquer(donnees as unknown as Evenement[]))
+      })
   }
   useEffect(() => {
-    chargerEvenements()
-    const onVisible = () => { if (document.visibilityState === 'visible') chargerEvenements() }
+    chargerEvenementsPublics('carte', setEvenements)
+    chargerEvenementsPublics('liste', setEvenementsListe)
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return
+      const maintenant = Date.now()
+      if (maintenant - derniereLectureRef.current.carte > RELECTURE_MIN_MS) chargerEvenementsPublics('carte', setEvenements)
+      if (maintenant - derniereLectureRef.current.liste > RELECTURE_MIN_MS) chargerEvenementsPublics('liste', setEvenementsListe)
+    }
     document.addEventListener('visibilitychange', onVisible)
     return () => document.removeEventListener('visibilitychange', onVisible)
   }, [])
@@ -359,26 +368,6 @@ export default function Home() {
         if (data.total_recu) setTotalEvenementsBase(data.total_recu)
       })
       .catch(() => {})
-  }, [])
-
-  // BUG-LIMIT1000-1 Phase A — chargement dédié Liste : fenêtre 90j + mis_en_avant toujours inclus
-  const chargerEvenementsListe = () => {
-    const aujourd_hui = new Date().toISOString().split('T')[0]
-    const dans90Jours = new Date(Date.now() + 90 * 86400000).toISOString().split('T')[0]
-    supabase
-      .from('evenements')
-      .select('*')
-      .eq('statut', 'approuve')
-      .or(`and(date_debut.gte.${aujourd_hui},date_debut.lte.${dans90Jours}),date_debut.is.null,and(mis_en_avant.eq.true,date_debut.gt.${dans90Jours}),date_fin.gte.${aujourd_hui}`)
-      .order('date_debut', { ascending: true, nullsFirst: false })
-      .limit(2000)
-      .then(({ data }) => setEvenementsListe((data as Evenement[]) || []))
-  }
-  useEffect(() => {
-    chargerEvenementsListe()
-    const onVisible = () => { if (document.visibilityState === 'visible') chargerEvenementsListe() }
-    document.addEventListener('visibilitychange', onVisible)
-    return () => document.removeEventListener('visibilitychange', onVisible)
   }, [])
 
   // BUG-LIMIT1000-1 Phase A — stats globales exactes (indépendantes du plafond)
