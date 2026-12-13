@@ -30,6 +30,7 @@ interface EvenementCarte {
   image_focus_x?: number | null
   image_focus_y?: number | null
   annule_at?: string | null
+  created_at?: string | null
 }
 
 interface PointVille {
@@ -73,6 +74,10 @@ interface TextesVille extends TextesMeteo {
   jours?: string[]
   mois?: string[]
   languesOfficielles: string
+  weekendA: string
+  nouveautes: string
+  autresVilles: string
+  nbAVenirCourt: string
 }
 
 type ParLangue = Partial<Record<Langue, string>>
@@ -102,7 +107,7 @@ function enLangue(v: ParLangue | null, langue: Langue): { texte: string, langue:
   return null
 }
 
-const CHAMPS = 'id, titre, date_debut, heure_debut, lieu, categorie, image_url, image_focus_x, image_focus_y, annule_at'
+const CHAMPS = 'id, titre, date_debut, heure_debut, lieu, categorie, image_url, image_focus_x, image_focus_y, annule_at, created_at'
 const PAR_PAGE_PASSES = 12
 // Mobile : 4 événements à venir, puis « Voir les N autres »
 const NB_A_VENIR = 4
@@ -289,6 +294,39 @@ export default function FicheVillePage() {
 
   const pays = points.find(p => p.pays)?.pays || null
   const fiche = fiches.find(f => f.pays === pays) || (fiches.length === 1 ? fiches[0] : null)
+
+  // Colonne enrichie (12 déc. 2026) : ce week-end, nouveautés, autres villes du pays
+  const [autresVilles, setAutresVilles] = useState<{ ville: string; n: number }[]>([])
+  useEffect(() => {
+    if (!pays) return
+    let actif = true
+    void (async () => {
+      const { data } = await supabase.from('evenements').select('ville')
+        .eq('statut', 'approuve').eq('pays', pays).gte('date_debut', aujourdhui).neq('ville', ville).limit(2000)
+      const n = new Map<string, number>()
+      for (const e of (data ?? []) as { ville: string | null }[]) {
+        const v = e.ville?.trim()
+        if (v && v.length > 2 && v.toLowerCase() !== pays.toLowerCase()) n.set(v, (n.get(v) ?? 0) + 1)
+      }
+      if (actif) setAutresVilles([...n.entries()].map(([v, c]) => ({ ville: v, n: c })).sort((a, b) => b.n - a.n).slice(0, 6))
+    })()
+    return () => { actif = false }
+  }, [pays, ville, aujourdhui])
+  const colonne = useMemo(() => {
+    const jour = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    const auj = new Date()
+    const sam = new Date(auj); sam.setDate(auj.getDate() + ((6 - auj.getDay() + 7) % 7))
+    if (auj.getDay() === 0) sam.setDate(auj.getDate() - 1)
+    const dim = new Date(sam); dim.setDate(sam.getDate() + 1)
+    const debut = jour(sam) < aujourdhui ? aujourdhui : jour(sam), fin = jour(dim)
+    const actifs = aVenir.filter(e => !e.annule_at)
+    const weekEnd = actifs.filter(e => { const d = (e.date_debut || '').slice(0, 10); return d >= debut && d <= fin })
+      .sort((a, b) => Number(!!b.image_url) - Number(!!a.image_url)).slice(0, 4)
+    const deja = new Set(weekEnd.map(e => e.id))
+    const nouveautes = [...actifs].filter(e => !deja.has(e.id) && e.created_at)
+      .sort((a, b) => (b.created_at || '').localeCompare(a.created_at || '')).slice(0, 4)
+    return { weekEnd, nouveautes }
+  }, [aVenir, aujourdhui])
   const extrait = enLangue(fiche?.extraits ?? null, langue)
   const lienWiki = enLangue(fiche?.liens_wikipedia ?? null, langue)
   const regionBrute = enLangue(fiche?.region ?? null, langue)
@@ -377,6 +415,15 @@ export default function FicheVillePage() {
         .vp-n1p-t{font-size:14px;font-weight:bold;color:#1A1410;margin:0}
         .vp-n1p-s{font-size:12px;color:#8C5A40;margin:2px 0 0}
         @media (min-width:900px){.vp-n1-passe{margin-top:0;margin-bottom:16px}}
+        .vp-col{display:none}
+        .vp-col-t{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:bold;color:#1A1410;background:#F7F2E8;border-radius:12px;padding:6px 12px;margin:6px 0 6px}
+        .vp-col-l{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #3A2E26;text-decoration:none;color:#F7F2E8}
+        .vp-col-t+.vp-col-l{border-top:none}
+        .vp-col-l img{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none}
+        .vp-col-v{padding:8px 0}.vp-col-v:hover .vp-col-n{text-decoration:underline}
+        .vp-col-r{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:11px;font-weight:bold;color:#F7F2E8}
+        .vp-col-n{font-size:13px;font-weight:bold;margin:0;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+        .vp-col-m{font-size:11px;color:#C9B79F;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         @keyframes vp-n1{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
         @media (prefers-reduced-motion:reduce){.vp-n1{animation:none}}
         /* Mêmes marges que la liste des événements : 12 px · 32 px (≥ 768) · 48 px (≥ 1280) */
@@ -387,6 +434,10 @@ export default function FicheVillePage() {
             grid-template-areas:"kick meteo" "nom meteo" "desc meteo" "suivre meteo"}
           .vp-suivre{margin-top:0}
           .vp-layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:24px;align-items:start;margin-top:20px}
+          /* 12 déc. 2026 : colonne fixe qui défile toute seule, comme dans Ansanm et l'accueil */
+          .vp-aside{max-height:calc(100dvh - 112px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4A3B31 transparent}
+          .vp-aside::-webkit-scrollbar{width:6px}.vp-aside::-webkit-scrollbar-thumb{background:#4A3B31;border-radius:6px}
+          .vp-col{display:block}
           .vp-aside{position:sticky;top:16px;background:linear-gradient(160deg,#2C1E16 0%,#1A1410 100%);border-radius:18px;padding:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 30px rgba(26,20,16,.28)}
           .vp-aside .vp-boite{background:#2A211B;border-color:#3A2E26}
           .vp-aside .vp-chiffre b,.vp-aside .vp-dtitre{color:#F7F2E8}
@@ -494,6 +545,37 @@ export default function FicheVillePage() {
               ) : carteUrl ? (
                 <a href={lienCarte} className="vp-lien vp-carte-mobile">{t.voirCarte} →</a>
               ) : null}
+
+              {/* Colonne enrichie (ordinateur seulement) */}
+              {([['📅', remplacer(t.weekendA, nomAffiche), colonne.weekEnd], ['✨', t.nouveautes, colonne.nouveautes]] as const)
+                .filter(([, , liste]) => liste.length > 0).map(([icone, titre, liste]) => (
+                  <section key={titre} className="vp-col">
+                    <p className="vp-col-t">{icone} {titre}</p>
+                    {liste.map(ev => (
+                      <a key={ev.id} href={'/evenement/' + ev.id} className="vp-col-l">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={getEventImage(ev.image_url, ev.categorie || 'Autre')} alt="" loading="lazy" />
+                        <div style={{ minWidth: 0 }}>
+                          <p className="vp-col-n">{ev.titre}</p>
+                          <p className="vp-col-m">{dateLongue(ev.date_debut.slice(0, 10), langue, t)}{heure(ev.heure_debut) ? ` · ${heure(ev.heure_debut)}` : ''}</p>
+                          {ev.lieu && <p className="vp-col-m">{ev.lieu}</p>}
+                        </div>
+                      </a>
+                    ))}
+                  </section>
+                ))}
+              {pays && autresVilles.length > 0 && (
+                <section className="vp-col">
+                  <p className="vp-col-t">🌍 {t.autresVilles.replace('{pays}', pays)}</p>
+                  {autresVilles.map((v, i) => (
+                    <a key={v.ville} href={`/ville/${encodeURIComponent(v.ville)}`} className="vp-col-l vp-col-v">
+                      <span className="vp-col-r" style={{ background: i === 0 ? '#C8431A' : i === 1 ? '#D4A820' : '#3A2E26' }}>{i + 1}</span>
+                      <p className="vp-col-n" style={{ flex: 1 }}>{nomVilleAffiche(v.ville, langue)}</p>
+                      <span className="vp-col-m" style={{ margin: 0 }}>{t.nbAVenirCourt.replace('{n}', formatNombre(v.n))}</span>
+                    </a>
+                  ))}
+                </section>
+              )}
             </aside>
 
             <div className="vp-main">

@@ -1608,7 +1608,11 @@
       "vendredi",
       "samedi"
     ],
-    "creditPhotos": "Photos"
+    "creditPhotos": "Photos",
+    "weekendA": "Ce week-end à {ville}",
+    "nouveautes": "Nouveautés",
+    "autresVilles": "Autres villes · {pays}",
+    "nbAVenirCourt": "{n} à venir"
   },
   "pointFocal": {
     "pointFocalTitre": "Partie importante de l'image",
