@@ -1608,7 +1608,12 @@
       "Friday",
       "Saturday"
     ],
-    "creditPhotos": "Photos"
+    "creditPhotos": "Photos",
+    "weekendA": "This weekend in {ville}",
+    "nouveautes": "Just added",
+    "procheDe": "Near {ville}",
+    "aKm": "{n} km away",
+    "rangMondial": "Currently {rang} in the world city ranking"
   },
   "pointFocal": {
     "pointFocalTitre": "Key part of the image",

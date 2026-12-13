@@ -30,6 +30,7 @@ interface EvenementCarte {
   image_focus_x?: number | null
   image_focus_y?: number | null
   annule_at?: string | null
+  created_at?: string | null
 }
 
 interface PointVille {
@@ -73,6 +74,11 @@ interface TextesVille extends TextesMeteo {
   jours?: string[]
   mois?: string[]
   languesOfficielles: string
+  weekendA: string
+  nouveautes: string
+  procheDe: string
+  rangMondial: string
+  aKm: string
 }
 
 type ParLangue = Partial<Record<Langue, string>>
@@ -102,7 +108,7 @@ function enLangue(v: ParLangue | null, langue: Langue): { texte: string, langue:
   return null
 }
 
-const CHAMPS = 'id, titre, date_debut, heure_debut, lieu, categorie, image_url, image_focus_x, image_focus_y, annule_at'
+const CHAMPS = 'id, titre, date_debut, heure_debut, lieu, categorie, image_url, image_focus_x, image_focus_y, annule_at, created_at'
 const PAR_PAGE_PASSES = 12
 // Mobile : 4 événements à venir, puis « Voir les N autres »
 const NB_A_VENIR = 4
@@ -289,6 +295,67 @@ export default function FicheVillePage() {
 
   const pays = points.find(p => p.pays)?.pays || null
   const fiche = fiches.find(f => f.pays === pays) || (fiches.length === 1 ? fiches[0] : null)
+
+  // Colonne enrichie (12 déc. 2026) : ce week-end, nouveautés, autres villes du pays
+  // Rang mondial (12 déc. 2026) : « 12e au classement mondial » pour les villes qui ne sont pas n° 1
+  const [rang, setRang] = useState<{ rang: number | null; total: number } | null>(null)
+  useEffect(() => {
+    if (!ville) return
+    let actif = true
+    fetch(`/api/classement-villes/rang?ville=${encodeURIComponent(ville)}`).then(r => r.ok ? r.json() : null)
+      .then((d: { rang: number | null; total: number } | null) => { if (actif) setRang(d) }).catch(() => {})
+    return () => { actif = false }
+  }, [ville])
+  const ordinal = (n: number) => {
+    if (langue === 'en') { const d = n % 100; return `${n}${d >= 11 && d <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}` }
+    return String(n)
+  }
+
+  // « Proche de {ville} » : événements à venir dans les villes voisines, les plus proches d'abord (~80 km)
+  const [proches, setProches] = useState<(EvenementCarte & { ville: string; km: number })[]>([])
+  const centreVille = useMemo(() => centre(points), [points])
+  useEffect(() => {
+    if (!centreVille) return
+    let actif = true
+    const D = 0.75
+    void (async () => {
+      const { data } = await supabase.from('evenements').select(`${CHAMPS}, ville, latitude, longitude`)
+        .eq('statut', 'approuve').gte('date_debut', aujourdhui).neq('ville', ville)
+        .gte('latitude', centreVille.lat - D).lte('latitude', centreVille.lat + D)
+        .gte('longitude', centreVille.lng - D).lte('longitude', centreVille.lng + D)
+        .order('date_debut', { ascending: true }).limit(300)
+      const rad = (x: number) => x * Math.PI / 180
+      const km = (lat: number, lng: number) => {
+        const a = Math.sin(rad(lat - centreVille.lat) / 2) ** 2 + Math.cos(rad(centreVille.lat)) * Math.cos(rad(lat)) * Math.sin(rad(lng - centreVille.lng) / 2) ** 2
+        return 6371 * 2 * Math.asin(Math.sqrt(a))
+      }
+      const liste = ((data ?? []) as (EvenementCarte & { ville: string | null; latitude: number | null; longitude: number | null })[])
+        .filter(e => !e.annule_at && e.ville && typeof e.latitude === 'number' && typeof e.longitude === 'number')
+        .map(e => ({ ...e, ville: e.ville as string, km: km(e.latitude as number, e.longitude as number) }))
+        .filter(e => e.km >= 2 && e.km <= 80)
+        // Les plus proches d'abord (puis les plus tôt) ; une ville ne prend pas toute la liste (2 max)
+        .sort((a, b) => a.km - b.km || a.date_debut.localeCompare(b.date_debut))
+      const parVille = new Map<string, number>()
+      const retenus = liste.filter(e => { const n = parVille.get(e.ville) ?? 0; if (n >= 2) return false; parVille.set(e.ville, n + 1); return true }).slice(0, 6)
+      if (actif) setProches(retenus)
+    })()
+    return () => { actif = false }
+  }, [centreVille, ville, aujourdhui])
+  const colonne = useMemo(() => {
+    const jour = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    const auj = new Date()
+    const sam = new Date(auj); sam.setDate(auj.getDate() + ((6 - auj.getDay() + 7) % 7))
+    if (auj.getDay() === 0) sam.setDate(auj.getDate() - 1)
+    const dim = new Date(sam); dim.setDate(sam.getDate() + 1)
+    const debut = jour(sam) < aujourdhui ? aujourdhui : jour(sam), fin = jour(dim)
+    const actifs = aVenir.filter(e => !e.annule_at)
+    const weekEnd = actifs.filter(e => { const d = (e.date_debut || '').slice(0, 10); return d >= debut && d <= fin })
+      .sort((a, b) => Number(!!b.image_url) - Number(!!a.image_url)).slice(0, 4)
+    const deja = new Set(weekEnd.map(e => e.id))
+    const nouveautes = [...actifs].filter(e => !deja.has(e.id) && e.created_at)
+      .sort((a, b) => (b.created_at || '').localeCompare(a.created_at || '')).slice(0, 4)
+    return { weekEnd, nouveautes }
+  }, [aVenir, aujourdhui])
   const extrait = enLangue(fiche?.extraits ?? null, langue)
   const lienWiki = enLangue(fiche?.liens_wikipedia ?? null, langue)
   const regionBrute = enLangue(fiche?.region ?? null, langue)
@@ -373,10 +440,23 @@ export default function FicheVillePage() {
         .vp-n1-t{font-size:15px;font-weight:bold;margin:0}
         .vp-n1-s{font-size:12px;color:#FBE3D8;margin:2px 0 0}
         .vp-n1-b{flex:none;background:#fff;color:#C8431A;border:none;border-radius:18px;padding:8px 14px;font-size:13px;font-weight:bold;cursor:pointer}
+        .vp-rang{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #E8E0D0;border-radius:14px;padding:10px 14px;margin-top:14px;animation:vp-n1 .5s ease-out both}
+        .vp-rang-ic{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:18px;background:radial-gradient(circle at 35% 30%,#F2D36E,#D4A820 55%,#B98C14)}
+        .vp-rang-t{margin:0;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;font-size:15px;color:#1A1410}
+        .vp-rang-t span{font-size:12.5px;color:#8C5A40}
         .vp-n1-passe{display:flex;align-items:center;gap:12px;background:#FBF1E6;border:1px solid #EBD9C3;border-radius:14px;padding:12px 14px;margin:14px 0 4px}
         .vp-n1p-t{font-size:14px;font-weight:bold;color:#1A1410;margin:0}
         .vp-n1p-s{font-size:12px;color:#8C5A40;margin:2px 0 0}
         @media (min-width:900px){.vp-n1-passe{margin-top:0;margin-bottom:16px}}
+        .vp-col{display:none}
+        .vp-col-t{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:bold;color:#1A1410;background:#F7F2E8;border-radius:12px;padding:6px 12px;margin:6px 0 6px}
+        .vp-col-l{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #3A2E26;text-decoration:none;color:#F7F2E8}
+        .vp-col-t+.vp-col-l{border-top:none}
+        .vp-col-l img{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none}
+        .vp-col-v{padding:8px 0}.vp-col-v:hover .vp-col-n{text-decoration:underline}
+        .vp-col-r{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:11px;font-weight:bold;color:#F7F2E8}
+        .vp-col-n{font-size:13px;font-weight:bold;margin:0;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+        .vp-col-m{font-size:11px;color:#C9B79F;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         @keyframes vp-n1{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
         @media (prefers-reduced-motion:reduce){.vp-n1{animation:none}}
         /* Mêmes marges que la liste des événements : 12 px · 32 px (≥ 768) · 48 px (≥ 1280) */
@@ -387,6 +467,10 @@ export default function FicheVillePage() {
             grid-template-areas:"kick meteo" "nom meteo" "desc meteo" "suivre meteo"}
           .vp-suivre{margin-top:0}
           .vp-layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:24px;align-items:start;margin-top:20px}
+          /* 12 déc. 2026 : colonne fixe qui défile toute seule, comme dans Ansanm et l'accueil */
+          .vp-aside{max-height:calc(100dvh - 112px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4A3B31 transparent}
+          .vp-aside::-webkit-scrollbar{width:6px}.vp-aside::-webkit-scrollbar-thumb{background:#4A3B31;border-radius:6px}
+          .vp-col{display:block}
           .vp-aside{position:sticky;top:16px;background:linear-gradient(160deg,#2C1E16 0%,#1A1410 100%);border-radius:18px;padding:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 30px rgba(26,20,16,.28)}
           .vp-aside .vp-boite{background:#2A211B;border-color:#3A2E26}
           .vp-aside .vp-chiffre b,.vp-aside .vp-dtitre{color:#F7F2E8}
@@ -453,6 +537,14 @@ export default function FicheVillePage() {
               <button type="button" className="vp-n1-b" onClick={() => setCelebrationOuverte(true)}>{t.partagerCelebration}</button>
             </section>
           )}
+          {!numeroUn?.actuel && rang?.rang && rang.rang > 1 && (
+            <section className="vp-rang">
+              <span className="vp-rang-ic" aria-hidden="true">🌍</span>
+              <p className="vp-rang-t">
+                <b>{t.rangMondial.replace('{rang}', ordinal(rang.rang))}</b>
+              </p>
+            </section>
+          )}
           <div className="vp-layout">
             <aside className="vp-aside">
               <div className="vp-boite">
@@ -494,6 +586,41 @@ export default function FicheVillePage() {
               ) : carteUrl ? (
                 <a href={lienCarte} className="vp-lien vp-carte-mobile">{t.voirCarte} →</a>
               ) : null}
+
+              {/* Colonne enrichie (ordinateur seulement) */}
+              {([['📅', remplacer(t.weekendA, nomAffiche), colonne.weekEnd], ['✨', t.nouveautes, colonne.nouveautes]] as const)
+                .filter(([, , liste]) => liste.length > 0).map(([icone, titre, liste]) => (
+                  <section key={titre} className="vp-col">
+                    <p className="vp-col-t">{icone} {titre}</p>
+                    {liste.map(ev => (
+                      <a key={ev.id} href={'/evenement/' + ev.id} className="vp-col-l">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={getEventImage(ev.image_url, ev.categorie || 'Autre')} alt="" loading="lazy" />
+                        <div style={{ minWidth: 0 }}>
+                          <p className="vp-col-n">{ev.titre}</p>
+                          <p className="vp-col-m">{dateLongue(ev.date_debut.slice(0, 10), langue, t)}{heure(ev.heure_debut) ? ` · ${heure(ev.heure_debut)}` : ''}</p>
+                          {ev.lieu && <p className="vp-col-m">{ev.lieu}</p>}
+                        </div>
+                      </a>
+                    ))}
+                  </section>
+                ))}
+              {proches.length > 0 && (
+                <section className="vp-col">
+                  <p className="vp-col-t">📍 {remplacer(t.procheDe, nomAffiche)}</p>
+                  {proches.map(ev => (
+                    <a key={ev.id} href={'/evenement/' + ev.id} className="vp-col-l">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={getEventImage(ev.image_url, ev.categorie || 'Autre')} alt="" loading="lazy" />
+                      <div style={{ minWidth: 0 }}>
+                        <p className="vp-col-n">{ev.titre}</p>
+                        <p className="vp-col-m">{dateLongue(ev.date_debut.slice(0, 10), langue, t)}</p>
+                        <p className="vp-col-m">{nomVilleAffiche(ev.ville, langue)} · {t.aKm.replace('{n}', formatNombre(Math.round(ev.km)))}</p>
+                      </div>
+                    </a>
+                  ))}
+                </section>
+              )}
             </aside>
 
             <div className="vp-main">

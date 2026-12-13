@@ -1608,7 +1608,12 @@
       "sexta-feira",
       "sábado"
     ],
-    "creditPhotos": "Fotos"
+    "creditPhotos": "Fotos",
+    "weekendA": "Este fim de semana em {ville}",
+    "nouveautes": "Novidades",
+    "procheDe": "Perto de {ville}",
+    "aKm": "a {n} km",
+    "rangMondial": "Atualmente {rang}.º no ranking mundial de cidades"
   },
   "pointFocal": {
     "pointFocalTitre": "Parte importante da imagem",
