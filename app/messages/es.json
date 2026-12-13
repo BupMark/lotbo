@@ -1611,8 +1611,8 @@
     "creditPhotos": "Fotos",
     "weekendA": "Este fin de semana en {ville}",
     "nouveautes": "Novedades",
-    "autresVilles": "Otras ciudades · {pays}",
-    "nbAVenirCourt": "{n} próximos"
+    "procheDe": "Cerca de {ville}",
+    "aKm": "a {n} km"
   },
   "pointFocal": {
     "pointFocalTitre": "Parte importante de la imagen",

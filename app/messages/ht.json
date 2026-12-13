@@ -1625,8 +1625,8 @@
     "creditPhotos": "Foto",
     "weekendA": "Wikenn sa a {ville}",
     "nouveautes": "Sa k fèk ajoute",
-    "autresVilles": "Lòt vil · {pays}",
-    "nbAVenirCourt": "{n} k ap vini"
+    "procheDe": "Tou pre {ville}",
+    "aKm": "a {n} km"
   },
   "pointFocal": {
     "pointFocalTitre": "Pati enpòtan nan imaj la",

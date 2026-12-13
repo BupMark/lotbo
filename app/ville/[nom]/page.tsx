@@ -76,8 +76,8 @@ interface TextesVille extends TextesMeteo {
   languesOfficielles: string
   weekendA: string
   nouveautes: string
-  autresVilles: string
-  nbAVenirCourt: string
+  procheDe: string
+  aKm: string
 }
 
 type ParLangue = Partial<Record<Langue, string>>
@@ -296,22 +296,36 @@ export default function FicheVillePage() {
   const fiche = fiches.find(f => f.pays === pays) || (fiches.length === 1 ? fiches[0] : null)
 
   // Colonne enrichie (12 déc. 2026) : ce week-end, nouveautés, autres villes du pays
-  const [autresVilles, setAutresVilles] = useState<{ ville: string; n: number }[]>([])
+  // « Proche de {ville} » : événements à venir dans les villes voisines, les plus proches d'abord (~80 km)
+  const [proches, setProches] = useState<(EvenementCarte & { ville: string; km: number })[]>([])
+  const centreVille = useMemo(() => centre(points), [points])
   useEffect(() => {
-    if (!pays) return
+    if (!centreVille) return
     let actif = true
+    const D = 0.75
     void (async () => {
-      const { data } = await supabase.from('evenements').select('ville')
-        .eq('statut', 'approuve').eq('pays', pays).gte('date_debut', aujourdhui).neq('ville', ville).limit(2000)
-      const n = new Map<string, number>()
-      for (const e of (data ?? []) as { ville: string | null }[]) {
-        const v = e.ville?.trim()
-        if (v && v.length > 2 && v.toLowerCase() !== pays.toLowerCase()) n.set(v, (n.get(v) ?? 0) + 1)
+      const { data } = await supabase.from('evenements').select(`${CHAMPS}, ville, latitude, longitude`)
+        .eq('statut', 'approuve').gte('date_debut', aujourdhui).neq('ville', ville)
+        .gte('latitude', centreVille.lat - D).lte('latitude', centreVille.lat + D)
+        .gte('longitude', centreVille.lng - D).lte('longitude', centreVille.lng + D)
+        .order('date_debut', { ascending: true }).limit(300)
+      const rad = (x: number) => x * Math.PI / 180
+      const km = (lat: number, lng: number) => {
+        const a = Math.sin(rad(lat - centreVille.lat) / 2) ** 2 + Math.cos(rad(centreVille.lat)) * Math.cos(rad(lat)) * Math.sin(rad(lng - centreVille.lng) / 2) ** 2
+        return 6371 * 2 * Math.asin(Math.sqrt(a))
       }
-      if (actif) setAutresVilles([...n.entries()].map(([v, c]) => ({ ville: v, n: c })).sort((a, b) => b.n - a.n).slice(0, 6))
+      const liste = ((data ?? []) as (EvenementCarte & { ville: string | null; latitude: number | null; longitude: number | null })[])
+        .filter(e => !e.annule_at && e.ville && typeof e.latitude === 'number' && typeof e.longitude === 'number')
+        .map(e => ({ ...e, ville: e.ville as string, km: km(e.latitude as number, e.longitude as number) }))
+        .filter(e => e.km >= 2 && e.km <= 80)
+        // Les plus proches d'abord (puis les plus tôt) ; une ville ne prend pas toute la liste (2 max)
+        .sort((a, b) => a.km - b.km || a.date_debut.localeCompare(b.date_debut))
+      const parVille = new Map<string, number>()
+      const retenus = liste.filter(e => { const n = parVille.get(e.ville) ?? 0; if (n >= 2) return false; parVille.set(e.ville, n + 1); return true }).slice(0, 6)
+      if (actif) setProches(retenus)
     })()
     return () => { actif = false }
-  }, [pays, ville, aujourdhui])
+  }, [centreVille, ville, aujourdhui])
   const colonne = useMemo(() => {
     const jour = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
     const auj = new Date()
@@ -564,14 +578,18 @@ export default function FicheVillePage() {
                     ))}
                   </section>
                 ))}
-              {pays && autresVilles.length > 0 && (
+              {proches.length > 0 && (
                 <section className="vp-col">
-                  <p className="vp-col-t">🌍 {t.autresVilles.replace('{pays}', pays)}</p>
-                  {autresVilles.map((v, i) => (
-                    <a key={v.ville} href={`/ville/${encodeURIComponent(v.ville)}`} className="vp-col-l vp-col-v">
-                      <span className="vp-col-r" style={{ background: i === 0 ? '#C8431A' : i === 1 ? '#D4A820' : '#3A2E26' }}>{i + 1}</span>
-                      <p className="vp-col-n" style={{ flex: 1 }}>{nomVilleAffiche(v.ville, langue)}</p>
-                      <span className="vp-col-m" style={{ margin: 0 }}>{t.nbAVenirCourt.replace('{n}', formatNombre(v.n))}</span>
+                  <p className="vp-col-t">📍 {remplacer(t.procheDe, nomAffiche)}</p>
+                  {proches.map(ev => (
+                    <a key={ev.id} href={'/evenement/' + ev.id} className="vp-col-l">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={getEventImage(ev.image_url, ev.categorie || 'Autre')} alt="" loading="lazy" />
+                      <div style={{ minWidth: 0 }}>
+                        <p className="vp-col-n">{ev.titre}</p>
+                        <p className="vp-col-m">{dateLongue(ev.date_debut.slice(0, 10), langue, t)}</p>
+                        <p className="vp-col-m">{nomVilleAffiche(ev.ville, langue)} · {t.aKm.replace('{n}', formatNombre(Math.round(ev.km)))}</p>
+                      </div>
                     </a>
                   ))}
                 </section>
