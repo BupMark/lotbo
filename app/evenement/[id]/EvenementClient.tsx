@@ -19,6 +19,7 @@ import { uuidDansSegment, urlEvenement as lienEvenement } from '../../../lib/lie
 import { EntreesRetrait, FeuilleRetrait } from '../../../components/evenement/RetraitEvenement'
 import Link from 'next/link'
 import { useSocialVisible } from '../../../components/social/useSocialVisible'
+import { AvecMedaille } from '../../../components/social/MedailleAvatar'
 
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -381,12 +382,14 @@ function CarteCommentaire({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
         {(() => {
           const contenu = <>
+            <AvecMedaille userId={commentaire.user_id} taille={28}>
             {commentaire.photo_url
               ? <img src={commentaire.photo_url} alt="" style={{ width: 28, height: 28, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
               : <div style={{ width: 28, height: 28, borderRadius: '50%', background: '#C8431A', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 'bold', color: 'white', flexShrink: 0 }}>
                   {commentaire.auteur[0]?.toUpperCase()}
                 </div>
             }
+            </AvecMedaille>
             <span style={{ fontWeight: 'bold', fontSize: 13, color: '#1A1410' }}>{commentaire.auteur}</span>
           </>
           return lienMembre

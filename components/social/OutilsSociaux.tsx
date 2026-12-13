@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import type { getTraductions } from '../../lib/i18n'
 import { MOTIFS_SIGNALEMENT_SOCIAL, type MotifSignalementSocial } from '../../lib/social'
+import { AvecMedaille } from './MedailleAvatar'
 
 export type TextesSocial = ReturnType<typeof getTraductions>['social']
 
@@ -21,17 +22,18 @@ export function initiales(nom: string): string {
   return nom.split(/\s+/).filter(Boolean).slice(0, 2).map(m => m[0]?.toUpperCase() ?? '').join('') || '?'
 }
 
-export function AvatarMembre({ nom, photo, taille = 40 }: { nom: string; photo: string | null; taille?: number }) {
+/** `userId` : pose le médaillon Supporteur Fondateur (petits avatars ; les grands l'ont déjà). */
+export function AvatarMembre({ nom, photo, taille = 40, userId }: { nom: string; photo: string | null; taille?: number; userId?: string | null }) {
   const style: React.CSSProperties = { width: taille, height: taille, borderRadius: '50%', flex: 'none', objectFit: 'cover' }
-  if (photo) {
+  const avatar = photo
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={photo} alt="" style={style} />
-  }
-  return (
-    <span aria-hidden="true" style={{ ...style, background: '#EFE6D8', color: '#8C5A40', display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: Math.round(taille * 0.36) }}>
-      {initiales(nom)}
-    </span>
-  )
+    ? <img src={photo} alt="" style={style} />
+    : (
+      <span aria-hidden="true" style={{ ...style, background: '#EFE6D8', color: '#8C5A40', display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: Math.round(taille * 0.36) }}>
+        {initiales(nom)}
+      </span>
+    )
+  return userId ? <AvecMedaille userId={userId} taille={taille}>{avatar}</AvecMedaille> : avatar
 }
 
 const panneau: React.CSSProperties = {

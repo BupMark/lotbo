@@ -48,7 +48,7 @@ export default function FilSuivis({ t, locale, userId }: { t: Textes; locale: st
         ? <p style={{ fontSize: 13, color: '#8C5A40', margin: 0 }}>{donnees.suit ? tf.rien : tf.vide}</p>
         : donnees.fil.map((e, i) => (
           <div key={`${e.type}-${e.personne.id}-${e.date}-${i}`} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '8px 0', borderTop: i ? '1px solid #F0E8DA' : 'none' }}>
-            <Link href={`/membre/${e.personne.id}`} aria-label={e.personne.nom}><AvatarMembre nom={e.personne.nom || '?'} photo={e.personne.photo_url} taille={34} /></Link>
+            <Link href={`/membre/${e.personne.id}`} aria-label={e.personne.nom}><AvatarMembre nom={e.personne.nom || '?'} photo={e.personne.photo_url} taille={34} userId={e.personne.id} /></Link>
             <p style={{ flex: 1, minWidth: 0, margin: 0, fontSize: 13, color: '#3D2F25', lineHeight: 1.4 }}>
               <Link href={`/membre/${e.personne.id}`} style={{ fontWeight: 700, color: '#1A1410', textDecoration: 'none' }}>{e.personne.nom || '—'}</Link>{' '}
               {e.type === 'publie' && e.evenement
