@@ -64,7 +64,8 @@ export default function CarteSoutenir({ variante, langue, t }: { variante: 'prof
   ) && !fermee
 
   if (!visible) return null
-  const href = lienSoutenir(langue)
+  // Origine du clic, pour savoir d'où viennent les contributions (lue seulement par les statistiques du site)
+  const href = `${lienSoutenir(langue)}?depuis=app-${variante}`
 
   if (variante === 'profil') {
     return (
