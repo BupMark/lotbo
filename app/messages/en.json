@@ -1820,7 +1820,64 @@
         "actualiser": "Refresh statistics"
       },
       "joursLongs": [],
-      "moisLongs": []
+      "moisLongs": [],
+      "tableau": {
+        "titre": "Platform figures",
+        "chargement": "Loading…",
+        "aucuneDonnee": "No data for this period.",
+        "granularites": {
+          "jour": "By day",
+          "semaine": "By week",
+          "mois": "By month"
+        },
+        "cettePeriode": {
+          "jour": "today",
+          "semaine": "this week",
+          "mois": "this month"
+        },
+        "evenementsTitre": "Events submitted and approved",
+        "evenementsSous": {
+          "jour": "Last 30 days",
+          "semaine": "Last 12 weeks",
+          "mois": "Last 12 months"
+        },
+        "soumis": "Submitted",
+        "approuves": "Approved",
+        "membresTitre": "Members",
+        "nouveaux": "New members",
+        "connectes": "Signed in",
+        "membresSous": "\"Signed in\": last sign-in within the period",
+        "villesTitre": "Most active cities",
+        "villesSous": "Number of events",
+        "unite": "events",
+        "sourcesTitre": "Where new events come from",
+        "sourcesSous": "Events added in the last 24 h",
+        "centreAjouts": "added",
+        "autre": "Other",
+        "formulaire": "Form",
+        "aucunAjout": "No events added in the last 24 h.",
+        "grattTitre": "Scraper health",
+        "grattSous": "Latest run of each active scraper",
+        "colGratteur": "Scraper",
+        "colDernier": "Latest run",
+        "colEtat": "Status",
+        "toutVoir": "See all ›",
+        "ok": "OK",
+        "enCours": "Running",
+        "echec": "Failing",
+        "jamais": "Never run",
+        "annule": "Cancelled",
+        "pointsTitre": "Key points",
+        "pointSoumis": {
+          "jour": "Yesterday: {n} events submitted ({pc} on the day before).",
+          "semaine": "Last week: {n} events submitted ({pc} on the week before).",
+          "mois": "Last month: {n} events submitted ({pc} on the month before)."
+        },
+        "pointMembres": "{n} new members {periode}.",
+        "pointEchec": "Failing scrapers: {noms}. Check \"Scraper status\".",
+        "pointGrattOk": "Every active scraper succeeded on its latest run.",
+        "pointVille": "{ville} is the most active city ({n} events)."
+      }
     },
     "parametres": {
       "titre": "Admin settings",
@@ -2956,5 +3013,113 @@
     "ansanmTexte": "LOTBO lives on neither advertising nor commissions. Your contribution, however small, helps pay for what keeps it running.",
     "ansanmLien": "I contribute →",
     "fermer": "Close"
+  },
+  "statsTableau": {
+    "titre": "Statistics",
+    "chargement": "Loading…",
+    "erreur": "Loading error",
+    "nonConnecte": "Not signed in",
+    "periodes": {
+      "jour": "Today",
+      "semaine": "This week",
+      "mois": "This month",
+      "tous": "All time"
+    },
+    "vues": "Views",
+    "partages": "Shares",
+    "jeSeraiLa": "I'll be there",
+    "favoris": "Favourites",
+    "commentaires": "Comments",
+    "vuesFiche": "Profile views",
+    "followers": "Followers",
+    "auTotal": "in total",
+    "vsPrecedent": {
+      "jour": "vs yesterday",
+      "semaine": "vs last week",
+      "mois": "vs last month"
+    },
+    "noteComparaison": "Changes compare with the same point in the previous period.",
+    "graphTitre": {
+      "jour": "Views by hour",
+      "semaine": "Views by day",
+      "mois": "Views by day",
+      "tous": "Views by month"
+    },
+    "graphSous": {
+      "jour": "Today, compared with yesterday",
+      "semaine": "This week, compared with last week",
+      "mois": "This month, compared with last month",
+      "tous": "Last 12 months"
+    },
+    "serieEnCours": {
+      "jour": "Today",
+      "semaine": "This week",
+      "mois": "This month",
+      "tous": "Views"
+    },
+    "serieAvant": {
+      "jour": "Yesterday",
+      "semaine": "Last week",
+      "mois": "Last month"
+    },
+    "partagesTitre": "Where your shares come from",
+    "centrePartages": "shares",
+    "aucunPartage": "No shares in this period.",
+    "canaux": {
+      "whatsapp": "WhatsApp",
+      "facebook": "Facebook",
+      "x": "X",
+      "natif": "Native share",
+      "autre": "Other"
+    },
+    "topTitre": "Your most viewed events",
+    "topSous": "Views in this period",
+    "aucuneVue": "No views in this period.",
+    "tableTitre": "Event by event",
+    "tableSous": "\"Interest\" = \"I'll be there\" per 100 views",
+    "colEvenement": "Event",
+    "colVues": "Views",
+    "colJeSeraiLa": "I'll be there",
+    "colPartages": "Shares",
+    "colInteret": "Interest",
+    "colTendance": "Trend",
+    "enHausse": "Up",
+    "stable": "Steady",
+    "enBaisse": "Down",
+    "pointsTitre": "Key points",
+    "pointMeilleur": {
+      "heure": "Your best hour: {quand}, with {n} views.",
+      "jour": "Your best day: {quand}, with {n} views.",
+      "mois": "Your best month: {quand}, with {n} views."
+    },
+    "pointVariationHausse": "Your views are up ({pc}) on the same point in the previous period.",
+    "pointVariationBaisse": "Your views are down ({pc}) on the same point in the previous period.",
+    "pointCanal": "{canal} brings {pc}% of your shares.",
+    "pointInteretFaible": "\"{titre}\" gets plenty of views, but few people tap \"I'll be there\" ({n} per 100 views).",
+    "pointInteretFort": "\"{titre}\" is drawing people in: {n} \"I'll be there\" per 100 views.",
+    "aucunEvenement": "No approved events yet",
+    "joursCourts": [
+      "Sun",
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat"
+    ],
+    "moisCourts": [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec"
+    ]
   }
 }

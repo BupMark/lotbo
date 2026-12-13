@@ -1,13 +1,29 @@
 'use client'
 
+// Statistiques d'une organisation (Espace organisateur › Statistiques, ou fenêtre).
+// Formes variées (maquette validée le 13 déc. 2026) : chiffres clés avec variation,
+// histogramme + courbe de la période précédente, anneau des partages, classement des
+// événements, tableau avec pastilles de tendance, encart « Points clés ».
+
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { Icone } from './IconesEvenement'
+import { useLangue } from '../lib/useLangue'
+import { getTraductions } from '../lib/i18n'
+import { LOCALE_ADMIN, remplir } from '../lib/textesAdmin'
+import type fr from '../app/messages/fr.json'
+import {
+  Anneau, BarresHorizontales, Carte, CarteChiffre, GrilleCartes, GrilleChiffres, HistogrammeCourbe, Pastille, PointsCles,
+  STYLE_TD, STYLE_TH, calculerVariation, regrouperParts, tendance,
+} from './stats/BriquesStats'
+
+type Textes = typeof fr.statsTableau
 
 interface EvenementStat {
   id: string
   titre: string
   vues: number
+  vues_avant: number | null
   partages: number
   favoris: number
   participations: number
@@ -15,170 +31,238 @@ interface EvenementStat {
 }
 
 type Periode = 'jour' | 'semaine' | 'mois' | 'tous'
+type Granularite = 'heure' | 'jour' | 'mois'
 
-interface Stats {
-  periode: Periode
+interface Totaux {
   nb_vues_total: number
   nb_partages_total: number
   nb_favoris_total: number
   nb_participations_total: number
   nb_commentaires_total: number
   nb_vues_organisation: number
+}
+
+interface Stats extends Totaux {
+  periode: Periode
   nb_followers: number
   partages_par_canal: Record<string, number>
   evenements: EvenementStat[]
+  precedent: Totaux | null
+  serie: {
+    granularite: Granularite
+    cases: string[]
+    vues: number[]
+    vues_avant: number[] | null
+    partages: number[]
+    favoris: number[]
+    participations: number[]
+  } | null
 }
 
-const LABELS_CANAL: Record<string, string> = {
-  whatsapp: 'WhatsApp',
-  facebook: 'Facebook',
-  x: 'X',
-  natif: 'Partage natif',
-  autre: 'Autre',
+const PERIODES: Periode[] = ['jour', 'semaine', 'mois', 'tous']
+
+function etiquetteCase(iso: string, g: Granularite, t: Textes): string {
+  const d = new Date(iso)
+  if (g === 'heure') return `${d.getHours()} h`
+  if (g === 'mois') return t.moisCourts[d.getMonth()] ?? ''
+  return `${t.joursCourts[d.getDay()] ?? ''} ${d.getDate()}`
 }
 
-const LABELS_PERIODE: Record<Periode, string> = {
-  jour: "Aujourd'hui",
-  semaine: 'Cette semaine',
-  mois: 'Ce mois',
-  tous: 'Tout',
+function pointsCles(stats: Stats, t: Textes, locale: string): string[] {
+  const points: string[] = []
+  const s = stats.serie
+  // Meilleure heure / jour / mois
+  if (s && stats.nb_vues_total > 0) {
+    const max = Math.max(...s.vues)
+    const i = s.vues.indexOf(max)
+    if (max > 0 && i >= 0) {
+      const d = new Date(s.cases[i])
+      const quand = s.granularite === 'heure' ? `${d.getHours()} h` : s.granularite === 'mois' ? `${t.moisCourts[d.getMonth()]} ${d.getFullYear()}` : `${t.joursCourts[d.getDay()]} ${d.getDate()}`
+      points.push(remplir(t.pointMeilleur[s.granularite], { quand, n: max.toLocaleString(locale) }))
+    }
+  }
+  // Variation des vues
+  if (stats.precedent) {
+    const v = calculerVariation(stats.nb_vues_total, stats.precedent.nb_vues_total, locale, 0.1)
+    if (v && stats.precedent.nb_vues_total > 0 && v.sens !== 'stable') {
+      points.push(remplir(v.sens === 'hausse' ? t.pointVariationHausse : t.pointVariationBaisse, { pc: v.texte }))
+    }
+  }
+  // Canal principal
+  const canaux = Object.entries(stats.partages_par_canal).sort((a, b) => b[1] - a[1])
+  if (stats.nb_partages_total >= 5 && canaux.length > 0) {
+    const [canal, n] = canaux[0]
+    const nom = (t.canaux as Record<string, string>)[canal] ?? canal
+    points.push(remplir(t.pointCanal, { canal: nom, pc: Math.round(n / stats.nb_partages_total * 100) }))
+  }
+  // Intérêt : un événement très vu mais peu « Je serai là », sinon le plus engageant
+  const vus = stats.evenements.filter(e => e.vues >= 30)
+  if (vus.length > 0) {
+    const interet = (e: EvenementStat) => e.participations / e.vues * 100
+    const faible = [...vus].sort((a, b) => interet(a) - interet(b))[0]
+    const fort = [...vus].sort((a, b) => interet(b) - interet(a))[0]
+    if (interet(faible) < 5) points.push(remplir(t.pointInteretFaible, { titre: faible.titre, n: Math.round(interet(faible)) }))
+    else if (interet(fort) >= 10) points.push(remplir(t.pointInteretFort, { titre: fort.titre, n: Math.round(interet(fort)) }))
+  }
+  return points.slice(0, 4)
 }
 
 export default function ModalStatistiquesOrganisation({ organisationId, onClose, integre = false }: { organisationId: string; onClose?: () => void; integre?: boolean }) {
+  const { langue } = useLangue()
+  const t = (getTraductions(langue) as typeof fr).statsTableau
+  const locale = LOCALE_ADMIN[langue] ?? 'fr-FR'
   const [loading, setLoading] = useState(true)
   const [stats, setStats] = useState<Stats | null>(null)
   const [erreur, setErreur] = useState('')
-  const [periode, setPeriode] = useState<Periode>('tous')
-
-  const charger = async (p: Periode) => {
-    setLoading(true)
-    const { data } = await supabase.auth.getSession()
-    if (!data.session) { setErreur('Non connecté'); setLoading(false); return }
-
-    const res = await fetch(`/api/organisation/${organisationId}/statistiques?periode=${p}`, {
-      headers: { 'Authorization': `Bearer ${data.session.access_token}` },
-    })
-    const json = await res.json() as Stats & { error?: string }
-
-    if (res.ok) {
-      setStats(json)
-    } else {
-      setErreur(json.error ?? 'Erreur de chargement')
-    }
-    setLoading(false)
-  }
+  const [periode, setPeriode] = useState<Periode>('semaine')
 
   useEffect(() => {
-    charger(periode)
+    let actif = true
+    const charger = async () => {
+      setLoading(true)
+      setErreur('')
+      const { data } = await supabase.auth.getSession()
+      if (!data.session) { if (actif) { setErreur('nonConnecte'); setLoading(false) } return }
+      const res = await fetch(`/api/organisation/${organisationId}/statistiques?periode=${periode}`, {
+        headers: { 'Authorization': `Bearer ${data.session.access_token}` },
+      })
+      const json = await res.json().catch(() => ({})) as Stats & { error?: string }
+      if (!actif) return
+      if (res.ok) setStats(json)
+      else setErreur(json.error ?? 'erreur')
+      setLoading(false)
+    }
+    charger()
+    return () => { actif = false }
   }, [organisationId, periode])
+
+  const nf = (n: number) => n.toLocaleString(locale)
+  const comparer = periode !== 'tous'
+  const vs = periode !== 'tous' ? t.vsPrecedent[periode] : t.auTotal
+  const variation = (cle: keyof Totaux) => stats?.precedent ? calculerVariation(stats[cle], stats.precedent[cle], locale) : null
 
   return (
     <>
       {!integre && <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(0,0,0,0.6)' }} />}
-      <div style={integre ? { padding: '8px 0 40px', maxWidth: 1080 } : { position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 61, background: '#F7F2E8', borderRadius: '20px 20px 0 0', padding: '24px 20px 32px', maxHeight: '80vh', overflowY: 'auto' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-          <h3 style={{ fontSize: 17, fontWeight: 'bold', color: '#1A1410', margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}><Icone nom="stats" taille={18} />Statistiques</h3>
-          {!integre && <button onClick={onClose} style={{ background: 'none', border: 'none', fontSize: 22, color: '#8C5A40', cursor: 'pointer' }}>✕</button>}
+      <div style={integre ? { padding: '8px 0 40px', maxWidth: 1080 } : { position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 61, background: '#F7F2E8', borderRadius: '20px 20px 0 0', padding: '24px 20px 32px', maxHeight: '85vh', overflowY: 'auto' }}>
+        <style>{'.lotbo-stats-nom { max-width: 220px; } @media (max-width: 600px) { .lotbo-stats-cache-tel { display: none; } .lotbo-stats-nom { max-width: 96px; } }'}</style>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
+          <h3 style={{ fontSize: 18, fontWeight: 800, color: '#1A1410', margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}><Icone nom="stats" taille={18} />{t.titre}</h3>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+            {PERIODES.map(p => (
+              <button
+                key={p}
+                type="button"
+                onClick={() => setPeriode(p)}
+                aria-pressed={periode === p}
+                style={{
+                  background: periode === p ? '#C8431A' : 'white',
+                  color: periode === p ? 'white' : '#8C5A40',
+                  border: `1px solid ${periode === p ? '#C8431A' : '#E8E0D0'}`,
+                  borderRadius: 999, padding: '6px 12px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer',
+                }}
+              >
+                {t.periodes[p]}
+              </button>
+            ))}
+            {!integre && <button type="button" onClick={onClose} aria-label="✕" style={{ background: 'none', border: 'none', fontSize: 22, color: '#8C5A40', cursor: 'pointer' }}>✕</button>}
+          </div>
         </div>
 
-        <div style={{ display: 'flex', gap: 6, marginBottom: 20, flexWrap: 'wrap' }}>
-          {(['jour', 'semaine', 'mois', 'tous'] as Periode[]).map(p => (
-            <button
-              key={p}
-              onClick={() => setPeriode(p)}
-              style={{
-                background: periode === p ? '#C8431A' : 'white',
-                color: periode === p ? 'white' : '#8C5A40',
-                border: periode === p ? 'none' : '1px solid #E8E0D0',
-                borderRadius: 999, padding: '6px 12px', fontSize: 11, fontWeight: 'bold', cursor: 'pointer',
-              }}
-            >
-              {LABELS_PERIODE[p]}
-            </button>
-          ))}
-        </div>
-
-        {loading ? (
-          <p style={{ color: '#8C5A40', fontSize: 14 }}>Chargement...</p>
+        {loading && !stats ? (
+          <p style={{ color: '#8C5A40', fontSize: 14 }}>{t.chargement}</p>
         ) : erreur ? (
-          <p style={{ color: '#e57373', fontSize: 14 }}>{erreur}</p>
+          <p style={{ color: '#C8431A', fontSize: 14 }}>{erreur === 'nonConnecte' ? t.nonConnecte : erreur === 'erreur' ? t.erreur : erreur}</p>
         ) : stats && (
-          <>
-            <div style={{ display: 'grid', gridTemplateColumns: integre ? 'repeat(auto-fit, minmax(150px, 1fr))' : 'repeat(3, 1fr)', gap: 10, marginBottom: 20 }}>
-              <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '14px 10px', textAlign: 'center' }}>
-                <p style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1410', marginBottom: 2 }}>{stats.nb_vues_total}</p>
-                <p style={{ fontSize: 10, color: '#8C5A40', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}><Icone nom="oeil" taille={12} />Vues</p>
-              </div>
-              <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '14px 10px', textAlign: 'center' }}>
-                <p style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1410', marginBottom: 2 }}>{stats.nb_partages_total}</p>
-                <p style={{ fontSize: 10, color: '#8C5A40', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}><Icone nom="partager" taille={12} />Partages</p>
-              </div>
-              <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '14px 10px', textAlign: 'center' }}>
-                <p style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1410', marginBottom: 2 }}>{stats.nb_favoris_total}</p>
-                <p style={{ fontSize: 10, color: '#8C5A40', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}><Icone nom="jaime" taille={12} />Favoris</p>
-              </div>
-              <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '14px 10px', textAlign: 'center' }}>
-                <p style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1410', marginBottom: 2 }}>{stats.nb_participations_total}</p>
-                <p style={{ fontSize: 10, color: '#8C5A40', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}><Icone nom="coche" taille={12} />Je serai là</p>
-              </div>
-              <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '14px 10px', textAlign: 'center' }}>
-                <p style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1410', marginBottom: 2 }}>{stats.nb_commentaires_total}</p>
-                <p style={{ fontSize: 10, color: '#8C5A40', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}><Icone nom="commentaire" taille={12} />Commentaires</p>
-              </div>
-            </div>
+          <div style={{ opacity: loading ? 0.55 : 1, transition: 'opacity .15s' }}>
+            {/* Chiffres clés */}
+            <GrilleChiffres>
+              <CarteChiffre une icone={<Icone nom="oeil" taille={14} />} libelle={t.vues} valeur={nf(stats.nb_vues_total)} variation={variation('nb_vues_total')} sousTexte={vs} serie={stats.serie?.vues} />
+              <CarteChiffre icone={<Icone nom="partager" taille={14} />} libelle={t.partages} valeur={nf(stats.nb_partages_total)} variation={variation('nb_partages_total')} sousTexte={vs} serie={stats.serie?.partages} />
+              <CarteChiffre icone={<Icone nom="coche" taille={14} />} libelle={t.jeSeraiLa} valeur={nf(stats.nb_participations_total)} variation={variation('nb_participations_total')} sousTexte={vs} serie={stats.serie?.participations} />
+              <CarteChiffre icone={<Icone nom="jaime" taille={14} />} libelle={t.favoris} valeur={nf(stats.nb_favoris_total)} variation={variation('nb_favoris_total')} sousTexte={vs} serie={stats.serie?.favoris} />
+            </GrilleChiffres>
+            <GrilleChiffres>
+              <CarteChiffre icone={<Icone nom="commentaire" taille={14} />} libelle={t.commentaires} valeur={nf(stats.nb_commentaires_total)} variation={variation('nb_commentaires_total')} sousTexte={vs} />
+              <CarteChiffre icone={<Icone nom="oeil" taille={14} />} libelle={t.vuesFiche} valeur={nf(stats.nb_vues_organisation)} variation={variation('nb_vues_organisation')} sousTexte={vs} />
+              <CarteChiffre icone={<Icone nom="equipe" taille={14} />} libelle={t.followers} valeur={nf(stats.nb_followers)} sousTexte={t.auTotal} />
+            </GrilleChiffres>
+            {comparer && <p style={{ fontSize: 11.5, color: '#8C5A40', margin: '-4px 0 14px' }}>{t.noteComparaison}</p>}
 
-            {Object.keys(stats.partages_par_canal).length > 0 && (
-              <div style={{ marginBottom: 20 }}>
-                <p style={{ fontSize: 11, fontWeight: 'bold', color: '#8C5A40', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>Répartition des partages</p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {Object.entries(stats.partages_par_canal).map(([canal, count]) => (
-                    <div key={canal} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'white', border: '1px solid #E8E0D0', borderRadius: 10, padding: '10px 14px' }}>
-                      <span style={{ fontSize: 13, color: '#1A1410' }}>{LABELS_CANAL[canal] ?? canal}</span>
-                      <span style={{ fontSize: 13, fontWeight: 'bold', color: '#C8431A' }}>{count}</span>
+            {stats.evenements.length === 0 ? (
+              <p style={{ color: '#8C5A40', fontSize: 13, textAlign: 'center', padding: '20px 0' }}>{t.aucunEvenement}</p>
+            ) : (
+              <>
+                <GrilleCartes>
+                  {stats.serie && (
+                    <Carte titre={t.graphTitre[periode]} sousTitre={t.graphSous[periode]} style={{ gridColumn: 'span 1' }}>
+                      <HistogrammeCourbe
+                        locale={locale}
+                        nomBarre={t.serieEnCours[periode]}
+                        nomLigne={periode !== 'tous' ? t.serieAvant[periode] : undefined}
+                        donnees={stats.serie.cases.map((c, i) => ({
+                          etiquette: etiquetteCase(c, stats.serie!.granularite, t),
+                          barre: stats.serie!.vues[i] ?? 0,
+                          ligne: stats.serie!.vues_avant ? stats.serie!.vues_avant[i] ?? 0 : null,
+                        }))}
+                      />
+                    </Carte>
+                  )}
+                  <Carte titre={t.partagesTitre} sousTitre={`${nf(stats.nb_partages_total)} ${t.centrePartages}`}>
+                    {stats.nb_partages_total === 0
+                      ? <p style={{ fontSize: 13, color: '#8C5A40', margin: 0 }}>{t.aucunPartage}</p>
+                      : <Anneau
+                          locale={locale}
+                          centre={nf(stats.nb_partages_total)}
+                          sousCentre={t.centrePartages}
+                          parts={regrouperParts(Object.entries(stats.partages_par_canal).map(([canal, n]) => ({ cle: canal, nom: (t.canaux as Record<string, string>)[canal] ?? canal, valeur: n })), t.canaux.autre, c => c === 'autre')}
+                        />}
+                  </Carte>
+                </GrilleCartes>
+
+                <GrilleCartes>
+                  <Carte titre={t.topTitre} sousTitre={t.topSous}>
+                    {stats.nb_vues_total === 0
+                      ? <p style={{ fontSize: 13, color: '#8C5A40', margin: 0 }}>{t.aucuneVue}</p>
+                      : <BarresHorizontales locale={locale} unite={t.vues.toLowerCase()} lignes={stats.evenements.filter(e => e.vues > 0).slice(0, 6).map(e => ({ cle: e.id, nom: e.titre, valeur: e.vues }))} />}
+                  </Carte>
+                  <Carte titre={t.tableTitre} sousTitre={t.tableSous}>
+                    <div style={{ overflowX: 'auto', maxHeight: 420, overflowY: 'auto' }}>
+                      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                        <thead>
+                          <tr>
+                            <th style={STYLE_TH}>{t.colEvenement}</th>
+                            <th style={{ ...STYLE_TH, textAlign: 'right' }}>{t.colVues}</th>
+                            <th className="lotbo-stats-cache-tel" style={{ ...STYLE_TH, textAlign: 'right' }}>{t.colJeSeraiLa}</th>
+                            <th className="lotbo-stats-cache-tel" style={{ ...STYLE_TH, textAlign: 'right' }}>{t.colPartages}</th>
+                            <th style={{ ...STYLE_TH, textAlign: 'right' }}>{t.colInteret}</th>
+                            {comparer && <th style={STYLE_TH}>{t.colTendance}</th>}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {stats.evenements.map(ev => {
+                            const sens = ev.vues_avant != null ? tendance(ev.vues, ev.vues_avant) : null
+                            return (
+                              <tr key={ev.id}>
+                                <td className="lotbo-stats-nom" style={STYLE_TD}><span style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={ev.titre}>{ev.titre}</span></td>
+                                <td style={{ ...STYLE_TD, textAlign: 'right' }}>{nf(ev.vues)}</td>
+                                <td className="lotbo-stats-cache-tel" style={{ ...STYLE_TD, textAlign: 'right' }}>{nf(ev.participations)}</td>
+                                <td className="lotbo-stats-cache-tel" style={{ ...STYLE_TD, textAlign: 'right' }}>{nf(ev.partages)}</td>
+                                <td style={{ ...STYLE_TD, textAlign: 'right' }}>{ev.vues > 0 ? `${(ev.participations / ev.vues * 100).toLocaleString(locale, { maximumFractionDigits: 1 })} %` : '–'}</td>
+                                {comparer && <td style={STYLE_TD}>{sens && <Pastille etat={sens} texte={sens === 'hausse' ? t.enHausse : sens === 'baisse' ? t.enBaisse : t.stable} />}</td>}
+                              </tr>
+                            )
+                          })}
+                        </tbody>
+                      </table>
                     </div>
-                  ))}
-                </div>
-              </div>
-            )}
+                  </Carte>
+                </GrilleCartes>
 
-            <div style={{ marginBottom: 20 }}>
-              <p style={{ fontSize: 11, fontWeight: 'bold', color: '#8C5A40', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>Organisation</p>
-              <div style={{ display: 'flex', gap: 10 }}>
-                <div style={{ flex: 1, background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '14px 10px', textAlign: 'center' }}>
-                  <p style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1410', marginBottom: 2 }}>{stats.nb_vues_organisation}</p>
-                  <p style={{ fontSize: 10, color: '#8C5A40', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}><Icone nom="oeil" taille={12} />Vues de la fiche</p>
-                </div>
-                <div style={{ flex: 1, background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '14px 10px', textAlign: 'center' }}>
-                  <p style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1410', marginBottom: 2 }}>{stats.nb_followers}</p>
-                  <p style={{ fontSize: 10, color: '#8C5A40', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}><Icone nom="equipe" taille={12} />Followers</p>
-                </div>
-              </div>
-            </div>
-
-            {stats.evenements.length > 0 && (
-              <div>
-                <p style={{ fontSize: 11, fontWeight: 'bold', color: '#8C5A40', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>Par événement</p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {stats.evenements.map(ev => (
-                    <div key={ev.id} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 10, padding: '10px 14px' }}>
-                      <p style={{ fontSize: 13, fontWeight: 'bold', color: '#1A1410', marginBottom: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{ev.titre}</p>
-                      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                        <span style={{ fontSize: 11, color: '#8C5A40', display: 'inline-flex', alignItems: 'center', gap: 3 }}><Icone nom="oeil" taille={12} />{ev.vues}</span>
-                        <span style={{ fontSize: 11, color: '#8C5A40', display: 'inline-flex', alignItems: 'center', gap: 3 }}><Icone nom="partager" taille={12} />{ev.partages}</span>
-                        <span style={{ fontSize: 11, color: '#8C5A40', display: 'inline-flex', alignItems: 'center', gap: 3 }}><Icone nom="jaime" taille={12} />{ev.favoris}</span>
-                        <span style={{ fontSize: 11, color: '#8C5A40', display: 'inline-flex', alignItems: 'center', gap: 3 }}><Icone nom="coche" taille={12} />{ev.participations}</span>
-                        <span style={{ fontSize: 11, color: '#8C5A40', display: 'inline-flex', alignItems: 'center', gap: 3 }}><Icone nom="commentaire" taille={12} />{ev.commentaires}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+                <PointsCles titre={t.pointsTitre} points={pointsCles(stats, t, locale)} />
+              </>
             )}
-
-            {stats.evenements.length === 0 && (
-              <p style={{ color: '#8C5A40', fontSize: 13, textAlign: 'center', padding: '20px 0' }}>Aucun événement approuvé pour l&apos;instant</p>
-            )}
-          </>
+          </div>
         )}
       </div>
     </>
