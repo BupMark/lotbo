@@ -15,6 +15,7 @@ import { getTraductions, type Langue } from '../../../lib/i18n'
 import CarteVilleCelebration from '../../../components/CarteVilleCelebration'
 import { Couverture, TitreAnime } from '../../../components/mouvement/Couverture'
 import CompteurAnime from '../../../components/CompteurAnime'
+import ChercherVille from '../../../components/ville/ChercherVille'
 
 // Page ville — étape 1 (29 nov. 2026) : bandeau, chiffres, à venir en cartes,
 // mini-carte Mapbox, événements passés repliés, dates et textes en 5 langues.
@@ -79,6 +80,9 @@ interface TextesVille extends TextesMeteo {
   procheDe: string
   rangMondial: string
   voirClassement: string
+  chercherVille: string
+  aucuneVille: string
+  nbEvenementsVille: string
   aKm: string
 }
 
@@ -551,6 +555,7 @@ export default function FicheVillePage() {
           )}
           <div className="vp-layout">
             <aside className="vp-aside">
+              <ChercherVille villeActuelle={ville} textes={{ placeholder: t.chercherVille, aucune: t.aucuneVille, nb: t.nbEvenementsVille }} />
               <div className="vp-boite">
                 <div className="vp-chiffres">
                   {fiche?.population ? (

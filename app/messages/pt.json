@@ -1614,7 +1614,10 @@
     "procheDe": "Perto de {ville}",
     "aKm": "a {n} km",
     "rangMondial": "Atualmente {rang}.º no ranking mundial de cidades",
-    "voirClassement": "Ver o ranking"
+    "voirClassement": "Ver o ranking",
+    "chercherVille": "Procurar outra cidade",
+    "aucuneVille": "Nenhuma cidade encontrada",
+    "nbEvenementsVille": "{n} ev."
   },
   "pointFocal": {
     "pointFocalTitre": "Parte importante da imagem",
