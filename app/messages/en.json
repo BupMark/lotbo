@@ -1613,7 +1613,8 @@
     "nouveautes": "Just added",
     "procheDe": "Near {ville}",
     "aKm": "{n} km away",
-    "rangMondial": "Currently {rang} in the world city ranking"
+    "rangMondial": "Currently {rang} in the world city ranking",
+    "voirClassement": "See the ranking"
   },
   "pointFocal": {
     "pointFocalTitre": "Key part of the image",

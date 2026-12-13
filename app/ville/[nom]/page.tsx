@@ -78,6 +78,7 @@ interface TextesVille extends TextesMeteo {
   nouveautes: string
   procheDe: string
   rangMondial: string
+  voirClassement: string
   aKm: string
 }
 
@@ -442,7 +443,9 @@ export default function FicheVillePage() {
         .vp-n1-b{flex:none;background:#fff;color:#C8431A;border:none;border-radius:18px;padding:8px 14px;font-size:13px;font-weight:bold;cursor:pointer}
         .vp-rang{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #E8E0D0;border-radius:14px;padding:10px 14px;margin-top:14px;animation:vp-n1 .5s ease-out both}
         .vp-rang-ic{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:18px;background:radial-gradient(circle at 35% 30%,#F2D36E,#D4A820 55%,#B98C14)}
-        .vp-rang-t{margin:0;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;font-size:15px;color:#1A1410}
+        .vp-rang-b{margin-left:auto;flex:none;background:#C8431A;color:#fff;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+        .vp-rang-b:hover{background:#A93614}
+        .vp-rang-t{flex:1;min-width:0;margin:0;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;font-size:15px;color:#1A1410}
         .vp-rang-t span{font-size:12.5px;color:#8C5A40}
         .vp-n1-passe{display:flex;align-items:center;gap:12px;background:#FBF1E6;border:1px solid #EBD9C3;border-radius:14px;padding:12px 14px;margin:14px 0 4px}
         .vp-n1p-t{font-size:14px;font-weight:bold;color:#1A1410;margin:0}
@@ -543,6 +546,7 @@ export default function FicheVillePage() {
               <p className="vp-rang-t">
                 <b>{t.rangMondial.replace('{rang}', ordinal(rang.rang))}</b>
               </p>
+              <a href="/classement?onglet=villes" className="vp-rang-b">{t.voirClassement} →</a>
             </section>
           )}
           <div className="vp-layout">

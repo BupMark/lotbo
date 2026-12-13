@@ -1613,7 +1613,8 @@
     "nouveautes": "Nouveautés",
     "procheDe": "Proche de {ville}",
     "aKm": "à {n} km",
-    "rangMondial": "Actuellement {rang}e au classement mondial des villes"
+    "rangMondial": "Actuellement {rang}e au classement mondial des villes",
+    "voirClassement": "Voir le classement"
   },
   "pointFocal": {
     "pointFocalTitre": "Partie importante de l'image",
