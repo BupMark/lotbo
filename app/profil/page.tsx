@@ -18,6 +18,7 @@ import CompteurAnime from '../../components/CompteurAnime'
 import { Icone } from '../../components/IconesEvenement'
 import LienGererCookies from '../../components/LienGererCookies'
 import ReglagesAppareil from '../../components/profil/ReglagesAppareil'
+import CarteSoutenir from '../../components/soutien/CarteSoutenir'
 
 // Retire l'émoji de tête d'un libellé (« ⚙️ Admin » → « Admin »)
 const sansEmoji = (txt: string) => txt.replace(/^[^\p{L}\p{N}]+/u, '')
@@ -1184,6 +1185,9 @@ function ProfilInner() {
 
                 {/* N° 18 : Assistant IA LOTBO + Accessibilité (réglages de cet appareil) */}
                 <ReglagesAppareil t={t.profil.reglagesAppareil} />
+
+                {/* Soutenir LOTBO (13 déc. 2026) : seulement dans un navigateur, jamais dans les apps des boutiques */}
+                <CarteSoutenir variante="profil" langue={langue} t={t.soutien} />
 
                 {/* Confidentialité */}
                 <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid #E8E0D0' }}>

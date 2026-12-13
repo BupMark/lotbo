@@ -2944,5 +2944,14 @@
     "oui": "sí",
     "non": "no",
     "pasEncore": "Aún sin elegir"
+  },
+  "soutien": {
+    "profilTitre": "Apoyar a LOTBO",
+    "profilTexte": "LOTBO es gratis. Puedes ayudar a pagar sus gastos técnicos, si quieres.",
+    "profilLien": "Contribuir →",
+    "ansanmTitre": "Juntos, mantenemos LOTBO gratis.",
+    "ansanmTexte": "LOTBO no vive de publicidad ni de comisiones. Tu contribución, aunque sea pequeña, ayuda a pagar lo que lo mantiene en marcha.",
+    "ansanmLien": "Contribuyo →",
+    "fermer": "Cerrar"
   }
 }
