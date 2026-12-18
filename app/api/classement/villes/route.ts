@@ -3,9 +3,11 @@ import { createClient } from '@supabase/supabase-js'
 import { CHAMPS_CREDIT, creditDepuisFiche, type FicheCredit } from '../../../../lib/creditCommons'
 
 // GET /api/classement/villes — villes classées par nombre d'événements à venir (30 nov. 2026)
-// Réponse mise en cache une heure. Photo : fiche villes_infos (bucket « villes »).
+// Réponse mise en cache une heure (s-maxage, gardée par le cache Cloudflare dans worker.ts). Photo : fiche villes_infos (bucket « villes »).
 
-export const revalidate = 3600
+// Dynamique : avec le cache en lecture seule (open-next.config.ts), une route ISR
+// resterait figée sur la valeur du build.
+export const dynamic = 'force-dynamic'
 
 export async function GET() {
   const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!,

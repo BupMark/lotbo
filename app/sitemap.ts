@@ -6,6 +6,10 @@ import { sourcesIndexationInterdite } from '../lib/sourcesIndexation'
 // villes ayant une fiche, organisations actives. Régénéré toutes les heures.
 // Sans les événements des sources marquées « indexation_interdite » (sources_reglages).
 
+// Dynamique : sur Cloudflare, le cache des pages est en lecture seule (open-next.config.ts) ;
+// un plan du site rendu au build resterait figé.
+export const dynamic = 'force-dynamic'
+
 const BASE = 'https://app.lotbo.app'
 
 async function lire<T>(chemin: string): Promise<T[]> {
