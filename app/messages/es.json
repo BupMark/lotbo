@@ -45,6 +45,8 @@
     }
   },
   "carte": {
+    "plusieursJours": "Varios días",
+    "voirEvenement": "Ver el evento",
     "recherche": "Ciudad, país o evento...",
     "toutes": "Todos",
     "tous": "Todos",
@@ -78,6 +80,7 @@
     "connecteToiDesc": "Encuentra tus eventos favoritos en tu perfil.",
     "creerCompte": "Crear una cuenta",
     "sauvegardezFavoris": "Guarda tus eventos favoritos 🎉",
+    "evenementsIci": "{n} eventos aquí",
     "fetes": {
       "noel": "Navidad",
       "nouvelAn": "Año Nuevo",
@@ -88,6 +91,11 @@
     }
   },
   "evenement": {
+    "prochainesDates": "Próximas fechas",
+    "voirSerie": "Ver la serie completa",
+    "coOrganisePar": "Coorganizado por",
+    "plansApple": "Mapas (Apple)",
+    "adresseNonCommuniquee": "Dirección no comunicada",
     "voir": "Ver página →",
     "calendrier": "Calendario",
     "googleCalendar": "Google Calendar",
@@ -527,6 +535,7 @@
     "brouillonsReprendre": "Retomar un borrador"
   },
   "sidebar": {
+    "epingle": "Fijado",
     "alune": "Destacados",
     "topvilles": "Top ciudades",
     "evenements": "eventos",

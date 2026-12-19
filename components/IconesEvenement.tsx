@@ -10,8 +10,17 @@ export type NomIcone = 'jaime' | 'signaler' | 'corriger' | 'reclamer' | 'partage
   | 'accueil' | 'appareil' | 'televerser' | 'oeil' | 'chevron' | 'coche' | 'formulaire' | 'scan' | 'globe' | 'commentaire'
   | 'cle' | 'cloche' | 'info' | 'cadenas' | 'aide' | 'fermer' | 'menu' | 'progression' | 'plan' | 'liste' | 'calendrierBarre' | 'interdit' | 'corbeille'
   | 'foire' | 'culte' | 'inauguration' | 'formation' | 'droit' | 'dupliquer' | 'horsLigne' | 'livre' | 'technologie'
+  | 'flamme' | 'epingle' | 'ticket' | 'etincelle' | 'boussole' | 'telecharger' | 'repeter' | 'fleche'
 
 const TRAITS: Record<NomIcone, string[]> = {
+  flamme: ['M12 10.941c2.333-3.308.167-7.823-1-8.941c0 3.395-2.235 5.299-3.667 6.706c-1.43 1.408-2.333 3.621-2.333 5.588c0 3.704 3.134 6.706 7 6.706s7-3.002 7-6.706c0-1.712-1.232-4.403-2.333-5.588c-2.084 3.353-3.257 3.353-4.667 2.235'],
+  epingle: ['M15 4.5l-4 4l-4 1.5l-1.5 1.5l7 7l1.5-1.5l1.5-4l4-4', 'M9 15l-4.5 4.5', 'M14.5 4l5.5 5.5'],
+  ticket: ['M15 5v2', 'M15 11v2', 'M15 17v2', 'M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2'],
+  etincelle: ['M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2-2a2 2 0 0 1-2-2a2 2 0 0 1-2 2zm0-12a2 2 0 0 1 2 2a2 2 0 0 1 2-2a2 2 0 0 1-2-2a2 2 0 0 1-2 2zM9 18a6 6 0 0 1 6-6a6 6 0 0 1-6-6a6 6 0 0 1-6 6a6 6 0 0 1 6 6'],
+  boussole: ['M8 16l2-6l6-2l-2 6l-6 2', 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0'],
+  telecharger: ['M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2', 'M7 11l5 5l5-5', 'M12 4v12'],
+  repeter: ['M4 12V9a3 3 0 0 1 3-3h13m-3-3l3 3l-3 3', 'M20 12v3a3 3 0 0 1-3 3H4m3 3l-3-3l3-3'],
+  fleche: ['M5 12h14', 'M13 18l6-6', 'M13 6l6 6'],
   foire: ['M3 21h18', 'M3 7v1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7H3l2-4h14l2 4', 'M5 21V10.85', 'M19 21V10.85', 'M9 21v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4'],
   culte: ['M3 21h18', 'M10 21v-4a2 2 0 0 1 4 0v4', 'M10 5h4', 'M12 3v5', 'M6 21v-9l6-4l6 4v9'],
   inauguration: ['M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3-5a9 9 0 0 0 6-8a3 3 0 0 0-3-3a9 9 0 0 0-8 6a6 6 0 0 0-5 3', 'M7 14a6 6 0 0 0-3 6a6 6 0 0 0 6-3', 'M15 9m-1 0a1 1 0 1 0 2 0a1 1 0 1 0-2 0'],
