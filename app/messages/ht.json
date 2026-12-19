@@ -1312,7 +1312,9 @@
       "accessibiliteSousTitre": "Pou yon afichaj ki pi kalm.",
       "reduireAnimations": "Redwi animasyon yo",
       "reduireAnimationsTexte": "Paj yo, kat yo ak kontè yo parèt dirèkteman, san mouvman. Anyen pa disparèt.",
-      "dejaActifAppareil": "Deja aktif : aparèy ou mande l"
+      "dejaActifAppareil": "Deja aktif : aparèy ou mande l",
+      "horloge": "Revèy",
+      "horlogeTexte": "Lè telefòn ou"
     }
   },
   "consent": {
@@ -3340,5 +3342,35 @@
       "pt": "Pòtigè",
       "ht": "Kreyòl ayisyen"
     }
+  },
+  "horloge": {
+    "libelle": "Lè lokal",
+    "date": "Dat",
+    "heure": "Lè",
+    "fuseau": "Zòn lè",
+    "pied": "Se telefòn ou ki bay lè a · ou ka kache l nan Reglaj",
+    "jours": [
+      "DIM",
+      "LEN",
+      "MAD",
+      "MÈK",
+      "JED",
+      "VAN",
+      "SAM"
+    ],
+    "mois": [
+      "JAN",
+      "FEV",
+      "MAS",
+      "AVR",
+      "ME",
+      "JEN",
+      "JIY",
+      "OUT",
+      "SEP",
+      "OKT",
+      "NOV",
+      "DES"
+    ]
   }
 }

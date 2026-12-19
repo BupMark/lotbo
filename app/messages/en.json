@@ -1312,7 +1312,9 @@
       "accessibiliteSousTitre": "For a calmer display.",
       "reduireAnimations": "Reduce animations",
       "reduireAnimationsTexte": "Pages, cards and counters appear straight away, without motion. Nothing is hidden.",
-      "dejaActifAppareil": "Already on: your device asks for it"
+      "dejaActifAppareil": "Already on: your device asks for it",
+      "horloge": "Clock",
+      "horlogeTexte": "On your phone's time"
     }
   },
   "consent": {
@@ -3305,5 +3307,35 @@
       "pt": "Portuguese",
       "ht": "Haitian Creole"
     }
+  },
+  "horloge": {
+    "libelle": "Local time",
+    "date": "Date",
+    "heure": "Time",
+    "fuseau": "Time zone",
+    "pied": "Set by your phone · can be hidden in Settings",
+    "jours": [
+      "SUN",
+      "MON",
+      "TUE",
+      "WED",
+      "THU",
+      "FRI",
+      "SAT"
+    ],
+    "mois": [
+      "JAN",
+      "FEB",
+      "MAR",
+      "APR",
+      "MAY",
+      "JUN",
+      "JUL",
+      "AUG",
+      "SEP",
+      "OCT",
+      "NOV",
+      "DEC"
+    ]
   }
 }
