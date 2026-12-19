@@ -416,7 +416,13 @@
       "plusQueEvenementPlusieurs": "Só faltam {n} eventos!",
       "lienSecret": "Link secreto:",
       "codeAcces": "Código de acesso:",
-      "copier": "Copiar"
+      "copier": "Copiar",
+      "premierVille": {
+        "titre": "Você abre {ville} no LOTBO!",
+        "badge": "Selo Primeiro a publicar",
+        "texte1": "Ninguém tinha publicado um evento em {ville} ainda. É a primeira cidade que você abre.",
+        "texteN": "Ninguém tinha publicado um evento em {ville} ainda. Você já abriu {n} cidades."
+      }
     },
     "typesItems": {
       "1": "Conferência / Cimeira",
@@ -1141,6 +1147,16 @@
         "wikiContrib": {
           "label": "Colaborador Wiki",
           "desc": "Evento Wikimedia no LOTBO"
+        },
+        "premierVille": {
+          "label": "Primeiro a publicar",
+          "desc": "Primeiro evento publicado numa cidade no LOTBO",
+          "villes": "{n} cidades",
+          "ville1": "1 cidade",
+          "sousTitre": "Você publicou o primeiríssimo evento de {n} cidades no LOTBO · {pts} pts",
+          "sousTitre1": "Você publicou o primeiríssimo evento de uma cidade no LOTBO · {pts} pts",
+          "partager": "Compartilhar este selo",
+          "fermer": "Fechar"
         }
       },
       "vitrine": {
@@ -1432,7 +1448,9 @@
         "1_an": "1 ano",
         "2_ans": "2 anos",
         "5_ans": "5 anos"
-      }
+      },
+      "premierVille": "Cidade nova",
+      "villesOuvertes": "{n} cidades abertas"
     },
     "menu": {
       "ouvrir": "Abrir o menu do Ansanm",

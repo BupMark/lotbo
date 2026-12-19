@@ -416,7 +416,13 @@
       "plusQueEvenementPlusieurs": "Just {n} more events to go!",
       "lienSecret": "Secret link:",
       "codeAcces": "Access code:",
-      "copier": "Copy"
+      "copier": "Copy",
+      "premierVille": {
+        "titre": "You're opening {ville} on LOTBO!",
+        "badge": "First to publish badge",
+        "texte1": "Nobody had published an event in {ville} yet. It's the first city you've opened.",
+        "texteN": "Nobody had published an event in {ville} yet. You've now opened {n} cities."
+      }
     },
     "typesItems": {
       "1": "Conference / Summit",
@@ -1141,6 +1147,16 @@
         "wikiContrib": {
           "label": "Wiki Contributor",
           "desc": "Wikimedia event on LOTBO"
+        },
+        "premierVille": {
+          "label": "First to publish",
+          "desc": "First event published in a city on LOTBO",
+          "villes": "{n} cities",
+          "ville1": "1 city",
+          "sousTitre": "You published the very first event in {n} cities on LOTBO · {pts} pts",
+          "sousTitre1": "You published the very first event in a city on LOTBO · {pts} pts",
+          "partager": "Share this badge",
+          "fermer": "Close"
         }
       },
       "vitrine": {
@@ -1432,7 +1448,9 @@
         "1_an": "1 year",
         "2_ans": "2 years",
         "5_ans": "5 years"
-      }
+      },
+      "premierVille": "New city",
+      "villesOuvertes": "{n} cities opened"
     },
     "menu": {
       "ouvrir": "Open the Ansanm menu",

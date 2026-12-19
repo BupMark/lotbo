@@ -416,7 +416,13 @@
       "plusQueEvenementPlusieurs": "Plus que {n} événements !",
       "lienSecret": "Lien secret :",
       "codeAcces": "Code d'accès :",
-      "copier": "Copier"
+      "copier": "Copier",
+      "premierVille": {
+        "titre": "Tu ouvres {ville} sur LOTBO !",
+        "badge": "Badge Premier à publier",
+        "texte1": "Personne n'avait encore publié d'événement à {ville}. C'est ta première ville ouverte.",
+        "texteN": "Personne n'avait encore publié d'événement à {ville}. Tu as maintenant ouvert {n} villes."
+      }
     },
     "typesItems": {
       "1": "Conférence / Sommet",
@@ -1141,6 +1147,16 @@
         "wikiContrib": {
           "label": "Contributeur Wiki",
           "desc": "Événement Wikimedia sur LOTBO"
+        },
+        "premierVille": {
+          "label": "Premier à publier",
+          "desc": "Premier événement publié dans une ville sur LOTBO",
+          "villes": "{n} villes",
+          "ville1": "1 ville",
+          "sousTitre": "Tu as publié le tout premier événement de {n} villes sur LOTBO · {pts} pts",
+          "sousTitre1": "Tu as publié le tout premier événement d'une ville sur LOTBO · {pts} pts",
+          "partager": "Partager ce badge",
+          "fermer": "Fermer"
         }
       },
       "vitrine": {
@@ -1432,7 +1448,9 @@
         "1_an": "1 an",
         "2_ans": "2 ans",
         "5_ans": "5 ans"
-      }
+      },
+      "premierVille": "Ville ouverte",
+      "villesOuvertes": "{n} villes ouvertes"
     },
     "menu": {
       "ouvrir": "Ouvrir le menu Ansanm",

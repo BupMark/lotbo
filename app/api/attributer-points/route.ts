@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { calculerNiveau } from '../../../lib/points'
 import { verifierAdmin } from '../../../lib/adminAuth'
+import { accorderPremierEnVille, POINTS_PREMIER_EN_VILLE } from '../../../lib/premierEnVille'
 
 const POINTS: Record<string, number> = {
   'evenement_approuve': 10,
@@ -60,6 +61,12 @@ export async function POST(request: Request) {
     evenement_id: evenement_id || null,
   }])
 
+  // Badge « Premier à publier à [ville] » : +5 pts si cet événement a ouvert sa ville
+  const premierEnVille = action === 'evenement_approuve' && evenement_id
+    ? await accorderPremierEnVille(supabase, evenement_id, user_id)
+    : null
+  const bonus = premierEnVille ? POINTS_PREMIER_EN_VILLE : 0
+
   // Somme réelle depuis toutes les transactions — évite la dérive par delta
   const { data: txs } = await supabase
     .from('transactions_points')
@@ -81,12 +88,12 @@ export async function POST(request: Request) {
     updated_at:   new Date().toISOString(),
   }
   if (isOrga) {
-    update.points_organisateur = Math.max(0, (profile?.points_organisateur || 0) + pts)
+    update.points_organisateur = Math.max(0, (profile?.points_organisateur || 0) + pts + bonus)
   } else {
-    update.points_utilisateur = Math.max(0, (profile?.points_utilisateur || 0) + pts)
+    update.points_utilisateur = Math.max(0, (profile?.points_utilisateur || 0) + pts + bonus)
   }
 
   await supabase.from('profiles').update(update).eq('id', user_id)
 
-  return NextResponse.json({ success: true, points_ajoutes: pts, nouveau_total: total })
+  return NextResponse.json({ success: true, points_ajoutes: pts + bonus, nouveau_total: total, premier_en_ville: premierEnVille })
 }

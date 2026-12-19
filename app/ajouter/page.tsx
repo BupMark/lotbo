@@ -24,6 +24,8 @@ import { ouvrirChatLoyita } from '../../lib/celebrerAction'
 import { useLoyitaEtatVide } from '../../lib/contexteLoyitaEtatVide'
 import { texteAvecLimiteScan } from '../../lib/limiteScan'
 import { envolerMascotte } from '../../lib/mascotteVol'
+import MedailleVillesOuvertes from '../../components/MedailleVillesOuvertes'
+import { POINTS_VILLE_OUVERTE } from '../../lib/villesOuvertes'
 
 // ── Système de badges ─────────────────────────────────────────────────────────
 const BADGE_PIONEER_SCAN: Badge = { id: 'pioneer_scan', emoji: '📸', label: 'Pioneer Scan & Publie', seuil: 0, desc: '1er scan publié' }
@@ -303,6 +305,7 @@ interface SuccesData {
   nbContributions?: number
   evenementId?: string
   nouveauBadge?: Badge
+  premierEnVille?: { ville: string; nb: number }
 }
 
 interface ScanEvent {
@@ -1651,13 +1654,16 @@ function AjouterEvenement() {
     // Points attribués uniquement si l'événement est approuvé directement
     // (contributeur avec charte acceptée). Pour les événements en_attente,
     // les points seront attribués par l'admin au moment de l'approbation.
+    // Badge « Premier à publier à [ville] » (19 déc. 2026) : la réponse dit si l'événement ouvre sa ville
+    let premierEnVille: { ville: string; nb: number } | null = null
     if (statutInsertion === 'approuve' && userId && inserted?.id) {
-      attributerPoints({
+      const repPoints = await attributerPoints({
         user_id: userId,
         action: 'evenement_approuve',
         evenement_id: inserted.id,
         type_role: choix === 'contributeur' ? 'utilisateur' : 'organisateur',
       })
+      premierEnVille = repPoints?.premier_en_ville ?? null
     }
 
     // Ajouter 'organisateur' à roles_actifs si soumis en tant qu'organisateur
@@ -1706,12 +1712,14 @@ function AjouterEvenement() {
       visibilite, role: soumisEnTantQue,
       nbContributions: apres, evenementId: inserted?.id,
       nouveauBadge: nouveauBadge || undefined,
+      premierEnVille: premierEnVille ?? undefined,
     })
     setSucces(true)
     if (nouveauBadge) {
       setShowBadgePopup(true)
       envolerMascotte({ raison: 'badge' })
     }
+    else if (premierEnVille) envolerMascotte({ raison: 'badge' })
   }
 
   const handleContinuerApresBadge = () => {
@@ -1723,6 +1731,7 @@ function AjouterEvenement() {
   if (succes) {
     const isContrib = succesData?.role === 'contributeur'
     const nb        = succesData?.nbContributions || 1
+    const premierVille = succesData?.premierEnVille ?? null
     return (
       <main style={{ minHeight: '100dvh', background: '#1A1410', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 16px' }}>
         {showBadgePopup && succesData?.nouveauBadge && (
@@ -1745,11 +1754,28 @@ function AjouterEvenement() {
 
         <div style={{ maxWidth: 480, width: '100%' }}>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
-            <Icone3D nom={nb === 1 ? 'fete' : isContrib ? 'etoile' : 'festival'} taille={88} anime />
+            <Icone3D nom={premierVille ? 'lieu' : nb === 1 ? 'fete' : isContrib ? 'etoile' : 'festival'} taille={88} anime />
           </div>
           <h2 style={{ color: '#F7F2E8', fontSize: 24, fontWeight: 'bold', textAlign: 'center', marginBottom: 12 }}>
-            {isContrib ? t.ajouter.succes.contributeur.replace('{n}', String(nb)) : t.ajouter.succes.organisateur}
+            {premierVille
+              ? t.ajouter.succes.premierVille.titre.replace('{ville}', premierVille.ville)
+              : isContrib ? t.ajouter.succes.contributeur.replace('{n}', String(nb)) : t.ajouter.succes.organisateur}
           </h2>
+          {premierVille && (
+            <div className="l-pop" style={{ background: 'linear-gradient(135deg,rgba(232,98,10,0.22),rgba(200,67,26,0.12))', border: '1px solid rgba(232,134,95,0.55)', borderRadius: 16, padding: 16, marginBottom: 16, display: 'flex', gap: 14, alignItems: 'center' }}>
+              <MedailleVillesOuvertes nb={premierVille.nb} taille={62} />
+              <div style={{ minWidth: 0 }}>
+                <p style={{ margin: 0, color: '#E8865F', fontSize: 11, fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  {t.ajouter.succes.premierVille.badge}
+                  <span style={{ display: 'inline-block', background: '#C8431A', color: '#fff', borderRadius: 999, padding: '2px 9px', marginLeft: 6, letterSpacing: 0 }}>+{POINTS_VILLE_OUVERTE} pts</span>
+                </p>
+                <p style={{ margin: '4px 0 0', color: '#F7F2E8', fontSize: 14, lineHeight: 1.45 }}>
+                  {(premierVille.nb > 1 ? t.ajouter.succes.premierVille.texteN : t.ajouter.succes.premierVille.texte1)
+                    .replace('{ville}', premierVille.ville).replace('{n}', String(premierVille.nb))}
+                </p>
+              </div>
+            </div>
+          )}
           <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid #2a2a2a', borderRadius: 16, padding: '20px 24px', marginBottom: 20 }}>
             <p style={{ color: '#F7F2E8', fontSize: 14, lineHeight: 1.7 }}>
               {isContrib ? t.ajouter.succes.messageContrib : t.ajouter.succes.messageOrga}

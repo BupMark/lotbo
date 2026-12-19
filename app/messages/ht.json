@@ -416,7 +416,13 @@
       "plusQueEvenementPlusieurs": "{n} evènman ankò!",
       "lienSecret": "Lyen sekrè :",
       "codeAcces": "Kòd aksè :",
-      "copier": "Kopye"
+      "copier": "Kopye",
+      "premierVille": {
+        "titre": "Se ou ki louvri {ville} sou LOTBO !",
+        "badge": "Badj Premye ki pibliye",
+        "texte1": "Pèsonn pa t ko pibliye evènman nan {ville}. Se premye vil ou louvri.",
+        "texteN": "Pèsonn pa t ko pibliye evènman nan {ville}. Kounye a ou louvri {n} vil."
+      }
     },
     "typesItems": {
       "1": "Konferans / Somè",
@@ -1141,6 +1147,16 @@
         "wikiContrib": {
           "label": "Kontribitè Wiki",
           "desc": "Evènman Wikimedia sou LOTBO"
+        },
+        "premierVille": {
+          "label": "Premye ki pibliye",
+          "desc": "Premye evènman ki pibliye nan yon vil sou LOTBO",
+          "villes": "{n} vil",
+          "ville1": "1 vil",
+          "sousTitre": "Ou pibliye premye evènman nan {n} vil sou LOTBO · {pts} pts",
+          "sousTitre1": "Ou pibliye premye evènman nan yon vil sou LOTBO · {pts} pts",
+          "partager": "Pataje badj sa a",
+          "fermer": "Fèmen"
         }
       },
       "vitrine": {
@@ -1432,7 +1448,9 @@
         "1_an": "1 an",
         "2_ans": "2 an",
         "5_ans": "5 an"
-      }
+      },
+      "premierVille": "Nouvo vil",
+      "villesOuvertes": "{n} vil louvri"
     },
     "menu": {
       "ouvrir": "Louvri meni Ansanm",
