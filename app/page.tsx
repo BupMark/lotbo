@@ -23,6 +23,7 @@ import { usePushPermission } from '../lib/usePushPermission'
 import PrePermissionModal from '../components/PrePermissionModal'
 import { celebrerPremiereFois } from '../lib/celebrerAction'
 import { MenuAjoutEntete } from '../components/ChoixAjout'
+import { periodesFetesVisibles, periodeFeteActive, periodeFeteParId, libellePeriodeFete, type PeriodeFete } from '../lib/periodesFetes'
 
 mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN as string
 
@@ -89,6 +90,14 @@ const RACCOURCIS_DATES: { id: 'tout' | 'jour' | 'weekend' | 'mois', plage: () =>
   { id: 'weekend', plage: () => { const d = new Date(); const sam = new Date(d); sam.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7)); const dim = new Date(sam); dim.setDate(sam.getDate() + 1); return [isoJour(sam), isoJour(dim)] } },
   { id: 'mois', plage: () => { const d = new Date(); return [isoJour(new Date(d.getFullYear(), d.getMonth(), 1)), isoJour(new Date(d.getFullYear(), d.getMonth() + 1, 0))] } },
 ]
+
+// Pictos des raccourcis Noël (étoile) et Nouvel An (feu d'artifice) — dessinés, pas d'emoji
+function PictoFete({ id, taille = 13 }: { id: PeriodeFete['id'], taille?: number }) {
+  if (id === 'noel') {
+    return <svg width={taille} height={taille} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.6 6.4L21 9l-5 4.4L17.5 20 12 16.6 6.5 20 8 13.4 3 9l6.4-.6z" /></svg>
+  }
+  return <svg width={taille} height={taille} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" aria-hidden="true"><path d="M12 3v5M12 16v5M3 12h5M16 12h5M5.6 5.6l3.2 3.2M15.2 15.2l3.2 3.2M5.6 18.4l3.2-3.2M15.2 8.8l3.2-3.2" /></svg>
+}
 
 const LOCALE_MAP: Record<Langue, string> = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES', pt: 'pt-BR', ht: 'fr-FR' }
 const MOIS_HT = ['janv', 'fevr', 'mas', 'avr', 'me', 'jen', 'jiyè', 'out', 'sept', 'okt', 'nov', 'des']
@@ -248,6 +257,9 @@ export default function Home() {
     const catParam = params.get('categorie')
     if (qParam) { setRecherche(qParam); setMode('liste') }
     if (catParam && CATEGORIES.includes(catParam)) { setCategorie(catParam); setMode('liste') }
+    // Lien des posts des fêtes : ?fete=noel ou ?fete=nouvel-an
+    const fete = periodeFeteParId(params.get('fete'))
+    if (fete) { setDateDebut(fete.debut); setDateFin(fete.fin); setMode('liste') }
   }, [])
 
   // Loupe de la barre du bas, déjà sur l'accueil : appliquer sans recharger
@@ -440,6 +452,10 @@ export default function Home() {
     }
   }, [])
 
+  const fetesVisibles = periodesFetesVisibles()
+  const feteActive = periodeFeteActive(dateDebut, dateFin)
+  const nomFete = (id: PeriodeFete['id']) => id === 'noel' ? t.carte.fetes.noel : t.carte.fetes.nouvelAn
+
   const filtreActif = (ev: Evenement) => {
     if (categorie !== 'Toutes' && ev.categorie !== categorie) return false
     if (acces !== 'tous' && ev.acces !== acces) return false
@@ -451,6 +467,13 @@ export default function Home() {
       const matchVille = ev.ville?.toLowerCase().includes(q)
       const matchPays  = ev.pays?.toLowerCase().includes(q)
       if (!matchTitre && !matchLieu && !matchVille && !matchPays) return false
+    }
+    if (feteActive) {
+      // Fêtes : l'événement compte s'il a lieu pendant la période, même commencé avant
+      const debutEv = ev.date_debut || ev.date
+      if (!debutEv) return false
+      const finEv = ev.date_fin || debutEv
+      return debutEv <= feteActive.fin && finEv >= feteActive.debut
     }
     if (dateDebut && ev.date_debut && ev.date_debut < dateDebut) return false
     if (dateFin && ev.date_debut && ev.date_debut > dateFin) return false
@@ -1227,6 +1250,13 @@ export default function Home() {
         .lv-chips::-webkit-scrollbar { display: none; }
         .lv-chips button { flex: none; border: 1px solid rgba(247,242,232,.35); background: transparent; color: #F7F2E8; border-radius: 16px; padding: 6px 13px; font-size: 12px; cursor: pointer; }
         .lv-chips button.on { background: #F7F2E8; color: #1A1410; border-color: #F7F2E8; font-weight: bold; }
+        .lv-chips button.fete { display: inline-flex; align-items: center; gap: 5px; font-weight: bold; border-color: #E8620A; background: linear-gradient(90deg, rgba(200,67,26,.55), rgba(232,98,10,.45)); color: #F7F2E8; }
+        .lv-chips button.fete.on { background: linear-gradient(90deg, #C8431A, #E8620A); border-color: #E8620A; color: #fff; box-shadow: 0 0 0 2px rgba(247,242,232,.9); }
+        .lv-fete { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; background: #1A1410; color: #F7F2E8; border-radius: 16px; padding: 12px 14px; }
+        .lv-fete-ic { width: 36px; height: 36px; border-radius: 12px; background: linear-gradient(135deg, #C8431A, #E8620A); display: flex; align-items: center; justify-content: center; flex: none; color: #fff; }
+        .lv-fete p { margin: 0; font-size: 13px; line-height: 1.35; }
+        .lv-fete small { color: #E8B49A; font-size: 11px; }
+        .lv-fete button { margin-left: auto; background: none; border: none; color: #E8B49A; font-size: 12px; text-decoration: underline; cursor: pointer; white-space: nowrap; }
         .lv-une { display: none; }
         @media (max-width: 767px) {
           .lv-hero { border-radius: 0; }
@@ -1675,12 +1705,19 @@ export default function Home() {
           <div>
             <p style={{ color: '#8C5A40', fontSize: 11, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 1 }}>{t.carte.periode}</p>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
+              {fetesVisibles.map(f => {
+                const actif = feteActive?.id === f.id
+                return (
+                  <button key={f.id} onClick={() => { setDateDebut(f.debut); setDateFin(f.fin) }} style={{ padding: '6px 12px', borderRadius: 999, fontSize: 12, fontWeight: 'bold', border: `1px solid ${actif ? '#C8431A' : '#E8620A'}`, cursor: 'pointer', whiteSpace: 'nowrap', background: actif ? '#C8431A' : '#FFF4EC', color: actif ? 'white' : '#C8431A', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                    <PictoFete id={f.id} taille={12} />{nomFete(f.id)} · {libellePeriodeFete(f, langue)}
+                  </button>
+                )
+              })}
               {[
                 { id: 'aujourdhui', label: t.carte.aujourdhui, fn: () => { const d = new Date().toISOString().split('T')[0]; setDateDebut(d); setDateFin(d) }, check: () => { const d = new Date().toISOString().split('T')[0]; return dateDebut === d && dateFin === d } },
                 { id: 'cetteSemaine', label: t.carte.cetteSemaine, fn: () => { const d = new Date(); const debut = new Date(d); debut.setDate(d.getDate() - d.getDay() + 1); const fin = new Date(debut); fin.setDate(debut.getDate() + 6); setDateDebut(debut.toISOString().split('T')[0]); setDateFin(fin.toISOString().split('T')[0]) }, check: () => { const d = new Date(); const debut = new Date(d); debut.setDate(d.getDate() - d.getDay() + 1); return dateDebut === debut.toISOString().split('T')[0] } },
                 { id: 'ceMois', label: t.carte.ceMois, fn: () => { const d = new Date(); const debut = new Date(d.getFullYear(), d.getMonth(), 1); const fin = new Date(d.getFullYear(), d.getMonth() + 1, 0); setDateDebut(debut.toISOString().split('T')[0]); setDateFin(fin.toISOString().split('T')[0]) }, check: () => { const d = new Date(); return dateDebut === new Date(d.getFullYear(), d.getMonth(), 1).toISOString().split('T')[0] } },
                 { id: 'ceWeekend', label: t.carte.ceWeekend, fn: () => { const d = new Date(); const sam = new Date(d); sam.setDate(d.getDate() + (6 - d.getDay())); const dim = new Date(sam); dim.setDate(sam.getDate() + 1); setDateDebut(sam.toISOString().split('T')[0]); setDateFin(dim.toISOString().split('T')[0]) }, check: () => { const d = new Date(); const sam = new Date(d); sam.setDate(d.getDate() + (6 - d.getDay())); return dateDebut === sam.toISOString().split('T')[0] } },
-                { id: 'paris2026', label: '🗺️ Paris · Juil 2026', fn: () => { setDateDebut('2026-07-18'); setDateFin('2026-07-27'); setRecherche('Paris') }, check: () => dateDebut === '2026-07-18' && dateFin === '2026-07-27' },
               ].map(p => (
                 <button key={p.id} onClick={p.fn} style={{ padding: '6px 12px', borderRadius: 999, fontSize: 12, fontWeight: 'bold', border: p.check() ? 'none' : '1px solid #E8E0D0', cursor: 'pointer', whiteSpace: 'nowrap', background: p.check() ? '#C8431A' : '#F7F2E8', color: p.check() ? 'white' : '#8C5A40' }}>{p.label}</button>
               ))}
@@ -1738,6 +1775,11 @@ export default function Home() {
                 ))}
               </div>
               <div className="lv-chips">
+                {fetesVisibles.map(f => (
+                  <button key={f.id} type="button" className={feteActive?.id === f.id ? 'fete on' : 'fete'} onClick={() => { setDateDebut(f.debut); setDateFin(f.fin) }}>
+                    <PictoFete id={f.id} />{nomFete(f.id)} · {libellePeriodeFete(f, langue)}
+                  </button>
+                ))}
                 {RACCOURCIS_DATES.map(r => {
                   const [d, f] = r.plage()
                   const actif = r.id === 'tout' ? (!dateDebut && !dateFin) : (dateDebut === d && dateFin === f)
@@ -1754,6 +1796,16 @@ export default function Home() {
 
           <div className="lv-corps">
           <div className="lv-principal">
+          {feteActive && (
+            <div className="lv-fete">
+              <div className="lv-fete-ic"><PictoFete id={feteActive.id} taille={18} /></div>
+              <p>
+                <b>{t.carte.fetes.surLotbo.replace('{fete}', nomFete(feteActive.id))}</b><br />
+                <small>{libellePeriodeFete(feteActive, langue)} · {evenementsListeFiltres.length === 1 ? t.carte.fetes.unEvenement : t.carte.fetes.nbEvenements.replace('{n}', String(evenementsListeFiltres.length))}</small>
+              </p>
+              <button type="button" onClick={() => { setDateDebut(''); setDateFin('') }}>{t.carte.fetes.effacer}</button>
+            </div>
+          )}
           {/* ══ Section "À la une" — masquée quand un filtre est actif, pour laisser place aux résultats ══ */}
           {aLaUne.length > 0 && !filtreActifPourAffichage && (
             <div className="lv-une-haut" style={{ marginBottom: 32 }}>
