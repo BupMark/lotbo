@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { supabase } from '../lib/supabase'
 import Icone3D from './Icone3D'
+import PartagerSurAnsanm from './ansanm/PartagerSurAnsanm'
 import { lancerConfettis, depuisElement } from '../lib/confettis'
 import { useLangue } from '../lib/useLangue'
 import { getTraductions } from '../lib/i18n'
@@ -126,6 +127,8 @@ export default function AnniversaireLotboGlobal() {
           <a href={`/anniversaire/${anniv.id}/image?format=story&telecharger=1`} onClick={() => signaler('partage')}
             style={{ display: 'block', textAlign: 'center', marginTop: 10, fontSize: 13, color: '#C8431A', fontWeight: 700, textDecoration: 'none' }}>⬇ {t.telecharger}</a>
           {message && <p style={{ fontSize: 12, color: '#8C5A40', textAlign: 'center', margin: '8px 0 0', wordBreak: 'break-all' }}>{message}</p>}
+          {/* Partager sur Ansanm (19 déc. 2026) : « Tout Ansanm » proposé d'abord pour un palier */}
+          <div style={{ marginTop: 14 }}><PartagerSurAnsanm type="palier" anniversaireId={anniv.id} theme="blanc" /></div>
         </div>
       </div>
     </div>

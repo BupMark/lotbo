@@ -12,7 +12,7 @@ export type { DecisionModeration, DureeModeration, MotifModeration, ObjetModerat
 
 const TABLES: Record<ObjetModeration, string> = {
   evenement: 'evenements', organisation: 'organisations', compte: 'profiles', avis: 'avis_organisations', reponse_avis: 'avis_organisations',
-  profil_social: 'profiles', felicitation: 'felicitations', suivi: 'suivis_utilisateurs',
+  profil_social: 'profiles', felicitation: 'felicitations', suivi: 'suivis_utilisateurs', partage: 'partages_ansanm',
 }
 
 export interface DecisionANotifier {

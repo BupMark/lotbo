@@ -580,6 +580,8 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
   const [nbParticipants, setNbParticipants] = useState(0)
   const [loadingParticipation, setLoadingParticipation] = useState(false)
   const [carteVisuelleouverte, setCarteVisuelleouverte] = useState(false)
+  // « Créer ma carte » depuis une carte « Je serai là » d'Ansanm (19 déc. 2026) : ?carte=1 ouvre la carte visuelle
+  const [carteDemandeeFermee, setCarteDemandeeFermee] = useState(false)
   const [expressionChoisie, setExpressionChoisie]       = useState('Je serai là')
   const [isConnected, setIsConnected]                   = useState(false)
   const [userProfile, setUserProfile]                   = useState<UserProfile | null>(null)
@@ -1241,11 +1243,11 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
         onAnnule={message => { setFeuilleRetrait(null); setEv(prev => prev ? { ...prev, annule_at: new Date().toISOString(), annule_message: message } : prev) }}
         onParti={() => { setFeuilleRetrait(null); router.push('/') }} />
 
-      {carteVisuelleouverte && (
+      {(carteVisuelleouverte || (seraiLa && !carteDemandeeFermee && searchParams.get('carte') === '1')) && (
         <CarteVisuelle
           evenement={{ id: ev.id, titre: ev.titre, lieu: ev.lieu, date: ev.date, date_fin: ev.date_fin ?? undefined, image_url: ev.image_url ?? undefined }}
           expression={expressionChoisie}
-          onClose={() => setCarteVisuelleouverte(false)}
+          onClose={() => { setCarteVisuelleouverte(false); setCarteDemandeeFermee(true) }}
         />
       )}
 

@@ -2768,7 +2768,8 @@
       "cibles": {
         "profil": "Perfil",
         "felicitation": "Felicitación",
-        "suivi": "Seguimiento"
+        "suivi": "Seguimiento",
+        "partage": "Tarjeta compartida en Ansanm"
       },
       "actions": {
         "classer": "Archivar sin acción",
@@ -2863,7 +2864,10 @@
       "felicitation_averti": "Advertencia del equipo de LOTBO",
       "felicitation_restreint": "Por ahora no puedes seguir ni felicitar",
       "suivi_supprime": "Se eliminó uno de tus seguimientos",
-      "suivi_bloque": "Ya no puedes seguir a un miembro"
+      "suivi_bloque": "Ya no puedes seguir a un miembro",
+      "partage_supprime": "Se retiró una tarjeta que compartiste en Ansanm",
+      "partage_averti": "Advertencia del equipo LOTBO",
+      "partage_restreint": "Por ahora no puedes seguir, felicitar ni compartir"
     },
     "libMotif": "Motivo",
     "libPrecision": "Precisión",
@@ -3015,6 +3019,54 @@
       "libelle": "Cuenta verificada",
       "explication": "El equipo de LOTBO ha confirmado la identidad de este miembro. Esta insignia no garantiza que sus eventos se celebren.",
       "apercuAdmin": "Vista previa de admin: la marca aún no es visible para el público."
+    },
+    "partage": {
+      "titre": "Compartir en Ansanm",
+      "titreSeraiLa": "¿También en Ansanm?",
+      "tous": "Todo Ansanm",
+      "tousAide": "Todos ven tu tarjeta",
+      "abonnes": "Mis seguidores",
+      "abonnesAide": "Solo las personas que te siguen",
+      "recommande": "Recomendado",
+      "aidePalier": "Un hito no dice dónde estarás: « Todo Ansanm » aparece primero. Puedes retirar tu tarjeta cuando quieras.",
+      "aideSeraiLa": "Tu tarjeta desaparece de Ansanm al terminar el evento. Puedes retirarla antes. Las personas que bloqueaste no la ven.",
+      "publier": "Publicar en Ansanm",
+      "publie": "Tu tarjeta está en Ansanm ({public})",
+      "retirer": "Retirar de Ansanm",
+      "changerPublic": "Cambiar el público",
+      "voirFil": "Ver en Ansanm",
+      "expressionLibre": "El texto personalizado queda para descargas y redes sociales. En Ansanm, elige una de las 7 expresiones.",
+      "prive": "Tu perfil es privado: compartir en Ansanm no está disponible.",
+      "erreur": "No se pudo compartir. Inténtalo más tarde.",
+      "etiquettePalier": "Hito",
+      "avecLotbo": "con LOTBO",
+      "nbEvenements": "eventos",
+      "nbVilles": "ciudades",
+      "nbPoints": "puntos",
+      "moiAussi": "Yo también",
+      "moiAussiFait": "Tú también estarás",
+      "voirEvenement": "Ver el evento",
+      "creerCarte": "Crear mi tarjeta",
+      "seront": [
+        "{n} persona estará",
+        "{n} personas estarán"
+      ],
+      "disparait": "Desaparece después del evento",
+      "publicAbonnes": "Seguidores",
+      "publicTous": "Todo Ansanm",
+      "signaler": "Denunciar esta tarjeta",
+      "titreSignaler": "Denunciar la tarjeta de {nom}",
+      "plus": "Más acciones",
+      "expressions": {
+        "sera_la": "Estaré allí",
+        "ecoute": "Lo escucho",
+        "regarde": "Lo veo",
+        "lis": "Lo leo",
+        "place": "Tengo mi entrada",
+        "passe": "Me paso",
+        "fete": "Lo celebro"
+      },
+      "partager": "Compartir"
     }
   },
   "cookies": {
