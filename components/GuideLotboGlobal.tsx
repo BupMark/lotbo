@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef, useCallback } from 'react'
 import { usePathname } from 'next/navigation'
 import { useLangue } from '../lib/useLangue'
 import { getTraductions } from '../lib/i18n'
@@ -8,12 +8,31 @@ import { supabase } from '../lib/supabase'
 import type { ActionCelebrable, ActionAmbiante } from '../lib/celebrerAction'
 import { selectionnerContexte } from '../lib/contexteAnsanm'
 import { jouerBipLoyita } from '../lib/sonLoyita'
-import { EVT_PREFERENCES_APPAREIL, messagesSpontanesActifs } from '../lib/preferencesAppareil'
+import { EVT_PREFERENCES_APPAREIL, messagesSpontanesActifs, animationsReduites } from '../lib/preferencesAppareil'
+import { EVT_VOL_MASCOTTE, DELAI_MIN_ENTRE_VOLS_MS, type DetailVolMascotte, type Point } from '../lib/mascotteVol'
+import MascotteEnVol, { type ControleMascotte } from './MascotteEnVol'
 import { useLoyitaEtatVide } from '../lib/contexteLoyitaEtatVide'
 import { Icone } from './IconesEvenement'
 
 const CLE_SALUT_VU = 'lotbo_guide_salut_vu'
 const CLE_GESTE_AJOUT_VU = 'lotbo_guide_geste_ajout_vu'
+const CLE_TOUR_VU = 'lotbo_guide_tour_vu'
+
+// Mascotte animée (phase 3) : pages où elle ne vole jamais (saisie, connexion, administration).
+// Sur /ajouter, seul le vol « badge gagné » est permis, une fois le formulaire envoyé.
+const PAGES_SANS_VOL = ['/admin', '/login', '/inscription', '/mot-de-passe-oublie', '/nouveau-mot-de-passe']
+
+/** Centre de la tête du guide dans son bouton de 56 px (même dessin que le SVG du bouton). */
+const centreDuBouton = (gauche: number, haut: number): Point => ({ x: gauche + 28, y: haut + 27 })
+
+function saisieEnCours(): boolean {
+  const actif = document.activeElement
+  if (!actif) return false
+  return actif instanceof HTMLInputElement || actif instanceof HTMLTextAreaElement || actif instanceof HTMLSelectElement
+    || (actif instanceof HTMLElement && actif.isContentEditable)
+}
+
+const attendre = (ms: number) => new Promise<void>(r => setTimeout(r, ms))
 
 interface DonneesWikivoyage {
   extrait: string | null
@@ -66,6 +85,16 @@ export default function GuideLotboGlobal() {
     return () => window.removeEventListener(EVT_PREFERENCES_APPAREIL, lire)
   }, [])
   const etatVideActif = etatVideSignale && spontanes
+
+  // ── Mascotte animée : vols entre deux points de l'écran ──
+  const controleVolRef = useRef<ControleMascotte | null>(null)
+  const boutonRef = useRef<HTMLButtonElement>(null)
+  const [enVol, setEnVol] = useState(false)
+  const [fondu, setFondu] = useState(0)
+  const volEnCoursRef = useRef(false)
+  const dernierVolRef = useRef(0)
+  const dernierDefilementRef = useRef(0)
+  const centreMaisonRef = useRef<Point | null>(null)
   const etatVidePrecedentRef = useRef(false)
   useEffect(() => {
     if (etatVideActif && !etatVidePrecedentRef.current) {
@@ -74,6 +103,8 @@ export default function GuideLotboGlobal() {
     etatVidePrecedentRef.current = etatVideActif
   }, [etatVideActif])
   const pathname = usePathname()
+  const pathnameRef = useRef(pathname)
+  useEffect(() => { pathnameRef.current = pathname }, [pathname])
   const { langue } = useLangue()
   const t = getTraductions(langue)
   const [visible, setVisible] = useState(false)
@@ -93,17 +124,78 @@ export default function GuideLotboGlobal() {
   const langueRef = useRef(langue)
   useEffect(() => { langueRef.current = langue }, [langue])
 
+  const panneauOuvertRef = useRef(false)
+  useEffect(() => { panneauOuvertRef.current = panneauOuvert }, [panneauOuvert])
+
+  // Défilement récent (page ou liste interne) : pas de vol pendant qu'on fait défiler.
+  useEffect(() => {
+    const surDefilement = () => { dernierDefilementRef.current = Date.now() }
+    window.addEventListener('scroll', surDefilement, { passive: true, capture: true })
+    return () => window.removeEventListener('scroll', surDefilement, { capture: true })
+  }, [])
+
+  /** Centre de la tête quand le guide est dans son coin (mesuré une fois posé, sinon calculé). */
+  const centreMaison = useCallback((): Point => {
+    if (centreMaisonRef.current) return centreMaisonRef.current
+    return centreDuBouton(window.innerWidth - 20 - 56, window.innerHeight - 76 - 56)
+  }, [])
+
+  /** Garde-fous de la maquette validée le 19 déc. 2026. */
+  const peutVoler = useCallback((options: { ignorerDelai?: boolean; permisSurAjouter?: boolean } = {}): boolean => {
+    if (volEnCoursRef.current || panneauOuvertRef.current) return false
+    if (animationsReduites()) return false
+    const chemin = pathnameRef.current ?? ''
+    if (PAGES_SANS_VOL.some(p => chemin.startsWith(p))) return false
+    if (chemin.startsWith('/ajouter') && !options.permisSurAjouter) return false
+    if (!options.permisSurAjouter && saisieEnCours()) return false
+    const maintenant = Date.now()
+    if (maintenant - dernierDefilementRef.current < 400) return false
+    if (!options.ignorerDelai && maintenant - dernierVolRef.current < DELAI_MIN_ENTRE_VOLS_MS) return false
+    return true
+  }, [])
+
+  /** Enchaîne des étapes de vol ; le bouton est masqué pendant ce temps et les touches passent à travers. */
+  const jouerVol = useCallback(async (etapes: (c: ControleMascotte) => Promise<void>) => {
+    const controle = controleVolRef.current
+    if (!controle) return
+    volEnCoursRef.current = true
+    dernierVolRef.current = Date.now()
+    setEnVol(true)
+    try {
+      await etapes(controle)
+    } finally {
+      controle.cacher()
+      setEnVol(false)
+      volEnCoursRef.current = false
+    }
+  }, [])
+
   useEffect(() => {
     setVisible(true)
     const dejaVu = localStorage.getItem(CLE_SALUT_VU)
     if (!dejaVu && messagesSpontanesActifs()) {
-      setBulleSalut(true)
+      let annule = false
+      // Premier lancement : la mascotte fait un tour de l'écran puis se pose dans son coin, et dit bonjour.
+      const tourDejaVu = localStorage.getItem(CLE_TOUR_VU)
+      if (!tourDejaVu && peutVoler({ ignorerDelai: true })) {
+        const w = window.innerWidth
+        const h = window.innerHeight
+        setTimeout(() => {
+          if (annule) return
+          localStorage.setItem(CLE_TOUR_VU, '1')
+          jouerVol(async c => {
+            await c.voler({ x: w * 0.25, y: h * 0.35 }, { x: w * 0.7, y: h * 0.22 })
+            await c.voler({ x: w * 0.7, y: h * 0.22 }, centreMaison())
+          }).then(() => { if (!annule) setBulleSalut(true) })
+        }, 2300) // après l'écran de chargement (Preloader : 2 s)
+      } else {
+        setBulleSalut(true)
+      }
       const gesteAjoutDejaVu = localStorage.getItem(CLE_GESTE_AJOUT_VU)
       if (!gesteAjoutDejaVu) {
         setGuideFabActif(true)
         localStorage.setItem(CLE_GESTE_AJOUT_VU, '1')
       }
-      let annule = false
       fetch('/api/ansanm/contexte')
         .then(res => res.json())
         .then(data => {
@@ -117,7 +209,77 @@ export default function GuideLotboGlobal() {
         })
       return () => { annule = true }
     }
+  }, [peutVoler, jouerVol, centreMaison])
+
+  // Coin du guide : mesuré une fois posé (tient compte de la zone sûre de l'iPhone), oublié si l'écran change.
+  useEffect(() => {
+    if (!visible || etatVideActif || enVol) return
+    if (centreMaisonRef.current) return
+    const r = boutonRef.current?.getBoundingClientRect()
+    if (r && r.width) centreMaisonRef.current = centreDuBouton(r.left, r.top)
+  }, [visible, etatVideActif, enVol])
+  useEffect(() => {
+    const oublier = () => { centreMaisonRef.current = null }
+    window.addEventListener('resize', oublier)
+    return () => window.removeEventListener('resize', oublier)
   }, [])
+
+  // Écran vide : le guide vole jusqu'à la cible au lieu de glisser, puis revient en volant.
+  const centreCourantRef = useRef<Point | null>(null)
+  const etatVideVolRef = useRef(false)
+  useEffect(() => {
+    const arrivee: Point = etatVideActif && positionCible
+      ? (positionCible.placement === 'dedans'
+        ? { x: positionCible.x, y: positionCible.y - 1 }
+        : { x: positionCible.x, y: positionCible.y - 143 })
+      : centreMaison()
+    const depart = centreCourantRef.current
+    const bascule = etatVideActif !== etatVideVolRef.current
+    etatVideVolRef.current = etatVideActif
+    centreCourantRef.current = arrivee
+    if (!bascule || !depart) return
+    if (Math.hypot(arrivee.x - depart.x, arrivee.y - depart.y) < 40) return
+    if (peutVoler({ ignorerDelai: true })) jouerVol(c => c.voler(depart, arrivee))
+    else if (animationsReduites()) requestAnimationFrame(() => setFondu(n => n + 1))
+  }, [etatVideActif, positionCible, centreMaison, peutVoler, jouerVol])
+
+  // Vols demandés par les pages (changement de ville, badge gagné).
+  const etatVideActifRef = useRef(etatVideActif)
+  useEffect(() => { etatVideActifRef.current = etatVideActif }, [etatVideActif])
+  useEffect(() => {
+    const surVol = (e: Event) => {
+      const detail = (e as CustomEvent<DetailVolMascotte>).detail
+      if (!detail || etatVideActifRef.current) return
+      const badge = detail.raison === 'badge'
+      if (!peutVoler({ permisSurAjouter: badge })) return
+      const w = window.innerWidth
+      const h = window.innerHeight
+      const maison = centreMaison()
+      const cible: Point = detail.cible ?? (badge
+        ? { x: Math.min(w - 40, w / 2 + 120), y: Math.max(80, h / 2 - 220) }
+        : { x: w / 2, y: h * 0.42 })
+      const modele = (t.loyita as Record<string, string>).vol_bienvenue_ville
+      const texte = detail.raison === 'ville' && detail.ville && modele && messagesSpontanesActifs()
+        ? modele.replace('{ville}', detail.ville)
+        : null
+      jouerVol(async c => {
+        await c.voler(maison, cible)
+        if (badge) {
+          // Petit saut de fête au-dessus du badge.
+          await attendre(500)
+          await c.voler(cible, cible)
+          await attendre(500)
+        } else if (texte) {
+          await c.parler(texte, 2200)
+        } else {
+          await attendre(900)
+        }
+        await c.voler(cible, maison)
+      })
+    }
+    window.addEventListener(EVT_VOL_MASCOTTE, surVol)
+    return () => window.removeEventListener(EVT_VOL_MASCOTTE, surVol)
+  }, [t, peutVoler, jouerVol, centreMaison])
 
   useEffect(() => {
     if (!guideFabActif) return
@@ -269,9 +431,12 @@ export default function GuideLotboGlobal() {
         .lotbo-guide-eye-rebond { animation: lotboGuideRebond 2.8s ease-in-out infinite; transform-origin: center }
         @keyframes lotboGuideFloatJoyeux { 0%, 100% { transform: translateY(0) rotate(0deg) } 50% { transform: translateY(-6px) rotate(-2deg) } }
         .lotbo-guide-svg-joyeux { animation: lotboGuideFloatJoyeux 2.2s ease-in-out infinite }
+        @keyframes lotboGuideFondu { from { opacity: 0 } to { opacity: 1 } }
       `}</style>
 
-      {bulleSalut && !panneauOuvert && (
+      <MascotteEnVol controleRef={controleVolRef} />
+
+      {bulleSalut && !panneauOuvert && !enVol && (
         <div style={{
           position: 'fixed', bottom: 'calc(150px + env(safe-area-inset-bottom))', right: 20, zIndex: 998,
           background: '#1A1410', color: '#F7F2E8', fontSize: 13,
@@ -282,7 +447,7 @@ export default function GuideLotboGlobal() {
         </div>
       )}
 
-      {bulleCelebration && !panneauOuvert && (
+      {bulleCelebration && !panneauOuvert && !enVol && (
         <div style={{
           position: 'fixed', bottom: 'calc(150px + env(safe-area-inset-bottom))', right: 20, zIndex: 998,
           background: '#1A1410', color: '#F7F2E8', fontSize: 13,
@@ -294,7 +459,7 @@ export default function GuideLotboGlobal() {
         </div>
       )}
 
-      {toastAmbiant && !panneauOuvert && (
+      {toastAmbiant && !panneauOuvert && !enVol && (
         <div style={{
           position: 'fixed', bottom: 'calc(150px + env(safe-area-inset-bottom))', right: 20, zIndex: 998,
           background: '#1A1410', color: '#F7F2E8', fontSize: 13, fontWeight: 'bold',
@@ -314,15 +479,20 @@ export default function GuideLotboGlobal() {
 
       {!panneauOuvert && (
         <button
+          ref={boutonRef}
           onClick={ouvrirPanneau}
           aria-label="Ouvrir le guide LOTBO"
-          style={
-            etatVideActif && positionCible
+          style={{
+            ...(etatVideActif && positionCible
               ? positionCible.placement === 'dedans'
                 ? { position: 'fixed', top: positionCible.y - 28, left: positionCible.x - 28, zIndex: 998, width: 56, height: 56, background: 'none', border: 'none', cursor: 'pointer', padding: 0, transition: 'top 0.12s linear, left 0.12s linear' }
                 : { position: 'fixed', top: positionCible.y - 170, left: positionCible.x - 28, zIndex: 998, width: 56, height: 56, background: 'none', border: 'none', cursor: 'pointer', padding: 0, transition: 'top 0.6s cubic-bezier(0.4, 0, 0.2, 1), left 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }
-              : { position: 'fixed', bottom: 'calc(76px + env(safe-area-inset-bottom))', right: 20, zIndex: 998, width: 56, height: 56, background: 'none', border: 'none', cursor: 'pointer', padding: 0, transition: 'top 0.6s cubic-bezier(0.4, 0, 0.2, 1), left 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }
-          }
+              : { position: 'fixed', bottom: 'calc(76px + env(safe-area-inset-bottom))', right: 20, zIndex: 998, width: 56, height: 56, background: 'none', border: 'none', cursor: 'pointer', padding: 0, transition: 'top 0.6s cubic-bezier(0.4, 0, 0.2, 1), left 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }),
+            // En vol, la mascotte est dessinée par le calque de vol : le bouton attend, invisible, à l'arrivée.
+            ...(enVol ? { visibility: 'hidden' as const, transition: 'none' } : {}),
+            ...(fondu > 0 ? { animation: 'lotboGuideFondu 0.35s ease-out' } : {}),
+          }}
+          key={`guide-${fondu}`}
         >
           <svg className={variante === 2 ? "lotbo-guide-svg lotbo-guide-svg-joyeux" : "lotbo-guide-svg"} viewBox="0 0 56 56" width="56" height="56">
             <circle className="lotbo-guide-halo" cx="28" cy="28" r="26" fill="#D4A820" opacity="0.25" />
@@ -349,7 +519,7 @@ export default function GuideLotboGlobal() {
         </button>
       )}
 
-      {etatVideActif && positionCible && positionCible.placement !== 'dedans' && (
+      {etatVideActif && !enVol && positionCible && positionCible.placement !== 'dedans' && (
         <div style={{
           position: 'fixed',
           top: positionCible.y - 106,

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { supabase } from '../lib/supabase'
 import CarteVilleCelebration from './CarteVilleCelebration'
+import { lireChoixCookies, EVT_COOKIES_CHANGES } from '../lib/consentementCookies'
 
 interface DonneesCelebration {
   ville: string
@@ -19,6 +20,19 @@ interface DonneesPhoto {
 
 const CLE_LOCALSTORAGE = 'lotbo_derniere_celebration_ville_vue'
 
+// Demande du fondateur (19 déc. 2026) : trop d'obstacles à l'arrivée (chargement, cookies, bonjour du guide,
+// tour de la mascotte). La carte « ville n° 1 » attend 20 s après l'arrivée ET que le bandeau cookies soit fermé.
+const DELAI_ARRIVEE_MS = 20_000
+
+/** Se résout quand le visiteur a fait son choix de cookies (tout de suite s'il l'a déjà fait). */
+function attendreChoixCookies(): Promise<void> {
+  return new Promise(resolve => {
+    if (lireChoixCookies()) { resolve(); return }
+    const surChoix = () => { window.removeEventListener(EVT_COOKIES_CHANGES, surChoix); resolve() }
+    window.addEventListener(EVT_COOKIES_CHANGES, surChoix)
+  })
+}
+
 export default function CelebrationVilleGlobal() {
   const searchParams = useSearchParams()
   const [donnees, setDonnees] = useState<DonneesCelebration | null>(null)
@@ -26,6 +40,7 @@ export default function CelebrationVilleGlobal() {
   const [afficher, setAfficher] = useState(false)
 
   useEffect(() => {
+    let annule = false
     const verifier = async () => {
       const forcerOuverture = searchParams.get('celebration') === '1'
 
@@ -53,6 +68,13 @@ export default function CelebrationVilleGlobal() {
 
       if (!doitAfficher) return
 
+      if (!forcerOuverture) {
+        const ecoule = performance.now()
+        if (ecoule < DELAI_ARRIVEE_MS) await new Promise(r => setTimeout(r, DELAI_ARRIVEE_MS - ecoule))
+        await attendreChoixCookies()
+      }
+      if (annule) return
+
       setDonnees({ ville: etat.ville, pays: etat.pays, nbEvenements: etat.nbEvenements })
 
       const resPhoto = await fetch(`/api/wikimedia-ville-photo?ville=${encodeURIComponent(etat.ville)}`)
@@ -63,9 +85,11 @@ export default function CelebrationVilleGlobal() {
         licence: dataPhoto.licence || null,
       })
 
+      if (annule) return
       setAfficher(true)
     }
     verifier()
+    return () => { annule = true }
   }, [searchParams])
 
   const fermer = async () => {

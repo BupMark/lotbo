@@ -1564,7 +1564,8 @@
     "formulaire_pays": "Pa bliye ajoute peyi a — LOTBO kouvri tout mond lan!",
     "formulaire_nom_lieu": "Non kote a ede pi byen konprann kibò pou yo rive.",
     "formulaire_date": "Ak kilè l ap kòmanse?",
-    "formulaire_date_fin": "Evènman w lan dire plizyè jou — jiska ki dat?"
+    "formulaire_date_fin": "Evènman w lan dire plizyè jou — jiska ki dat?",
+    "vol_bienvenue_ville": "Byenvini {ville}!"
   },
   "motDePasse": {
     "lienOublie": "Ou bliye modpas ou?",
