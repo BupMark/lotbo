@@ -77,7 +77,15 @@
     "connecteToiTitre": "Inicia sesión para guardar",
     "connecteToiDesc": "Encuentra tus eventos favoritos en tu perfil.",
     "creerCompte": "Crear una cuenta",
-    "sauvegardezFavoris": "Guarda tus eventos favoritos 🎉"
+    "sauvegardezFavoris": "Guarda tus eventos favoritos 🎉",
+    "fetes": {
+      "noel": "Navidad",
+      "nouvelAn": "Año Nuevo",
+      "surLotbo": "{fete} en LOTBO",
+      "nbEvenements": "{n} eventos en este periodo",
+      "unEvenement": "1 evento en este periodo",
+      "effacer": "Borrar"
+    }
   },
   "evenement": {
     "voir": "Ver página →",

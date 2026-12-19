@@ -77,7 +77,15 @@
     "connecteToiTitre": "Konekte pou sove",
     "connecteToiDesc": "Jwenn evènman favori ou yo nan pwofil ou.",
     "creerCompte": "Kreye yon kont",
-    "sauvegardezFavoris": "Sove evènman favori ou yo 🎉"
+    "sauvegardezFavoris": "Sove evènman favori ou yo 🎉",
+    "fetes": {
+      "noel": "Nwèl",
+      "nouvelAn": "Nouvèlan",
+      "surLotbo": "{fete} sou LOTBO",
+      "nbEvenements": "{n} evènman pandan peryòd la",
+      "unEvenement": "1 evènman pandan peryòd la",
+      "effacer": "Efase"
+    }
   },
   "evenement": {
     "voir": "Wè paj la →",
