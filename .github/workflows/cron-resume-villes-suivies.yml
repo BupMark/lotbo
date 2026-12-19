@@ -1,0 +1,50 @@
+name: Résumé des villes suivies
+
+# Lundi 12 h UTC : « Cette semaine » (lundi → jeudi)
+# Jeudi 12 h UTC : « Ce week-end » (vendredi → dimanche)
+# (8 h à Port-au-Prince, 13 h à Cotonou, 13 h à Paris)
+on:
+  schedule:
+    - cron: '0 12 * * 1'
+    - cron: '0 12 * * 4'
+  workflow_dispatch:
+    inputs:
+      periode:
+        description: 'semaine ou weekend'
+        required: true
+        default: 'weekend'
+      simulation:
+        description: '1 = tout calculer sans rien envoyer'
+        required: false
+        default: '0'
+
+jobs:
+  envoyer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Envoi par lots
+        env:
+          SECRET: ${{ secrets.INTERNAL_API_SECRET }}
+          PERIODE_MANUELLE: ${{ github.event.inputs.periode }}
+          SIMULATION: ${{ github.event.inputs.simulation }}
+        run: |
+          if [ -n "$PERIODE_MANUELLE" ]; then
+            PERIODE="$PERIODE_MANUELLE"
+          elif [ "$(date -u +%u)" = "1" ]; then
+            PERIODE="semaine"
+          else
+            PERIODE="weekend"
+          fi
+          SIM="${SIMULATION:-0}"
+          DEPART=0
+          TOURS=0
+          # Le Worker gratuit limite chaque appel : on enchaîne les lots jusqu'à « suivant: null »
+          while [ "$DEPART" != "null" ] && [ "$TOURS" -lt 300 ]; do
+            REPONSE=$(curl -f -s --max-time 90 \
+              -H "x-internal-secret: $SECRET" \
+              "https://app.lotbo.app/api/cron/resume-villes-suivies?periode=$PERIODE&depart=$DEPART&simulation=$SIM")
+            echo "$REPONSE"
+            DEPART=$(echo "$REPONSE" | jq -r '.suivant')
+            TOURS=$((TOURS + 1))
+            sleep 1
+          done
