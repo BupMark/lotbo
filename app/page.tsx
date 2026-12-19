@@ -2,7 +2,7 @@
 'use client'
 
 import CompteurAnime from '../components/CompteurAnime'
-import { Icone, iconeSvgHtml } from '../components/IconesEvenement'
+import { Icone, iconeSvgHtml, type NomIcone } from '../components/IconesEvenement'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import mapboxgl from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
@@ -80,6 +80,11 @@ interface StatsApp {
 const ZOOM_PINS_DETAILLES = 13
 const RAYON_TOUCHER = 14
 const MAX_LISTE_ZOOM_LARGE = 30
+
+// Puce d'icône brique devant les titres de rubrique (À la une, Ce week-end…)
+function PuceRubrique({ nom, taille = 14 }: { nom: NomIcone, taille?: number }) {
+  return <span className="puce-rubrique" aria-hidden="true"><Icone nom={nom} taille={taille} /></span>
+}
 
 const CATEGORIES = ['Toutes', 'Festival', 'Musique', 'Art', 'Sport', 'Gastronomie', 'Culture', 'Conference', 'Autre']
 
@@ -929,7 +934,7 @@ export default function Home() {
               <div style="flex-shrink:0;width:34px;height:34px;border-radius:50%;background:#C8431A;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;color:#F7F2E8;">${jour}</div>
               <div style="min-width:0;">
                 <p style="font-weight:bold;font-size:12px;margin:0 0 3px;color:${couleurTexte};line-height:1.3;">${ev.titre}</p>
-                <p style="font-size:10px;color:${couleurSousTexte};margin:0;">${mois}${heureStr ? ' · ⏱ ' + heureStr : ''}</p>
+                <p style="font-size:10px;color:${couleurSousTexte};margin:0;">${heureStr ? iconeSvgHtml('heure', 10) : ''}${mois}${heureStr ? ' · ' + heureStr : ''}</p>
               </div>
             </a>
           `
@@ -973,9 +978,13 @@ export default function Home() {
               ${imageUrl ? `<img src="${imageUrl}" style="width:100%;height:120px;object-fit:cover;border-radius:8px 8px 0 0;display:block;" crossorigin="anonymous"/>` : ''}
               <div style="padding:10px 12px;background:#1A1410;">
                 <p style="font-weight:bold;font-size:13px;margin:0 0 4px;color:#F7F2E8;line-height:1.3;">${ev.titre}</p>
-                ${ev.lieu ? `<p style="font-size:11px;color:rgba(247,242,232,0.7);margin:0 0 2px;">${iconeSvgHtml('lieu', 11)}${ev.lieu}</p>` : ''}
-                ${periodeAffichee ? `<p style="font-size:11px;color:rgba(247,242,232,0.7);margin:0;">${iconeSvgHtml('date', 11)}${periodeAffichee}</p>` : ''}
-                ${ev.prix ? `<span style="display:inline-block;margin-top:6px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:bold;background:${ev.prix === 'gratuit' ? 'rgba(45,158,107,0.12)' : 'rgba(200,67,26,0.12)'};color:${ev.prix === 'gratuit' ? '#2D9E6B' : '#C8431A'};">${ev.prix}</span>` : ''}
+                ${ev.lieu ? `<p style="font-size:11px;color:rgba(247,242,232,0.7);margin:0 0 2px;display:flex;align-items:center;">${iconeSvgHtml('lieu', 11)}${ev.lieu}</p>` : ''}
+                ${periodeAffichee ? `<p style="font-size:11px;color:rgba(247,242,232,0.7);margin:0;display:flex;align-items:center;">${iconeSvgHtml('date', 11)}${periodeAffichee}</p>` : ''}
+                <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:7px;">
+                  ${ev.categorie ? `<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:bold;background:rgba(247,242,232,0.14);color:#F7F2E8;">${ICONE_CATEGORIE[ev.categorie] ? iconeSvgHtml(ICONE_CATEGORIE[ev.categorie], 10) : ''}${ev.categorie}</span>` : ''}
+                  ${ev.prix ? `<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:bold;background:${ev.prix === 'gratuit' ? '#F7F2E8' : 'rgba(200,67,26,0.25)'};color:${ev.prix === 'gratuit' ? '#C8431A' : '#F7F2E8'};">${iconeSvgHtml('ticket', 10)}${ev.prix === 'gratuit' ? tRef.current.carte.gratuit : ev.prix === 'payant' ? tRef.current.carte.payant : ev.prix}</span>` : ''}
+                </div>
+                <p style="display:flex;align-items:center;gap:4px;margin:9px 0 0;font-size:11px;font-weight:bold;color:#E8620A;">${tRef.current.carte.voirEvenement}${iconeSvgHtml('fleche', 11).replace('margin-right:4px', 'margin-left:2px')}</p>
               </div>
             </a>
           `)
@@ -1586,7 +1595,18 @@ export default function Home() {
         .sidebar-ville-row:hover {
           background: #F0EBE3;
         }
+        .puce-rubrique {
+          display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+          width: 24px; height: 24px; border-radius: 8px;
+          background: rgba(200,67,26,0.1); color: #C8431A;
+        }
+        .pastille-alune {
+          display: inline-flex; align-items: center; gap: 5px;
+          background: #C8431A; color: #F7F2E8; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: bold;
+        }
+        .pastille-alune.epinglee { background: #F7F2E8; color: #C8431A; }
         .sidebar-section-title {
+          display: flex; align-items: center; gap: 8px;
           font-size: 10px;
           font-weight: 700;
           color: #8C5A40;
@@ -1752,7 +1772,7 @@ export default function Home() {
         <div style={{ position: 'absolute', top: headerHeight, left: 12, right: 12, zIndex: 30, background: '#F7F2E8', border: '1px solid #E8E0D0', borderRadius: 20, padding: 20, display: 'flex', flexDirection: 'column', gap: 16, maxHeight: 'calc(100dvh - 220px)', overflowY: 'auto', boxShadow: '0 4px 24px rgba(26,20,16,0.12)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
             <p style={{ color: '#8C5A40', fontSize: 12, fontWeight: 'bold' }}>{t.carte.filtres}</p>
-            <button onClick={() => setFiltresOuverts(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#8C5A40', fontSize: 20, lineHeight: 1, padding: '2px 6px', borderRadius: 6 }} aria-label="Fermer les filtres">✕</button>
+            <button onClick={() => setFiltresOuverts(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#8C5A40', fontSize: 20, lineHeight: 1, padding: '2px 6px', borderRadius: 6 }} aria-label="Fermer les filtres"><Icone nom="fermer" taille={18} /></button>
           </div>
           <div>
             <p style={{ color: '#8C5A40', fontSize: 11, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 1 }}>{t.carte.categorie}</p>
@@ -1879,7 +1899,7 @@ export default function Home() {
           {/* ══ Section "À la une" — masquée quand un filtre est actif, pour laisser place aux résultats ══ */}
           {aLaUne.length > 0 && !filtreActifPourAffichage && (
             <div className="lv-une-haut" style={{ marginBottom: 32 }}>
-              <p style={{ color: '#8C5A40', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 12, fontWeight: 'bold' }}>🔥 {t.sidebar.alune}</p>
+              <p style={{ color: '#8C5A40', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 12, fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: 8 }}><PuceRubrique nom="flamme" />{t.sidebar.alune}</p>
 
               {/* Mobile — carrousel */}
               <div className="aune-carousel">
@@ -1898,8 +1918,9 @@ export default function Home() {
                       <img src={getEventImage(ev.image_url, ev.categorie)} alt={ev.titre} style={{ width: '100%', height: 220, objectFit: 'cover', display: 'block' }} onError={(e) => { if (ev.image_url) { (e.target as HTMLImageElement).style.display = 'none'; return; } const img = e.target as HTMLImageElement; const fb = FALLBACK_IMAGES[ev.categorie]; if (fb && img.src !== fb) img.src = fb }} />
                       <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(26,20,16,0.93) 0%, rgba(26,20,16,0.25) 55%, transparent 100%)' }} />
                       <div style={{ position: 'absolute', top: 12, left: 12 }}>
-                        <span style={{ background: '#C8431A', color: '#F7F2E8', padding: '4px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' }}>
-                          {ev.mis_en_avant ? `📌 ${t.sidebar.alune}` : `🔥 ${t.sidebar.alune}`}
+                        <span className={ev.mis_en_avant ? 'pastille-alune epinglee' : 'pastille-alune'}>
+                          <Icone nom={ev.mis_en_avant ? 'epingle' : 'flamme'} taille={12} />
+                          {ev.mis_en_avant ? `${t.sidebar.epingle} · ${t.sidebar.alune}` : t.sidebar.alune}
                         </span>
                       </div>
                       <button onClick={(e) => toggleFavori(e, ev.id)} disabled={togglingFavori === ev.id} aria-label={favoris.has(ev.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}
@@ -1933,8 +1954,9 @@ export default function Home() {
                     <img src={getEventImage(ev.image_url, ev.categorie)} alt={ev.titre} style={{ width: '100%', height: 200, objectFit: 'cover', display: 'block' }} onError={(e) => { if (ev.image_url) { (e.target as HTMLImageElement).style.display = 'none'; return; } const img = e.target as HTMLImageElement; const fb = FALLBACK_IMAGES[ev.categorie]; if (fb && img.src !== fb) img.src = fb }} />
                     <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(26,20,16,0.93) 0%, rgba(26,20,16,0.2) 55%, transparent 100%)' }} />
                     <div style={{ position: 'absolute', top: 12, left: 12 }}>
-                      <span style={{ background: '#C8431A', color: '#F7F2E8', padding: '4px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' }}>
-                        {ev.mis_en_avant ? `📌 ${t.sidebar.alune}` : `🔥 ${t.sidebar.alune}`}
+                      <span className={ev.mis_en_avant ? 'pastille-alune epinglee' : 'pastille-alune'}>
+                        <Icone nom={ev.mis_en_avant ? 'epingle' : 'flamme'} taille={12} />
+                        {ev.mis_en_avant ? `${t.sidebar.epingle} · ${t.sidebar.alune}` : t.sidebar.alune}
                       </span>
                     </div>
                     <button onClick={(e) => toggleFavori(e, ev.id)} disabled={togglingFavori === ev.id} aria-label={favoris.has(ev.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}
@@ -1999,7 +2021,7 @@ export default function Home() {
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                     <span style={{ background: '#C8431A', color: 'white', padding: '2px 8px', borderRadius: 20, fontSize: 10 }}>{ev.categorie}</span>
                     {ev.date_fin && ev.date_fin !== ev.date && (
-                      <span style={{ background: 'rgba(212,168,32,0.15)', color: '#D4A820', padding: '2px 8px', borderRadius: 20, fontSize: 10 }}>🗓️ Multi-jours</span>
+                      <span style={{ background: 'rgba(200,67,26,0.1)', color: '#C8431A', padding: '2px 8px', borderRadius: 20, fontSize: 10, fontWeight: 'bold', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icone nom="date" taille={11} />{t.carte.plusieursJours}</span>
                     )}
                     <span style={{ background: '#E8E0D0', color: '#8C5A40', padding: '2px 8px', borderRadius: 20, fontSize: 10 }}>{ev.prix}</span>
                   </div>
@@ -2046,7 +2068,7 @@ export default function Home() {
           </div>
           {aLaUne.length > 0 && !filtreActifPourAffichage && (
             <aside className="lv-une">
-              <p className="lv-une-t">🔥 {t.sidebar.alune}</p>
+              <p className="lv-une-t"><PuceRubrique nom="flamme" />{t.sidebar.alune}</p>
               {aLaUne.map(ev => (
                 <a key={ev.id} href={'/evenement/' + ev.id} className="lv-une-l">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -2058,10 +2080,10 @@ export default function Home() {
                   </div>
                 </a>
               ))}
-              {([['📅', t.sidebar.weekend, sectionsColonne.weekEnd], ['🎟️', t.sidebar.gratuits, sectionsColonne.gratuits], ['✨', t.sidebar.nouveautes, sectionsColonne.nouveautes]] as const)
+              {([['date', t.sidebar.weekend, sectionsColonne.weekEnd], ['ticket', t.sidebar.gratuits, sectionsColonne.gratuits], ['etincelle', t.sidebar.nouveautes, sectionsColonne.nouveautes]] as const)
                 .filter(([, , liste]) => liste.length > 0).map(([icone, titre, liste]) => (
                   <div key={titre}>
-                    <p className="lv-une-t" style={{ marginTop: 16 }}>{icone} {titre}</p>
+                    <p className="lv-une-t" style={{ marginTop: 16 }}><PuceRubrique nom={icone} />{titre}</p>
                     {liste.map(ev => (
                       <a key={ev.id} href={'/evenement/' + ev.id} className="lv-une-l">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -2077,7 +2099,7 @@ export default function Home() {
                 ))}
               {topVilles.length > 0 && (
                 <>
-                  <p className="lv-une-t" style={{ marginTop: 16 }}>🌍 {t.sidebar.topvilles}</p>
+                  <p className="lv-une-t" style={{ marginTop: 16 }}><PuceRubrique nom="globe" />{t.sidebar.topvilles}</p>
                   {topVilles.map((v, i) => (
                     <a key={v.ville} href={`/ville/${encodeURIComponent(v.ville)}`} className="lv-une-l lv-ville-l">
                       <span className="lv-ville-r" style={{ background: i === 0 ? '#C8431A' : i === 1 ? '#D4A820' : '#3A2E26' }}>{i + 1}</span>
@@ -2107,7 +2129,7 @@ export default function Home() {
           <div ref={mapContainer} style={{ position: 'absolute', inset: 0 }} />
           {mode === 'carte' && evenementsFiltres.length === 0 && evenements.length > 0 && (
             <div ref={etatVideCarteRef} className="l-vagues" style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: 10, borderRadius: 16, padding: '24px 20px', boxShadow: '0 8px 32px rgba(26,20,16,0.18)', textAlign: 'center', maxWidth: 280, width: 'calc(100% - 40px)' }}>
-              <button onClick={() => { setCategorie('Toutes'); setAcces('tous'); setPrix('tous'); setDateDebut(''); setDateFin('') }} style={{ position: 'absolute', top: 10, right: 12, background: 'none', border: 'none', cursor: 'pointer', color: '#8C5A40', fontSize: 18, lineHeight: 1, padding: '2px 6px' }}>✕</button>
+              <button onClick={() => { setCategorie('Toutes'); setAcces('tous'); setPrix('tous'); setDateDebut(''); setDateFin('') }} style={{ position: 'absolute', top: 10, right: 12, background: 'none', border: 'none', cursor: 'pointer', color: '#8C5A40', fontSize: 18, lineHeight: 1, padding: '2px 6px' }} aria-label="Réinitialiser"><Icone nom="fermer" taille={16} /></button>
               <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 8 }}><Icone3D nom="recherche" taille={56} anime /></div>
               <p style={{ color: '#1A1410', fontWeight: 'bold', fontSize: 15, marginBottom: 6 }}>{t.carte.aucunResultat}</p>
               <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 16, lineHeight: 1.6 }}>{t.carte.aucunResultatDesc}</p>
@@ -2123,7 +2145,7 @@ export default function Home() {
             {/* ── Section À la une ── */}
             {aLaUne.length > 0 && (
               <>
-                <div className="sidebar-section-title">🔥 {t.sidebar.alune}</div>
+                <div className="sidebar-section-title"><PuceRubrique nom="flamme" taille={13} />{t.sidebar.alune}</div>
                 <div>
                   {aLaUne.map((ev, i) => (
                     <a
@@ -2162,7 +2184,7 @@ export default function Home() {
             {/* ── Section Top villes ── */}
             {topVilles.length > 0 && (
               <>
-                <div className="sidebar-section-title">🌍 {t.sidebar.topvilles}</div>
+                <div className="sidebar-section-title"><PuceRubrique nom="globe" taille={13} />{t.sidebar.topvilles}</div>
                 <div>
                   {topVilles.map((v, i) => {
                     const estCelebration = celebrationVille?.active && v.ville === celebrationVille.ville
@@ -2185,7 +2207,7 @@ export default function Home() {
                           display: 'flex', alignItems: 'center', justifyContent: 'center',
                           fontSize: 10, fontWeight: 'bold',
                         }}>
-                          {estCelebration ? '🏆' : i + 1}
+                          {estCelebration ? <Icone nom="trophee" taille={12} /> : i + 1}
                         </span>
                         <div style={{ minWidth: 0 }}>
                           <p style={{ fontSize: 13, fontWeight: 600, color: '#1A1410', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -2255,7 +2277,7 @@ export default function Home() {
           </a>
           <button onClick={dismissInvite}
             style={{ background: 'none', border: 'none', color: 'rgba(247,242,232,0.5)', fontSize: 18, cursor: 'pointer', padding: '0 4px', flexShrink: 0, lineHeight: 1 }}
-            aria-label="Fermer">✕</button>
+            aria-label="Fermer"><Icone nom="fermer" taille={16} /></button>
         </div>
       )}
 
@@ -2300,8 +2322,8 @@ export default function Home() {
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 16px 10px' }}>
-                <span style={{ background: '#C8431A', color: '#F7F2E8', padding: '3px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' }}>
-                  🔥 {t.sidebar.alune}
+                <span className="pastille-alune" style={{ padding: '3px 10px' }}>
+                  <Icone nom="flamme" taille={12} />{t.sidebar.alune}
                 </span>
                 {aLaUne.length > 1 && (
                   <div style={{ display: 'flex', gap: 5, alignItems: 'center' }}>

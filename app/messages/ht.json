@@ -45,6 +45,8 @@
     }
   },
   "carte": {
+    "plusieursJours": "Plizyè jou",
+    "voirEvenement": "Wè evènman an",
     "recherche": "Vil, peyi oswa evènman...",
     "toutes": "Tout",
     "tous": "Tout",
@@ -89,6 +91,11 @@
     }
   },
   "evenement": {
+    "prochainesDates": "Pwochen dat yo",
+    "voirSerie": "Wè tout seri a",
+    "coOrganisePar": "Ko-òganize pa",
+    "plansApple": "Plans (Apple)",
+    "adresseNonCommuniquee": "Adrès la pa bay",
     "voir": "Wè paj la →",
     "calendrier": "Kalandriye",
     "googleCalendar": "Google Calendar",
@@ -528,6 +535,7 @@
     "brouillonsReprendre": "Repran yon bouyon"
   },
   "sidebar": {
+    "epingle": "Epengle",
     "alune": "An avan",
     "topvilles": "Top vil yo",
     "evenements": "evènman",

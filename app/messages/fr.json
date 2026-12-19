@@ -45,6 +45,8 @@
     }
   },
   "carte": {
+    "plusieursJours": "Plusieurs jours",
+    "voirEvenement": "Voir l'événement",
     "recherche": "Ville, pays ou événement...",
     "toutes": "Toutes",
     "tous": "Tous",
@@ -89,6 +91,11 @@
     }
   },
   "evenement": {
+    "prochainesDates": "Prochaines dates",
+    "voirSerie": "Voir la série complète",
+    "coOrganisePar": "Co-organisé par",
+    "plansApple": "Plans (Apple)",
+    "adresseNonCommuniquee": "Adresse non communiquée",
     "voir": "Voir la page →",
     "calendrier": "Calendrier",
     "googleCalendar": "Google Calendar",
@@ -528,6 +535,7 @@
     "brouillonsReprendre": "Reprendre un brouillon"
   },
   "sidebar": {
+    "epingle": "Épinglé",
     "alune": "À la une",
     "topvilles": "Top villes",
     "evenements": "événements",

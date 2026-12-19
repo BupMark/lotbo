@@ -14,6 +14,25 @@ import ModalStatistiques from '../../../components/ModalStatistiques'
 import { Icone, LogoReseau } from '../../../components/IconesEvenement'
 import { celebrerPremiereFois, toastAmbiantLoyita } from '../../../lib/celebrerAction'
 import Icone3D from '../../../components/Icone3D'
+
+const LOCALE_DATES: Record<string, string> = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES', pt: 'pt-BR', ht: 'fr-FR' }
+
+// Petit calendrier (mois en brique, jour en gros) à la place de l'emoji 📅
+function MiniCalendrier({ date, langue, petit = false }: { date: string, langue: string, petit?: boolean }) {
+  const d = new Date(date)
+  if (!date || isNaN(d.getTime())) return null
+  const mois = d.toLocaleDateString(LOCALE_DATES[langue] ?? 'fr-FR', { month: 'short' })
+  return (
+    <span aria-hidden="true" style={{ display: 'inline-block', width: petit ? 34 : 42, borderRadius: petit ? 7 : 9, overflow: 'hidden', textAlign: 'center', flexShrink: 0, border: '1px solid #E8E0D0', background: 'white', boxShadow: petit ? '0 2px 6px rgba(0,0,0,0.18)' : 'none' }}>
+      <span style={{ display: 'block', background: '#C8431A', color: '#F7F2E8', fontSize: petit ? 8 : 9, fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.06em', padding: '2px 0' }}>{mois}</span>
+      <span style={{ display: 'block', fontSize: petit ? 13 : 17, fontWeight: 800, color: '#1A1410', padding: petit ? '1px 0 2px' : '2px 0 3px' }}>{d.getDate()}</span>
+    </span>
+  )
+}
+
+// Rond d'icône brique (menus « S'y rendre » et « Calendrier »)
+const rondIcone: React.CSSProperties = { width: 30, height: 30, borderRadius: '50%', background: 'rgba(200,67,26,0.1)', color: '#C8431A', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }
+const flecheMenu = <span style={{ marginLeft: 'auto', color: '#8C5A40', display: 'inline-flex' }}><Icone nom="fleche" taille={16} /></span>
 import { lancerConfettis, depuisElement } from '../../../lib/confettis'
 import { uuidDansSegment, urlEvenement as lienEvenement } from '../../../lib/lienEvenement'
 import { EntreesRetrait, FeuilleRetrait } from '../../../components/evenement/RetraitEvenement'
@@ -1241,7 +1260,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
             </p>
             {propositionEnvoyee ? (
               <div style={{ textAlign: 'center', padding: '24px 0' }}>
-                <p style={{ fontSize: 32, marginBottom: 12 }}>✅</p>
+                <span style={{ ...rondIcone, width: 52, height: 52, marginBottom: 12 }}><Icone nom="coche" taille={26} /></span>
                 <p style={{ color: '#1A1410', fontWeight: 'bold', fontSize: 15, marginBottom: 6 }}>{t.evenement.proposition.envoyee}</p>
                 <p style={{ color: '#8C5A40', fontSize: 13, marginBottom: 20 }}>{t.evenement.proposition.merci}</p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -1329,7 +1348,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
                   ) : propositionForm.champ_modifie === 'image' ? (
                     <div>
                       <label style={{ display: 'block', background: 'white', border: '1px dashed #C8431A', borderRadius: 10, padding: '12px 16px', cursor: 'pointer', fontSize: 13, color: '#C8431A', fontWeight: 'bold', textAlign: 'center' as const }}>
-                        📷 {propositionImageFile ? propositionImageFile.name : t.evenement.proposition.choisirNouvelleImage}
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><Icone nom="appareil" taille={16} />{propositionImageFile ? propositionImageFile.name : t.evenement.proposition.choisirNouvelleImage}</span>
                         <input type="file" accept="image/jpeg,image/png,image/webp" style={{ display: 'none' }}
                           onChange={e => { const file = e.target.files?.[0]; if (!file) return; setPropositionImageFile(file); setPropositionForm(f => ({ ...f, nouvelle_valeur: file.name })) }} />
                       </label>
@@ -1493,7 +1512,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
             </p>
             {claimEnvoye ? (
               <div style={{ textAlign: 'center', padding: '24px 0' }}>
-                <p style={{ fontSize: 32, marginBottom: 12 }}>✅</p>
+                <span style={{ ...rondIcone, width: 52, height: 52, marginBottom: 12 }}><Icone nom="coche" taille={26} /></span>
                 <p style={{ color: '#1A1410', fontWeight: 'bold', fontSize: 15, marginBottom: 6 }}>{t.evenement.demandeEnvoyee}</p>
                 <p style={{ color: '#8C5A40', fontSize: 13, marginBottom: 20 }}>{t.evenement.claimMerci}</p>
                 <button onClick={() => { setClaimModal(false); setClaimEnvoye(false) }}
@@ -1649,7 +1668,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
             ) : sansCoordonnes ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                 <div style={ligneInfo}><span style={iconeInfo}><Icone nom="lieu" /></span><span style={{ color: '#1A1410', fontWeight: 'bold' }}>{ev.lieu || ev.ville ? <LieuAvecVille lieu={ev.lieu} ville={ev.ville} /> : 'Lieu à confirmer'}</span></div>
-                <span style={{ background: 'rgba(212,168,32,0.12)', color: '#D4A820', border: '1px solid rgba(212,168,32,0.3)', padding: '2px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' }}>📍 Adresse non communiquée</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: 'rgba(200,67,26,0.08)', color: '#8C5A40', border: '1px solid rgba(200,67,26,0.2)', padding: '2px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' }}><Icone nom="lieu" taille={12} />{t.evenement.adresseNonCommuniquee}</span>
               </div>
             ) : (
               <div style={ligneInfo}><span style={iconeInfo}><Icone nom="lieu" /></span><span style={{ color: '#1A1410', fontWeight: 'bold' }}><LieuAvecVille lieu={ev.lieu} ville={ev.ville} /></span></div>
@@ -1679,8 +1698,8 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
             {coOrganisateurs.length > 0 && (
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
                 {coOrganisateurs.map((c, i) => (
-                  <span key={i} style={{ background: 'rgba(140,90,64,0.1)', color: '#8C5A40', borderRadius: 999, padding: '3px 10px', fontSize: 11, fontWeight: 'bold' }}>
-                    🤝 Co-organisé par {c.nom}
+                  <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'white', border: '1px solid #E8E0D0', color: '#8C5A40', borderRadius: 999, padding: '4px 12px', fontSize: 12 }}>
+                    <span style={{ color: '#C8431A', display: 'inline-flex' }}><Icone nom="coOrganise" taille={14} /></span>{t.evenement.coOrganisePar} <b style={{ color: '#1A1410' }}>{c.nom}</b>
                   </span>
                 ))}
               </div>
@@ -1706,7 +1725,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
                         onClick={() => setShowNavMenu(false)}
                         style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px', textDecoration: 'none', color: '#1A1410', fontSize: 14, fontWeight: 'bold', borderBottom: '1px solid #E8E0D0' }}
                       >
-                        <span style={{ fontSize: 20 }}>🗺️</span> Google Maps
+                        <span style={rondIcone}><Icone nom="plan" taille={16} /></span>Google Maps{flecheMenu}
                       </a>
                       <a
                         href={urlAppleMaps}
@@ -1714,7 +1733,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
                         onClick={() => setShowNavMenu(false)}
                         style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px', textDecoration: 'none', color: '#1A1410', fontSize: 14, fontWeight: 'bold' }}
                       >
-                        <span style={{ fontSize: 20 }}>🍎</span> Plans
+                        <span style={rondIcone}><Icone nom="boussole" taille={16} /></span>{t.evenement.plansApple}{flecheMenu}
                       </a>
                     </div>
                   )}
@@ -1738,13 +1757,13 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
                         onClick={() => setShowCalMenu(false)}
                         style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px', textDecoration: 'none', color: '#1A1410', fontSize: 14, fontWeight: 'bold', borderBottom: '1px solid #E8E0D0' }}
                       >
-                        <span style={{ fontSize: 20 }}>📅</span> {t.evenement.googleCalendar}
+                        <span style={rondIcone}><Icone nom="date" taille={16} /></span>{t.evenement.googleCalendar}{flecheMenu}
                       </a>
                       <button
                         onClick={() => { genererICS(); setShowCalMenu(false) }}
                         style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px', background: 'none', border: 'none', color: '#1A1410', fontSize: 14, fontWeight: 'bold', cursor: 'pointer', width: '100%', textAlign: 'left' }}
                       >
-                        <span style={{ fontSize: 20 }}>📥</span> {t.evenement.appleOutlook}
+                        <span style={rondIcone}><Icone nom="telecharger" taille={16} /></span>{t.evenement.appleOutlook}{flecheMenu}
                       </button>
                     </div>
                   )}
@@ -1842,14 +1861,14 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
                 borderRadius: 12, padding: '12px 16px', textDecoration: 'none', color: '#C8431A',
                 fontSize: 13, fontWeight: 'bold',
               }}>
-                🔄 ↑ Voir la série complète — {similaires[0].titre}
+                <Icone nom="repeter" taille={16} />{t.evenement.voirSerie} : {similaires[0].titre}
               </a>
             </div>
           )}
 
           {occurrences.length > 0 && (
             <div style={{ marginBottom: 32 }}>
-              <h2 style={{ fontSize: 18, fontWeight: 'bold', marginBottom: 16, color: '#1A1410' }}>🔄 Prochaines occurrences</h2>
+              <h2 style={{ fontSize: 18, fontWeight: 'bold', marginBottom: 16, color: '#1A1410', display: 'flex', alignItems: 'center', gap: 8 }}><span style={{ ...rondIcone, width: 26, height: 26, borderRadius: 8 }}><Icone nom="repeter" taille={15} /></span>{t.evenement.prochainesDates}</h2>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {occurrences.map(occ => (
                   <a key={occ.id} href={'/evenement/' + occ.id} style={{
@@ -1858,15 +1877,15 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
                     borderRadius: 10, padding: '12px 16px', textDecoration: 'none', color: '#1A1410',
                   }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <span style={{ fontSize: 16 }}>📅</span>
+                      <MiniCalendrier date={occ.date} langue={langue} />
                       <div>
                         <p style={{ fontWeight: 'bold', fontSize: 13, color: '#1A1410' }}>
-                          {new Date(occ.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
+                          {new Date(occ.date).toLocaleDateString(LOCALE_DATES[langue] ?? 'fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
                         </p>
-                        {occ.heure_debut && <p style={{ color: '#8C5A40', fontSize: 12 }}>🕐 {occ.heure_debut}</p>}
+                        {occ.heure_debut && <p style={{ color: '#8C5A40', fontSize: 12, display: 'flex', alignItems: 'center', gap: 4, marginTop: 2 }}><Icone nom="heure" taille={12} />{occ.heure_debut}</p>}
                       </div>
                     </div>
-                    <span style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold' }}>→</span>
+                    <span style={{ color: '#C8431A', display: 'inline-flex' }}><Icone nom="fleche" taille={16} /></span>
                   </a>
                 ))}
               </div>
@@ -1896,14 +1915,17 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {similaires.map(sim => (
                   <a href={'/evenement/' + sim.id} key={sim.id} style={{ display: 'flex', gap: 12, background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 12, textDecoration: 'none', color: '#1A1410' }}>
-                    <img src={getEventImage(sim.image_url, sim.categorie)} alt={sim.titre}
-                      style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }}
-                      onError={(e) => { if (sim.image_url) { (e.target as HTMLImageElement).style.display = 'none'; return; } const img = e.target as HTMLImageElement; const fb = getEventImage(null, sim.categorie); if (img.src !== fb) img.src = fb; else img.style.display = 'none' }} />
+                    <div style={{ position: 'relative', width: 64, height: 64, flexShrink: 0 }}>
+                      <img src={getEventImage(sim.image_url, sim.categorie)} alt={sim.titre}
+                        style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 8, display: 'block', background: '#E8E0D0' }}
+                        onError={(e) => { if (sim.image_url) { (e.target as HTMLImageElement).style.visibility = 'hidden'; return; } const img = e.target as HTMLImageElement; const fb = getEventImage(null, sim.categorie); if (img.src !== fb) img.src = fb; else img.style.visibility = 'hidden' }} />
+                      <span style={{ position: 'absolute', left: -6, bottom: -6 }}><MiniCalendrier date={sim.date || ''} langue={langue} petit /></span>
+                    </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <p style={{ fontWeight: 'bold', fontSize: 14, marginBottom: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sim.titre}</p>
                       <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 2, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom={estEnLigne(sim.lieu || '') ? 'enLigne' : 'lieu'} taille={13} />{sim.lieu}</p>
-                      <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 6 }}>📅 {afficherPeriode(sim, langue)}</p>
-                      <span style={{ background: 'rgba(200,67,26,0.15)', color: '#C8431A', padding: '2px 8px', borderRadius: 999, fontSize: 11 }}>{sim.categorie}</span>
+                      <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="date" taille={13} />{afficherPeriode(sim, langue)}</p>
+                      <span style={{ background: 'rgba(200,67,26,0.12)', color: '#C8431A', padding: '2px 8px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' }}>{sim.categorie}</span>
                     </div>
                   </a>
                 ))}

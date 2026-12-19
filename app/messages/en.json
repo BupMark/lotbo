@@ -45,6 +45,8 @@
     }
   },
   "carte": {
+    "plusieursJours": "Several days",
+    "voirEvenement": "See the event",
     "recherche": "City, country or event...",
     "toutes": "All",
     "tous": "All",
@@ -89,6 +91,11 @@
     }
   },
   "evenement": {
+    "prochainesDates": "Upcoming dates",
+    "voirSerie": "See the full series",
+    "coOrganisePar": "Co-organized by",
+    "plansApple": "Apple Maps",
+    "adresseNonCommuniquee": "Address not shared",
     "voir": "View page →",
     "calendrier": "Calendar",
     "googleCalendar": "Google Calendar",
@@ -528,6 +535,7 @@
     "brouillonsReprendre": "Resume a draft"
   },
   "sidebar": {
+    "epingle": "Pinned",
     "alune": "Featured",
     "topvilles": "Top cities",
     "evenements": "events",
