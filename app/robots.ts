@@ -13,7 +13,7 @@ export default function robots(): MetadataRoute.Robots {
         '/organisation/creer', '/organisation/reclamation/', '/b/', '/u/',
       ],
     }],
-    sitemap: 'https://app.lotbo.app/sitemap.xml',
+    sitemap: ['https://app.lotbo.app/sitemap.xml', 'https://app.lotbo.app/sitemap-villes.xml'],
     host: 'https://app.lotbo.app',
   }
 }
