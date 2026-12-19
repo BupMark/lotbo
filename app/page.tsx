@@ -75,6 +75,12 @@ interface StatsApp {
   pays: number
 }
 
+// Carte : zoom à partir duquel les pins détaillés (compteur par lieu, « À la une ») s'affichent.
+// En dessous, les pins simples restent cliquables (zone de toucher élargie).
+const ZOOM_PINS_DETAILLES = 13
+const RAYON_TOUCHER = 14
+const MAX_LISTE_ZOOM_LARGE = 30
+
 const CATEGORIES = ['Toutes', 'Festival', 'Musique', 'Art', 'Sport', 'Gastronomie', 'Culture', 'Conference', 'Autre']
 
 // Icônes des catégories (bandeau de la vue liste)
@@ -187,6 +193,9 @@ export default function Home() {
   const evenementsFiltresRef                = useRef<Evenement[]>([])
 
   const t       = getTraductions(langue)
+  // Les gestionnaires de clic de la carte sont posés une seule fois : ils lisent la langue courante ici
+  const tRef    = useRef(t)
+  useEffect(() => { tRef.current = t }, [t])
   const isAdmin = userRole === 'admin' || userRole === 'admin_enqueteur'
 
   // F8 — Recalcul des événements en cours toutes les minutes
@@ -735,7 +744,7 @@ export default function Home() {
         type: 'symbol',
         source: 'events-geo-cluster',
         filter: ['has', 'point_count'],
-        maxzoom: 13,
+        maxzoom: ZOOM_PINS_DETAILLES,
         layout: {
           'icon-image': [
             'step', ['get', 'point_count'],
@@ -753,7 +762,7 @@ export default function Home() {
         type: 'symbol',
         source: 'events-geo-cluster',
         filter: ['has', 'point_count'],
-        maxzoom: 13,
+        maxzoom: ZOOM_PINS_DETAILLES,
         layout: {
           'text-field': ['get', 'point_count'],
           'text-font': ['DIN Offc Pro Medium', 'Arial Unicode MS Bold'],
@@ -774,6 +783,9 @@ export default function Home() {
         id: 'geo-cluster-point-isole',
         type: 'symbol',
         source: 'events-geo-cluster',
+        // Sous le zoom 13 seulement : au-delà, les couches détaillées
+        // (unclustered-point, lieu-multi-evenements, unclustered-aune) prennent le relais
+        maxzoom: ZOOM_PINS_DETAILLES,
         filter: ['!', ['has', 'point_count']],
         layout: {
           'icon-image': 'pin-event',
@@ -788,7 +800,7 @@ export default function Home() {
         id: 'unclustered-point',
         type: 'symbol',
         source: 'events',
-        minzoom: 13,
+        minzoom: ZOOM_PINS_DETAILLES,
         filter: ['==', ['get', 'count'], 1],
         layout: {
           'icon-image': 'pin-event',
@@ -804,7 +816,7 @@ export default function Home() {
         id: 'pin-en-cours-pulse',
         type: 'circle',
         source: 'events',
-        minzoom: 13,
+        minzoom: ZOOM_PINS_DETAILLES,
         filter: ['all', ['==', ['get', 'count'], 1], ['==', ['get', 'en_cours'], true]],
         paint: {
           'circle-radius': 6.2,
@@ -819,7 +831,7 @@ export default function Home() {
         id: 'lieu-multi-evenements',
         type: 'symbol',
         source: 'events',
-        minzoom: 13,
+        minzoom: ZOOM_PINS_DETAILLES,
         filter: ['>', ['get', 'count'], 1],
         layout: {
           'icon-image': [
@@ -838,7 +850,7 @@ export default function Home() {
         id: 'lieu-multi-evenements-count',
         type: 'symbol',
         source: 'events',
-        minzoom: 13,
+        minzoom: ZOOM_PINS_DETAILLES,
         filter: ['>', ['get', 'count'], 1],
         layout: {
           'text-field': ['get', 'count'],
@@ -860,7 +872,7 @@ export default function Home() {
         id: 'unclustered-aune',
         type: 'symbol',
         source: 'events',
-        minzoom: 13,
+        minzoom: ZOOM_PINS_DETAILLES,
         filter: ['==', ['get', 'est_a_la_une'], true],
         layout: {
           'icon-image': 'pin-aune',
@@ -874,19 +886,23 @@ export default function Home() {
       clusterInitialized.current = true
 
       // Clic sur pin groupé → popup liste des événements du lieu
-      map.on('click', 'lieu-multi-evenements', (e: mapboxgl.MapLayerMouseEvent) => {
-        if (!e.features?.length) return
-        const props = e.features[0].properties
-        if (!props) return
-        const ids: string[] = JSON.parse(props.ids || '[]')
-        const coords = (e.features[0].geometry as GeoJSON.Point).coordinates as [number, number]
+      // Avant d'ouvrir un popup : amener le pin un peu sous le centre (≈ 62 % de la hauteur)
+      // et ouvrir le popup au-dessus, pour qu'il ne passe pas sous le tiroir « À la une » ni la barre du bas.
+      const centrerPuisOuvrir = (coords: [number, number], ouvrir: () => void) => {
+        const hauteur = map.getCanvas().clientHeight
+        let fait = false
+        const une = () => { if (!fait) { fait = true; ouvrir() } }
+        map.once('moveend', une)
+        map.easeTo({ center: coords, offset: [0, Math.round(hauteur * 0.12)], duration: 300 })
+        window.setTimeout(une, 450)
+      }
 
+      // Popup liste : plusieurs événements (même lieu, ou pins voisins touchés d'un coup en zoom large)
+      const ouvrirPopupListe = (coords: [number, number], titreListe: string, ids: string[]) => {
         const evList = ids
           .map(id => evenementsFiltresRef.current.find(item => item.id === id))
           .filter((ev): ev is NonNullable<typeof ev> => ev != null)
         if (!evList.length) return
-
-        const nomLieu = props.nom_lieu || props.lieu || ''
 
         const formatPastille = (ev: (typeof evList)[number]) => {
           const brut = ev.date_debut || ev.date || ''
@@ -919,32 +935,38 @@ export default function Home() {
           `
         }
 
-        new mapboxgl.Popup({ offset: 25, className: 'lotbo-popup-liste', maxWidth: 'none' })
+        centrerPuisOuvrir(coords, () => new mapboxgl.Popup({ offset: 25, className: 'lotbo-popup-liste', maxWidth: 'none', anchor: 'bottom' })
           .setLngLat(coords)
           .setHTML(`
-            <div style="background:#1A1410;">
+            <div style="background:#1A1410;max-height:44dvh;overflow-y:auto;">
               <div style="padding:10px 12px;border-bottom:1px solid rgba(247,242,232,0.1);position:sticky;top:0;background:#1A1410;z-index:1;">
-                <p style="font-size:13px;font-weight:bold;color:#F7F2E8;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${iconeSvgHtml('lieu')}${nomLieu}</p>
+                <p style="font-size:13px;font-weight:bold;color:#F7F2E8;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${iconeSvgHtml('lieu')}${titreListe}</p>
               </div>
               ${evList.map((ev, i) => rowHTML(ev, i)).join('')}
             </div>
           `)
-          .addTo(map)
-      })
+          .addTo(map))
+      }
 
-      const handlePointClick = (e: mapboxgl.MapLayerMouseEvent) => {
+      map.on('click', 'lieu-multi-evenements', (e: mapboxgl.MapLayerMouseEvent) => {
         if (!e.features?.length) return
         const props = e.features[0].properties
         if (!props) return
+        const ids: string[] = JSON.parse(props.ids || '[]')
         const coords = (e.features[0].geometry as GeoJSON.Point).coordinates as [number, number]
-        const ev = evenementsFiltresRef.current.find(item => item.id === props.id)
+        ouvrirPopupListe(coords, props.nom_lieu || props.lieu || '', ids)
+      })
+
+      // Popup d'un seul événement
+      const ouvrirPopupEvenement = (coords: [number, number], idEvenement: string) => {
+        const ev = evenementsFiltresRef.current.find(item => item.id === idEvenement)
         if (!ev) return
 
         const periodeAffichee = afficherPeriode({ date: ev.date_debut || ev.date || '', date_fin: ev.date_fin }, langue)
 
         const imageUrl = ev.image_url || getEventImage(null, ev.categorie)
 
-        new mapboxgl.Popup({ offset: 25, className: 'lotbo-popup' })
+        centrerPuisOuvrir(coords, () => new mapboxgl.Popup({ offset: 25, className: 'lotbo-popup', anchor: 'bottom' })
           .setLngLat(coords)
           .setHTML(`
             <a href="/evenement/${ev.id}" style="text-decoration:none;color:inherit;display:block;">
@@ -957,13 +979,64 @@ export default function Home() {
               </div>
             </a>
           `)
-          .addTo(map)
+          .addTo(map))
       }
+
+      const handlePointClick = (e: mapboxgl.MapLayerMouseEvent) => {
+        if (!e.features?.length) return
+        const props = e.features[0].properties
+        if (!props) return
+        const coords = (e.features[0].geometry as GeoJSON.Point).coordinates as [number, number]
+        ouvrirPopupEvenement(coords, props.id)
+      }
+
+      // Zoom large (< 13) : un toucher ouvre directement la fiche, sans devoir zoomer.
+      // Zone de toucher élargie (RAYON_TOUCHER px autour du doigt) pour attraper un pin
+      // même petit ; si plusieurs pins sont sous le doigt, on liste leurs événements.
+      map.on('click', (e: mapboxgl.MapMouseEvent) => {
+        if (map.getZoom() >= ZOOM_PINS_DETAILLES) return
+        if (!map.getLayer('geo-cluster-point-isole')) return
+        const { x, y } = e.point
+        const touches = map.queryRenderedFeatures(
+          [[x - RAYON_TOUCHER, y - RAYON_TOUCHER], [x + RAYON_TOUCHER, y + RAYON_TOUCHER]],
+          { layers: ['geo-cluster-point-isole'] },
+        )
+        if (!touches.length) return
+        const ids: string[] = []
+        const lieux = new Set<string>()
+        for (const f of touches) {
+          const p = f.properties
+          if (!p) continue
+          lieux.add(String(p.nom_lieu || p.lieu || ''))
+          for (const id of JSON.parse(p.ids || '[]') as string[]) {
+            if (!ids.includes(id)) ids.push(id)
+          }
+        }
+        if (!ids.length) return
+        // Pin le plus proche du doigt : sert d'ancre au popup
+        const plusProche = touches.reduce((a, b) => {
+          const pa = map.project((a.geometry as GeoJSON.Point).coordinates as [number, number])
+          const pb = map.project((b.geometry as GeoJSON.Point).coordinates as [number, number])
+          return Math.hypot(pa.x - x, pa.y - y) <= Math.hypot(pb.x - x, pb.y - y) ? a : b
+        })
+        const coords = (plusProche.geometry as GeoJSON.Point).coordinates as [number, number]
+        if (ids.length === 1) {
+          ouvrirPopupEvenement(coords, ids[0])
+        } else if (ids.length > MAX_LISTE_ZOOM_LARGE) {
+          // Trop de pins sous le doigt (vue monde) : on rapproche au lieu d'ouvrir une liste géante
+          map.easeTo({ center: e.lngLat, zoom: Math.min(map.getZoom() + 3, ZOOM_PINS_DETAILLES) })
+        } else {
+          const titreListe = lieux.size === 1 && [...lieux][0]
+            ? [...lieux][0]
+            : tRef.current.carte.evenementsIci.replace('{n}', String(ids.length))
+          ouvrirPopupListe(coords, titreListe, ids)
+        }
+      })
 
       map.on('click', 'unclustered-point', handlePointClick)
       map.on('click', 'unclustered-aune', handlePointClick)
 
-      ;['unclustered-point', 'lieu-multi-evenements', 'unclustered-aune', 'geo-clusters'].forEach(layer => {
+      ;['unclustered-point', 'lieu-multi-evenements', 'unclustered-aune', 'geo-clusters', 'geo-cluster-point-isole'].forEach(layer => {
         map.on('mouseenter', layer, () => { map.getCanvas().style.cursor = 'pointer' })
         map.on('mouseleave', layer, () => { map.getCanvas().style.cursor = '' })
       })
