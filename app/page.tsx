@@ -22,6 +22,7 @@ import { useLoyitaEtatVide } from '../lib/contexteLoyitaEtatVide'
 import { usePushPermission } from '../lib/usePushPermission'
 import PrePermissionModal from '../components/PrePermissionModal'
 import { celebrerPremiereFois } from '../lib/celebrerAction'
+import { envolerMascotte } from '../lib/mascotteVol'
 import { MenuAjoutEntete } from '../components/ChoixAjout'
 import { periodesFetesVisibles, periodeFeteActive, periodeFeteParId, libellePeriodeFete, type PeriodeFete } from '../lib/periodesFetes'
 
@@ -1083,6 +1084,7 @@ export default function Home() {
     if (!mapRef.current || !navigator.geolocation) return
     navigator.geolocation.getCurrentPosition(pos => {
       mapRef.current!.flyTo({ center: [pos.coords.longitude, pos.coords.latitude], zoom: 13 })
+      envolerMascotte({ raison: 'ville' })
     })
   }
 
@@ -1236,6 +1238,7 @@ export default function Home() {
         if (data.features?.length > 0) {
           const [lng, lat] = data.features[0].center as [number, number]
           mapRef.current!.flyTo({ center: [lng, lat], zoom: 12 })
+          envolerMascotte({ raison: 'ville', ville: (data.features[0].text as string | undefined) ?? ville })
         }
       })
       .catch(() => {})
@@ -1753,6 +1756,7 @@ export default function Home() {
                 if (data.features?.length > 0) {
                   const [lng, lat] = data.features[0].center as [number, number]
                   mapRef.current.flyTo({ center: [lng, lat], zoom: 12 })
+                  envolerMascotte({ raison: 'ville', ville: (data.features[0].text as string | undefined) ?? recherche })
                 }
               }
             }}

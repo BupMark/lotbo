@@ -1564,7 +1564,8 @@
     "formulaire_pays": "No olvides el país — ¡LOTBO cubre todo el mundo!",
     "formulaire_nom_lieu": "El nombre del lugar ayuda a la gente a ubicarse.",
     "formulaire_date": "¿Cuándo empieza?",
-    "formulaire_date_fin": "Tu evento dura varios días — ¿hasta cuándo?"
+    "formulaire_date_fin": "Tu evento dura varios días — ¿hasta cuándo?",
+    "vol_bienvenue_ville": "¡Te damos la bienvenida a {ville}!"
   },
   "motDePasse": {
     "lienOublie": "¿Olvidaste tu contraseña?",
