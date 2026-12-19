@@ -1312,7 +1312,9 @@
       "accessibiliteSousTitre": "Pour un affichage plus calme.",
       "reduireAnimations": "Réduire les animations",
       "reduireAnimationsTexte": "Les pages, cartes et compteurs apparaissent directement, sans mouvement. Rien ne disparaît.",
-      "dejaActifAppareil": "Déjà actif : ton appareil le demande"
+      "dejaActifAppareil": "Déjà actif : ton appareil le demande",
+      "horloge": "Horloge",
+      "horlogeTexte": "À l'heure de ton téléphone"
     }
   },
   "consent": {
@@ -3305,5 +3307,35 @@
       "pt": "Portugais",
       "ht": "Créole haïtien"
     }
+  },
+  "horloge": {
+    "libelle": "Heure locale",
+    "date": "Date",
+    "heure": "Heure",
+    "fuseau": "Fuseau",
+    "pied": "Réglée par ton téléphone · masquable dans Réglages",
+    "jours": [
+      "DIM",
+      "LUN",
+      "MAR",
+      "MER",
+      "JEU",
+      "VEN",
+      "SAM"
+    ],
+    "mois": [
+      "JANV",
+      "FÉVR",
+      "MARS",
+      "AVR",
+      "MAI",
+      "JUIN",
+      "JUIL",
+      "AOÛT",
+      "SEPT",
+      "OCT",
+      "NOV",
+      "DÉC"
+    ]
   }
 }

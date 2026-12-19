@@ -1312,7 +1312,9 @@
       "accessibiliteSousTitre": "Para una pantalla más tranquila.",
       "reduireAnimations": "Reducir las animaciones",
       "reduireAnimationsTexte": "Las páginas, tarjetas y contadores aparecen directamente, sin movimiento. Nada desaparece.",
-      "dejaActifAppareil": "Ya activo: tu dispositivo lo pide"
+      "dejaActifAppareil": "Ya activo: tu dispositivo lo pide",
+      "horloge": "Reloj",
+      "horlogeTexte": "Con la hora de tu teléfono"
     }
   },
   "consent": {
@@ -3305,5 +3307,35 @@
       "pt": "Portugués",
       "ht": "Criollo haitiano"
     }
+  },
+  "horloge": {
+    "libelle": "Hora local",
+    "date": "Fecha",
+    "heure": "Hora",
+    "fuseau": "Huso horario",
+    "pied": "La pone tu teléfono · se puede ocultar en Ajustes",
+    "jours": [
+      "DOM",
+      "LUN",
+      "MAR",
+      "MIÉ",
+      "JUE",
+      "VIE",
+      "SÁB"
+    ],
+    "mois": [
+      "ENE",
+      "FEB",
+      "MAR",
+      "ABR",
+      "MAY",
+      "JUN",
+      "JUL",
+      "AGO",
+      "SEP",
+      "OCT",
+      "NOV",
+      "DIC"
+    ]
   }
 }

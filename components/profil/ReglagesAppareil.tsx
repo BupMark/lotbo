@@ -18,6 +18,8 @@ export type TexteReglagesAppareil = {
   reduireAnimations: string
   reduireAnimationsTexte: string
   dejaActifAppareil: string
+  horloge: string
+  horlogeTexte: string
 }
 
 const carte: React.CSSProperties = { background: 'var(--lb-surface, #FFFFFF)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 20, border: '1px solid var(--lb-bord, #E8E0D0)' }

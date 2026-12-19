@@ -15,6 +15,7 @@ import { langues, type Langue, getTraductions } from '../lib/i18n'
 import { getEventImage, FALLBACK_IMAGES } from '../lib/fallbackImages'
 import PastilleAnnule, { IMAGE_ANNULEE } from '../components/evenement/PastilleAnnule'
 import NotifCloche from '../components/NotifCloche'
+import HorlogeLocale from '../components/HorlogeLocale'
 import { track } from '../lib/amplitude'
 import { attributerPoints } from '../lib/points'
 import { useLangue } from '../lib/useLangue'
@@ -1684,11 +1685,14 @@ export default function Home() {
       ══════════════════════════════════════ */}
       <div ref={headerRef} style={{ position: 'relative', zIndex: 20, display: 'flex', flexDirection: 'column', gap: 8, padding: '10px 12px', flexShrink: 0, background: 'var(--lb-fond, #F7F2E8)', borderBottom: '1px solid var(--lb-bord, #E8E0D0)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <button className="lotbo-hamburger" onClick={() => setDrawerOuvert(true)} aria-label={t.ansanm.menu.titre.replace('Ansanm', 'LOTBO')} style={{ background: '#1A1410', border: 'none', color: '#F7F2E8', borderRadius: 999, padding: '7px 10px', cursor: 'pointer', flexShrink: 0, display: 'inline-flex', alignItems: 'center' }}><Icone nom="menu" taille={18} /></button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+            <button className="lotbo-hamburger" onClick={() => setDrawerOuvert(true)} aria-label={t.ansanm.menu.titre.replace('Ansanm', 'LOTBO')} style={{ background: '#1A1410', border: 'none', color: '#F7F2E8', borderRadius: 999, padding: '7px 10px', cursor: 'pointer', flexShrink: 0, display: 'inline-flex', alignItems: 'center' }}><Icone nom="menu" taille={18} /></button>
+            <HorlogeLocale t={t.horloge} douze={langue === 'en'} />
 
-          <div className="lotbo-mode-header lotbo-mode-switcher" style={{ gap: 2, background: 'var(--lb-puce, #E8E0D0)', borderRadius: 999, padding: 3, flexShrink: 0 }}>
-            <button onClick={() => setMode('carte')} style={{ padding: '5px 10px', borderRadius: 999, fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 'bold', border: 'none', cursor: 'pointer', background: mode === 'carte' ? 'var(--lb-accent, #C8431A)' : 'transparent', color: mode === 'carte' ? 'white' : 'var(--lb-doux, #8C5A40)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icone nom="plan" taille={13} />{t.carte.carte}</button>
-            <button onClick={() => setMode('liste')} style={{ padding: '5px 10px', borderRadius: 999, fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 'bold', border: 'none', cursor: 'pointer', background: mode === 'liste' ? 'var(--lb-accent, #C8431A)' : 'transparent', color: mode === 'liste' ? 'white' : 'var(--lb-doux, #8C5A40)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icone nom="liste" taille={13} />{t.carte.liste}</button>
+            <div className="lotbo-mode-header lotbo-mode-switcher" style={{ gap: 2, background: 'var(--lb-puce, #E8E0D0)', borderRadius: 999, padding: 3, flexShrink: 0 }}>
+              <button onClick={() => setMode('carte')} style={{ padding: '5px 10px', borderRadius: 999, fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 'bold', border: 'none', cursor: 'pointer', background: mode === 'carte' ? 'var(--lb-accent, #C8431A)' : 'transparent', color: mode === 'carte' ? 'white' : 'var(--lb-doux, #8C5A40)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icone nom="plan" taille={13} />{t.carte.carte}</button>
+              <button onClick={() => setMode('liste')} style={{ padding: '5px 10px', borderRadius: 999, fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 'bold', border: 'none', cursor: 'pointer', background: mode === 'liste' ? 'var(--lb-accent, #C8431A)' : 'transparent', color: mode === 'liste' ? 'white' : 'var(--lb-doux, #8C5A40)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icone nom="liste" taille={13} />{t.carte.liste}</button>
+            </div>
           </div>
 
           <div style={{ padding: '5px 0', fontSize: 'calc(18px * var(--lb-echelle, 1))', fontWeight: 'bold', fontFamily: 'serif', fontStyle: 'italic', flexShrink: 0 }}>
