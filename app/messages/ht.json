@@ -1350,6 +1350,21 @@
     "sousTitre": "Kominote LOTBO a, ansanm.",
     "aujourdhuiMonde": "🔴 Jodi a nan mond lan",
     "voirCarte": "Gade sou kat la →",
+    "tourDuMonde": {
+      "enCeMoment": "Jodi a nan mond lan",
+      "titre": "Gen {n} k ap fèt nan mond lan jodi a",
+      "evenementsUn": "{n} evènman",
+      "evenementsPlusieurs": "{n} evènman",
+      "villesPays": "{v} vil · {p} peyi",
+      "heureLocale": "lè lokal chak vil",
+      "voirCarte": "Gade kat la →",
+      "moments": {
+        "nuit": "lannwit",
+        "matin": "maten",
+        "apresMidi": "apremidi",
+        "soir": "aswè"
+      }
+    },
     "voirVotreVille": "📍 Gade evènman nan vil ou",
     "activerPosition": "Aktive pozisyon mwen →",
     "aideActiverPosition": "Aktive pozisyon w pou wè evènman toupre w.",

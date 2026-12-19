@@ -20,6 +20,7 @@ import ChoisirVille from '../../components/ansanm/ChoisirVille'
 import { useSocialVisible } from '../../components/social/useSocialVisible'
 import { CLE_FILTRE_ANSANM, FILTRES_ANSANM, compter, ilYa, ordonner, type AuteurAnnonce, type FiltreAnsanm } from '../../lib/filAnsanm'
 import CampagnesAnsanm from '../../components/ansanm/CampagnesAnsanm'
+import TourDuMonde, { type VilleEnCours } from '../../components/ansanm/TourDuMonde'
 import CarteSoutenir from '../../components/soutien/CarteSoutenir'
 import { normaliserVille } from '../../lib/normalisation'
 import { CHAMPS_CREDIT, creditDepuisFiche, type CreditPhoto, type FicheCredit } from '../../lib/creditCommons'
@@ -50,6 +51,9 @@ interface EntreeFil {
 
 // Mise en page du fil (12 déc. 2026). Grand écran : 3 colonnes, les deux colonnes de côté font la hauteur
 // de l'écran et défilent seules. Écran moyen : fil + 1 colonne (droite puis gauche).
+// Langue → format de l'heure locale des villes du bandeau « Tour du monde »
+const LOCALES_HEURE: Record<Langue, string> = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES', pt: 'pt-BR', ht: 'fr-HT' }
+
 const CSS_GRILLE = `
 .ans-grille{display:block;margin-top:8px}
 .ans-centre{min-width:0;display:flex;flex-direction:column;gap:14px}
@@ -115,7 +119,7 @@ export default function AnsanmPage() {
   const t = getTraductions(langue)
 
   // ── Bloc 1 — Aujourd'hui dans le monde (publique) ──
-  const [enCours, setEnCours] = useState<{ evenements_du_jour: number; villes: number; pays: number } | null>(null)
+  const [enCours, setEnCours] = useState<{ evenements_du_jour: number; villes: number; pays: number; top_villes?: VilleEnCours[] } | null>(null)
   const [evenementDuJour, setEvenementDuJour] = useState<{
     id: string
     titre: string
@@ -186,7 +190,7 @@ export default function AnsanmPage() {
 
   // Bloc 1 — Aujourd'hui dans le monde
   useEffect(() => {
-    fetch('/api/ansanm/en-cours').then(r => r.json()).then(setEnCours).catch(() => {})
+    fetch('/api/ansanm/en-cours').then(r => r.json()).then(d => { if (typeof d?.evenements_du_jour === 'number') setEnCours(d) }).catch(() => {})
   }, [])
 
   useEffect(() => {
@@ -562,48 +566,16 @@ export default function AnsanmPage() {
   )
   const blocEnCours = (
     <>
-            {/* Bloc 1 — Aujourd'hui dans le monde */}
+            {/* Bloc 1 — Aujourd'hui dans le monde : « Tour du monde » (maquette validée le 19 déc. 2026) */}
             {enCours && (
-              <div id="ansanm-autour-de-moi" style={{
-                background: 'linear-gradient(135deg, #1A1410, #2C1810)',
-                borderRadius: 12, padding: 20, marginBottom: 16,
-                position: 'relative', overflow: 'hidden',
-              }}>
-                <style>{`
-                  @keyframes lotboRadarSweep {
-                    from { transform: rotate(0deg); }
-                    to { transform: rotate(360deg); }
-                  }
-                  @keyframes lotboPinTwinkle {
-                    0%, 100% { opacity: 0.2; transform: scale(0.8); }
-                    50% { opacity: 1; transform: scale(1.2); }
-                  }
-                  .lotbo-radar-sweep {
-                    animation: lotboRadarSweep 3s linear infinite;
-                    transform-origin: center;
-                  }
-                  .lotbo-pin-twinkle { animation: lotboPinTwinkle 2.4s ease-in-out infinite; }
-                `}</style>
-
-                <div style={{ position: 'absolute', top: 10, right: 16, width: 60, height: 60, borderRadius: '50%', border: '1px solid rgba(200,67,26,0.25)' }}>
-                  <div className="lotbo-radar-sweep" style={{
-                    position: 'absolute', inset: 0, borderRadius: '50%',
-                    background: 'conic-gradient(from 0deg, rgba(200,67,26,0.5), transparent 40%)',
-                  }} />
-                </div>
-
-                <div className="lotbo-pin-twinkle" style={{ position: 'absolute', top: 30, left: 40, width: 5, height: 5, borderRadius: '50%', background: '#E88A5A', animationDelay: '0.4s' }} />
-                <div className="lotbo-pin-twinkle" style={{ position: 'absolute', top: 55, left: 90, width: 5, height: 5, borderRadius: '50%', background: '#E88A5A', animationDelay: '1.2s' }} />
-                <div className="lotbo-pin-twinkle" style={{ position: 'absolute', top: 20, left: 130, width: 5, height: 5, borderRadius: '50%', background: '#E88A5A', animationDelay: '0.8s' }} />
-
-                <div style={{ position: 'relative', zIndex: 1 }}>
-                  <p style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', marginBottom: 8 }}>{t.ansanm.aujourdhuiMonde}</p>
-                  <p style={{ color: 'white', fontSize: 15, marginBottom: 10 }}>
-                    {enCours.evenements_du_jour} {t.ansanm.evenements} · {enCours.villes} {t.ansanm.villes} · {enCours.pays} {t.ansanm.pays}
-                  </p>
-                  <a href='/' style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', textDecoration: 'none' }}>{t.ansanm.voirCarte}</a>
-                </div>
-              </div>
+              <TourDuMonde
+                evenements={enCours.evenements_du_jour}
+                villes={enCours.villes}
+                pays={enCours.pays}
+                topVilles={enCours.top_villes ?? []}
+                textes={t.ansanm.tourDuMonde}
+                locale={LOCALES_HEURE[langue]}
+              />
             )}
 
     </>
