@@ -255,6 +255,14 @@ const CATEGORIE_MAP: Record<string, string> = {
   'communautaire': 'Célébration communautaire', 'célébration': 'Célébration communautaire',
 }
 
+// Sélecteurs heures / minutes : partagent la largeur à parts égales, marge intérieure réduite
+// pour rester lisibles à 375 px ; 16 px évite le zoom automatique d'iOS au toucher
+const selectHeureStyle = {
+  background: 'white', border: '1px solid #E8E0D0', borderRadius: 10,
+  padding: '12px 10px', color: '#1A1410', fontSize: 16, outline: 'none',
+  flex: 1, minWidth: 0, colorScheme: 'light' as const,
+}
+
 const inputStyle = {
   background: 'white', border: '1px solid #E8E0D0', borderRadius: 10,
   padding: '12px 16px', color: '#1A1410', fontSize: 14, outline: 'none',
@@ -667,7 +675,9 @@ function AjouterEvenement() {
   })
   const basculerSection = (id: IdSection) => setSectionsOuvertes(o => ({ ...o, [id]: !o[id] }))
   const [scanMultiSelected, setScanMultiSelected]     = useState<Set<number>>(new Set())
-  const imageSectionRef                       = useRef<HTMLDivElement>(null)
+  // Élément de la section photo, suivi en état (et non en ref) : le formulaire n'est pas
+  // monté à l'ouverture (mode « scan » par défaut), l'observateur doit se brancher quand il apparaît
+  const [imageSectionEl, setImageSectionEl]   = useState<HTMLDivElement | null>(null)
 
   const { langue, setLangue } = useLangue()
   const t = getTraductions(langue)
@@ -911,14 +921,14 @@ function AjouterEvenement() {
   }, [searchParams])
 
   useEffect(() => {
-    if (!imageSectionRef.current || imageBlocIgnore || image || imageUnsplash || imageCopie) return
+    if (!imageSectionEl || imageBlocIgnore || image || imageUnsplash || imageCopie) return
     const observer = new IntersectionObserver(
       ([entry]) => { if (entry.isIntersecting) setShowImageBloc(true) },
       { threshold: 0.5 }
     )
-    observer.observe(imageSectionRef.current)
+    observer.observe(imageSectionEl)
     return () => observer.disconnect()
-  }, [imageBlocIgnore, image, imageUnsplash, imageCopie])
+  }, [imageSectionEl, imageBlocIgnore, image, imageUnsplash, imageCopie])
 
   // Aperçu local de l'image choisie, pour le point focal (point remis au centre à chaque nouvelle image)
   const apercuImage = useMemo(() => (image ? URL.createObjectURL(image) : null), [image])
@@ -2448,8 +2458,8 @@ function AjouterEvenement() {
             </div>
 
             {!touteJournee && (
-            <div style={{ display: 'flex', gap: 12 }}>
-              <div style={{ flex: 1 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+              <div style={{ flex: '1 1 200px', minWidth: 0 }}>
                 <label style={labelStyle}>{t.ajouter.heureDebut}</label>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <select
@@ -2458,7 +2468,7 @@ function AjouterEvenement() {
                       ...prev,
                       heure_debut: e.target.value + ':' + (prev.heure_debut.split(':')[1] || '00'),
                     }))}
-                    style={inputStyle}
+                    style={selectHeureStyle}
                   >
                     <option value="">HH</option>
                     {Array.from({ length: 24 }, (_, i) => (
@@ -2472,7 +2482,7 @@ function AjouterEvenement() {
                       ...prev,
                       heure_debut: (prev.heure_debut.split(':')[0] || '00') + ':' + e.target.value,
                     }))}
-                    style={{ ...inputStyle, width: 80 }}
+                    style={selectHeureStyle}
                   >
                     <option value="">MM</option>
                     <option value="00">00</option>
@@ -2482,7 +2492,7 @@ function AjouterEvenement() {
                   </select>
                 </div>
               </div>
-              <div style={{ flex: 1 }}>
+              <div style={{ flex: '1 1 200px', minWidth: 0 }}>
                 <label style={labelStyle}>{t.ajouter.heureFin} <span style={{ color: '#8C5A40' }}>{t.ajouter.heureFinOptionnel}</span></label>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <select
@@ -2491,7 +2501,7 @@ function AjouterEvenement() {
                       ...prev,
                       heure_fin: e.target.value + ':' + (prev.heure_fin.split(':')[1] || '00'),
                     }))}
-                    style={inputStyle}
+                    style={selectHeureStyle}
                   >
                     <option value="">HH</option>
                     {Array.from({ length: 24 }, (_, i) => (
@@ -2505,7 +2515,7 @@ function AjouterEvenement() {
                       ...prev,
                       heure_fin: (prev.heure_fin.split(':')[0] || '00') + ':' + e.target.value,
                     }))}
-                    style={{ ...inputStyle, width: 80 }}
+                    style={selectHeureStyle}
                   >
                     <option value="">MM</option>
                     <option value="00">00</option>
@@ -2727,7 +2737,7 @@ function AjouterEvenement() {
             </div>
 
             {/* ── F10 — Section image avec bloc incitatif ── */}
-            <div ref={imageSectionRef}>
+            <div ref={setImageSectionEl}>
               <label style={labelStyle}>
                 {t.ajouter.photo}
                 <span style={{ color: '#8C5A40', marginLeft: 6 }}>{t.ajouter.photoOptionnel}</span>
