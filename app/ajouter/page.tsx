@@ -1624,11 +1624,11 @@ function AjouterEvenement() {
       if ((nbScan || 0) === 1) nouveauBadge = BADGE_PIONEER_SCAN
     }
 
-    // ── Notif admin (fire & forget) ───────────────────────────────────────────
-    fetch('/api/notify-admin', {
+    // ── Notif admin dans l'app (fire & forget) — plus d'e-mail par événement ──
+    if (inserted?.id) fetch('/api/notify-admin', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token}` },
-      body: JSON.stringify({ titre: form.titre, lieu: lieuAffiche, date: form.date, categorie: categorieNom })
+      body: JSON.stringify({ id: inserted.id })
     }).catch(() => {})
 
     fetch('/api/push-notify-admins', {
@@ -1689,20 +1689,7 @@ function AjouterEvenement() {
         lien: '/profil?onglet=badges',
         lu: false,
       }])
-
-      // ENG3-D — Email Brevo
-      fetch('/api/notify-badge', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token}` },
-        body: JSON.stringify({
-          nom: session?.user?.user_metadata?.nom || null,
-          badge_emoji: nouveauBadge.emoji,
-          badge_label: nouveauBadge.label,
-          badge_desc: nouveauBadge.desc,
-          nb_contributions: apres,
-          role: choix,
-        }),
-      }).catch(() => {})
+      // ENG3-D — plus d'e-mail de badge (19 déc. 2026) : la notification ci-dessus suffit
     }
 
     if (scanMultiTotal > 1 && scanMultiIndex < scanMultiTotal - 1) {

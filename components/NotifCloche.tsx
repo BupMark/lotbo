@@ -20,6 +20,8 @@ function icone(type: string): string {
     case 'evenement_approuve':   return '✅'
     case 'evenement_rejete':     return '❌'
     case 'badge_debloque':       return '🏅'
+    case 'evenement_a_moderer':  return '🆕'
+    case 'evenement_publie':     return '🆕'
     case 'nouveau_commentaire':  return '💬'
     case 'classement':           return '📈'
     case 'resume_villes_suivies': return '📍'
