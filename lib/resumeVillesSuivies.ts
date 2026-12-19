@@ -13,6 +13,7 @@
 // La route app/api/cron/resume-villes-suivies fait les lectures et les envois.
 
 import { URL_APP, urlEvenement } from './lienEvenement'
+import { getEventImage } from './fallbackImages'
 
 export type Langue = 'fr' | 'en' | 'es' | 'pt' | 'ht'
 export type Periode = 'semaine' | 'weekend'
@@ -57,6 +58,9 @@ interface Textes {
   et: string                              // séparateur du dernier élément
   autresVilles: string                    // « … et {n} autres villes »
   evenement: [string, string]             // singulier, pluriel
+  villeMot: [string, string]
+  bilan: string                           // « {n} {evenements} dans {v} {villes} »
+  photo: string                           // crédit photo de la ville
   voirTout: string                        // « Voir les {n} événements à {ville} »
   voirUn: string                          // « Voir l'événement à {ville} » (n = 1)
   enCours: string                         // événement commencé avant la période
@@ -78,6 +82,7 @@ const TEXTES: Record<Langue, Textes> = {
     },
     ligneResume: '{n} à {ville}', et: ' et ', autresVilles: 'et {n} autres villes',
     evenement: ['événement', 'événements'],
+    villeMot: ['ville', 'villes'], bilan: '{n} {evenements} dans {v} {villes}', photo: 'Photo',
     voirTout: 'Voir les {n} événements à {ville}', voirUn: 'Voir l’événement à {ville}',
     enCours: 'en ce moment',
     piedMembre: 'Tu reçois ce résumé deux fois par semaine parce que tu suis ces villes sur LOTBO.',
@@ -96,6 +101,7 @@ const TEXTES: Record<Langue, Textes> = {
     },
     ligneResume: '{n} in {ville}', et: ' and ', autresVilles: 'and {n} more cities',
     evenement: ['event', 'events'],
+    villeMot: ['city', 'cities'], bilan: '{n} {evenements} in {v} {villes}', photo: 'Photo',
     voirTout: 'See all {n} events in {ville}', voirUn: 'See the event in {ville}',
     enCours: 'on now',
     piedMembre: 'You get this summary twice a week because you follow these cities on LOTBO.',
@@ -114,6 +120,7 @@ const TEXTES: Record<Langue, Textes> = {
     },
     ligneResume: '{n} en {ville}', et: ' y ', autresVilles: 'y {n} ciudades más',
     evenement: ['evento', 'eventos'],
+    villeMot: ['ciudad', 'ciudades'], bilan: '{n} {evenements} en {v} {villes}', photo: 'Foto',
     voirTout: 'Ver los {n} eventos en {ville}', voirUn: 'Ver el evento en {ville}',
     enCours: 'en curso',
     piedMembre: 'Recibes este resumen dos veces por semana porque sigues estas ciudades en LOTBO.',
@@ -132,6 +139,7 @@ const TEXTES: Record<Langue, Textes> = {
     },
     ligneResume: '{n} em {ville}', et: ' e ', autresVilles: 'e mais {n} cidades',
     evenement: ['evento', 'eventos'],
+    villeMot: ['cidade', 'cidades'], bilan: '{n} {evenements} em {v} {villes}', photo: 'Foto',
     voirTout: 'Ver os {n} eventos em {ville}', voirUn: 'Ver o evento em {ville}',
     enCours: 'em andamento',
     piedMembre: 'Você recebe este resumo duas vezes por semana porque segue estas cidades no LOTBO.',
@@ -151,6 +159,7 @@ const TEXTES: Record<Langue, Textes> = {
     },
     ligneResume: '{n} nan {ville}', et: ' ak ', autresVilles: 'ak {n} lòt vil',
     evenement: ['evènman', 'evènman'],
+    villeMot: ['vil', 'vil'], bilan: '{n} {evenements} nan {v} {villes}', photo: 'Foto',
     voirTout: 'Gade {n} evènman yo nan {ville}', voirUn: 'Gade evènman an nan {ville}',
     enCours: 'k ap fèt kounye a',
     piedMembre: 'Ou resevwa rezime sa a de fwa pa semèn paske ou swiv vil sa yo sou LOTBO.',
@@ -186,12 +195,21 @@ export interface EvenementResume {
   titre: string
   lieu: string | null
   date_debut: string | null
+  image_url: string | null
+  categorie: string | null
+}
+
+export interface PhotoVille {
+  url: string
+  auteur: string | null
+  licence: string | null
 }
 
 export interface VilleResume {
   ville: string
   total: number                // événements distincts de la période dans cette ville
   evenements: EvenementResume[] // les premiers, par date
+  photo?: PhotoVille | null      // photo de la fiche ville (bandeau de l'e-mail)
 }
 
 /** « 15 à Cotonou, 4 à Lomé et 2 à Paris » (3 villes au plus, puis « et N autres villes »). */
@@ -218,6 +236,70 @@ export function sujetEmail(villes: VilleResume[], periode: Periode, l: Langue): 
   return `📍 ${remplir(TEXTES[l].sujet[periode], { resume: phraseResume(villes, l) })}`.slice(0, 200)
 }
 
+const MARRON = '#8C5A40'
+const BRIQUE = '#C8431A'
+const SOMBRE = '#1A1410'
+const CREME = '#F7F2E8'
+
+/** Pastille calendrier : « SAM. / 26 / DÉC. » (ou « en ce moment » pour un événement déjà commencé). */
+function pastilleDate(ev: EvenementResume, debutPeriode: string, l: Langue): string {
+  const t = TEXTES[l]
+  const commence = !ev.date_debut || ev.date_debut.slice(0, 10) < debutPeriode
+  if (commence) {
+    return `<td width="56" valign="top" style="width:56px;padding:0 12px 0 0">
+      <div style="width:56px;border-radius:10px;background:${BRIQUE};color:${CREME};text-align:center;padding:8px 0;font-size:10px;font-weight:bold;line-height:1.2;text-transform:uppercase">${echapper(t.enCours)}</div></td>`
+  }
+  const d = new Date(`${ev.date_debut!.slice(0, 10)}T12:00:00Z`)
+  return `<td width="56" valign="top" style="width:56px;padding:0 12px 0 0">
+    <div style="width:56px;border-radius:10px;background:${CREME};border:1px solid #E8E0D0;text-align:center;padding:5px 0 6px;line-height:1.1">
+      <div style="font-size:10px;font-weight:bold;color:${BRIQUE};text-transform:uppercase">${echapper(t.jours[d.getUTCDay()].slice(0, 4))}</div>
+      <div style="font-family:Georgia,serif;font-size:22px;font-weight:bold;color:${SOMBRE}">${d.getUTCDate()}</div>
+      <div style="font-size:10px;color:${MARRON};text-transform:uppercase">${echapper(t.mois[d.getUTCMonth()].slice(0, 4))}</div>
+    </div></td>`
+}
+
+function ligneEvenement(ev: EvenementResume, debutPeriode: string, l: Langue): string {
+  const lien = urlEvenement(ev.id, ev.titre)
+  const image = getEventImage(ev.image_url, ev.categorie ?? '')
+  const details = [ev.lieu?.slice(0, 60), ev.categorie].filter(Boolean).map(x => echapper(x as string)).join(' · ')
+  return `<tr><td style="padding:12px 0;border-top:1px solid #EFE7DA">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>
+      ${pastilleDate(ev, debutPeriode, l)}
+      <td valign="top" style="padding:0 10px 0 0">
+        <a href="${lien}" style="color:${SOMBRE};font-weight:bold;text-decoration:none;font-size:15px;line-height:1.3">${echapper(ev.titre.slice(0, 110))}</a>
+        ${details ? `<div style="color:${MARRON};font-size:12px;margin-top:3px">${details}</div>` : ''}
+      </td>
+      <td width="64" valign="top" style="width:64px">
+        <a href="${lien}"><img src="${echapper(image)}" width="64" height="64" alt="" style="display:block;width:64px;height:64px;border-radius:10px;object-fit:cover;border:0"></a>
+      </td>
+    </tr></table>
+  </td></tr>`
+}
+
+function blocVille(v: VilleResume, debutPeriode: string, l: Langue): string {
+  const t = TEXTES[l]
+  const urlVille = `${URL_APP}/ville/${encodeURIComponent(v.ville)}`
+  const bouton = v.total > 1 ? remplir(t.voirTout, { n: v.total, ville: echapper(v.ville) }) : remplir(t.voirUn, { ville: echapper(v.ville) })
+  const pastille = `<span style="display:inline-block;background:${BRIQUE};color:${CREME};border-radius:999px;padding:3px 10px;font-size:12px;font-weight:bold;font-family:Arial,sans-serif">${v.total} ${motEvenement(v.total, l)}</span>`
+  // Bandeau : photo de la fiche ville avec le nom par-dessus, sinon bandeau sombre
+  const entete = v.photo
+    ? `<tr><td style="padding:0">
+        <a href="${urlVille}" style="text-decoration:none"><img src="${echapper(v.photo.url)}" width="598" height="150" alt="${echapper(v.ville)}" style="display:block;width:100%;height:150px;object-fit:cover;border-radius:14px 14px 0 0;border:0;background:${SOMBRE}"></a>
+        <div style="padding:14px 18px 0">
+          <span style="font-family:Georgia,serif;font-size:22px;font-weight:bold;color:${SOMBRE}">${echapper(v.ville)}</span>&nbsp; ${pastille}
+          ${v.photo.auteur ? `<div style="font-size:10px;color:#B0977A;margin-top:2px">${t.photo} : ${echapper(v.photo.auteur.slice(0, 60))}${v.photo.licence ? `, ${echapper(v.photo.licence.slice(0, 30))}` : ''}</div>` : ''}
+        </div></td></tr>`
+    : `<tr><td style="padding:16px 18px 4px;background:${SOMBRE};border-radius:14px 14px 0 0">
+        <span style="font-family:Georgia,serif;font-size:22px;font-weight:bold;color:${CREME}">${echapper(v.ville)}</span>&nbsp; ${pastille}
+        <div style="height:12px"></div></td></tr>`
+  const lignes = v.evenements.slice(0, EVENEMENTS_PAR_VILLE).map(ev => ligneEvenement(ev, debutPeriode, l)).join('')
+  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#ffffff;border:1px solid #E8E0D0;border-radius:14px;margin:0 0 18px;border-collapse:separate">
+    ${entete}
+    <tr><td style="padding:6px 18px 4px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0">${lignes}</table></td></tr>
+    <tr><td style="padding:8px 18px 18px"><a href="${urlVille}" style="background:${BRIQUE};color:${CREME};text-decoration:none;padding:10px 18px;border-radius:999px;font-weight:bold;font-size:13px;display:inline-block">${bouton} →</a></td></tr>
+  </table>`
+}
+
 export function htmlEmail(
   villes: VilleResume[],
   periode: Periode,
@@ -226,42 +308,32 @@ export function htmlEmail(
   destinataire: 'membre' | 'abonne',
 ): string {
   const t = TEXTES[l]
-  const intro = remplir(t.intro[periode], { debut: dateCourte(bornes.debut, l), fin: dateCourte(bornes.fin, l) })
-
-  const blocs = villes.slice(0, VILLES_MAX).map(v => {
-    const urlVille = `${URL_APP}/ville/${encodeURIComponent(v.ville)}`
-    const lignes = v.evenements.slice(0, EVENEMENTS_PAR_VILLE).map(ev => {
-      const quand = ev.date_debut && ev.date_debut.slice(0, 10) >= bornes.debut ? dateCourte(ev.date_debut, l) : t.enCours
-      const ou = ev.lieu ? ` · ${echapper(ev.lieu.slice(0, 80))}` : ''
-      return `<tr><td style="padding:8px 0;border-top:1px solid #E8E0D0">
-          <a href="${urlEvenement(ev.id, ev.titre)}" style="color:#1A1410;font-weight:bold;text-decoration:none;font-size:15px">${echapper(ev.titre.slice(0, 120))}</a>
-          <div style="color:#8C5A40;font-size:13px;margin-top:2px">${echapper(quand)}${ou}</div>
-        </td></tr>`
-    }).join('')
-    const bouton = v.total > 1 ? remplir(t.voirTout, { n: v.total, ville: echapper(v.ville) }) : remplir(t.voirUn, { ville: echapper(v.ville) })
-    return `<div style="background:#ffffff;border:1px solid #E8E0D0;border-radius:12px;padding:16px 18px;margin:0 0 16px">
-        <p style="margin:0 0 6px;font-family:Georgia,serif;font-size:19px;color:#1A1410">${echapper(v.ville)}
-          <span style="font-family:Arial,sans-serif;font-size:13px;color:#C8431A;font-weight:bold">&nbsp;${v.total} ${motEvenement(v.total, l)}</span></p>
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0">${lignes}</table>
-        <p style="margin:12px 0 0"><a href="${urlVille}" style="background:#C8431A;color:#F7F2E8;text-decoration:none;padding:9px 16px;border-radius:999px;font-weight:bold;font-size:13px;display:inline-block">${bouton}</a></p>
-      </div>`
-  }).join('')
-
+  const montrees = villes.slice(0, VILLES_MAX)
+  const total = villes.reduce((s, v) => s + v.total, 0)
+  const bilan = remplir(t.bilan, {
+    n: total, evenements: motEvenement(total, l),
+    v: villes.length, villes: t.villeMot[villes.length > 1 ? 1 : 0],
+  })
+  const dates = `${dateCourte(bornes.debut, l)} → ${dateCourte(bornes.fin, l)}`
   const autres = villes.length > VILLES_MAX
-    ? `<p style="color:#8C5A40;font-size:13px">${remplir(t.autresVilles, { n: villes.length - VILLES_MAX })}</p>`
+    ? `<p style="color:${MARRON};font-size:13px;text-align:center">${remplir(t.autresVilles, { n: villes.length - VILLES_MAX })}</p>`
     : ''
-
   const pied = destinataire === 'membre'
-    ? `${t.piedMembre} <a href="${URL_APP}/profil" style="color:#C8431A">${t.reglages}</a>`
-    : `${t.piedAbonne} <a href="${URL_APP}/desinscription" style="color:#C8431A">${t.desinscrire}</a>`
+    ? `${t.piedMembre}<br><a href="${URL_APP}/profil" style="color:${BRIQUE}">${t.reglages}</a>`
+    : `${t.piedAbonne}<br><a href="${URL_APP}/desinscription" style="color:${BRIQUE}">${t.desinscrire}</a>`
 
-  return `<div style="background:#F7F2E8;padding:24px 16px;font-family:Arial,sans-serif;color:#1A1410;font-size:15px;line-height:1.5">
-    <div style="max-width:600px;margin:0 auto">
-      <p style="font-family:Georgia,serif;font-style:italic;font-size:24px;font-weight:bold;margin:0 0 16px"><span>lot</span><span style="color:#C8431A">bo</span></p>
-      <h1 style="font-family:Georgia,serif;font-size:22px;margin:0 0 6px">${echapper(t.titre[periode])}</h1>
-      <p style="color:#8C5A40;margin:0 0 20px">${echapper(intro)}</p>
-      ${blocs}${autres}
-      <p style="font-size:12px;color:#8C5A40;margin-top:24px">${pied}</p>
-    </div>
-  </div>`
+  return `<div style="background:${CREME};padding:20px 10px;font-family:Arial,Helvetica,sans-serif;color:${SOMBRE};font-size:15px;line-height:1.5">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;margin:0 auto"><tr><td>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${SOMBRE};border-radius:16px;margin:0 0 18px"><tr><td style="padding:22px 22px 24px">
+      <div style="font-family:Georgia,serif;font-style:italic;font-size:26px;font-weight:bold;margin:0 0 18px"><span style="color:${CREME}">lot</span><span style="color:${BRIQUE}">bo</span></div>
+      <div style="display:inline-block;background:rgba(200,67,26,0.18);color:#F2A27E;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:bold;margin:0 0 10px">📍 ${echapper(dates)}</div>
+      <h1 style="font-family:Georgia,serif;font-size:26px;line-height:1.2;color:${CREME};margin:0 0 8px">${echapper(t.titre[periode])}</h1>
+      <div style="font-size:15px;color:#E8D9C4;margin:0 0 16px">${echapper(remplir(t.intro[periode], { debut: dateCourte(bornes.debut, l), fin: dateCourte(bornes.fin, l) }))}</div>
+      <div style="font-family:Georgia,serif;font-size:20px;font-weight:bold;color:#E8620A">${echapper(bilan)}</div>
+    </td></tr></table>
+    ${montrees.map(v => blocVille(v, bornes.debut, l)).join('')}
+    ${autres}
+    <p style="font-size:12px;color:${MARRON};margin:22px 0 0;text-align:center;line-height:1.6">${pied}</p>
+  </td></tr></table>
+</div>`
 }

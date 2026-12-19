@@ -5,7 +5,7 @@ import { makeAdminClient } from '../../../../lib/adminAuth'
 import { URL_APP } from '../../../../lib/lienEvenement'
 import {
   bornesPeriode, estPeriode, htmlEmail, langueDe, sujetEmail, texteNotification,
-  EVENEMENTS_PAR_VILLE, type EvenementResume, type Langue, type VilleResume,
+  EVENEMENTS_PAR_VILLE, type EvenementResume, type Langue, type PhotoVille, type VilleResume,
 } from '../../../../lib/resumeVillesSuivies'
 
 /**
@@ -49,6 +49,7 @@ interface LigneEvenement {
   ville: string | null
   categorie: string | null
   date_debut: string | null
+  image_url: string | null
 }
 
 interface Profil {
@@ -101,7 +102,7 @@ async function listerDestinataires(db: SupabaseClient): Promise<Destinataire[]> 
 async function lireEvenements(db: SupabaseClient, villes: string[], debut: string, fin: string): Promise<LigneEvenement[]> {
   if (villes.length === 0) return []
   const { data, error } = await db.from('evenements')
-    .select('id, parent_id, titre, lieu, ville, categorie, date_debut')
+    .select('id, parent_id, titre, lieu, ville, categorie, date_debut, image_url')
     .eq('statut', 'approuve').is('annule_at', null)
     .in('ville', villes)
     .lte('date_debut', fin)
@@ -113,7 +114,7 @@ async function lireEvenements(db: SupabaseClient, villes: string[], debut: strin
 }
 
 /** Regroupe par ville ; une série (même parent) ne compte qu'une fois, à sa première date. */
-function grouperParVille(evs: LigneEvenement[], categories: string[] | null): Map<string, VilleResume> {
+function grouperParVille(evs: LigneEvenement[], categories: string[] | null, photos: Map<string, PhotoVille>): Map<string, VilleResume> {
   const vus = new Set<string>()
   const parVille = new Map<string, VilleResume>()
   for (const e of evs) {
@@ -122,14 +123,28 @@ function grouperParVille(evs: LigneEvenement[], categories: string[] | null): Ma
     const cle = `${e.ville}|${e.parent_id ?? e.id}`
     if (vus.has(cle)) continue
     vus.add(cle)
-    const v = parVille.get(e.ville) ?? { ville: e.ville, total: 0, evenements: [] as EvenementResume[] }
+    const v = parVille.get(e.ville) ?? { ville: e.ville, total: 0, evenements: [] as EvenementResume[], photo: photos.get(e.ville) ?? null }
     v.total++
     if (v.evenements.length < EVENEMENTS_PAR_VILLE) {
-      v.evenements.push({ id: e.id, titre: e.titre, lieu: e.lieu, date_debut: e.date_debut })
+      v.evenements.push({ id: e.id, titre: e.titre, lieu: e.lieu, date_debut: e.date_debut, image_url: e.image_url, categorie: e.categorie })
     }
     parVille.set(e.ville, v)
   }
   return parVille
+}
+
+/** Photo de la fiche de chaque ville (copie dans notre stockage), avec son crédit. */
+async function lirePhotos(db: SupabaseClient, villes: string[]): Promise<Map<string, PhotoVille>> {
+  const photos = new Map<string, PhotoVille>()
+  if (villes.length === 0) return photos
+  const { data } = await db.from('villes_infos')
+    .select('ville, image_url, image_auteur, image_licence')
+    .in('ville', villes).neq('statut', 'introuvable').not('image_url', 'is', null).limit(500)
+  for (const f of (data ?? []) as { ville: string; image_url: string | null; image_auteur: string | null; image_licence: string | null }[]) {
+    if (!f.image_url?.startsWith('https://') || photos.has(f.ville)) continue
+    photos.set(f.ville, { url: f.image_url, auteur: f.image_auteur, licence: f.image_licence })
+  }
+  return photos
 }
 
 /** Villes de la personne qui ont au moins un événement, les plus fournies d'abord. */
@@ -206,8 +221,11 @@ export async function GET(request: Request) {
 
     // Événements de toutes les villes du lot, en une requête
     const villesLot = [...new Set(lot.flatMap(d => d.villes))]
-    const evs = await lireEvenements(db, villesLot, bornes.debut, bornes.fin)
-    const groupesSansFiltre = grouperParVille(evs, null)
+    const [evs, photos] = await Promise.all([
+      lireEvenements(db, villesLot, bornes.debut, bornes.fin),
+      lirePhotos(db, villesLot),
+    ])
+    const groupesSansFiltre = grouperParVille(evs, null, photos)
 
     const notifs: { user_id: string; type: string; titre: string; message: string; lien: string; lu: boolean }[] = []
     const versions: { to: { email: string; name?: string }[]; subject: string; htmlContent: string }[] = []
@@ -232,7 +250,7 @@ export async function GET(request: Request) {
         }
       } else {
         if (abonnesAvecCompte.has(d.email)) continue
-        const groupes = d.categories ? grouperParVille(evs, d.categories) : groupesSansFiltre
+        const groupes = d.categories ? grouperParVille(evs, d.categories, photos) : groupesSansFiltre
         const villes = villesDe(d, groupes)
         if (villes.length === 0) { rapport.sansEvenement++; continue }
         versions.push({
