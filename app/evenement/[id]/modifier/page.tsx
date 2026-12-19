@@ -364,27 +364,27 @@ export default function ModifierEvenement() {
   }
 
   if (loading) return (
-    <main style={{ minHeight: '100dvh', background: '#F7F2E8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <p style={{ color: '#8C5A40' }}>Chargement…</p>
+    <main style={{ minHeight: '100dvh', background: 'var(--lb-fond, #F7F2E8)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <p style={{ color: 'var(--lb-doux, #8C5A40)' }}>Chargement…</p>
     </main>
   )
 
   if (!peutModifier) return null
 
   const inputStyle: React.CSSProperties = {
-    width: '100%', background: 'white', border: '1px solid #E8E0D0',
-    borderRadius: 10, padding: '10px 14px', fontSize: 14,
-    color: '#1A1410', outline: 'none', boxSizing: 'border-box',
+    width: '100%', background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)',
+    borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 14px', fontSize: 'calc(14px * var(--lb-echelle, 1))',
+    color: 'var(--lb-texte, #1A1410)', outline: 'none', boxSizing: 'border-box',
   }
 
   const labelStyle: React.CSSProperties = {
-    fontSize: 12, fontWeight: 600, color: '#8C5A40',
+    fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 600, color: 'var(--lb-doux, #8C5A40)',
     textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6, display: 'block',
   }
 
   const sectionStyle: React.CSSProperties = {
-    background: 'white', border: '1px solid #E8E0D0',
-    borderRadius: 16, padding: 20, marginBottom: 16,
+    background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)',
+    borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 20, marginBottom: 16,
   }
 
   const coordsPin: Coords | null = latitude !== null && longitude !== null
@@ -392,18 +392,18 @@ export default function ModifierEvenement() {
     : null
 
   return (
-    <main style={{ minHeight: '100dvh', background: '#F7F2E8', color: '#1A1410' }}>
+    <main style={{ minHeight: '100dvh', background: 'var(--lb-fond, #F7F2E8)', color: 'var(--lb-texte, #1A1410)' }}>
       <div style={{ maxWidth: 720, margin: '0 auto', padding: '24px 16px 80px' }}>
 
         <div style={{ marginBottom: 24 }}>
-          <a href={`/evenement/${id}`} style={{ color: '#8C5A40', fontSize: 13, textDecoration: 'none' }}>
+          <a href={`/evenement/${id}`} style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', textDecoration: 'none' }}>
             ← Retour à l&apos;événement
           </a>
-          <h1 style={{ fontSize: 24, fontWeight: 'bold', fontFamily: 'serif', fontStyle: 'italic', marginTop: 8, color: '#1A1410' }}>
+          <h1 style={{ fontSize: 'calc(24px * var(--lb-echelle, 1))', fontWeight: 'bold', fontFamily: 'serif', fontStyle: 'italic', marginTop: 8, color: 'var(--lb-texte, #1A1410)' }}>
             Modifier l&apos;événement
           </h1>
           {ev?.statut === 'approuve' && (
-            <div style={{ background: 'rgba(200,67,26,0.08)', border: '1px solid rgba(200,67,26,0.25)', borderRadius: 8, padding: '8px 14px', marginTop: 12, fontSize: 13, color: '#C8431A' }}>
+            <div style={{ background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--lb-accent, #C8431A) 25%, transparent)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '8px 14px', marginTop: 12, fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-accent, #C8431A)' }}>
               ℹ️ Cet événement est publié — vos modifications seront visibles immédiatement.
             </div>
           )}
@@ -413,14 +413,14 @@ export default function ModifierEvenement() {
         <div style={sectionStyle}>
           <label style={labelStyle}>Image de l&apos;événement</label>
           {imagePreview && (
-            <img src={imagePreview} alt="preview" style={{ width: '100%', height: 200, objectFit: 'cover', borderRadius: 10, marginBottom: 12 }} />
+            <img src={imagePreview} alt="preview" style={{ width: '100%', height: 200, objectFit: 'cover', borderRadius: 'calc(10px * var(--lb-rayon, 1))', marginBottom: 12 }} />
           )}
           {imagePreview && (
             <div style={{ marginBottom: 12 }}>
               <ChoixPointFocal src={imagePreview} x={focusX} y={focusY} onChange={(x, y) => { setFocusX(x); setFocusY(y) }} />
             </div>
           )}
-          <label style={{ display: 'inline-block', background: '#F7F2E8', border: '1px dashed #C8431A', borderRadius: 10, padding: '10px 20px', cursor: 'pointer', fontSize: 13, color: '#C8431A', fontWeight: 'bold' }}>
+          <label style={{ display: 'inline-block', background: 'var(--lb-fond, #F7F2E8)', border: '1px dashed var(--lb-accent, #C8431A)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 20px', cursor: 'pointer', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-accent, #C8431A)', fontWeight: 'bold' }}>
             <Icone nom="appareil" taille={15} />{' '}{imagePreview ? "Changer l'image" : 'Ajouter une image'}
             <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageChange} style={{ display: 'none' }} />
           </label>
@@ -446,7 +446,7 @@ export default function ModifierEvenement() {
           </div>
 
           <label style={labelStyle}><Icone nom="lieu" taille={15} />{' '}Localisation sur la carte</label>
-          <p style={{ color: '#8C5A40', fontSize: 11, marginBottom: 8 }}>Recherche le lieu pour repositionner le pin sur la carte</p>
+          <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', marginBottom: 8 }}>Recherche le lieu pour repositionner le pin sur la carte</p>
           <div style={{ position: 'relative', marginBottom: 12 }} ref={suggestionsRef}>
             <input
               value={rechercheTexte}
@@ -455,24 +455,24 @@ export default function ModifierEvenement() {
               placeholder="Ex. : Pétion-Ville, El Rancho…"
               style={{
                 ...inputStyle,
-                border: pinConfirme ? '1px solid #C8431A' : latitude ? '1px solid #D4A820' : '1px solid #E8E0D0',
+                border: pinConfirme ? '1px solid var(--lb-accent, #C8431A)' : latitude ? '1px solid #D4A820' : '1px solid var(--lb-bord, #E8E0D0)',
               }}
               autoComplete="off"
             />
-            {pinConfirme && <span style={{ position: 'absolute', right: 14, top: 14, color: '#C8431A', fontSize: 16 }}>✓</span>}
+            {pinConfirme && <span style={{ position: 'absolute', right: 14, top: 14, color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(16px * var(--lb-echelle, 1))' }}>✓</span>}
             {showSuggestions && suggestions.length > 0 && (
-              <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 100, marginTop: 4, background: 'white', border: '1px solid #E8E0D0', borderRadius: 10, overflow: 'hidden', boxShadow: '0 8px 24px rgba(0,0,0,0.12)' }}>
+              <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 100, marginTop: 4, background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', overflow: 'hidden', boxShadow: '0 8px 24px rgba(0,0,0,0.12)' }}>
                 {suggestions.map((s, i) => (
                   <button
                     key={i}
                     type="button"
                     onClick={() => handleSelectSuggestion(s)}
-                    style={{ width: '100%', textAlign: 'left', padding: '10px 14px', background: 'transparent', border: 'none', borderBottom: i < suggestions.length - 1 ? '1px solid #E8E0D0' : 'none', color: '#1A1410', fontSize: 13, cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 2 }}
+                    style={{ width: '100%', textAlign: 'left', padding: '10px 14px', background: 'transparent', border: 'none', borderBottom: i < suggestions.length - 1 ? '1px solid var(--lb-bord, #E8E0D0)' : 'none', color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(13px * var(--lb-echelle, 1))', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 2 }}
                     onMouseEnter={e => (e.currentTarget.style.background = '#F7F2E8')}
                     onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
                   >
-                    <span style={{ fontWeight: 'bold', fontSize: 13 }}>{s.text || s.place_name.split(',')[0]}</span>
-                    <span style={{ color: '#8C5A40', fontSize: 11 }}>{s.place_name}</span>
+                    <span style={{ fontWeight: 'bold', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{s.text || s.place_name.split(',')[0]}</span>
+                    <span style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))' }}>{s.place_name}</span>
                   </button>
                 ))}
               </div>
@@ -499,13 +499,13 @@ export default function ModifierEvenement() {
               <div style={{ marginTop: 10 }}>
                 {!pinConfirme ? (
                   <div style={{ display: 'flex', gap: 8 }}>
-                    <button type="button" onClick={() => setPinConfirme(true)} style={{ flex: 2, background: '#C8431A', color: 'white', border: 'none', borderRadius: 8, padding: '10px 12px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer' }}>✓ Confirmer cet emplacement</button>
-                    <button type="button" onClick={() => { setLatitude(null); setLongitude(null); setPinConfirme(false); setRechercheTexte('') }} style={{ flex: 1, background: 'white', color: '#8C5A40', border: '1px solid #E8E0D0', borderRadius: 8, padding: '10px 12px', fontSize: 13, cursor: 'pointer' }}>Réinitialiser</button>
+                    <button type="button" onClick={() => setPinConfirme(true)} style={{ flex: 2, background: 'var(--lb-accent, #C8431A)', color: 'white', border: 'none', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '10px 12px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer' }}>✓ Confirmer cet emplacement</button>
+                    <button type="button" onClick={() => { setLatitude(null); setLongitude(null); setPinConfirme(false); setRechercheTexte('') }} style={{ flex: 1, background: 'var(--lb-surface, #FFFFFF)', color: 'var(--lb-doux, #8C5A40)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '10px 12px', fontSize: 'calc(13px * var(--lb-echelle, 1))', cursor: 'pointer' }}>Réinitialiser</button>
                   </div>
                 ) : (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold' }}>✓ Emplacement confirmé</span>
-                    <button type="button" onClick={() => setPinConfirme(false)} style={{ background: 'none', border: 'none', color: '#8C5A40', fontSize: 12, cursor: 'pointer', textDecoration: 'underline' }}>Modifier</button>
+                    <span style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold' }}>✓ Emplacement confirmé</span>
+                    <button type="button" onClick={() => setPinConfirme(false)} style={{ background: 'none', border: 'none', color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', cursor: 'pointer', textDecoration: 'underline' }}>Modifier</button>
                   </div>
                 )}
               </div>
@@ -596,10 +596,10 @@ export default function ModifierEvenement() {
 
         {message && (
           <div style={{
-            background: messageType === 'succes' ? 'rgba(45,158,107,0.1)' : 'rgba(200,67,26,0.1)',
-            border: `1px solid ${messageType === 'succes' ? 'rgba(45,158,107,0.3)' : 'rgba(200,67,26,0.3)'}`,
-            borderRadius: 10, padding: '12px 16px', marginBottom: 16,
-            color: messageType === 'succes' ? '#2D9E6B' : '#C8431A', fontSize: 14,
+            background: messageType === 'succes' ? 'rgba(45,158,107,0.1)' : 'color-mix(in srgb, var(--lb-accent, #C8431A) 10%, transparent)',
+            border: `1px solid ${messageType === 'succes' ? 'rgba(45,158,107,0.3)' : 'color-mix(in srgb, var(--lb-accent, #C8431A) 30%, transparent)'}`,
+            borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '12px 16px', marginBottom: 16,
+            color: messageType === 'succes' ? '#2D9E6B' : 'var(--lb-accent, #C8431A)', fontSize: 'calc(14px * var(--lb-echelle, 1))',
           }}>
             {message}
           </div>
@@ -607,15 +607,15 @@ export default function ModifierEvenement() {
 
         <div style={{ display: 'flex', gap: 12 }}>
           <button onClick={handleSave} disabled={saving} style={{
-            flex: 1, background: '#C8431A', color: 'white', border: 'none',
-            borderRadius: 12, padding: '14px 24px', fontSize: 15, fontWeight: 'bold',
+            flex: 1, background: 'var(--lb-accent, #C8431A)', color: 'white', border: 'none',
+            borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '14px 24px', fontSize: 'calc(15px * var(--lb-echelle, 1))', fontWeight: 'bold',
             cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.7 : 1,
           }}>
             {saving ? 'Enregistrement…' : 'Enregistrer les modifications'}
           </button>
           <a href={`/evenement/${id}`} style={{
-            background: 'white', color: '#8C5A40', border: '1px solid #E8E0D0',
-            borderRadius: 12, padding: '14px 20px', fontSize: 14, fontWeight: 'bold',
+            background: 'var(--lb-surface, #FFFFFF)', color: 'var(--lb-doux, #8C5A40)', border: '1px solid var(--lb-bord, #E8E0D0)',
+            borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '14px 20px', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold',
             textDecoration: 'none', display: 'flex', alignItems: 'center',
           }}>
             Annuler

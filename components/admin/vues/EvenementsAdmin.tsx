@@ -82,34 +82,34 @@ export default function EvenementsAdmin(props: {
 
   const pastille = (texte: string, ton: 'neutre' | 'attente' | 'brique' | 'sombre' = 'neutre') => {
     const styles = {
-      neutre: { background: '#F2EBDD', color: '#8C5A40' },
+      neutre: { background: 'var(--lb-puce, #F2EBDD)', color: 'var(--lb-doux, #8C5A40)' },
       attente: { background: 'rgba(212,168,32,0.18)', color: '#8A6A10' },
-      brique: { background: 'rgba(200,67,26,0.12)', color: '#C8431A' },
+      brique: { background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 12%, transparent)', color: 'var(--lb-accent, #C8431A)' },
       sombre: { background: '#1A1410', color: '#F7F2E8' },
     }[ton]
-    return <span style={{ ...styles, fontSize: 11, fontWeight: 700, borderRadius: 999, padding: '2px 9px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 4 }}>{texte}</span>
+    return <span style={{ ...styles, fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 700, borderRadius: 999, padding: '2px 9px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 4 }}>{texte}</span>
   }
   const btn = (plein: boolean, contour = true): React.CSSProperties => ({
-    display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 700, borderRadius: 999, padding: '6px 12px', cursor: 'pointer', textDecoration: 'none', whiteSpace: 'nowrap',
-    border: plein ? 'none' : `1px solid ${contour ? '#C8431A' : '#E8E0D0'}`,
-    background: plein ? '#C8431A' : 'white', color: plein ? 'white' : contour ? '#C8431A' : '#1A1410',
+    display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, borderRadius: 999, padding: '6px 12px', cursor: 'pointer', textDecoration: 'none', whiteSpace: 'nowrap',
+    border: plein ? 'none' : `1px solid ${contour ? 'var(--lb-accent, #C8431A)' : 'var(--lb-bord, #E8E0D0)'}`,
+    background: plein ? 'var(--lb-accent, #C8431A)' : 'var(--lb-surface, #FFFFFF)', color: plein ? 'white' : contour ? 'var(--lb-accent, #C8431A)' : 'var(--lb-texte, #1A1410)',
   })
-  const itemMenu: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 8, width: '100%', background: 'none', border: 'none', padding: '9px 12px', fontSize: 13, color: '#1A1410', cursor: 'pointer', textAlign: 'left' }
+  const itemMenu: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 8, width: '100%', background: 'none', border: 'none', padding: '9px 12px', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', cursor: 'pointer', textAlign: 'left' }
 
   return (
     <div>
       {/* Recherche et période sur une ligne */}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 14 }}>
-        <label style={{ flex: '1 1 240px', display: 'flex', alignItems: 'center', gap: 8, background: 'white', border: '1px solid #E8E0D0', borderRadius: 999, padding: '8px 14px', color: '#8C5A40' }}>
+        <label style={{ flex: '1 1 240px', display: 'flex', alignItems: 'center', gap: 8, background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 999, padding: '8px 14px', color: 'var(--lb-doux, #8C5A40)' }}>
           <Icone nom="recherche" taille={16} />
           <input value={props.recherche} onChange={e => props.setRecherche(e.target.value)} placeholder={te.rechercher} aria-label={te.rechercherAria}
-            style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'transparent', fontSize: 14, color: '#1A1410' }} />
+            style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'transparent', fontSize: 'calc(14px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)' }} />
         </label>
         {([['tous', te.toutesDates], ['aujourd_hui', te.aujourdhui], ['cette_semaine', te.semaine], ['ce_mois', te.mois]] as [FiltreTemporelVue, string][]).map(([cle, texte]) => {
           const on = props.filtreTemporel === cle
           return (
             <button key={cle} type="button" onClick={() => props.setFiltreTemporel(cle)} aria-pressed={on}
-              style={{ fontSize: 12, fontWeight: 700, borderRadius: 999, padding: '6px 12px', cursor: 'pointer', border: `1px solid ${on ? '#C8431A' : '#E8E0D0'}`, background: on ? '#C8431A' : 'white', color: on ? 'white' : '#1A1410' }}>
+              style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, borderRadius: 999, padding: '6px 12px', cursor: 'pointer', border: `1px solid ${on ? 'var(--lb-accent, #C8431A)' : 'var(--lb-bord, #E8E0D0)'}`, background: on ? 'var(--lb-accent, #C8431A)' : 'var(--lb-surface, #FFFFFF)', color: on ? 'white' : 'var(--lb-texte, #1A1410)' }}>
               {texte} <span style={{ opacity: 0.7, fontWeight: 500 }}>{props.nbParTemps(cle).toLocaleString(locale)}</span>
             </button>
           )
@@ -117,24 +117,24 @@ export default function EvenementsAdmin(props: {
       </div>
 
       {(props.recherche || props.filtreTemporel !== 'tous') && (
-        <p style={{ fontSize: 12, color: '#8C5A40', margin: '0 0 10px' }}>{pluriel(evenements.length, te.resultats, locale)}</p>
+        <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: '0 0 10px' }}>{pluriel(evenements.length, te.resultats, locale)}</p>
       )}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 48 }}>
-        {evenements.length === 0 && <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40, background: 'white', border: '1px solid #E8E0D0', borderRadius: 14 }}>{te.vide}</p>}
+        {evenements.length === 0 && <p style={{ color: 'var(--lb-doux, #8C5A40)', textAlign: 'center', padding: 40, background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(14px * var(--lb-rayon, 1))' }}>{te.vide}</p>}
         {evenements.map(ev => {
           const st = ev.statut === 'approuve' ? props.statutTemporel(ev) : null
           const enRetard = ev.statut === 'en_attente' && maintenant - new Date(ev.created_at).getTime() > retardHeures * 3600000
           const sm = ev.user_id ? props.soumetteur(ev.user_id) : undefined
           return (
-            <article key={ev.id} style={{ background: 'white', border: `1px solid ${ev.mis_en_avant ? 'rgba(200,67,26,0.45)' : '#E8E0D0'}`, borderRadius: 14, padding: 12 }}>
+            <article key={ev.id} style={{ background: 'var(--lb-surface, #FFFFFF)', border: `1px solid ${ev.mis_en_avant ? 'color-mix(in srgb, var(--lb-accent, #C8431A) 45%, transparent)' : 'var(--lb-bord, #E8E0D0)'}`, borderRadius: 'calc(14px * var(--lb-rayon, 1))', padding: 12 }}>
               <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={getEventImage(ev.image_url, ev.categorie)} alt="" width={68} height={68} style={{ width: 68, height: 68, objectFit: 'cover', borderRadius: 10, flex: 'none', background: '#F2EBDD' }}
+                <img src={getEventImage(ev.image_url, ev.categorie)} alt="" width={68} height={68} style={{ width: 68, height: 68, objectFit: 'cover', borderRadius: 'calc(10px * var(--lb-rayon, 1))', flex: 'none', background: 'var(--lb-puce, #F2EBDD)' }}
                   onError={e => { (e.target as HTMLImageElement).style.visibility = 'hidden' }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                    <h2 style={{ fontSize: 15, fontWeight: 800, margin: 0, color: '#1A1410' }}>{ev.titre}</h2>
+                    <h2 style={{ fontSize: 'calc(15px * var(--lb-echelle, 1))', fontWeight: 800, margin: 0, color: 'var(--lb-texte, #1A1410)' }}>{ev.titre}</h2>
                     {ev.statut === 'en_attente' && pastille(remplir(te.enAttente, { age: age(ev.created_at, maintenant, te) }), enRetard ? 'brique' : 'attente')}
                     {st === 'a_venir' && pastille(te.aVenir)}
                     {st === 'en_cours' && pastille(te.enCours, 'brique')}
@@ -149,22 +149,22 @@ export default function EvenementsAdmin(props: {
                     {ev.visibilite === 'discret' && pastille(te.discret)}
                     {ev.mis_en_avant && pastille(te.aLaUne, 'brique')}
                   </div>
-                  {ev.organisateur && <p style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: '#5C4A3E', margin: '4px 0 0' }}><span style={{ color: '#8C5A40', display: 'inline-flex' }}><Icone nom="organisateur" taille={14} /></span>{ev.organisateur}</p>}
-                  <p style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: '#5C4A3E', margin: '3px 0 0' }}><span style={{ color: '#8C5A40', display: 'inline-flex' }}><Icone nom="lieu" taille={14} /></span>
+                  {ev.organisateur && <p style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 'calc(12.5px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #5C4A3E)', margin: '4px 0 0' }}><span style={{ color: 'var(--lb-doux, #8C5A40)', display: 'inline-flex' }}><Icone nom="organisateur" taille={14} /></span>{ev.organisateur}</p>}
+                  <p style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 'calc(12.5px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #5C4A3E)', margin: '3px 0 0' }}><span style={{ color: 'var(--lb-doux, #8C5A40)', display: 'inline-flex' }}><Icone nom="lieu" taille={14} /></span>
                     <span>
                       {ev.lieu && ev.lieu !== ev.ville ? `${ev.lieu}${ev.ville ? ', ' : ''}` : ''}
                       {ev.ville
-                        ? <a href={`/ville/${encodeURIComponent(ev.ville)}`} target="_blank" rel="noreferrer" style={{ color: '#C8431A', fontWeight: 700, textDecoration: 'none' }}>{ev.ville}</a>
+                        ? <a href={`/ville/${encodeURIComponent(ev.ville)}`} target="_blank" rel="noreferrer" style={{ color: 'var(--lb-accent, #C8431A)', fontWeight: 700, textDecoration: 'none' }}>{ev.ville}</a>
                         : (!ev.lieu ? '—' : '')}
                     </span>
                   </p>
-                  <p style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: '#5C4A3E', margin: '3px 0 0' }}><span style={{ color: '#8C5A40', display: 'inline-flex' }}><Icone nom="date" taille={14} /></span>{dateCourte(ev, te, locale)}</p>
-                  <p style={{ fontSize: 11.5, color: '#8C5A40', margin: '5px 0 0' }}>
+                  <p style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 'calc(12.5px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #5C4A3E)', margin: '3px 0 0' }}><span style={{ color: 'var(--lb-doux, #8C5A40)', display: 'inline-flex' }}><Icone nom="date" taille={14} /></span>{dateCourte(ev, te, locale)}</p>
+                  <p style={{ fontSize: 'calc(11.5px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: '5px 0 0' }}>
                     {NOM_SOURCE[ev.source ?? ''] ?? ev.source ?? te.formulaire}
                     {ev.user_id && (
                       <> · {te.soumisPar}{' '}
                         <button type="button" onClick={() => props.onVoirMembre(sm?.nom || '')}
-                          style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: '#C8431A', fontSize: 11.5, fontWeight: 700 }}>
+                          style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(11.5px * var(--lb-echelle, 1))', fontWeight: 700 }}>
                           {sm?.nom || te.compteSansNom}
                         </button>
                         {sm?.role && ` (${sm.role === 'visiteur' ? te.membre : sm.role})`}
@@ -179,7 +179,7 @@ export default function EvenementsAdmin(props: {
                   </div>
 
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10, alignItems: 'center' }}>
-                    {ev.statut === 'retire' && <span style={{ fontSize: 12, color: '#8C5A40' }}>{te.retireAide}</span>}
+                    {ev.statut === 'retire' && <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{te.retireAide}</span>}
                     {ev.statut !== 'approuve' && ev.statut !== 'retire' && <button type="button" style={btn(true)} onClick={() => props.approuver(ev.id)}><Icone nom="coche" taille={14} />{te.approuver}</button>}
                     {ev.statut !== 'rejete' && ev.statut !== 'retire' && <button type="button" style={btn(false)} onClick={() => props.rejeter(ev)}>{te.rejeter}</button>}
                     {ev.statut !== 'retire' && <a href={`/evenement/${ev.id}/modifier`} target="_blank" rel="noreferrer" style={btn(false, false)}><Icone nom="modifier" taille={14} />{te.modifier}</a>}
@@ -189,7 +189,7 @@ export default function EvenementsAdmin(props: {
                         <Icone nom="autre" taille={16} />
                       </button>
                       {menu === ev.id && (
-                        <span style={{ position: 'absolute', left: 0, top: 'calc(100% + 4px)', zIndex: 5, minWidth: 210, background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, boxShadow: '0 10px 28px rgba(0,0,0,.14)', padding: 4, display: 'block' }}>
+                        <span style={{ position: 'absolute', left: 0, top: 'calc(100% + 4px)', zIndex: 5, minWidth: 210, background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', boxShadow: '0 10px 28px rgba(0,0,0,.14)', padding: 4, display: 'block' }}>
                           <button type="button" style={itemMenu} disabled={!!props.uneEnCours[ev.id]} onClick={() => { setMenu(null); props.basculerUne(ev.id, !!ev.mis_en_avant) }}>
                             <Icone nom="favori" taille={15} />{ev.mis_en_avant ? te.retirerUne : te.mettreUne}
                           </button>
@@ -198,7 +198,7 @@ export default function EvenementsAdmin(props: {
                             <Icone nom={ev.statut === 'hors_ligne' ? 'coche' : 'deconnexion'} taille={15} />{ev.statut === 'hors_ligne' ? te.remettreEnLigne : te.passerHorsLigne}
                           </button>
                           )}
-                          <button type="button" style={{ ...itemMenu, color: '#C8431A' }} onClick={() => { setMenu(null); props.supprimer(ev.id) }}>
+                          <button type="button" style={{ ...itemMenu, color: 'var(--lb-accent, #C8431A)' }} onClick={() => { setMenu(null); props.supprimer(ev.id) }}>
                             <Icone nom="signaler" taille={15} />{te.supprimer}
                           </button>
                         </span>

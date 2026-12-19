@@ -52,7 +52,7 @@ export function EntreesRetrait({ evenementId, annule, t, styleElement, onFermerM
   }, [evenementId])
 
   if (!etat?.peutGerer) return null
-  const sous: React.CSSProperties = { display: 'block', fontSize: 11.5, color: '#8C5A40', fontWeight: 400, marginTop: 1 }
+  const sous: React.CSSProperties = { display: 'block', fontSize: 'calc(11.5px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', fontWeight: 400, marginTop: 1 }
   const ligne: React.CSSProperties = { ...styleElement, alignItems: 'flex-start', gap: 10 }
 
   const retablir = async () => {
@@ -63,7 +63,7 @@ export function EntreesRetrait({ evenementId, annule, t, styleElement, onFermerM
 
   return (
     <>
-      <div style={{ borderTop: '1px solid #F0E8DC', margin: '4px 10px' }} />
+      <div style={{ borderTop: '1px solid var(--lb-bord, #F0E8DC)', margin: '4px 10px' }} />
       {annule ? (
         <button style={ligne} onClick={retablir}>
           <Icone nom="calendrierBarre" /><span>{t.retablir}<small style={sous}>{t.retablirSous}</small></span>
@@ -76,9 +76,9 @@ export function EntreesRetrait({ evenementId, annule, t, styleElement, onFermerM
       <button style={{ ...ligne, color: '#B3261E' }} onClick={() => { onFermerMenu(); onOuvrir('retirer') }}>
         <Icone nom="interdit" /><span>{t.retirer}<small style={{ ...sous, color: '#C0766F' }}>{t.retirerSous}</small></span>
       </button>
-      <button style={{ ...ligne, color: etat.peutSupprimer ? '#1A1410' : '#B9A994', cursor: etat.peutSupprimer ? 'pointer' : 'not-allowed' }}
+      <button style={{ ...ligne, color: etat.peutSupprimer ? 'var(--lb-texte, #1A1410)' : '#B9A994', cursor: etat.peutSupprimer ? 'pointer' : 'not-allowed' }}
         disabled={!etat.peutSupprimer} onClick={() => { onFermerMenu(); onOuvrir('supprimer') }}>
-        <Icone nom="corbeille" /><span>{t.supprimer}<small style={{ ...sous, color: etat.peutSupprimer ? '#8C5A40' : '#C9B79F' }}>{etat.peutSupprimer ? t.supprimerSous : t.supprimerImpossible}</small></span>
+        <Icone nom="corbeille" /><span>{t.supprimer}<small style={{ ...sous, color: etat.peutSupprimer ? 'var(--lb-doux, #8C5A40)' : '#C9B79F' }}>{etat.peutSupprimer ? t.supprimerSous : t.supprimerImpossible}</small></span>
       </button>
     </>
   )
@@ -120,21 +120,21 @@ export function FeuilleRetrait({ feuille, evenementId, titre, t, onFermer, onAnn
   }
 
   const point = (icone: Parameters<typeof Icone>[0]['nom'], texte: string) => (
-    <li style={{ display: 'flex', gap: 9, fontSize: 13.5, lineHeight: 1.45, color: '#3B2E25', padding: '5px 0' }}>
-      <span style={{ color: '#8C5A40', marginTop: 2, display: 'inline-flex' }}><Icone nom={icone} taille={16} /></span>{texte}
+    <li style={{ display: 'flex', gap: 9, fontSize: 'calc(13.5px * var(--lb-echelle, 1))', lineHeight: 1.45, color: 'var(--lb-doux, #3B2E25)', padding: '5px 0' }}>
+      <span style={{ color: 'var(--lb-doux, #8C5A40)', marginTop: 2, display: 'inline-flex' }}><Icone nom={icone} taille={16} /></span>{texte}
     </li>
   )
-  const bouton: React.CSSProperties = { flex: 1, padding: '12px 14px', borderRadius: 999, fontSize: 14, fontWeight: 700, cursor: 'pointer', border: '1px solid #D9C9B0', background: '#fff', color: '#1A1410' }
+  const bouton: React.CSSProperties = { flex: 1, padding: '12px 14px', borderRadius: 999, fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 700, cursor: 'pointer', border: '1px solid var(--lb-bord, #D9C9B0)', background: 'var(--lb-surface, #fff)', color: 'var(--lb-texte, #1A1410)' }
   const rouge = feuille !== 'annuler'
   const actif = !envoi && (feuille !== 'retirer' || compris)
 
   return (
     <>
       <div onClick={onFermer} style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(26,20,16,0.55)' }} />
-      <div role="dialog" aria-modal="true" style={{ position: 'fixed', zIndex: 81, left: 0, right: 0, bottom: 0, margin: '0 auto', maxWidth: 480, background: '#F7F2E8', borderRadius: '22px 22px 0 0', padding: '18px 18px calc(22px + env(safe-area-inset-bottom))', boxShadow: '0 -8px 28px rgba(0,0,0,0.2)', maxHeight: '90dvh', overflowY: 'auto' }}>
-        <div style={{ width: 42, height: 5, borderRadius: 9, background: '#D9C9B0', margin: '0 auto 14px' }} />
-        <h3 style={{ margin: '0 0 6px', fontSize: 19, display: 'flex', alignItems: 'center', gap: 10, color: '#1A1410' }}>
-          <span style={{ width: 38, height: 38, borderRadius: 12, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', background: rouge ? '#FBEAE7' : '#F3E3D6', color: rouge ? '#B3261E' : '#8C3A18' }}>
+      <div role="dialog" aria-modal="true" style={{ position: 'fixed', zIndex: 81, left: 0, right: 0, bottom: 0, margin: '0 auto', maxWidth: 480, background: 'var(--lb-fond, #F7F2E8)', borderRadius: '22px 22px 0 0', padding: '18px 18px calc(22px + env(safe-area-inset-bottom))', boxShadow: '0 -8px 28px rgba(0,0,0,0.2)', maxHeight: '90dvh', overflowY: 'auto' }}>
+        <div style={{ width: 42, height: 5, borderRadius: 'calc(9px * var(--lb-rayon, 1))', background: '#D9C9B0', margin: '0 auto 14px' }} />
+        <h3 style={{ margin: '0 0 6px', fontSize: 'calc(19px * var(--lb-echelle, 1))', display: 'flex', alignItems: 'center', gap: 10, color: 'var(--lb-texte, #1A1410)' }}>
+          <span style={{ width: 38, height: 38, borderRadius: 'calc(12px * var(--lb-rayon, 1))', flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', background: rouge ? 'var(--lb-puce, #FBEAE7)' : 'var(--lb-puce, #F3E3D6)', color: rouge ? '#B3261E' : 'var(--lb-doux, #8C3A18)' }}>
             <Icone nom={feuille === 'annuler' ? 'calendrierBarre' : feuille === 'retirer' ? 'interdit' : 'corbeille'} taille={20} />
           </span>
           {nom(feuille === 'annuler' ? t.annulerTitre : feuille === 'retirer' ? t.retirerTitre : t.supprimerTitre)}
@@ -145,9 +145,9 @@ export function FeuilleRetrait({ feuille, evenementId, titre, t, onFermer, onAnn
             <ul style={{ margin: '10px 0', padding: 0, listStyle: 'none' }}>
               {point('oeil', t.annulerP1)}{point('email', t.annulerP2)}{point('trophee', t.annulerP3)}{point('heure', t.annulerP4)}
             </ul>
-            <label style={{ fontSize: 12, fontWeight: 700, color: '#5C4A3E', margin: '12px 0 6px', display: 'block' }}>{t.messageLabel}</label>
+            <label style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-doux, #5C4A3E)', margin: '12px 0 6px', display: 'block' }}>{t.messageLabel}</label>
             <textarea value={message} onChange={e => setMessage(e.target.value.slice(0, 500))} placeholder={t.messagePlaceholder} rows={3}
-              style={{ width: '100%', boxSizing: 'border-box', border: '1px solid #D9C9B0', borderRadius: 12, padding: '10px 12px', font: 'inherit', fontSize: 14, background: '#fff', color: '#1A1410', resize: 'none' }} />
+              style={{ width: '100%', boxSizing: 'border-box', border: '1px solid var(--lb-bord, #D9C9B0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '10px 12px', font: 'inherit', fontSize: 'calc(14px * var(--lb-echelle, 1))', background: 'var(--lb-surface, #fff)', color: 'var(--lb-texte, #1A1410)', resize: 'none' }} />
           </>
         )}
 
@@ -156,21 +156,21 @@ export function FeuilleRetrait({ feuille, evenementId, titre, t, onFermer, onAnn
             <ul style={{ margin: '10px 0', padding: 0, listStyle: 'none' }}>
               {point('oeil', t.retirerP1)}{point('email', t.retirerP2)}{point('corbeille', t.retirerP3)}{point('info', t.retirerP4)}
             </ul>
-            <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13.5, color: '#1A1410', background: '#fff', border: '1px solid #E8E0D0', borderRadius: 12, padding: '10px 12px', marginTop: 10, cursor: 'pointer' }}>
+            <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 'calc(13.5px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', background: 'var(--lb-surface, #fff)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '10px 12px', marginTop: 10, cursor: 'pointer' }}>
               <input type="checkbox" checked={compris} onChange={e => setCompris(e.target.checked)} style={{ width: 18, height: 18, accentColor: '#C8431A', flex: 'none', marginTop: 1 }} />
               {t.retirerCase}
             </label>
           </>
         )}
 
-        {feuille === 'supprimer' && <p style={{ fontSize: 14, lineHeight: 1.5, color: '#5C4A3E', margin: '10px 0' }}>{t.supprimerTexte}</p>}
+        {feuille === 'supprimer' && <p style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', lineHeight: 1.5, color: 'var(--lb-doux, #5C4A3E)', margin: '10px 0' }}>{t.supprimerTexte}</p>}
 
-        {erreur && <p role="alert" style={{ color: '#B3261E', fontSize: 13, margin: '10px 0 0' }}>{t.erreur}</p>}
+        {erreur && <p role="alert" style={{ color: '#B3261E', fontSize: 'calc(13px * var(--lb-echelle, 1))', margin: '10px 0 0' }}>{t.erreur}</p>}
 
         <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
           <button type="button" style={bouton} onClick={onFermer}>{t.garder}</button>
           <button type="button" disabled={!actif} onClick={confirmer}
-            style={{ ...bouton, border: 'none', color: '#fff', background: rouge ? '#B3261E' : '#C8431A', opacity: actif ? 1 : 0.45, cursor: actif ? 'pointer' : 'not-allowed' }}>
+            style={{ ...bouton, border: 'none', color: '#fff', background: rouge ? '#B3261E' : 'var(--lb-accent, #C8431A)', opacity: actif ? 1 : 0.45, cursor: actif ? 'pointer' : 'not-allowed' }}>
             {envoi ? '…' : feuille === 'annuler' ? t.confirmerAnnuler : feuille === 'retirer' ? t.confirmerRetirer : t.confirmerSupprimer}
           </button>
         </div>

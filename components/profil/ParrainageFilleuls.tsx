@@ -60,62 +60,62 @@ export default function ParrainageFilleuls({ userId, t, locale }: { userId: stri
   const actifs = (filleuls ?? []).filter(f => f.publies > 0).length
   const evTotal = (filleuls ?? []).reduce((s, f) => s + f.publies, 0)
 
-  const carte: React.CSSProperties = { background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: 20, marginBottom: 16 }
+  const carte: React.CSSProperties = { background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 20, marginBottom: 16 }
 
   return (
     <div>
       <div style={carte}>
-        <h3 style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold', margin: '0 0 12px' }}>{t.statsTitre}</h3>
+        <h3 style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', margin: '0 0 12px' }}>{t.statsTitre}</h3>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 10, marginBottom: 16 }}>
-          <div style={{ background: '#F7F2E8', borderRadius: 12, padding: 12, textAlign: 'center' }}>
-            <p style={{ fontSize: 20, fontWeight: 'bold', color: '#C8431A', margin: 0 }}>{actifs}</p>
-            <p style={{ fontSize: 11, color: '#8C5A40', margin: '2px 0 0' }}>{t.actifs}</p>
+          <div style={{ background: 'var(--lb-fond, #F7F2E8)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: 12, textAlign: 'center' }}>
+            <p style={{ fontSize: 'calc(20px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-accent, #C8431A)', margin: 0 }}>{actifs}</p>
+            <p style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: '2px 0 0' }}>{t.actifs}</p>
           </div>
-          <div style={{ background: '#F7F2E8', borderRadius: 12, padding: 12, textAlign: 'center' }}>
-            <p style={{ fontSize: 20, fontWeight: 'bold', color: '#C8431A', margin: 0 }}>{evTotal}</p>
-            <p style={{ fontSize: 11, color: '#8C5A40', margin: '2px 0 0' }}>{t.evenementsFilleuls}</p>
+          <div style={{ background: 'var(--lb-fond, #F7F2E8)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: 12, textAlign: 'center' }}>
+            <p style={{ fontSize: 'calc(20px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-accent, #C8431A)', margin: 0 }}>{evTotal}</p>
+            <p style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: '2px 0 0' }}>{t.evenementsFilleuls}</p>
           </div>
         </div>
-        <p style={{ fontSize: 12, color: '#5C4A3E', margin: '0 0 8px' }}>{t.parMois}</p>
+        <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #5C4A3E)', margin: '0 0 8px' }}>{t.parMois}</p>
         <div role="img" aria-label={mois.map(m => `${m.label} ${m.n}`).join(', ')} style={{ display: 'flex', alignItems: 'flex-end', gap: 8, height: 90 }}>
           {mois.map((m, i) => (
             <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, height: '100%', justifyContent: 'flex-end' }}>
-              <span style={{ fontSize: 11, color: '#1A1410', fontWeight: 700 }}>{m.n > 0 ? m.n : ''}</span>
-              <div style={{ width: '100%', maxWidth: 32, height: `${Math.max(4, (m.n / max) * 60)}px`, background: m.n > 0 ? '#C8431A' : '#EFE6D6', borderRadius: 6 }} />
-              <span style={{ fontSize: 11, color: '#8C5A40' }}>{m.label}</span>
+              <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', fontWeight: 700 }}>{m.n > 0 ? m.n : ''}</span>
+              <div style={{ width: '100%', maxWidth: 32, height: `${Math.max(4, (m.n / max) * 60)}px`, background: m.n > 0 ? 'var(--lb-accent, #C8431A)' : 'var(--lb-puce, #EFE6D6)', borderRadius: 'calc(6px * var(--lb-rayon, 1))' }} />
+              <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{m.label}</span>
             </div>
           ))}
         </div>
-        <p style={{ fontSize: 11, color: '#8C5A40', margin: '12px 0 0' }}>{t.noteVisites}</p>
+        <p style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: '12px 0 0' }}>{t.noteVisites}</p>
       </div>
 
       <div style={carte}>
-        <h3 style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold', margin: '0 0 12px' }}>
+        <h3 style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', margin: '0 0 12px' }}>
           {t.filleulsTitre}{filleuls && filleuls.length > 0 ? ` · ${filleuls.length}` : ''}
         </h3>
         {filleuls === null ? (
-          <p style={{ fontSize: 13, color: '#8C5A40', margin: 0 }}>…</p>
+          <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: 0 }}>…</p>
         ) : erreur ? (
-          <p style={{ fontSize: 13, color: '#8C5A40', margin: 0 }}>{t.erreur}</p>
+          <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: 0 }}>{t.erreur}</p>
         ) : filleuls.length === 0 ? (
-          <p style={{ fontSize: 13, color: '#8C5A40', margin: 0 }}>{t.aucun}</p>
+          <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: 0 }}>{t.aucun}</p>
         ) : (
           <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
             {filleuls.map((f, i) => (
-              <li key={f.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 0', borderTop: i === 0 ? 'none' : '1px solid #F0E8DA' }}>
+              <li key={f.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 0', borderTop: i === 0 ? 'none' : '1px solid var(--lb-bord, #F0E8DA)' }}>
                 {f.photo_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={f.photo_url} alt="" width={36} height={36} style={{ width: 36, height: 36, borderRadius: '50%', objectFit: 'cover', flex: 'none' }} />
                 ) : (
-                  <span aria-hidden="true" style={{ width: 36, height: 36, borderRadius: '50%', background: '#EFE6D6', color: '#C8431A', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
+                  <span aria-hidden="true" style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--lb-puce, #EFE6D6)', color: 'var(--lb-accent, #C8431A)', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
                     {(f.nom ?? '?').trim().charAt(0).toUpperCase() || '?'}
                   </span>
                 )}
                 <div style={{ minWidth: 0, flex: 1 }}>
-                  <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: '#1A1410', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.nom || t.sansNom}</p>
-                  <p style={{ margin: 0, fontSize: 12, color: '#8C5A40' }}>{remplir(t.inscritLe, { date: fmtDate.format(new Date(f.created_at)) })}</p>
+                  <p style={{ margin: 0, fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 600, color: 'var(--lb-texte, #1A1410)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.nom || t.sansNom}</p>
+                  <p style={{ margin: 0, fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{remplir(t.inscritLe, { date: fmtDate.format(new Date(f.created_at)) })}</p>
                 </div>
-                <span style={{ fontSize: 12, color: f.publies > 0 ? '#C8431A' : '#8C5A40', fontWeight: 700, flex: 'none' }}>{remplir(t.publies, { n: f.publies })}</span>
+                <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: f.publies > 0 ? 'var(--lb-accent, #C8431A)' : 'var(--lb-doux, #8C5A40)', fontWeight: 700, flex: 'none' }}>{remplir(t.publies, { n: f.publies })}</span>
               </li>
             ))}
           </ul>

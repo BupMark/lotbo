@@ -144,10 +144,10 @@ export default function ModalStatistiquesOrganisation({ organisationId, onClose,
   return (
     <>
       {!integre && <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(0,0,0,0.6)' }} />}
-      <div style={integre ? { padding: '8px 0 40px', maxWidth: 1080 } : { position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 61, background: '#F7F2E8', borderRadius: '20px 20px 0 0', padding: '24px 20px 32px', maxHeight: '85vh', overflowY: 'auto' }}>
+      <div style={integre ? { padding: '8px 0 40px', maxWidth: 1080 } : { position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 61, background: 'var(--lb-fond, #F7F2E8)', borderRadius: '20px 20px 0 0', padding: '24px 20px 32px', maxHeight: '85vh', overflowY: 'auto' }}>
         <style>{'.lotbo-stats-nom { max-width: 220px; } @media (max-width: 600px) { .lotbo-stats-cache-tel { display: none; } .lotbo-stats-nom { max-width: 96px; } }'}</style>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
-          <h3 style={{ fontSize: 18, fontWeight: 800, color: '#1A1410', margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}><Icone nom="stats" taille={18} />{t.titre}</h3>
+          <h3 style={{ fontSize: 'calc(18px * var(--lb-echelle, 1))', fontWeight: 800, color: 'var(--lb-texte, #1A1410)', margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}><Icone nom="stats" taille={18} />{t.titre}</h3>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
             {PERIODES.map(p => (
               <button
@@ -156,23 +156,23 @@ export default function ModalStatistiquesOrganisation({ organisationId, onClose,
                 onClick={() => setPeriode(p)}
                 aria-pressed={periode === p}
                 style={{
-                  background: periode === p ? '#C8431A' : 'white',
-                  color: periode === p ? 'white' : '#8C5A40',
-                  border: `1px solid ${periode === p ? '#C8431A' : '#E8E0D0'}`,
-                  borderRadius: 999, padding: '6px 12px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer',
+                  background: periode === p ? 'var(--lb-accent, #C8431A)' : 'var(--lb-surface, #FFFFFF)',
+                  color: periode === p ? 'white' : 'var(--lb-doux, #8C5A40)',
+                  border: `1px solid ${periode === p ? 'var(--lb-accent, #C8431A)' : 'var(--lb-bord, #E8E0D0)'}`,
+                  borderRadius: 999, padding: '6px 12px', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer',
                 }}
               >
                 {t.periodes[p]}
               </button>
             ))}
-            {!integre && <button type="button" onClick={onClose} aria-label="✕" style={{ background: 'none', border: 'none', fontSize: 22, color: '#8C5A40', cursor: 'pointer' }}>✕</button>}
+            {!integre && <button type="button" onClick={onClose} aria-label="✕" style={{ background: 'none', border: 'none', fontSize: 'calc(22px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', cursor: 'pointer' }}>✕</button>}
           </div>
         </div>
 
         {loading && !stats ? (
-          <p style={{ color: '#8C5A40', fontSize: 14 }}>{t.chargement}</p>
+          <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>{t.chargement}</p>
         ) : erreur ? (
-          <p style={{ color: '#C8431A', fontSize: 14 }}>{erreur === 'nonConnecte' ? t.nonConnecte : erreur === 'erreur' ? t.erreur : erreur}</p>
+          <p style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>{erreur === 'nonConnecte' ? t.nonConnecte : erreur === 'erreur' ? t.erreur : erreur}</p>
         ) : stats && (
           <div style={{ opacity: loading ? 0.55 : 1, transition: 'opacity .15s' }}>
             {/* Chiffres clés */}
@@ -187,10 +187,10 @@ export default function ModalStatistiquesOrganisation({ organisationId, onClose,
               <CarteChiffre icone={<Icone nom="oeil" taille={14} />} libelle={t.vuesFiche} valeur={nf(stats.nb_vues_organisation)} variation={variation('nb_vues_organisation')} sousTexte={vs} />
               <CarteChiffre icone={<Icone nom="equipe" taille={14} />} libelle={t.followers} valeur={nf(stats.nb_followers)} sousTexte={t.auTotal} />
             </GrilleChiffres>
-            {comparer && <p style={{ fontSize: 11.5, color: '#8C5A40', margin: '-4px 0 14px' }}>{t.noteComparaison}</p>}
+            {comparer && <p style={{ fontSize: 'calc(11.5px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: '-4px 0 14px' }}>{t.noteComparaison}</p>}
 
             {stats.evenements.length === 0 ? (
-              <p style={{ color: '#8C5A40', fontSize: 13, textAlign: 'center', padding: '20px 0' }}>{t.aucunEvenement}</p>
+              <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', textAlign: 'center', padding: '20px 0' }}>{t.aucunEvenement}</p>
             ) : (
               <>
                 <GrilleCartes>
@@ -210,7 +210,7 @@ export default function ModalStatistiquesOrganisation({ organisationId, onClose,
                   )}
                   <Carte titre={t.partagesTitre} sousTitre={`${nf(stats.nb_partages_total)} ${t.centrePartages}`}>
                     {stats.nb_partages_total === 0
-                      ? <p style={{ fontSize: 13, color: '#8C5A40', margin: 0 }}>{t.aucunPartage}</p>
+                      ? <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: 0 }}>{t.aucunPartage}</p>
                       : <Anneau
                           locale={locale}
                           centre={nf(stats.nb_partages_total)}
@@ -223,7 +223,7 @@ export default function ModalStatistiquesOrganisation({ organisationId, onClose,
                 <GrilleCartes>
                   <Carte titre={t.topTitre} sousTitre={t.topSous}>
                     {stats.nb_vues_total === 0
-                      ? <p style={{ fontSize: 13, color: '#8C5A40', margin: 0 }}>{t.aucuneVue}</p>
+                      ? <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: 0 }}>{t.aucuneVue}</p>
                       : <BarresHorizontales locale={locale} unite={t.vues.toLowerCase()} lignes={stats.evenements.filter(e => e.vues > 0).slice(0, 6).map(e => ({ cle: e.id, nom: e.titre, valeur: e.vues }))} />}
                   </Carte>
                   <Carte titre={t.tableTitre} sousTitre={t.tableSous}>

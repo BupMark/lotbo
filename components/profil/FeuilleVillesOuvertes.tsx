@@ -45,30 +45,30 @@ export default function FeuilleVillesOuvertes({ villes, textes, locale, onPartag
     <div role="dialog" aria-modal="true" aria-label={textes.label} onClick={onFermer}
       style={{ position: 'fixed', inset: 0, background: 'rgba(26,20,16,0.55)', zIndex: 1000, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
       <div onClick={e => e.stopPropagation()} className="l-pop"
-        style={{ background: '#F7F2E8', width: '100%', maxWidth: 480, maxHeight: '85vh', overflowY: 'auto', borderRadius: '22px 22px 0 0', padding: '20px 18px calc(22px + env(safe-area-inset-bottom))', boxSizing: 'border-box' }}>
+        style={{ background: 'var(--lb-fond, #F7F2E8)', width: '100%', maxWidth: 480, maxHeight: '85vh', overflowY: 'auto', borderRadius: '22px 22px 0 0', padding: '20px 18px calc(22px + env(safe-area-inset-bottom))', boxSizing: 'border-box' }}>
         <div style={{ display: 'flex', justifyContent: 'center' }}>
           <MedailleVillesOuvertes nb={nb} taille={78} />
         </div>
-        <h3 style={{ margin: '12px 0 4px', fontSize: 20, textAlign: 'center', color: '#1A1410' }}>{textes.label}</h3>
-        <p style={{ margin: '0 0 14px', textAlign: 'center', color: '#8C5A40', fontSize: 13, lineHeight: 1.45 }}>{sousTitre}</p>
+        <h3 style={{ margin: '12px 0 4px', fontSize: 'calc(20px * var(--lb-echelle, 1))', textAlign: 'center', color: 'var(--lb-texte, #1A1410)' }}>{textes.label}</h3>
+        <p style={{ margin: '0 0 14px', textAlign: 'center', color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', lineHeight: 1.45 }}>{sousTitre}</p>
         <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
           {villes.map(v => (
             <li key={`${v.ville}-${v.ouverte_le}`}>
               <a href={`/ville/${encodeURIComponent(v.ville)}`}
-                style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 0', borderTop: '1px solid #EADCCB', fontSize: 14, color: '#1A1410', textDecoration: 'none' }}>
+                style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 0', borderTop: '1px solid var(--lb-bord, #EADCCB)', fontSize: 'calc(14px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', textDecoration: 'none' }}>
                 <Icone3D nom="lieu" taille={22} />
                 <b style={{ flex: 1, minWidth: 0 }}>{v.ville}</b>
-                <span style={{ color: '#8C7A6A', fontSize: 12 }}>{date(v.ouverte_le)}</span>
+                <span style={{ color: '#8C7A6A', fontSize: 'calc(12px * var(--lb-echelle, 1))' }}>{date(v.ouverte_le)}</span>
               </a>
             </li>
           ))}
         </ul>
         <button type="button" onClick={onPartager}
-          style={{ display: 'block', width: '100%', border: 'none', borderRadius: 12, padding: 13, fontWeight: 'bold', fontSize: 15, marginTop: 12, background: '#C8431A', color: '#fff', cursor: 'pointer' }}>
+          style={{ display: 'block', width: '100%', border: 'none', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: 13, fontWeight: 'bold', fontSize: 'calc(15px * var(--lb-echelle, 1))', marginTop: 12, background: 'var(--lb-accent, #C8431A)', color: '#fff', cursor: 'pointer' }}>
           {textes.partager}
         </button>
         <button type="button" onClick={onFermer}
-          style={{ display: 'block', width: '100%', border: 'none', borderRadius: 12, padding: 11, fontSize: 14, marginTop: 6, background: 'transparent', color: '#8C5A40', cursor: 'pointer' }}>
+          style={{ display: 'block', width: '100%', border: 'none', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: 11, fontSize: 'calc(14px * var(--lb-echelle, 1))', marginTop: 6, background: 'transparent', color: 'var(--lb-doux, #8C5A40)', cursor: 'pointer' }}>
           {textes.fermer}
         </button>
       </div>

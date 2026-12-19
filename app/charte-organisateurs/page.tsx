@@ -11,19 +11,19 @@ const s = {
   section: { marginBottom: 40 } as React.CSSProperties,
   numBadge: {
     width: 32, height: 32, borderRadius: '50%', flexShrink: 0,
-    background: 'rgba(200,67,26,0.15)', border: '1px solid rgba(200,67,26,0.3)',
+    background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 15%, transparent)', border: '1px solid color-mix(in srgb, var(--lb-accent, #C8431A) 30%, transparent)',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    color: '#C8431A', fontSize: 13, fontWeight: 700,
+    color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 700,
   } as React.CSSProperties,
   h2: {
     fontFamily: 'Georgia, serif', fontStyle: 'italic',
     fontSize: 'clamp(18px, 3vw, 22px)',
     fontWeight: 700, color: '#F7F2E8', lineHeight: 1.3, marginTop: 4,
   } as React.CSSProperties,
-  body: { color: '#E8E0D0', fontSize: 14, lineHeight: 1.7 } as React.CSSProperties,
+  body: { color: '#E8E0D0', fontSize: 'calc(14px * var(--lb-echelle, 1))', lineHeight: 1.7 } as React.CSSProperties,
   divider: { height: 1, background: '#2a2a2a', marginTop: 40 } as React.CSSProperties,
   list: { paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 8 } as React.CSSProperties,
-  italic: { color: '#8C5A40', fontSize: 13, fontStyle: 'italic', lineHeight: 1.6 } as React.CSSProperties,
+  italic: { color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontStyle: 'italic', lineHeight: 1.6 } as React.CSSProperties,
 }
 
 export default function CharteOrganisateurs() {
@@ -32,9 +32,9 @@ export default function CharteOrganisateurs() {
 
       {/* Header sticky */}
       <div style={{ background: '#1A1410', borderBottom: '1px solid #2a2a2a', padding: '16px 20px', display: 'flex', alignItems: 'center', position: 'sticky', top: 0, zIndex: 10 }}>
-        <a href="/" style={{ color: '#8C5A40', fontSize: 13, textDecoration: 'none' }}>← Retour</a>
-        <div style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: 20, fontWeight: 'bold', marginLeft: 'auto', marginRight: 'auto' }}>
-          <span style={{ color: '#F7F2E8' }}>lot</span><span style={{ color: '#C8431A' }}>bo</span>
+        <a href="/" style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', textDecoration: 'none' }}>← Retour</a>
+        <div style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: 'calc(20px * var(--lb-echelle, 1))', fontWeight: 'bold', marginLeft: 'auto', marginRight: 'auto' }}>
+          <span style={{ color: '#F7F2E8' }}>lot</span><span style={{ color: 'var(--lb-accent, #C8431A)' }}>bo</span>
         </div>
         <div style={{ width: 48 }} />
       </div>
@@ -43,11 +43,11 @@ export default function CharteOrganisateurs() {
 
         {/* Titre */}
         <div style={{ marginBottom: 40 }}>
-          <p style={{ color: '#C8431A', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 12, fontWeight: 600 }}>Légal</p>
+          <p style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(11px * var(--lb-echelle, 1))', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 12, fontWeight: 600 }}>Légal</p>
           <h1 style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: 'clamp(28px, 5vw, 42px)', fontWeight: 700, color: '#F7F2E8', lineHeight: 1.15, marginBottom: 16 }}>
             Charte des organisateurs
           </h1>
-          <p style={{ color: '#8C5A40', fontSize: 13, lineHeight: 1.6 }}>
+          <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', lineHeight: 1.6 }}>
             Dernière mise à jour : <strong style={{ color: '#F7F2E8' }}>23 juin 2026</strong><br />
             En publiant un événement en tant qu&apos;organisateur sur LOTBO, tu t&apos;engages à respecter la présente charte.
           </p>
@@ -167,7 +167,7 @@ export default function CharteOrganisateurs() {
               <li style={s.body}>Suspendre ou supprimer le compte organisateur</li>
               <li style={s.body}>Signaler le contenu aux autorités compétentes en cas de contenu illégal</li>
             </ul>
-            <p style={{ ...s.body, marginTop: 12 }}>Tout organisateur dont l&apos;événement a été refusé ou supprimé peut contacter LOTBO à <a href="mailto:hello@lotbo.app" style={{ color: '#C8431A' }}>hello@lotbo.app</a> pour contester la décision.</p>
+            <p style={{ ...s.body, marginTop: 12 }}>Tout organisateur dont l&apos;événement a été refusé ou supprimé peut contacter LOTBO à <a href="mailto:hello@lotbo.app" style={{ color: 'var(--lb-accent, #C8431A)' }}>hello@lotbo.app</a> pour contester la décision.</p>
           </div>
           <div style={s.divider} />
         </div>
@@ -179,17 +179,17 @@ export default function CharteOrganisateurs() {
             <h2 style={s.h2}>Contact</h2>
           </div>
           <div style={{ paddingLeft: 48, display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <p style={s.body}>Des questions sur ta publication ? <a href="mailto:hello@lotbo.app" style={{ color: '#C8431A' }}>hello@lotbo.app</a></p>
-            <p style={s.body}>Demande de suppression de données : <a href="mailto:privacy@lotbo.app" style={{ color: '#C8431A' }}>privacy@lotbo.app</a></p>
+            <p style={s.body}>Des questions sur ta publication ? <a href="mailto:hello@lotbo.app" style={{ color: 'var(--lb-accent, #C8431A)' }}>hello@lotbo.app</a></p>
+            <p style={s.body}>Demande de suppression de données : <a href="mailto:privacy@lotbo.app" style={{ color: 'var(--lb-accent, #C8431A)' }}>privacy@lotbo.app</a></p>
           </div>
           <div style={s.divider} />
         </div>
 
         {/* Contact final */}
-        <div style={{ background: 'rgba(200,67,26,0.08)', border: '1px solid rgba(200,67,26,0.2)', borderRadius: 16, padding: '24px 20px', textAlign: 'center', marginTop: 8 }}>
-          <p style={{ color: '#F7F2E8', fontSize: 16, fontWeight: 600, marginBottom: 8 }}>Une question sur ta publication ?</p>
-          <p style={{ color: '#8C5A40', fontSize: 13, marginBottom: 16 }}>Bup Mark Ltd · Office 12, Initial Business Centre, Manchester M40 8WN, UK</p>
-          <a href="mailto:hello@lotbo.app" style={{ background: '#C8431A', color: '#F7F2E8', padding: '12px 24px', borderRadius: 10, fontSize: 14, fontWeight: 'bold', textDecoration: 'none', display: 'inline-block' }}>
+        <div style={{ background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--lb-accent, #C8431A) 20%, transparent)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: '24px 20px', textAlign: 'center', marginTop: 8 }}>
+          <p style={{ color: '#F7F2E8', fontSize: 'calc(16px * var(--lb-echelle, 1))', fontWeight: 600, marginBottom: 8 }}>Une question sur ta publication ?</p>
+          <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', marginBottom: 16 }}>Bup Mark Ltd · Office 12, Initial Business Centre, Manchester M40 8WN, UK</p>
+          <a href="mailto:hello@lotbo.app" style={{ background: 'var(--lb-accent, #C8431A)', color: '#F7F2E8', padding: '12px 24px', borderRadius: 'calc(10px * var(--lb-rayon, 1))', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none', display: 'inline-block' }}>
             hello@lotbo.app
           </a>
         </div>

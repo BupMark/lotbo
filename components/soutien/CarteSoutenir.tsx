@@ -69,12 +69,12 @@ export default function CarteSoutenir({ variante, langue, t }: { variante: 'prof
 
   if (variante === 'profil') {
     return (
-      <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid #E8E0D0' }}>
-        <h3 style={{ fontSize: 14, fontWeight: 'bold', color: '#1A1410', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
+      <div style={{ background: 'var(--lb-surface, #FFFFFF)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 20, border: '1px solid var(--lb-bord, #E8E0D0)' }}>
+        <h3 style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-texte, #1A1410)', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
           <Coeur />{t.profilTitre}
         </h3>
-        <p style={{ fontSize: 12, color: '#8C5A40', marginBottom: 10, lineHeight: 1.5 }}>{t.profilTexte}</p>
-        <a href={href} target="_blank" rel="noopener" style={{ fontSize: 13.5, fontWeight: 'bold', color: '#C8431A', textDecoration: 'none' }}>
+        <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', marginBottom: 10, lineHeight: 1.5 }}>{t.profilTexte}</p>
+        <a href={href} target="_blank" rel="noopener" style={{ fontSize: 'calc(13.5px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-accent, #C8431A)', textDecoration: 'none' }}>
           {t.profilLien}
         </a>
       </div>
@@ -87,20 +87,20 @@ export default function CarteSoutenir({ variante, langue, t }: { variante: 'prof
   }
 
   return (
-    <div style={{ position: 'relative', background: '#C8431A', color: 'white', borderRadius: 16, padding: '18px 18px 16px', marginBottom: 12 }}>
+    <div style={{ position: 'relative', background: 'var(--lb-accent, #C8431A)', color: 'white', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: '18px 18px 16px', marginBottom: 12 }}>
       <button type="button" onClick={fermer} aria-label={t.fermer}
-        style={{ position: 'absolute', top: 8, right: 8, width: 32, height: 32, border: 'none', background: 'transparent', color: '#FBD9C8', fontSize: 18, cursor: 'pointer', borderRadius: 8 }}>
+        style={{ position: 'absolute', top: 8, right: 8, width: 32, height: 32, border: 'none', background: 'transparent', color: '#FBD9C8', fontSize: 'calc(18px * var(--lb-echelle, 1))', cursor: 'pointer', borderRadius: 'calc(8px * var(--lb-rayon, 1))' }}>
         ✕
       </button>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8, paddingRight: 28 }}>
-        <span style={{ width: 34, height: 34, borderRadius: 10, background: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
+        <span style={{ width: 34, height: 34, borderRadius: 'calc(10px * var(--lb-rayon, 1))', background: 'var(--lb-surface, #FFFFFF)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
           <Coeur />
         </span>
-        <p style={{ fontFamily: 'Georgia, serif', fontSize: 17, fontWeight: 'bold', margin: 0, lineHeight: 1.25 }}>{t.ansanmTitre}</p>
+        <p style={{ fontFamily: 'Georgia, serif', fontSize: 'calc(17px * var(--lb-echelle, 1))', fontWeight: 'bold', margin: 0, lineHeight: 1.25 }}>{t.ansanmTitre}</p>
       </div>
-      <p style={{ fontSize: 13, color: '#FDE6DA', lineHeight: 1.5, margin: '0 0 12px' }}>{t.ansanmTexte}</p>
+      <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: '#FDE6DA', lineHeight: 1.5, margin: '0 0 12px' }}>{t.ansanmTexte}</p>
       <a href={href} target="_blank" rel="noopener"
-        style={{ display: 'inline-block', background: '#1A1410', color: 'white', fontSize: 13.5, fontWeight: 'bold', borderRadius: 10, padding: '9px 14px', textDecoration: 'none' }}>
+        style={{ display: 'inline-block', background: '#1A1410', color: 'white', fontSize: 'calc(13.5px * var(--lb-echelle, 1))', fontWeight: 'bold', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '9px 14px', textDecoration: 'none' }}>
         {t.ansanmLien}
       </a>
     </div>

@@ -38,7 +38,7 @@ export function AvecMedaille({ userId, taille, children }: { userId: string | nu
       {children}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={imagePalier(palier)} alt="" title={`Supporteur Fondateur · ${NOM_PALIER[palier]}`} width={m} height={m}
-        style={{ position: 'absolute', right: -3, bottom: -3, width: m, height: m, borderRadius: '50%', border: '2px solid #F7F2E8', background: '#F7F2E8', objectFit: 'cover', boxShadow: '0 1px 4px rgba(26,20,16,.25)' }} />
+        style={{ position: 'absolute', right: -3, bottom: -3, width: m, height: m, borderRadius: '50%', border: '2px solid var(--lb-bord, #F7F2E8)', background: 'var(--lb-fond, #F7F2E8)', objectFit: 'cover', boxShadow: '0 1px 4px rgba(26,20,16,.25)' }} />
     </span>
   )
 }

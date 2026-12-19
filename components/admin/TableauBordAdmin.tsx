@@ -188,11 +188,11 @@ export default function TableauBordAdmin({ accessToken, tuiles, villes, ta, loca
   return (
     <div style={{ marginTop: 8 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
-        <h2 style={{ fontSize: 18, fontWeight: 800, color: '#1A1410', margin: 0 }}>{tt.titre}</h2>
+        <h2 style={{ fontSize: 'calc(18px * var(--lb-echelle, 1))', fontWeight: 800, color: 'var(--lb-texte, #1A1410)', margin: 0 }}>{tt.titre}</h2>
         <div style={{ display: 'flex', gap: 6 }}>
           {(['jour', 'semaine', 'mois'] as Granularite[]).map(g => (
             <button key={g} type="button" onClick={() => setGranularite(g)} aria-pressed={granularite === g}
-              style={{ background: granularite === g ? '#C8431A' : 'white', color: granularite === g ? 'white' : '#8C5A40', border: `1px solid ${granularite === g ? '#C8431A' : '#E8E0D0'}`, borderRadius: 999, padding: '6px 12px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}>
+              style={{ background: granularite === g ? 'var(--lb-accent, #C8431A)' : 'var(--lb-surface, #FFFFFF)', color: granularite === g ? 'white' : 'var(--lb-doux, #8C5A40)', border: `1px solid ${granularite === g ? 'var(--lb-accent, #C8431A)' : 'var(--lb-bord, #E8E0D0)'}`, borderRadius: 999, padding: '6px 12px', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer' }}>
               {tt.granularites[g]}
             </button>
           ))}
@@ -221,9 +221,9 @@ export default function TableauBordAdmin({ accessToken, tuiles, villes, ta, loca
       </GrilleChiffres>
 
       {chargement ? (
-        <p style={{ color: '#8C5A40', fontSize: 13, textAlign: 'center', padding: '30px 0' }}>{tt.chargement}</p>
+        <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', textAlign: 'center', padding: '30px 0' }}>{tt.chargement}</p>
       ) : !aDesDonnees ? (
-        <p style={{ color: '#8C5A40', fontSize: 13, textAlign: 'center', padding: '30px 0' }}>{tt.aucuneDonnee}</p>
+        <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', textAlign: 'center', padding: '30px 0' }}>{tt.aucuneDonnee}</p>
       ) : (
         <div>
           <GrilleCartes min={360}>
@@ -253,7 +253,7 @@ export default function TableauBordAdmin({ accessToken, tuiles, villes, ta, loca
         {workflows && (
           <Carte titre={tt.sourcesTitre} sousTitre={tt.sourcesSous}>
             {totalAjouts === 0
-              ? <p style={{ fontSize: 13, color: '#8C5A40', margin: 0 }}>{tt.aucunAjout}</p>
+              ? <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: 0 }}>{tt.aucunAjout}</p>
               : <Anneau locale={locale} centre={nf(totalAjouts)} sousCentre={tt.centreAjouts}
                   parts={regrouperParts(ajouts.map(a => ({ cle: a.source, nom: a.source === 'formulaire' ? tt.formulaire : a.source, valeur: a.nb })), tt.autre)} />}
           </Carte>
@@ -276,7 +276,7 @@ export default function TableauBordAdmin({ accessToken, tuiles, villes, ta, loca
                   {gratteurs.map(g => (
                     <tr key={g.fichier}>
                       <td style={STYLE_TD}>{g.nom}</td>
-                      <td style={{ ...STYLE_TD, textAlign: 'right', color: '#8C5A40', whiteSpace: 'nowrap' }}>{g.dernier ? ilYa(g.dernier.le, ta) : '–'}</td>
+                      <td style={{ ...STYLE_TD, textAlign: 'right', color: 'var(--lb-doux, #8C5A40)', whiteSpace: 'nowrap' }}>{g.dernier ? ilYa(g.dernier.le, ta) : '–'}</td>
                       <td style={STYLE_TD}><Pastille etat={g.e.etat} texte={tt[g.e.cle]} /></td>
                     </tr>
                   ))}
@@ -284,7 +284,7 @@ export default function TableauBordAdmin({ accessToken, tuiles, villes, ta, loca
               </table>
             </div>
             <button type="button" onClick={() => onNaviguer('/admin/import/etat')}
-              style={{ marginTop: 10, background: 'none', border: 'none', padding: 0, color: '#C8431A', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
+              style={{ marginTop: 10, background: 'none', border: 'none', padding: 0, color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, cursor: 'pointer' }}>
               {tt.toutVoir}
             </button>
           </Carte>

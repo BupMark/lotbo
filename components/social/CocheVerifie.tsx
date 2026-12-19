@@ -17,9 +17,9 @@ export default function CocheVerifie({ libelle, explication, taille = 18 }: { li
       </button>
       {ouverte && (
         <span role="note" style={{ position: 'absolute', top: 'calc(100% + 8px)', left: '50%', transform: 'translateX(-50%)', zIndex: 30, width: 240,
-          background: '#FBF1E6', border: '1px solid #EBD9C3', borderRadius: 10, padding: '8px 12px', boxShadow: '0 6px 18px rgba(26,20,16,.12)',
-          color: '#5C4A3E', fontSize: 12, fontWeight: 500, lineHeight: 1.5, textAlign: 'left', letterSpacing: 0, fontStyle: 'normal' }}>
-          <b style={{ display: 'block', color: '#1A1410', marginBottom: 2 }}>{libelle}</b>{explication}
+          background: 'var(--lb-puce, #FBF1E6)', border: '1px solid var(--lb-bord, #EBD9C3)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '8px 12px', boxShadow: '0 6px 18px rgba(26,20,16,.12)',
+          color: 'var(--lb-doux, #5C4A3E)', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 500, lineHeight: 1.5, textAlign: 'left', letterSpacing: 0, fontStyle: 'normal' }}>
+          <b style={{ display: 'block', color: 'var(--lb-texte, #1A1410)', marginBottom: 2 }}>{libelle}</b>{explication}
         </span>
       )}
     </span>

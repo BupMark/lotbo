@@ -112,26 +112,26 @@ export default function CampagnesAdmin({ filtre, jeton, ta, locale, langue, onCo
     a_traiter: tc.etatATraiter, ignoree: tc.etatIgnoree, en_cours: tc.etatEnCours, programmee: tc.etatProgrammee, terminee: tc.etatTerminee, desactivee: tc.etatDesactivee,
   }
   const styleEtat: Record<EtatCampagne, React.CSSProperties> = {
-    a_traiter: { background: '#FBEAE7', color: '#B3261E' }, en_cours: { background: '#C8431A', color: '#fff' }, programmee: { background: '#F3E3D6', color: '#8C3A18' },
-    terminee: { background: '#EFE6D8', color: '#8C5A40' }, desactivee: { background: '#fff', color: '#8C5A40', border: '1px solid #D9C9B0' }, ignoree: { background: '#EFE6D8', color: '#8C5A40' },
+    a_traiter: { background: 'var(--lb-puce, #FBEAE7)', color: '#B3261E' }, en_cours: { background: 'var(--lb-accent, #C8431A)', color: '#fff' }, programmee: { background: 'var(--lb-puce, #F3E3D6)', color: 'var(--lb-doux, #8C3A18)' },
+    terminee: { background: 'var(--lb-puce, #EFE6D8)', color: 'var(--lb-doux, #8C5A40)' }, desactivee: { background: 'var(--lb-surface, #fff)', color: 'var(--lb-doux, #8C5A40)', border: '1px solid var(--lb-bord, #D9C9B0)' }, ignoree: { background: 'var(--lb-puce, #EFE6D8)', color: 'var(--lb-doux, #8C5A40)' },
   }
-  const bouton: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 6, borderRadius: 999, padding: '8px 13px', fontSize: 12.5, fontWeight: 700, border: '1px solid #D9C9B0', background: '#fff', color: '#1A1410', cursor: 'pointer' }
-  const plein: React.CSSProperties = { ...bouton, background: '#C8431A', borderColor: '#C8431A', color: '#fff' }
+  const bouton: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 6, borderRadius: 999, padding: '8px 13px', fontSize: 'calc(12.5px * var(--lb-echelle, 1))', fontWeight: 700, border: '1px solid var(--lb-bord, #D9C9B0)', background: 'var(--lb-surface, #fff)', color: 'var(--lb-texte, #1A1410)', cursor: 'pointer' }
+  const plein: React.CSSProperties = { ...bouton, background: 'var(--lb-accent, #C8431A)', borderColor: 'var(--lb-accent, #C8431A)', color: '#fff' }
   const vignette = (c: Campagne) => c.image_url_wikimedia
     // eslint-disable-next-line @next/next/no-img-element
-    ? <img src={c.image_url_wikimedia} alt="" style={{ width: 96, height: 62, objectFit: 'cover', borderRadius: 10, flex: 'none', background: '#EFE6D8' }} />
-    : <span style={{ width: 96, height: 62, borderRadius: 10, flex: 'none', background: 'repeating-linear-gradient(45deg,#EFE6D8,#EFE6D8 8px,#F7F2E8 8px,#F7F2E8 16px)' }} />
+    ? <img src={c.image_url_wikimedia} alt="" style={{ width: 96, height: 62, objectFit: 'cover', borderRadius: 'calc(10px * var(--lb-rayon, 1))', flex: 'none', background: 'var(--lb-puce, #EFE6D8)' }} />
+    : <span style={{ width: 96, height: 62, borderRadius: 'calc(10px * var(--lb-rayon, 1))', flex: 'none', background: 'repeating-linear-gradient(45deg,var(--lb-puce, #EFE6D8),var(--lb-puce, #EFE6D8) 8px,var(--lb-fond, #F7F2E8) 8px,var(--lb-fond, #F7F2E8) 16px)' }} />
 
   return (
     <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
-        <p style={{ margin: 0, color: '#8C5A40', fontSize: 13, maxWidth: 640 }}>{tc.sousTitre}</p>
+        <p style={{ margin: 0, color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', maxWidth: 640 }}>{tc.sousTitre}</p>
         <button type="button" style={plein} onClick={() => setEdition({ ...VIDE })}>{tc.nouvelle}</button>
       </div>
 
-      {erreur && <p style={{ color: '#B3261E', fontSize: 13 }}>{erreur}</p>}
-      {!campagnes && !erreur && <p style={{ color: '#8C5A40', fontSize: 13 }}>{tc.chargement}</p>}
-      {campagnes && visibles.length === 0 && <p style={{ color: '#8C5A40', fontSize: 13 }}>{tc.aucune}</p>}
+      {erreur && <p style={{ color: '#B3261E', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{erreur}</p>}
+      {!campagnes && !erreur && <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{tc.chargement}</p>}
+      {campagnes && visibles.length === 0 && <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{tc.aucune}</p>}
 
       {visibles.map(c => {
         const etat = etatCampagne(c, auj)
@@ -139,38 +139,38 @@ export default function CampagnesAdmin({ filtre, jeton, ta, locale, langue, onCo
         const origine = c.origine === 'auto_calendrier' ? remplir(tc.origineCalendrier, { nom: c.titre.fr ?? '' })
           : c.origine === 'auto_ville_n1' ? remplir(tc.origineVille, { nom: c.filtre_ville ?? '' }) : null
         return (
-          <article key={c.id} style={{ background: '#fff', border: '1px solid #E8E0D0', borderRadius: 14, overflow: 'hidden' }}>
+          <article key={c.id} style={{ background: 'var(--lb-surface, #fff)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(14px * var(--lb-rayon, 1))', overflow: 'hidden' }}>
             <div style={{ display: 'flex', gap: 12, padding: 14, alignItems: 'flex-start' }}>
               {vignette(c)}
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-                  <span style={{ fontSize: 11, fontWeight: 700, borderRadius: 999, padding: '2px 8px', ...styleEtat[etat] }}>{libelleEtat[etat]}</span>
-                  {c.sponsorise && <span style={{ fontSize: 11, fontWeight: 700, background: '#F3E3D6', color: '#8C3A18', borderRadius: 999, padding: '2px 8px' }}>{tc.sponsoriseChamp} · {c.sponsor_nom}</span>}
-                  {origine && <span style={{ fontSize: 11, fontWeight: 700, background: '#1A1410', color: '#F7F2E8', borderRadius: 999, padding: '2px 8px' }}>{origine}</span>}
-                  <span style={{ fontSize: 12, color: '#8C5A40' }}>{tc.types[c.type]} · {tc.ciblages[c.ciblage ?? 'monde']}{c.ciblage === 'villes' ? ` : ${c.ciblage_villes.join(', ')}` : c.ciblage === 'pays' || c.ciblage === 'monde_sauf' ? ` : ${c.ciblage_pays.join(', ')}` : ''}</span>
+                  <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 700, borderRadius: 999, padding: '2px 8px', ...styleEtat[etat] }}>{libelleEtat[etat]}</span>
+                  {c.sponsorise && <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 700, background: 'var(--lb-puce, #F3E3D6)', color: 'var(--lb-doux, #8C3A18)', borderRadius: 999, padding: '2px 8px' }}>{tc.sponsoriseChamp} · {c.sponsor_nom}</span>}
+                  {origine && <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 700, background: '#1A1410', color: '#F7F2E8', borderRadius: 999, padding: '2px 8px' }}>{origine}</span>}
+                  <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{tc.types[c.type]} · {tc.ciblages[c.ciblage ?? 'monde']}{c.ciblage === 'villes' ? ` : ${c.ciblage_villes.join(', ')}` : c.ciblage === 'pays' || c.ciblage === 'monde_sauf' ? ` : ${c.ciblage_pays.join(', ')}` : ''}</span>
                 </div>
-                <p style={{ margin: '6px 0 3px', fontSize: 15, fontWeight: 700 }}>{c.titre.fr}</p>
-                <p style={{ margin: 0, fontSize: 12.5, color: '#8C5A40' }}>
+                <p style={{ margin: '6px 0 3px', fontSize: 'calc(15px * var(--lb-echelle, 1))', fontWeight: 700 }}>{c.titre.fr}</p>
+                <p style={{ margin: 0, fontSize: 'calc(12.5px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>
                   {dateCourte(c.date_debut)} → {c.date_fin ? dateCourte(c.date_fin) : '…'}
                   {c.origine !== 'manuelle' && ` · ${remplir(tc.proposeeLe, { date: dateCourte(c.created_at) })}`}
                   {' · '}{LANGUES_CAMPAGNE.filter(l => !manquantes.includes(l)).map(l => l.toUpperCase()).join(' ')}
                 </p>
                 {etat === 'a_traiter' && (!c.image_url_wikimedia || manquantes.length > 0) && (
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 7, alignItems: 'center' }}>
-                    <span style={{ fontSize: 11.5, color: '#8C5A40' }}>{tc.manque}</span>
-                    {!c.image_url_wikimedia && <span style={{ fontSize: 11, border: '1px dashed #E8B89A', color: '#9A3412', borderRadius: 999, padding: '2px 8px' }}>{tc.manquePhoto}</span>}
-                    {manquantes.length > 0 && <span style={{ fontSize: 11, border: '1px dashed #E8B89A', color: '#9A3412', borderRadius: 999, padding: '2px 8px' }}>{remplir(tc.manqueTextes, { langues: manquantes.map(l => l.toUpperCase()).join(' · ') })}</span>}
+                    <span style={{ fontSize: 'calc(11.5px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{tc.manque}</span>
+                    {!c.image_url_wikimedia && <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', border: '1px dashed #E8B89A', color: '#9A3412', borderRadius: 999, padding: '2px 8px' }}>{tc.manquePhoto}</span>}
+                    {manquantes.length > 0 && <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', border: '1px dashed #E8B89A', color: '#9A3412', borderRadius: 999, padding: '2px 8px' }}>{remplir(tc.manqueTextes, { langues: manquantes.map(l => l.toUpperCase()).join(' · ') })}</span>}
                   </div>
                 )}
               </div>
             </div>
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', padding: '10px 14px', background: '#FBF6EE', borderTop: '1px solid #F0E8DC' }}>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', padding: '10px 14px', background: 'var(--lb-puce, #FBF6EE)', borderTop: '1px solid var(--lb-bord, #F0E8DC)' }}>
               {etat === 'a_traiter' ? (
                 <>
                   <button type="button" style={plein} onClick={() => setEdition(c)}>{tc.completer}</button>
                   <button type="button" style={bouton} onClick={() => setFenetre({ type: 'programmer', c })}>{tc.programmer}</button>
                   <button type="button" style={bouton} onClick={() => setFenetre({ type: 'rappeler', c })}>{tc.rappeler}</button>
-                  <button type="button" style={{ ...bouton, border: 'none', background: 'none', color: '#8C5A40', textDecoration: 'underline' }} onClick={() => agir(c, 'ignorer')}>{tc.ignorer}</button>
+                  <button type="button" style={{ ...bouton, border: 'none', background: 'none', color: 'var(--lb-doux, #8C5A40)', textDecoration: 'underline' }} onClick={() => agir(c, 'ignorer')}>{tc.ignorer}</button>
                 </>
               ) : (
                 <>
@@ -216,21 +216,21 @@ function FenetreDate({ type, c, tc, auj, onFermer, onValider }: {
   const valide = /^\d{4}-\d{2}-\d{2}$/.test(debut) && (!fin || fin >= debut)
   const raccourci = (d: string) => (
     <button key={d} type="button" onClick={() => choisirDebut(d < auj ? auj : d)}
-      style={{ border: '1px solid #D9C9B0', borderRadius: 999, padding: '4px 10px', fontSize: 12, margin: '3px 4px 3px 0', background: '#FBF6EE', cursor: 'pointer' }}>
+      style={{ border: '1px solid var(--lb-bord, #D9C9B0)', borderRadius: 999, padding: '4px 10px', fontSize: 'calc(12px * var(--lb-echelle, 1))', margin: '3px 4px 3px 0', background: 'var(--lb-puce, #FBF6EE)', cursor: 'pointer' }}>
       {d === auj ? tc.raccourciMaintenant : d}
     </button>
   )
-  const champ: React.CSSProperties = { display: 'block', width: '100%', boxSizing: 'border-box', border: '1px solid #D9C9B0', borderRadius: 10, padding: '8px 10px', fontSize: 13, margin: '6px 0', font: 'inherit' }
+  const champ: React.CSSProperties = { display: 'block', width: '100%', boxSizing: 'border-box', border: '1px solid var(--lb-bord, #D9C9B0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '8px 10px', fontSize: 'calc(13px * var(--lb-echelle, 1))', margin: '6px 0', font: 'inherit' }
   return (
     <>
       <div onClick={onFermer} style={{ position: 'fixed', inset: 0, zIndex: 90, background: 'rgba(26,20,16,.45)' }} />
-      <div role="dialog" aria-modal="true" style={{ position: 'fixed', zIndex: 91, top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: 'min(340px, 92vw)', background: '#fff', borderRadius: 14, padding: 16, boxShadow: '0 12px 32px rgba(26,20,16,.25)', fontSize: 13 }}>
-        <h3 style={{ margin: '0 0 8px', fontSize: 15 }}>{type === 'programmer' ? tc.programmerTitre : tc.rappelTitre}</h3>
-        <p style={{ margin: 0, color: '#5C4A3E' }}>{type === 'programmer' ? tc.programmerTexte : tc.rappelTexte}</p>
+      <div role="dialog" aria-modal="true" style={{ position: 'fixed', zIndex: 91, top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: 'min(340px, 92vw)', background: 'var(--lb-surface, #fff)', borderRadius: 'calc(14px * var(--lb-rayon, 1))', padding: 16, boxShadow: '0 12px 32px rgba(26,20,16,.25)', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>
+        <h3 style={{ margin: '0 0 8px', fontSize: 'calc(15px * var(--lb-echelle, 1))' }}>{type === 'programmer' ? tc.programmerTitre : tc.rappelTitre}</h3>
+        <p style={{ margin: 0, color: 'var(--lb-doux, #5C4A3E)' }}>{type === 'programmer' ? tc.programmerTexte : tc.rappelTexte}</p>
         <input type="date" value={debut} min={auj} onChange={e => choisirDebut(e.target.value)} style={champ} />
         {type === 'programmer' && (
           <>
-            <span style={{ color: '#5C4A3E' }}>{tc.jusquau}</span>
+            <span style={{ color: 'var(--lb-doux, #5C4A3E)' }}>{tc.jusquau}</span>
             <input type="date" value={fin} min={debut} onChange={e => setFin(e.target.value)} style={champ} />
           </>
         )}
@@ -240,9 +240,9 @@ function FenetreDate({ type, c, tc, auj, onFermer, onValider }: {
             : [raccourci(decaler(auj, 3)), raccourci(decaler(auj, 7)), raccourci(decaler(reference, -10))]}
         </div>
         <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-          <button type="button" onClick={onFermer} style={{ flex: 1, borderRadius: 999, padding: '9px 12px', border: '1px solid #D9C9B0', background: '#fff', fontWeight: 700, cursor: 'pointer' }}>{tc.annuler}</button>
+          <button type="button" onClick={onFermer} style={{ flex: 1, borderRadius: 999, padding: '9px 12px', border: '1px solid var(--lb-bord, #D9C9B0)', background: 'var(--lb-surface, #fff)', fontWeight: 700, cursor: 'pointer' }}>{tc.annuler}</button>
           <button type="button" disabled={!valide} onClick={() => onValider(debut, type === 'programmer' ? (fin || null) : null)}
-            style={{ flex: 1, borderRadius: 999, padding: '9px 12px', border: 'none', background: '#C8431A', color: '#fff', fontWeight: 700, cursor: valide ? 'pointer' : 'not-allowed', opacity: valide ? 1 : 0.5 }}>
+            style={{ flex: 1, borderRadius: 999, padding: '9px 12px', border: 'none', background: 'var(--lb-accent, #C8431A)', color: '#fff', fontWeight: 700, cursor: valide ? 'pointer' : 'not-allowed', opacity: valide ? 1 : 0.5 }}>
             {type === 'programmer' ? tc.programmerOk : tc.rappelOk}
           </button>
         </div>
@@ -271,9 +271,9 @@ function BlocEcrireIA({ tc, demandeBase, sujetInitial, entetes, onAccepter }: {
   const [message, setMessage] = useState<{ ok: boolean; texte: string } | null>(null)
 
   const demande: DemandeTexteIA = { ...demandeBase, sujet, idee, ton }
-  const champ: React.CSSProperties = { display: 'block', width: '100%', boxSizing: 'border-box', border: '1px solid #D9C9B0', borderRadius: 10, padding: '8px 10px', fontSize: 13, background: '#fff', color: '#1A1410', font: 'inherit' }
-  const petit: React.CSSProperties = { fontSize: 12, fontWeight: 700, color: '#5C4A3E', margin: '10px 0 4px', display: 'block' }
-  const bouton = (fonce: boolean): React.CSSProperties => ({ borderRadius: 999, border: fonce ? 'none' : '1px solid #D9C9B0', background: fonce ? '#C8431A' : '#fff', color: fonce ? '#fff' : '#1A1410', padding: '8px 14px', fontWeight: 700, fontSize: 12.5, cursor: 'pointer' })
+  const champ: React.CSSProperties = { display: 'block', width: '100%', boxSizing: 'border-box', border: '1px solid var(--lb-bord, #D9C9B0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '8px 10px', fontSize: 'calc(13px * var(--lb-echelle, 1))', background: 'var(--lb-surface, #fff)', color: 'var(--lb-texte, #1A1410)', font: 'inherit' }
+  const petit: React.CSSProperties = { fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-doux, #5C4A3E)', margin: '10px 0 4px', display: 'block' }
+  const bouton = (fonce: boolean): React.CSSProperties => ({ borderRadius: 999, border: fonce ? 'none' : '1px solid var(--lb-bord, #D9C9B0)', background: fonce ? 'var(--lb-accent, #C8431A)' : 'var(--lb-surface, #fff)', color: fonce ? '#fff' : 'var(--lb-texte, #1A1410)', padding: '8px 14px', fontWeight: 700, fontSize: 'calc(12.5px * var(--lb-echelle, 1))', cursor: 'pointer' })
 
   const generer = async () => {
     setMessage(null)
@@ -303,14 +303,14 @@ function BlocEcrireIA({ tc, demandeBase, sujetInitial, entetes, onAccepter }: {
 
   const compteur = (k: keyof typeof LIMITES_TEXTE) => {
     const n = proposition?.[ongletIA][k].length ?? 0
-    return <span style={{ float: 'right', fontWeight: 600, color: n > LIMITES_TEXTE[k] ? '#B3261E' : '#8C5A40' }}>{n}/{LIMITES_TEXTE[k]}</span>
+    return <span style={{ float: 'right', fontWeight: 600, color: n > LIMITES_TEXTE[k] ? '#B3261E' : 'var(--lb-doux, #8C5A40)' }}>{n}/{LIMITES_TEXTE[k]}</span>
   }
 
   return (
-    <div style={{ border: '1px solid #E5D6C0', borderRadius: 12, background: '#FBF6EE', margin: '14px 0 4px' }}>
+    <div style={{ border: '1px solid var(--lb-bord, #E5D6C0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', background: 'var(--lb-puce, #FBF6EE)', margin: '14px 0 4px' }}>
       <button type="button" onClick={() => setOuvert(o => !o)} aria-expanded={ouvert}
-        style={{ display: 'flex', width: '100%', alignItems: 'center', justifyContent: 'space-between', background: 'none', border: 'none', padding: '10px 12px', cursor: 'pointer', fontWeight: 700, fontSize: 13.5, color: '#1A1410' }}>
-        <span><span style={{ color: '#C8431A' }}>✦</span> {tia.titre}</span>
+        style={{ display: 'flex', width: '100%', alignItems: 'center', justifyContent: 'space-between', background: 'none', border: 'none', padding: '10px 12px', cursor: 'pointer', fontWeight: 700, fontSize: 'calc(13.5px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)' }}>
+        <span><span style={{ color: 'var(--lb-accent, #C8431A)' }}>✦</span> {tia.titre}</span>
         <span style={{ transform: ouvert ? 'rotate(180deg)' : undefined, transition: 'transform .15s' }}>▾</span>
       </button>
       {ouvert && (
@@ -322,25 +322,25 @@ function BlocEcrireIA({ tc, demandeBase, sujetInitial, entetes, onAccepter }: {
             <input value={idee} onChange={e => setIdee(e.target.value)} placeholder={tia.ideeExemple} maxLength={400} style={champ} />
           </label>
           <span style={petit}>{tia.ton}</span>
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', fontSize: 13 }}>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>
             {TONS_CAMPAGNE.map(t => (
               <label key={t}><input type="radio" checked={ton === t} onChange={() => setTon(t)} /> {tia.tons[t]}</label>
             ))}
           </div>
-          <p style={{ fontSize: 11.5, color: '#8C5A40', margin: '8px 0 0' }}>{tia.aide}</p>
+          <p style={{ fontSize: 'calc(11.5px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: '8px 0 0' }}>{tia.aide}</p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
             <button type="button" onClick={generer} disabled={enCours} style={{ ...bouton(true), opacity: enCours ? .6 : 1 }}>✦ {enCours ? tia.enCours : tia.generer}</button>
             <button type="button" onClick={copier} style={bouton(false)}>{tia.copier}</button>
           </div>
-          {message && <p role="status" style={{ fontSize: 12.5, margin: '8px 0 0', color: message.ok ? '#7A3A18' : '#B3261E', background: message.ok ? '#FBF1E6' : '#FBEAE7', borderRadius: 8, padding: '6px 9px' }}>{message.texte}</p>}
+          {message && <p role="status" style={{ fontSize: 'calc(12.5px * var(--lb-echelle, 1))', margin: '8px 0 0', color: message.ok ? 'var(--lb-doux, #7A3A18)' : '#B3261E', background: message.ok ? 'var(--lb-puce, #FBF1E6)' : 'var(--lb-puce, #FBEAE7)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '6px 9px' }}>{message.texte}</p>}
 
           {proposition && (
-            <div style={{ borderTop: '1px solid #E5D6C0', marginTop: 12, paddingTop: 10 }}>
+            <div style={{ borderTop: '1px solid var(--lb-bord, #E5D6C0)', marginTop: 12, paddingTop: 10 }}>
               <span style={{ ...petit, marginTop: 0 }}>{tia.proposition}</span>
               <div style={{ display: 'flex', gap: 4, marginBottom: 6 }}>
                 {LANGUES_CAMPAGNE.map(l => (
                   <button key={l} type="button" onClick={() => setOngletIA(l)}
-                    style={{ fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 8, border: 'none', cursor: 'pointer', background: ongletIA === l ? '#1A1410' : '#EFE6D8', color: ongletIA === l ? '#F7F2E8' : '#8C5A40' }}>
+                    style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, padding: '4px 10px', borderRadius: 'calc(8px * var(--lb-rayon, 1))', border: 'none', cursor: 'pointer', background: ongletIA === l ? '#1A1410' : 'var(--lb-puce, #EFE6D8)', color: ongletIA === l ? '#F7F2E8' : 'var(--lb-doux, #8C5A40)' }}>
                     {l.toUpperCase()}
                   </button>
                 ))}
@@ -354,7 +354,7 @@ function BlocEcrireIA({ tc, demandeBase, sujetInitial, entetes, onAccepter }: {
               <label><span style={petit}>{tc.bouton} {compteur('bouton')}</span>
                 <input value={proposition[ongletIA].bouton} onChange={e => majProposition('bouton', e.target.value)} maxLength={40} style={champ} />
               </label>
-              {ongletIA === 'ht' && <p style={{ fontSize: 12, color: '#7A3A18', margin: '6px 0 0' }}><Icone nom="alerte" taille={15} />{' '}{tia.relireHt}</p>}
+              {ongletIA === 'ht' && <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #7A3A18)', margin: '6px 0 0' }}><Icone nom="alerte" taille={15} />{' '}{tia.relireHt}</p>}
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
                 <button type="button" onClick={() => { onAccepter(proposition); setProposition(null); setMessage({ ok: true, texte: tia.accepte }) }} style={bouton(true)}>✓ {tia.accepter}</button>
                 <button type="button" onClick={generer} disabled={enCours} style={bouton(false)}>↻ {tia.regenerer}</button>
@@ -392,8 +392,8 @@ function FormulaireCampagne({ initiale, tc, tPublic, langue, entetes, onFermer, 
 
   const maj = <K extends keyof Brouillon>(k: K, v: Brouillon[K]) => setC(p => ({ ...p, [k]: v }))
   const majTexte = (k: 'titre' | 'description' | 'bouton', v: string) => setC(p => ({ ...p, [k]: { ...p[k], [onglet]: v } as TexteLangues }))
-  const champ: React.CSSProperties = { display: 'block', width: '100%', boxSizing: 'border-box', border: '1px solid #D9C9B0', borderRadius: 10, padding: '9px 11px', fontSize: 13, background: '#fff', color: '#1A1410', font: 'inherit' }
-  const etiquette: React.CSSProperties = { display: 'block', fontSize: 12, fontWeight: 700, color: '#5C4A3E', margin: '12px 0 5px' }
+  const champ: React.CSSProperties = { display: 'block', width: '100%', boxSizing: 'border-box', border: '1px solid var(--lb-bord, #D9C9B0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '9px 11px', fontSize: 'calc(13px * var(--lb-echelle, 1))', background: 'var(--lb-surface, #fff)', color: 'var(--lb-texte, #1A1410)', font: 'inherit' }
+  const etiquette: React.CSSProperties = { display: 'block', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-doux, #5C4A3E)', margin: '12px 0 5px' }
   const deux: React.CSSProperties = { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }
 
   const chercherCommons = async () => {
@@ -427,8 +427,8 @@ function FormulaireCampagne({ initiale, tc, tPublic, langue, entetes, onFermer, 
 
   return (
     <section>
-      <button type="button" onClick={onFermer} style={{ background: 'none', border: 'none', color: '#8C5A40', cursor: 'pointer', padding: 0, fontSize: 13 }}>{tc.retour}</button>
-      <h2 style={{ fontSize: 20, margin: '8px 0 12px' }}>{c.id ? tc.formModifier : tc.formNouvelle}</h2>
+      <button type="button" onClick={onFermer} style={{ background: 'none', border: 'none', color: 'var(--lb-doux, #8C5A40)', cursor: 'pointer', padding: 0, fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{tc.retour}</button>
+      <h2 style={{ fontSize: 'calc(20px * var(--lb-echelle, 1))', margin: '8px 0 12px' }}>{c.id ? tc.formModifier : tc.formNouvelle}</h2>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 22, alignItems: 'start' }}>
         <div>
           <div style={deux}>
@@ -446,11 +446,11 @@ function FormulaireCampagne({ initiale, tc, tPublic, langue, entetes, onFermer, 
             <div style={{ display: 'flex', gap: 6 }}>
               <input value={lienCommons} onChange={e => setLienCommons(e.target.value)} placeholder="https://commons.wikimedia.org/wiki/File:…" style={champ} />
               <button type="button" onClick={chercherCommons} disabled={!lienCommons.trim()}
-                style={{ flex: 'none', borderRadius: 10, border: 'none', background: '#1A1410', color: '#F7F2E8', padding: '0 12px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>{tc.photoChercher}</button>
+                style={{ flex: 'none', borderRadius: 'calc(10px * var(--lb-rayon, 1))', border: 'none', background: '#1A1410', color: '#F7F2E8', padding: '0 12px', fontWeight: 700, fontSize: 'calc(12px * var(--lb-echelle, 1))', cursor: 'pointer' }}>{tc.photoChercher}</button>
             </div>
           </label>
-          <p style={{ fontSize: 11.5, color: '#8C5A40', margin: '4px 0 0' }}>{tc.photoAide}</p>
-          {commons && <p style={{ fontSize: 12.5, margin: '6px 0 0', color: commons.ok ? '#7A3A18' : '#B3261E', background: commons.ok ? '#FBF1E6' : '#FBEAE7', borderRadius: 8, padding: '6px 9px' }}>{commons.texte}</p>}
+          <p style={{ fontSize: 'calc(11.5px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: '4px 0 0' }}>{tc.photoAide}</p>
+          {commons && <p style={{ fontSize: 'calc(12.5px * var(--lb-echelle, 1))', margin: '6px 0 0', color: commons.ok ? 'var(--lb-doux, #7A3A18)' : '#B3261E', background: commons.ok ? 'var(--lb-puce, #FBF1E6)' : 'var(--lb-puce, #FBEAE7)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '6px 9px' }}>{commons.texte}</p>}
           <div style={deux}>
             <label><span style={etiquette}>{tc.auteur}</span><input value={c.credit_auteur ?? ''} onChange={e => maj('credit_auteur', e.target.value || null)} style={champ} /></label>
             <label><span style={etiquette}>{tc.licence}</span><input value={c.licence ?? ''} onChange={e => maj('licence', e.target.value || null)} style={champ} /></label>
@@ -475,7 +475,7 @@ function FormulaireCampagne({ initiale, tc, tPublic, langue, entetes, onFermer, 
           <div style={{ display: 'flex', gap: 4, marginBottom: 6 }}>
             {LANGUES_CAMPAGNE.map(l => (
               <button key={l} type="button" onClick={() => setOnglet(l)}
-                style={{ fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 8, border: 'none', cursor: 'pointer', background: onglet === l ? '#1A1410' : '#EFE6D8', color: onglet === l ? '#F7F2E8' : '#8C5A40' }}>
+                style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, padding: '4px 10px', borderRadius: 'calc(8px * var(--lb-rayon, 1))', border: 'none', cursor: 'pointer', background: onglet === l ? '#1A1410' : 'var(--lb-puce, #EFE6D8)', color: onglet === l ? '#F7F2E8' : 'var(--lb-doux, #8C5A40)' }}>
                 {l.toUpperCase()}{c.titre[l]?.trim() ? ' ✓' : ''}
               </button>
             ))}
@@ -487,7 +487,7 @@ function FormulaireCampagne({ initiale, tc, tPublic, langue, entetes, onFermer, 
           </label>
 
           <span style={etiquette}>{tc.destination}</span>
-          <div style={{ display: 'flex', gap: 14, fontSize: 13, marginBottom: 6 }}>
+          <div style={{ display: 'flex', gap: 14, fontSize: 'calc(13px * var(--lb-echelle, 1))', marginBottom: 6 }}>
             <label><input type="radio" checked={destination === 'filtre'} onChange={() => setDestination('filtre')} /> {tc.destFiltre}</label>
             <label><input type="radio" checked={destination === 'lien'} onChange={() => setDestination('lien')} /> {tc.destLien}</label>
           </div>
@@ -509,20 +509,20 @@ function FormulaireCampagne({ initiale, tc, tPublic, langue, entetes, onFermer, 
             <>
               <input value={paysSaisis} onChange={e => setPaysSaisis(e.target.value)} onBlur={() => maj('ciblage_pays', decouper(paysSaisis).map(x => x.toUpperCase()).filter(x => /^[A-Z]{2}$/.test(x)))}
                 placeholder="HT, US, CA, FR" style={{ ...champ, marginTop: 6 }} />
-              <p style={{ fontSize: 11.5, color: '#8C5A40', margin: '4px 0 0' }}>{tc.ciblagePaysAide} {c.ciblage_pays.map(nomPays).join(' · ')}</p>
+              <p style={{ fontSize: 'calc(11.5px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: '4px 0 0' }}>{tc.ciblagePaysAide} {c.ciblage_pays.map(nomPays).join(' · ')}</p>
             </>
           )}
           {c.ciblage === 'villes' && (
             <>
               <input value={villesSaisies} onChange={e => setVillesSaisies(e.target.value)} onBlur={() => maj('ciblage_villes', decouper(villesSaisies))}
                 placeholder="Petit-Goâve, Jacmel, Port-au-Prince" style={{ ...champ, marginTop: 6 }} />
-              <p style={{ fontSize: 11.5, color: '#8C5A40', margin: '4px 0 0' }}>{tc.ciblageVillesAide}</p>
+              <p style={{ fontSize: 'calc(11.5px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: '4px 0 0' }}>{tc.ciblageVillesAide}</p>
             </>
           )}
 
-          <label style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '14px 0 6px', fontSize: 13 }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '14px 0 6px', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>
             <input type="checkbox" checked={c.sponsorise} onChange={e => maj('sponsorise', e.target.checked)} style={{ width: 18, height: 18, accentColor: '#C8431A' }} />
-            <b>{tc.sponsoriseChamp}</b> <span style={{ color: '#8C5A40', fontSize: 12 }}>— {tc.sponsoriseAide}</span>
+            <b>{tc.sponsoriseChamp}</b> <span style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))' }}>— {tc.sponsoriseAide}</span>
           </label>
           {c.sponsorise && <input value={c.sponsor_nom ?? ''} onChange={e => maj('sponsor_nom', e.target.value || null)} placeholder={tc.sponsorNom} maxLength={80} style={champ} />}
 
@@ -530,20 +530,20 @@ function FormulaireCampagne({ initiale, tc, tPublic, langue, entetes, onFermer, 
             <label><span style={etiquette}>{tc.debut}</span><input type="date" value={c.date_debut} onChange={e => maj('date_debut', e.target.value)} style={champ} /></label>
             <label><span style={etiquette}>{tc.fin}</span><input type="date" value={c.date_fin ?? ''} min={c.date_debut} onChange={e => maj('date_fin', e.target.value || null)} style={champ} /></label>
           </div>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '14px 0', fontSize: 13 }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '14px 0', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>
             <input type="checkbox" checked={c.actif} onChange={e => maj('actif', e.target.checked)} style={{ width: 18, height: 18, accentColor: '#C8431A' }} />
-            <b>{tc.active}</b> <span style={{ color: '#8C5A40', fontSize: 12 }}>— {tc.activeAide}</span>
+            <b>{tc.active}</b> <span style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))' }}>— {tc.activeAide}</span>
           </label>
-          {erreur && <p role="alert" style={{ color: '#B3261E', fontSize: 13 }}>{erreur}</p>}
+          {erreur && <p role="alert" style={{ color: '#B3261E', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{erreur}</p>}
           <button type="button" onClick={enregistrer} disabled={envoi}
-            style={{ borderRadius: 999, padding: '10px 18px', border: 'none', background: '#C8431A', color: '#fff', fontWeight: 700, cursor: envoi ? 'wait' : 'pointer' }}>
+            style={{ borderRadius: 999, padding: '10px 18px', border: 'none', background: 'var(--lb-accent, #C8431A)', color: '#fff', fontWeight: 700, cursor: envoi ? 'wait' : 'pointer' }}>
             {envoi ? '…' : tc.enregistrer}
           </button>
         </div>
 
         <div style={{ position: 'sticky', top: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-            <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', color: '#8C5A40' }}>{tc.apercu}</span>
+            <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--lb-doux, #8C5A40)' }}>{tc.apercu}</span>
             <select value={langueApercu} onChange={e => setLangueApercu(e.target.value as LangueCampagne)} style={{ ...champ, width: 'auto', padding: '4px 8px' }}>
               {LANGUES_CAMPAGNE.map(l => <option key={l} value={l}>{l.toUpperCase()}</option>)}
             </select>

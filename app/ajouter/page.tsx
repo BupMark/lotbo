@@ -240,9 +240,9 @@ const PAYS_VERS_FUSEAU: Record<string, string> = {
 }
 
 const VISIBILITES = [
-  { value: 'public',  label: 'Public',  description: 'Visible sur la carte pour tout le monde',                        color: '#8C5A40', bg: 'rgba(140,90,64,0.12)',  border: 'rgba(140,90,64,0.4)'  },
+  { value: 'public',  label: 'Public',  description: 'Visible sur la carte pour tout le monde',                        color: 'var(--lb-doux, #8C5A40)', bg: 'rgba(140,90,64,0.12)',  border: 'rgba(140,90,64,0.4)'  },
   { value: 'discret', label: 'Discret', description: 'Pin visible sur la carte — adresse révélée avec un code',       color: '#D4A820', bg: 'rgba(212,168,32,0.12)', border: 'rgba(212,168,32,0.4)' },
-  { value: 'prive',   label: 'Privé',   description: 'Invisible sur la carte — accessible uniquement via lien secret', color: '#C8431A', bg: 'rgba(200,67,26,0.12)',  border: 'rgba(200,67,26,0.4)'  },
+  { value: 'prive',   label: 'Privé',   description: 'Invisible sur la carte — accessible uniquement via lien secret', color: 'var(--lb-accent, #C8431A)', bg: 'color-mix(in srgb, var(--lb-accent, #C8431A) 12%, transparent)',  border: 'color-mix(in srgb, var(--lb-accent, #C8431A) 40%, transparent)'  },
 ]
 
 const CATEGORIE_MAP: Record<string, string> = {
@@ -261,17 +261,17 @@ const CATEGORIE_MAP: Record<string, string> = {
 // Sélecteurs heures / minutes : partagent la largeur à parts égales, marge intérieure réduite
 // pour rester lisibles à 375 px ; 16 px évite le zoom automatique d'iOS au toucher
 const selectHeureStyle = {
-  background: 'white', border: '1px solid #E8E0D0', borderRadius: 10,
-  padding: '12px 10px', color: '#1A1410', fontSize: 16, outline: 'none',
+  background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))',
+  padding: '12px 10px', color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(16px * var(--lb-echelle, 1))', outline: 'none',
   flex: 1, minWidth: 0, colorScheme: 'light' as const,
 }
 
 const inputStyle = {
-  background: 'white', border: '1px solid #E8E0D0', borderRadius: 10,
-  padding: '12px 16px', color: '#1A1410', fontSize: 14, outline: 'none',
+  background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))',
+  padding: '12px 16px', color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', outline: 'none',
   width: '100%', colorScheme: 'light' as const,
 }
-const labelStyle = { color: '#8C5A40', fontSize: 12, marginBottom: 4 }
+const labelStyle = { color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 4 }
 
 interface EventTheme {
   id: number
@@ -348,26 +348,26 @@ function PopupBadge({ badge, nbContributions, role, onContinuer, onCreerCarte, t
           @keyframes popIn     { from { transform: scale(0.7); opacity: 0 } to { transform: scale(1); opacity: 1 } }
           @keyframes badgePulse { 0%,100% { transform: scale(1) rotate(-3deg) } 50% { transform: scale(1.08) rotate(3deg) } }
         `}</style>
-        <div style={{ background: '#1A1410', border: '1px solid rgba(212,168,32,0.4)', borderRadius: 24, padding: '40px 32px', maxWidth: 380, width: '100%', textAlign: 'center', animation: 'popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275)', boxShadow: '0 0 60px rgba(212,168,32,0.15)' }}>
+        <div style={{ background: '#1A1410', border: '1px solid rgba(212,168,32,0.4)', borderRadius: 'calc(24px * var(--lb-rayon, 1))', padding: '40px 32px', maxWidth: 380, width: '100%', textAlign: 'center', animation: 'popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275)', boxShadow: '0 0 60px rgba(212,168,32,0.15)' }}>
           <div style={{ position: 'relative', display: 'inline-block', marginBottom: 16 }}>
             <Icone3D nom="etoile" taille={96} anime />
-            <span style={{ position: 'absolute', right: -6, bottom: -2, width: 40, height: 40, borderRadius: '50%', background: '#F7F2E8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, boxShadow: '0 4px 12px rgba(0,0,0,.3)' }}>{badge.emoji}</span>
+            <span style={{ position: 'absolute', right: -6, bottom: -2, width: 40, height: 40, borderRadius: '50%', background: 'var(--lb-fond, #F7F2E8)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'calc(22px * var(--lb-echelle, 1))', boxShadow: '0 4px 12px rgba(0,0,0,.3)' }}>{badge.emoji}</span>
           </div>
-          <p style={{ color: '#D4A820', fontSize: 12, fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 8 }}><Icone nom="badge" taille={15} />{' '}{t.ajouter.popupBadge.titre}</p>
-          <h2 style={{ color: '#F7F2E8', fontSize: 26, fontWeight: 'bold', fontFamily: 'serif', fontStyle: 'italic', marginBottom: 8 }}>{t.profil.badges[isContrib ? 'contributeur' : 'organisateur'][badge.id]?.label ?? badge.label}</h2>
-          <p style={{ color: '#8C5A40', fontSize: 14, lineHeight: 1.6, marginBottom: 24 }}>
+          <p style={{ color: '#D4A820', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 8 }}><Icone nom="badge" taille={15} />{' '}{t.ajouter.popupBadge.titre}</p>
+          <h2 style={{ color: '#F7F2E8', fontSize: 'calc(26px * var(--lb-echelle, 1))', fontWeight: 'bold', fontFamily: 'serif', fontStyle: 'italic', marginBottom: 8 }}>{t.profil.badges[isContrib ? 'contributeur' : 'organisateur'][badge.id]?.label ?? badge.label}</h2>
+          <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(14px * var(--lb-echelle, 1))', lineHeight: 1.6, marginBottom: 24 }}>
             {(isContrib ? t.ajouter.popupBadge.felicitationsContrib : t.ajouter.popupBadge.felicitationsOrga).replace('{n}', String(nbContributions))}
           </p>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 28 }}>
-            <span style={{ background: 'rgba(212,168,32,0.15)', border: '1px solid rgba(212,168,32,0.4)', color: '#D4A820', padding: '6px 18px', borderRadius: 999, fontSize: 13, fontWeight: 'bold' }}>
+            <span style={{ background: 'rgba(212,168,32,0.15)', border: '1px solid rgba(212,168,32,0.4)', color: '#D4A820', padding: '6px 18px', borderRadius: 999, fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold' }}>
               {badge.emoji} {t.profil.badges[isContrib ? 'contributeur' : 'organisateur'][badge.id]?.label ?? badge.label} · {t.profil.badges[isContrib ? 'contributeur' : 'organisateur'][badge.id]?.desc ?? badge.desc}
             </span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <button onClick={onContinuer} style={{ background: '#C8431A', color: '#F7F2E8', border: 'none', borderRadius: 12, padding: '14px', fontSize: 14, fontWeight: 'bold', cursor: 'pointer', width: '100%' }}>{t.ajouter.popupBadge.voirMesBadges}</button>
-            <button onClick={onCreerCarte} style={{ background: 'rgba(247,242,232,0.1)', color: '#F7F2E8', border: '1px solid rgba(247,242,232,0.2)', borderRadius: 12, padding: '11px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer', width: '100%', marginTop: 8 }}><Icone nom="art" taille={15} />{' '}{t.ajouter.popupBadge.creerCarteBadge}</button>
-            <button onClick={() => { onContinuer(); ouvrirChatLoyita('Félicite-moi pour mon nouveau badge et donne-moi des idées pour mon prochain événement !') }} style={{ background: 'rgba(200,67,26,0.15)', color: '#C8431A', border: '1px solid rgba(200,67,26,0.3)', borderRadius: 12, padding: '11px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer', width: '100%', marginTop: 8 }}><Icone nom="commentaire" taille={15} />{' '}{t.ajouter.popupBadge.demanderLoyita ?? "Demander des idées à l'assistant LOTBO"}</button>
-            <button onClick={onContinuer} style={{ background: 'transparent', color: '#8C5A40', border: 'none', fontSize: 13, cursor: 'pointer', padding: '6px' }}>{t.ajouter.popupBadge.continuer}</button>
+            <button onClick={onContinuer} style={{ background: 'var(--lb-accent, #C8431A)', color: '#F7F2E8', border: 'none', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '14px', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer', width: '100%' }}>{t.ajouter.popupBadge.voirMesBadges}</button>
+            <button onClick={onCreerCarte} style={{ background: 'rgba(247,242,232,0.1)', color: '#F7F2E8', border: '1px solid rgba(247,242,232,0.2)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '11px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer', width: '100%', marginTop: 8 }}><Icone nom="art" taille={15} />{' '}{t.ajouter.popupBadge.creerCarteBadge}</button>
+            <button onClick={() => { onContinuer(); ouvrirChatLoyita('Félicite-moi pour mon nouveau badge et donne-moi des idées pour mon prochain événement !') }} style={{ background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 15%, transparent)', color: 'var(--lb-accent, #C8431A)', border: '1px solid color-mix(in srgb, var(--lb-accent, #C8431A) 30%, transparent)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '11px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer', width: '100%', marginTop: 8 }}><Icone nom="commentaire" taille={15} />{' '}{t.ajouter.popupBadge.demanderLoyita ?? "Demander des idées à l'assistant LOTBO"}</button>
+            <button onClick={onContinuer} style={{ background: 'transparent', color: 'var(--lb-doux, #8C5A40)', border: 'none', fontSize: 'calc(13px * var(--lb-echelle, 1))', cursor: 'pointer', padding: '6px' }}>{t.ajouter.popupBadge.continuer}</button>
           </div>
         </div>
       </div>
@@ -421,30 +421,30 @@ function BlocIncitatiImage({
 
   return (
     <div style={{
-      background: 'linear-gradient(135deg, rgba(200,67,26,0.06) 0%, rgba(212,168,32,0.06) 100%)',
-      border: '1px solid rgba(200,67,26,0.25)',
-      borderRadius: 14,
+      background: 'linear-gradient(135deg, color-mix(in srgb, var(--lb-accent, #C8431A) 6%, transparent) 0%, rgba(212,168,32,0.06) 100%)',
+      border: '1px solid color-mix(in srgb, var(--lb-accent, #C8431A) 25%, transparent)',
+      borderRadius: 'calc(14px * var(--lb-rayon, 1))',
       padding: '20px 18px',
       marginTop: 4,
     }}>
       <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginBottom: 14 }}>
-        <span style={{ fontSize: 24, flexShrink: 0 }}><Icone nom="carte" taille={24} /></span>
+        <span style={{ fontSize: 'calc(24px * var(--lb-echelle, 1))', flexShrink: 0 }}><Icone nom="carte" taille={24} /></span>
         <div>
-          <p style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', lineHeight: 1.4, marginBottom: 3 }}>
+          <p style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', lineHeight: 1.4, marginBottom: 3 }}>
             {t.titre}
           </p>
-          <p style={{ color: '#8C5A40', fontSize: 12, lineHeight: 1.4 }}>
+          <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', lineHeight: 1.4 }}>
             {t.stat}
           </p>
         </div>
       </div>
 
-      <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 10, fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+      <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 10, fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
         {t.suggestions}
       </p>
 
       {loading ? (
-        <p style={{ color: '#8C5A40', fontSize: 12, textAlign: 'center', padding: '16px 0' }}>{t.chargement}</p>
+        <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', textAlign: 'center', padding: '16px 0' }}>{t.chargement}</p>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 14 }}>
           {photos.map((photo, i) => (
@@ -458,8 +458,8 @@ function BlocIncitatiImage({
               style={{
                 position: 'relative',
                 padding: 0,
-                border: selected === photo.url ? '3px solid #C8431A' : '2px solid transparent',
-                borderRadius: 10,
+                border: selected === photo.url ? '3px solid var(--lb-accent, #C8431A)' : '2px solid transparent',
+                borderRadius: 'calc(10px * var(--lb-rayon, 1))',
                 overflow: 'hidden',
                 cursor: 'pointer',
                 background: 'none',
@@ -473,12 +473,12 @@ function BlocIncitatiImage({
                 style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
               />
               {selected === photo.url && (
-                <div style={{ position: 'absolute', inset: 0, background: 'rgba(200,67,26,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <span style={{ color: 'white', fontSize: 20, fontWeight: 'bold' }}>✓</span>
+                <div style={{ position: 'absolute', inset: 0, background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 30%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <span style={{ color: 'white', fontSize: 'calc(20px * var(--lb-echelle, 1))', fontWeight: 'bold' }}>✓</span>
                 </div>
               )}
               <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'rgba(0,0,0,0.5)', padding: '3px 6px' }}>
-                <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: 9, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: 'calc(9px * var(--lb-echelle, 1))', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {t.credit} {photo.author}
                 </p>
               </div>
@@ -488,7 +488,7 @@ function BlocIncitatiImage({
       )}
 
       {selected && (
-        <p style={{ color: '#8C5A40', fontSize: 12, fontWeight: 'bold', marginBottom: 10 }}>
+        <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 10 }}>
           {t.selectionnee}
         </p>
       )}
@@ -498,12 +498,12 @@ function BlocIncitatiImage({
           type="button"
           onClick={onOwnImage}
           style={{
-            background: '#C8431A',
+            background: 'var(--lb-accent, #C8431A)',
             color: 'white',
             border: 'none',
-            borderRadius: 8,
+            borderRadius: 'calc(8px * var(--lb-rayon, 1))',
             padding: '10px 14px',
-            fontSize: 13,
+            fontSize: 'calc(13px * var(--lb-echelle, 1))',
             fontWeight: 'bold',
             cursor: 'pointer',
             width: '100%',
@@ -516,9 +516,9 @@ function BlocIncitatiImage({
           onClick={onSkip}
           style={{
             background: 'transparent',
-            color: '#8C5A40',
+            color: 'var(--lb-doux, #8C5A40)',
             border: 'none',
-            fontSize: 12,
+            fontSize: 'calc(12px * var(--lb-echelle, 1))',
             cursor: 'pointer',
             padding: '6px',
             textDecoration: 'underline',
@@ -550,7 +550,7 @@ type StatutSection = 'rempli' | 'aConfirmer'
 
 const CSS_SCAN = `
 .scan-zone { transition: border-color .2s, background .2s, transform .2s; }
-.scan-zone.glisse { border-color: #C8431A !important; background: rgba(200,67,26,0.09) !important; transform: scale(1.01); }
+.scan-zone.glisse { border-color: var(--lb-accent, #C8431A) !important; background: color-mix(in srgb, var(--lb-accent, #C8431A) 9%, transparent) !important; transform: scale(1.01); }
 .scan-bureau { display: none; }
 .scan-mobile { display: flex; }
 @media (hover: hover) and (pointer: fine) {
@@ -560,7 +560,7 @@ const CSS_SCAN = `
 @keyframes scanLigne { 0% { top: 4%; } 50% { top: 92%; } 100% { top: 4%; } }
 @keyframes scanApparition { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes scanPoint { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
-.scan-ligne { position: absolute; left: 6%; right: 6%; height: 3px; border-radius: 3px; background: #C8431A; box-shadow: 0 0 14px 3px rgba(200,67,26,.55); animation: scanLigne 2.4s ease-in-out infinite; }
+.scan-ligne { position: absolute; left: 6%; right: 6%; height: 3px; border-radius: calc(3px * var(--lb-rayon, 1)); background: var(--lb-accent, #C8431A); box-shadow: 0 0 14px 3px color-mix(in srgb, var(--lb-accent, #C8431A) 55%, transparent); animation: scanLigne 2.4s ease-in-out infinite; }
 .scan-item { opacity: 0; animation: scanApparition .4s ease forwards; }
 .scan-point { animation: scanPoint 1.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
@@ -581,15 +581,15 @@ function EtapesScan({ actuelle, libelles }: { actuelle: number; libelles: string
           <li key={lib} style={{ display: 'flex', alignItems: 'center', gap: 6, flex: i < libelles.length - 1 ? 1 : 'none', minWidth: 0 }}>
             <span style={{
               width: 24, height: 24, borderRadius: '50%', flex: 'none', display: 'grid', placeItems: 'center',
-              fontSize: 12, fontWeight: 700,
-              background: fait || enCours ? '#C8431A' : 'white',
-              color: fait || enCours ? '#F7F2E8' : '#8C5A40',
-              border: fait || enCours ? 'none' : '1px solid #E8E0D0',
+              fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700,
+              background: fait || enCours ? 'var(--lb-accent, #C8431A)' : 'var(--lb-surface, #FFFFFF)',
+              color: fait || enCours ? '#F7F2E8' : 'var(--lb-doux, #8C5A40)',
+              border: fait || enCours ? 'none' : '1px solid var(--lb-bord, #E8E0D0)',
             }}>
               {fait ? <Icone nom="coche" taille={13} /> : n}
             </span>
-            <span style={{ fontSize: 12, fontWeight: enCours ? 700 : 500, color: enCours ? '#1A1410' : '#8C5A40', whiteSpace: 'nowrap' }}>{lib}</span>
-            {i < libelles.length - 1 && <span aria-hidden="true" style={{ flex: 1, height: 2, minWidth: 8, borderRadius: 2, background: fait ? '#C8431A' : '#E8E0D0' }} />}
+            <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: enCours ? 700 : 500, color: enCours ? 'var(--lb-texte, #1A1410)' : 'var(--lb-doux, #8C5A40)', whiteSpace: 'nowrap' }}>{lib}</span>
+            {i < libelles.length - 1 && <span aria-hidden="true" style={{ flex: 1, height: 2, minWidth: 8, borderRadius: 'calc(2px * var(--lb-rayon, 1))', background: fait ? 'var(--lb-accent, #C8431A)' : 'var(--lb-puce, #E8E0D0)' }} />}
           </li>
         )
       })}
@@ -609,22 +609,22 @@ function SectionFormulaire({ id, icone, titre, statut, ouvert, onBasculer, libel
   children: React.ReactNode
 }) {
   return (
-    <section data-section={id} style={{ background: 'white', border: `1px solid ${statut === 'aConfirmer' ? 'rgba(212,168,32,0.55)' : '#E8E0D0'}`, borderRadius: 14 }}>
+    <section data-section={id} style={{ background: 'var(--lb-surface, #FFFFFF)', border: `1px solid ${statut === 'aConfirmer' ? 'rgba(212,168,32,0.55)' : 'var(--lb-bord, #E8E0D0)'}`, borderRadius: 'calc(14px * var(--lb-rayon, 1))' }}>
       <button type="button" onClick={onBasculer} aria-expanded={ouvert}
         style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left' }}>
-        <span style={{ width: 32, height: 32, borderRadius: 9, flex: 'none', display: 'grid', placeItems: 'center', background: 'rgba(200,67,26,0.08)', color: '#C8431A' }}>
+        <span style={{ width: 32, height: 32, borderRadius: 'calc(9px * var(--lb-rayon, 1))', flex: 'none', display: 'grid', placeItems: 'center', background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 8%, transparent)', color: 'var(--lb-accent, #C8431A)' }}>
           <Icone nom={icone} taille={17} />
         </span>
-        <span style={{ flex: 1, minWidth: 0, fontWeight: 700, fontSize: 15, color: '#1A1410' }}>{titre}</span>
+        <span style={{ flex: 1, minWidth: 0, fontWeight: 700, fontSize: 'calc(15px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)' }}>{titre}</span>
         {statut === 'rempli' && (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 700, color: '#8C5A40', background: '#F7F2E8', borderRadius: 999, padding: '4px 9px' }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-doux, #8C5A40)', background: 'var(--lb-fond, #F7F2E8)', borderRadius: 999, padding: '4px 9px' }}>
             <Icone nom="coche" taille={12} />{libelleRempli}
           </span>
         )}
         {statut === 'aConfirmer' && (
-          <span style={{ fontSize: 11, fontWeight: 700, color: '#9A7A12', background: 'rgba(212,168,32,0.14)', borderRadius: 999, padding: '4px 9px' }}>{libelleAConfirmer}</span>
+          <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 700, color: '#9A7A12', background: 'rgba(212,168,32,0.14)', borderRadius: 999, padding: '4px 9px' }}>{libelleAConfirmer}</span>
         )}
-        <span style={{ color: '#8C5A40', display: 'inline-flex', transform: ouvert ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }}>
+        <span style={{ color: 'var(--lb-doux, #8C5A40)', display: 'inline-flex', transform: ouvert ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }}>
           <Icone nom="chevron" taille={18} />
         </span>
       </button>
@@ -1756,42 +1756,42 @@ function AjouterEvenement() {
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
             <Icone3D nom={premierVille ? 'lieu' : nb === 1 ? 'fete' : isContrib ? 'etoile' : 'festival'} taille={88} anime />
           </div>
-          <h2 style={{ color: '#F7F2E8', fontSize: 24, fontWeight: 'bold', textAlign: 'center', marginBottom: 12 }}>
+          <h2 style={{ color: '#F7F2E8', fontSize: 'calc(24px * var(--lb-echelle, 1))', fontWeight: 'bold', textAlign: 'center', marginBottom: 12 }}>
             {premierVille
               ? t.ajouter.succes.premierVille.titre.replace('{ville}', premierVille.ville)
               : isContrib ? t.ajouter.succes.contributeur.replace('{n}', String(nb)) : t.ajouter.succes.organisateur}
           </h2>
           {premierVille && (
-            <div className="l-pop" style={{ background: 'linear-gradient(135deg,rgba(232,98,10,0.22),rgba(200,67,26,0.12))', border: '1px solid rgba(232,134,95,0.55)', borderRadius: 16, padding: 16, marginBottom: 16, display: 'flex', gap: 14, alignItems: 'center' }}>
+            <div className="l-pop" style={{ background: 'linear-gradient(135deg,rgba(232,98,10,0.22),color-mix(in srgb, var(--lb-accent, #C8431A) 12%, transparent))', border: '1px solid rgba(232,134,95,0.55)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 16, marginBottom: 16, display: 'flex', gap: 14, alignItems: 'center' }}>
               <MedailleVillesOuvertes nb={premierVille.nb} taille={62} />
               <div style={{ minWidth: 0 }}>
-                <p style={{ margin: 0, color: '#E8865F', fontSize: 11, fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                <p style={{ margin: 0, color: '#E8865F', fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                   {t.ajouter.succes.premierVille.badge}
-                  <span style={{ display: 'inline-block', background: '#C8431A', color: '#fff', borderRadius: 999, padding: '2px 9px', marginLeft: 6, letterSpacing: 0 }}>+{POINTS_VILLE_OUVERTE} pts</span>
+                  <span style={{ display: 'inline-block', background: 'var(--lb-accent, #C8431A)', color: '#fff', borderRadius: 999, padding: '2px 9px', marginLeft: 6, letterSpacing: 0 }}>+{POINTS_VILLE_OUVERTE} pts</span>
                 </p>
-                <p style={{ margin: '4px 0 0', color: '#F7F2E8', fontSize: 14, lineHeight: 1.45 }}>
+                <p style={{ margin: '4px 0 0', color: '#F7F2E8', fontSize: 'calc(14px * var(--lb-echelle, 1))', lineHeight: 1.45 }}>
                   {(premierVille.nb > 1 ? t.ajouter.succes.premierVille.texteN : t.ajouter.succes.premierVille.texte1)
                     .replace('{ville}', premierVille.ville).replace('{n}', String(premierVille.nb))}
                 </p>
               </div>
             </div>
           )}
-          <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid #2a2a2a', borderRadius: 16, padding: '20px 24px', marginBottom: 20 }}>
-            <p style={{ color: '#F7F2E8', fontSize: 14, lineHeight: 1.7 }}>
+          <div style={{ background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 4%, transparent)', border: '1px solid #2a2a2a', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: '20px 24px', marginBottom: 20 }}>
+            <p style={{ color: '#F7F2E8', fontSize: 'calc(14px * var(--lb-echelle, 1))', lineHeight: 1.7 }}>
               {isContrib ? t.ajouter.succes.messageContrib : t.ajouter.succes.messageOrga}
             </p>
           </div>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 20 }}>
-            <span style={{ background: isContrib ? 'rgba(212,168,32,0.15)' : 'rgba(200,67,26,0.15)', color: isContrib ? '#D4A820' : '#C8431A', padding: '6px 16px', borderRadius: 999, fontSize: 13, fontWeight: 'bold' }}>
+            <span style={{ background: isContrib ? 'rgba(212,168,32,0.15)' : 'color-mix(in srgb, var(--lb-accent, #C8431A) 15%, transparent)', color: isContrib ? '#D4A820' : 'var(--lb-accent, #C8431A)', padding: '6px 16px', borderRadius: 999, fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold' }}>
               {isContrib ? `${t.ajouter.succes.roleContrib.replace('{n}', String(nb))} ${t.ajouter.succes.contribution}` : `${t.ajouter.succes.roleOrga.replace('{n}', String(nb))} ${t.ajouter.succes.contribution}`}
             </span>
           </div>
           {succesData?.nouveauBadge && !showBadgePopup && (
-            <div style={{ background: 'rgba(212,168,32,0.08)', border: '1px solid rgba(212,168,32,0.3)', borderRadius: 12, padding: '14px 18px', marginBottom: 20, display: 'flex', alignItems: 'center', gap: 12 }}>
-              <span style={{ fontSize: 28 }}>{succesData.nouveauBadge.emoji}</span>
+            <div style={{ background: 'rgba(212,168,32,0.08)', border: '1px solid rgba(212,168,32,0.3)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '14px 18px', marginBottom: 20, display: 'flex', alignItems: 'center', gap: 12 }}>
+              <span style={{ fontSize: 'calc(28px * var(--lb-echelle, 1))' }}>{succesData.nouveauBadge.emoji}</span>
               <div>
-                <p style={{ color: '#D4A820', fontSize: 12, fontWeight: 'bold' }}>{t.ajouter.succes.badgeDebloque}</p>
-                <p style={{ color: '#F7F2E8', fontSize: 14, fontWeight: 'bold' }}>{t.profil.badges[isContrib ? 'contributeur' : 'organisateur'][succesData.nouveauBadge.id]?.label ?? succesData.nouveauBadge.label}</p>
+                <p style={{ color: '#D4A820', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold' }}>{t.ajouter.succes.badgeDebloque}</p>
+                <p style={{ color: '#F7F2E8', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold' }}>{t.profil.badges[isContrib ? 'contributeur' : 'organisateur'][succesData.nouveauBadge.id]?.label ?? succesData.nouveauBadge.label}</p>
               </div>
             </div>
           )}
@@ -1805,27 +1805,27 @@ function AjouterEvenement() {
             const progression = Math.min(100, ((nb - seuilPrecedent) / (prochain.seuil - seuilPrecedent)) * 100)
             return (
               <div style={{
-                background: 'rgba(200,67,26,0.06)', border: '1px solid rgba(200,67,26,0.2)',
-                borderRadius: 12, padding: '16px 18px', marginBottom: 20,
+                background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--lb-accent, #C8431A) 20%, transparent)',
+                borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '16px 18px', marginBottom: 20,
                 animation: 'popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275)',
               }}>
                 <style>{`
                   @keyframes popIn { from { transform: scale(0.95); opacity: 0 } to { transform: scale(1); opacity: 1 } }
                 `}</style>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-                  <span style={{ fontSize: 22 }}>{prochain.emoji}</span>
+                  <span style={{ fontSize: 'calc(22px * var(--lb-echelle, 1))' }}>{prochain.emoji}</span>
                   <div>
-                    <p style={{ color: '#C8431A', fontSize: 11, fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.ajouter.popupBadge.prochainBadge}</p>
-                    <p style={{ color: '#F7F2E8', fontSize: 14, fontWeight: 'bold' }}>{t.profil.badges[isContrib ? 'contributeur' : 'organisateur'][prochain.id]?.label ?? prochain.label}</p>
+                    <p style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.ajouter.popupBadge.prochainBadge}</p>
+                    <p style={{ color: '#F7F2E8', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold' }}>{t.profil.badges[isContrib ? 'contributeur' : 'organisateur'][prochain.id]?.label ?? prochain.label}</p>
                   </div>
                 </div>
-                <div style={{ background: 'rgba(255,255,255,0.08)', borderRadius: 999, height: 6, overflow: 'hidden', marginBottom: 8 }}>
+                <div style={{ background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 8%, transparent)', borderRadius: 999, height: 6, overflow: 'hidden', marginBottom: 8 }}>
                   <div style={{
-                    background: '#C8431A', height: '100%', borderRadius: 999,
+                    background: 'var(--lb-accent, #C8431A)', height: '100%', borderRadius: 999,
                     width: `${progression}%`, transition: 'width 0.6s ease',
                   }} />
                 </div>
-                <p style={{ color: '#8C5A40', fontSize: 12 }}>
+                <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))' }}>
                   {(() => {
                     const cle = isContrib
                       ? (restant === 1 ? 'plusQueContributionUn' : 'plusQueContributionPlusieurs')
@@ -1837,35 +1837,35 @@ function AjouterEvenement() {
             )
           })()}
           {succesData?.visibilite === 'prive' && succesData.lienSecret && (
-            <div style={{ background: 'rgba(200,67,26,0.1)', border: '1px solid rgba(200,67,26,0.3)', borderRadius: 12, padding: '16px 20px', marginBottom: 20, textAlign: 'left' }}>
-              <p style={{ color: '#C8431A', fontWeight: 'bold', fontSize: 13, marginBottom: 8 }}>{t.ajouter.succes.lienSecret}</p>
-              <div style={{ background: 'white', borderRadius: 8, padding: '10px 12px', display: 'flex', alignItems: 'center', gap: 8 }}>
-                <code style={{ color: '#1A1410', fontSize: 11, flex: 1, wordBreak: 'break-all' }}>{`https://app.lotbo.app/evenement/secret/${succesData.lienSecret}`}</code>
-                <button onClick={() => navigator.clipboard.writeText(`https://app.lotbo.app/evenement/secret/${succesData.lienSecret}`)} style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 6, padding: '6px 10px', fontSize: 12, cursor: 'pointer', flexShrink: 0 }}>{t.ajouter.succes.copier}</button>
+            <div style={{ background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--lb-accent, #C8431A) 30%, transparent)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '16px 20px', marginBottom: 20, textAlign: 'left' }}>
+              <p style={{ color: 'var(--lb-accent, #C8431A)', fontWeight: 'bold', fontSize: 'calc(13px * var(--lb-echelle, 1))', marginBottom: 8 }}>{t.ajouter.succes.lienSecret}</p>
+              <div style={{ background: 'var(--lb-surface, #FFFFFF)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '10px 12px', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <code style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(11px * var(--lb-echelle, 1))', flex: 1, wordBreak: 'break-all' }}>{`https://app.lotbo.app/evenement/secret/${succesData.lienSecret}`}</code>
+                <button onClick={() => navigator.clipboard.writeText(`https://app.lotbo.app/evenement/secret/${succesData.lienSecret}`)} style={{ background: 'var(--lb-accent, #C8431A)', color: 'white', border: 'none', borderRadius: 'calc(6px * var(--lb-rayon, 1))', padding: '6px 10px', fontSize: 'calc(12px * var(--lb-echelle, 1))', cursor: 'pointer', flexShrink: 0 }}>{t.ajouter.succes.copier}</button>
               </div>
             </div>
           )}
           {succesData?.visibilite === 'discret' && succesData.codeAcces && (
-            <div style={{ background: 'rgba(212,168,32,0.1)', border: '1px solid rgba(212,168,32,0.3)', borderRadius: 12, padding: '16px 20px', marginBottom: 20, textAlign: 'left' }}>
-              <p style={{ color: '#D4A820', fontWeight: 'bold', fontSize: 13, marginBottom: 8 }}>{t.ajouter.succes.codeAcces}</p>
-              <div style={{ background: 'white', borderRadius: 8, padding: '10px 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ color: '#1A1410', fontSize: 24, fontWeight: 'bold', letterSpacing: 8 }}>{succesData.codeAcces}</span>
-                <button onClick={() => navigator.clipboard.writeText(succesData.codeAcces!)} style={{ background: '#D4A820', color: 'white', border: 'none', borderRadius: 6, padding: '6px 10px', fontSize: 12, cursor: 'pointer' }}>{t.ajouter.succes.copier}</button>
+            <div style={{ background: 'rgba(212,168,32,0.1)', border: '1px solid rgba(212,168,32,0.3)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '16px 20px', marginBottom: 20, textAlign: 'left' }}>
+              <p style={{ color: '#D4A820', fontWeight: 'bold', fontSize: 'calc(13px * var(--lb-echelle, 1))', marginBottom: 8 }}>{t.ajouter.succes.codeAcces}</p>
+              <div style={{ background: 'var(--lb-surface, #FFFFFF)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '10px 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <span style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(24px * var(--lb-echelle, 1))', fontWeight: 'bold', letterSpacing: 8 }}>{succesData.codeAcces}</span>
+                <button onClick={() => navigator.clipboard.writeText(succesData.codeAcces!)} style={{ background: '#D4A820', color: 'white', border: 'none', borderRadius: 'calc(6px * var(--lb-rayon, 1))', padding: '6px 10px', fontSize: 'calc(12px * var(--lb-echelle, 1))', cursor: 'pointer' }}>{t.ajouter.succes.copier}</button>
               </div>
             </div>
           )}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {succesData?.evenementId && (
-              <a href={'/evenement/' + succesData.evenementId} style={{ background: '#C8431A', color: 'white', padding: '13px 24px', borderRadius: 10, fontSize: 14, fontWeight: 'bold', textDecoration: 'none', display: 'block', textAlign: 'center' }}>{t.ajouter.voirEvenement}</a>
+              <a href={'/evenement/' + succesData.evenementId} style={{ background: 'var(--lb-accent, #C8431A)', color: 'white', padding: '13px 24px', borderRadius: 'calc(10px * var(--lb-rayon, 1))', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none', display: 'block', textAlign: 'center' }}>{t.ajouter.voirEvenement}</a>
             )}
             {succesData?.evenementId && (
-              <a href={`/ajouter?dupliquer=${succesData.evenementId}`} style={{ background: 'white', color: '#C8431A', border: '1px solid #C8431A', padding: '13px 24px', borderRadius: 10, fontSize: 14, fontWeight: 'bold', textDecoration: 'none', display: 'block', textAlign: 'center' }}>
+              <a href={`/ajouter?dupliquer=${succesData.evenementId}`} style={{ background: 'var(--lb-surface, #FFFFFF)', color: 'var(--lb-accent, #C8431A)', border: '1px solid var(--lb-accent, #C8431A)', padding: '13px 24px', borderRadius: 'calc(10px * var(--lb-rayon, 1))', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none', display: 'block', textAlign: 'center' }}>
                 ⧉ {t.ajouter.copie.publierAutreVille}
               </a>
             )}
-            <a href="/ajouter" style={{ background: 'rgba(255,255,255,0.06)', color: '#F7F2E8', border: '1px solid #2a2a2a', padding: '13px 24px', borderRadius: 10, fontSize: 14, fontWeight: 'bold', textDecoration: 'none', display: 'block', textAlign: 'center' }}>{t.ajouter.ajouterAutreEvenement}</a>
-            <a href="/profil" style={{ background: 'rgba(255,255,255,0.10)', color: '#F7F2E8', border: '1px solid #444', padding: '13px 24px', borderRadius: 10, fontSize: 14, textDecoration: 'none', display: 'block', textAlign: 'center' }}>{t.ajouter.monTableauDeBord}</a>
-            <a href="/" style={{ color: '#C8431A', fontSize: 13, textDecoration: 'none', display: 'block', textAlign: 'center', marginTop: 4, fontWeight: 'bold' }}>{t.ajouter.retourCarte}</a>
+            <a href="/ajouter" style={{ background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 6%, transparent)', color: '#F7F2E8', border: '1px solid #2a2a2a', padding: '13px 24px', borderRadius: 'calc(10px * var(--lb-rayon, 1))', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none', display: 'block', textAlign: 'center' }}>{t.ajouter.ajouterAutreEvenement}</a>
+            <a href="/profil" style={{ background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 10%, transparent)', color: '#F7F2E8', border: '1px solid #444', padding: '13px 24px', borderRadius: 'calc(10px * var(--lb-rayon, 1))', fontSize: 'calc(14px * var(--lb-echelle, 1))', textDecoration: 'none', display: 'block', textAlign: 'center' }}>{t.ajouter.monTableauDeBord}</a>
+            <a href="/" style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(13px * var(--lb-echelle, 1))', textDecoration: 'none', display: 'block', textAlign: 'center', marginTop: 4, fontWeight: 'bold' }}>{t.ajouter.retourCarte}</a>
           </div>
         </div>
       </main>
@@ -1886,23 +1886,23 @@ function AjouterEvenement() {
     const needOrga = isOrga && !charteOrgaAcceptee
 
     return (
-      <main style={{ minHeight: '100dvh', background: '#F7F2E8', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 16px' }}>
+      <main style={{ minHeight: '100dvh', background: 'var(--lb-fond, #F7F2E8)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 16px' }}>
         <div style={{ width: '100%', maxWidth: 420 }}>
 
           <div style={{ textAlign: 'center', marginBottom: 24 }}>
-            <div style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 32, fontWeight: 'bold' }}>
-              <span style={{ color: '#1A1410' }}>lot</span><span style={{ color: '#C8431A' }}>bo</span>
+            <div style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 'calc(32px * var(--lb-echelle, 1))', fontWeight: 'bold' }}>
+              <span style={{ color: 'var(--lb-texte, #1A1410)' }}>lot</span><span style={{ color: 'var(--lb-accent, #C8431A)' }}>bo</span>
             </div>
           </div>
 
-          <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, overflow: 'hidden' }}>
+          <div style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', overflow: 'hidden' }}>
 
             {needOrga && (
               <div style={{ padding: '20px 20px 16px' }}>
-                <p style={{ color: '#1A1410', fontSize: 16, fontWeight: 'bold', marginBottom: 8 }}>
+                <p style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(16px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 8 }}>
                   <Icone nom="festival" taille={15} />{' '}Charte des organisateurs
                 </p>
-                <p style={{ color: '#8C5A40', fontSize: 13, lineHeight: 1.6, marginBottom: 16 }}>
+                <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', lineHeight: 1.6, marginBottom: 16 }}>
                   En tant qu&apos;organisateur sur LOTBO, tu t&apos;engages à publier des événements réels,
                   à ne pas induire la communauté en erreur, et à respecter les droits de propriété intellectuelle.
                 </p>
@@ -1913,21 +1913,21 @@ function AjouterEvenement() {
                     onChange={e => setCharteOrgaAcceptee(e.target.checked)}
                     style={{ marginTop: 2, accentColor: '#C8431A', width: 16, height: 16, flexShrink: 0 }}
                   />
-                  <span style={{ color: '#8C5A40', fontSize: 12, lineHeight: 1.5 }}>
+                  <span style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', lineHeight: 1.5 }}>
                     J&apos;ai lu et j&apos;accepte la{' '}
-                    <a href="/charte-organisateurs" target="_blank" style={{ color: '#C8431A', textDecoration: 'underline' }}>
+                    <a href="/charte-organisateurs" target="_blank" style={{ color: 'var(--lb-accent, #C8431A)', textDecoration: 'underline' }}>
                       Charte des organisateurs
                     </a>
-                    {' '}<span style={{ color: '#C8431A' }}>*</span>
+                    {' '}<span style={{ color: 'var(--lb-accent, #C8431A)' }}>*</span>
                   </span>
                 </label>
               </div>
             )}
 
             {isScan && (
-              <div style={{ padding: needOrga ? '0 20px 16px' : '20px 20px 16px', borderTop: needOrga ? '1px solid #F0E8DC' : 'none' }}>
+              <div style={{ padding: needOrga ? '0 20px 16px' : '20px 20px 16px', borderTop: needOrga ? '1px solid var(--lb-bord, #F0E8DC)' : 'none' }}>
                 {needOrga && <div style={{ height: 12 }} />}
-                <p style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 8 }}>
+                <p style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 8 }}>
                   <Icone nom="appareil" taille={15} />{' '}Confirmation Scan & Publie
                 </p>
                 <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'pointer' }}>
@@ -1937,11 +1937,11 @@ function AjouterEvenement() {
                     onChange={e => setScanConsentOk(e.target.checked)}
                     style={{ marginTop: 2, accentColor: '#C8431A', width: 16, height: 16, flexShrink: 0 }}
                   />
-                  <span style={{ color: '#8C5A40', fontSize: 12, lineHeight: 1.5 }}>
+                  <span style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', lineHeight: 1.5 }}>
                     Je confirme que cette affiche ne contient pas de données personnelles
                     (numéro de téléphone personnel, email personnel) ou que j&apos;ai supprimé
                     ces informations avant de soumettre.
-                    {' '}<span style={{ color: '#C8431A' }}>*</span>
+                    {' '}<span style={{ color: 'var(--lb-accent, #C8431A)' }}>*</span>
                   </span>
                 </label>
               </div>
@@ -1963,17 +1963,17 @@ function AjouterEvenement() {
                 }
                 style={{
                   width: '100%',
-                  background: ((isOrga && !charteOrgaAcceptee) || (isScan && !scanConsentOk)) ? '#E8E0D0' : '#C8431A',
-                  color: ((isOrga && !charteOrgaAcceptee) || (isScan && !scanConsentOk)) ? '#8C5A40' : 'white',
-                  fontWeight: 'bold', padding: '14px', borderRadius: 10, border: 'none',
-                  fontSize: 15, cursor: ((isOrga && !charteOrgaAcceptee) || (isScan && !scanConsentOk)) ? 'not-allowed' : 'pointer',
+                  background: ((isOrga && !charteOrgaAcceptee) || (isScan && !scanConsentOk)) ? 'var(--lb-puce, #E8E0D0)' : 'var(--lb-accent, #C8431A)',
+                  color: ((isOrga && !charteOrgaAcceptee) || (isScan && !scanConsentOk)) ? 'var(--lb-doux, #8C5A40)' : 'white',
+                  fontWeight: 'bold', padding: '14px', borderRadius: 'calc(10px * var(--lb-rayon, 1))', border: 'none',
+                  fontSize: 'calc(15px * var(--lb-echelle, 1))', cursor: ((isOrga && !charteOrgaAcceptee) || (isScan && !scanConsentOk)) ? 'not-allowed' : 'pointer',
                 }}
               >
                 Publier mon événement →
               </button>
               <button
                 onClick={() => { setShowCharteOrga(false); setPendingSubmit(false); setScanConsentOk(false) }}
-                style={{ background: 'none', border: 'none', color: '#8C5A40', fontSize: 13, cursor: 'pointer', padding: '8px' }}
+                style={{ background: 'none', border: 'none', color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', cursor: 'pointer', padding: '8px' }}
               >
                 ← Retour au formulaire
               </button>
@@ -1981,7 +1981,7 @@ function AjouterEvenement() {
 
           </div>
 
-          <p style={{ color: '#8C5A40', fontSize: 11, textAlign: 'center', marginTop: 12 }}>
+          <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', textAlign: 'center', marginTop: 12 }}>
             Ces engagements s&apos;appliquent à chaque publication sur LOTBO.
           </p>
         </div>
@@ -2001,24 +2001,24 @@ function AjouterEvenement() {
 
   // ── Formulaire ────────────────────────────────────────────────────────────
   return (
-    <main style={{ minHeight: '100dvh', background: '#F7F2E8', padding: '32px 16px' }}>
+    <main style={{ minHeight: '100dvh', background: 'var(--lb-fond, #F7F2E8)', padding: '32px 16px' }}>
       <div style={{ maxWidth: 720, margin: '0 auto' }}>
 
         <div style={{ marginBottom: 32 }}>
-          <a href="/" style={{ color: '#8C5A40', fontSize: 13, textDecoration: 'none' }}>{t.ajouter.retourCarte}</a>
-          <h1 style={{ color: '#1A1410', fontSize: 26, fontWeight: 'bold', marginTop: 12, marginBottom: 4 }}>{t.ajouter.titre_h1}</h1>
+          <a href="/" style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', textDecoration: 'none' }}>{t.ajouter.retourCarte}</a>
+          <h1 style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(26px * var(--lb-echelle, 1))', fontWeight: 'bold', marginTop: 12, marginBottom: 4 }}>{t.ajouter.titre_h1}</h1>
           <style>{CSS_SCAN}</style>
 
           {/* ── Scan & Publie simplifié — choix du mode ── */}
-          <div role="tablist" style={{ display: 'flex', background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 4, marginTop: 16, marginBottom: 16 }}>
+          <div role="tablist" style={{ display: 'flex', background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: 4, marginTop: 16, marginBottom: 16 }}>
             {(['scan', 'formulaire'] as const).map(m => {
               const actif = modeSaisie === m
               return (
                 <button key={m} type="button" role="tab" aria-selected={actif} onClick={() => setModeSaisie(m)}
                   style={{
                     flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-                    padding: '10px 12px', borderRadius: 9, border: 'none', cursor: 'pointer', fontSize: 14, fontWeight: 700,
-                    background: actif ? '#C8431A' : 'transparent', color: actif ? '#F7F2E8' : '#8C5A40',
+                    padding: '10px 12px', borderRadius: 'calc(9px * var(--lb-rayon, 1))', border: 'none', cursor: 'pointer', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 700,
+                    background: actif ? 'var(--lb-accent, #C8431A)' : 'transparent', color: actif ? '#F7F2E8' : 'var(--lb-doux, #8C5A40)',
                   }}>
                   <Icone nom={m === 'scan' ? 'scan' : 'formulaire'} taille={17} />
                   {m === 'scan' ? t.ajouter.scanSimple.modeScan : t.ajouter.scanSimple.modeFormulaire}
@@ -2047,55 +2047,55 @@ function AjouterEvenement() {
               onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setZoneGlisse(false) }}
               onDrop={deposerAffiche}
               style={{
-                background: 'rgba(200,67,26,0.04)', border: '2px dashed rgba(200,67,26,0.45)', borderRadius: 18,
+                background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 4%, transparent)', border: '2px dashed color-mix(in srgb, var(--lb-accent, #C8431A) 45%, transparent)', borderRadius: 'calc(18px * var(--lb-rayon, 1))',
                 padding: '28px 18px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12,
               }}
             >
-              <span style={{ width: 60, height: 60, borderRadius: 18, display: 'grid', placeItems: 'center', background: '#C8431A', color: '#F7F2E8' }}>
+              <span style={{ width: 60, height: 60, borderRadius: 'calc(18px * var(--lb-rayon, 1))', display: 'grid', placeItems: 'center', background: 'var(--lb-accent, #C8431A)', color: '#F7F2E8' }}>
                 <Icone nom={zoneGlisse ? 'televerser' : 'appareil'} taille={30} />
               </span>
-              <p style={{ fontSize: 18, fontWeight: 800, color: '#1A1410', margin: 0 }}>
+              <p style={{ fontSize: 'calc(18px * var(--lb-echelle, 1))', fontWeight: 800, color: 'var(--lb-texte, #1A1410)', margin: 0 }}>
                 {zoneGlisse ? t.ajouter.scanSimple.zoneDeposer : t.ajouter.scanSimple.zoneTitre}
               </p>
-              <p style={{ fontSize: 13, color: '#8C5A40', margin: 0, maxWidth: 420, lineHeight: 1.5 }}>{t.ajouter.scanSimple.zoneTexte}</p>
+              <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: 0, maxWidth: 420, lineHeight: 1.5 }}>{t.ajouter.scanSimple.zoneTexte}</p>
 
-              <p className="scan-bureau" style={{ fontSize: 14, fontWeight: 700, color: '#C8431A', margin: '6px 0 0' }}>
-                {t.ajouter.scanSimple.zoneGlisser} <span style={{ color: '#8C5A40', fontWeight: 500 }}>{t.ajouter.scanSimple.ou}</span>
+              <p className="scan-bureau" style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-accent, #C8431A)', margin: '6px 0 0' }}>
+                {t.ajouter.scanSimple.zoneGlisser} <span style={{ color: 'var(--lb-doux, #8C5A40)', fontWeight: 500 }}>{t.ajouter.scanSimple.ou}</span>
               </p>
 
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center', width: '100%', marginTop: 4 }}>
                 <button type="button" className="scan-mobile scan-mobile-seul" onClick={() => cameraInputRef.current?.click()}
-                  style={{ alignItems: 'center', justifyContent: 'center', gap: 8, flex: '1 1 160px', maxWidth: 260, padding: '13px 16px', borderRadius: 12, border: 'none', background: '#C8431A', color: '#F7F2E8', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
+                  style={{ alignItems: 'center', justifyContent: 'center', gap: 8, flex: '1 1 160px', maxWidth: 260, padding: '13px 16px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', border: 'none', background: 'var(--lb-accent, #C8431A)', color: '#F7F2E8', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 700, cursor: 'pointer' }}>
                   <Icone nom="appareil" taille={18} />{t.ajouter.scanSimple.prendrePhoto}
                 </button>
                 <button type="button" onClick={() => scanInputRef.current?.click()}
-                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, flex: '1 1 160px', maxWidth: 260, padding: '13px 16px', borderRadius: 12, border: '1px solid #C8431A', background: 'white', color: '#C8431A', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
+                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, flex: '1 1 160px', maxWidth: 260, padding: '13px 16px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', border: '1px solid var(--lb-accent, #C8431A)', background: 'var(--lb-surface, #FFFFFF)', color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 700, cursor: 'pointer' }}>
                   <Icone nom="televerser" taille={18} />
                   <span className="scan-mobile-seul">{t.ajouter.scanSimple.choisirGalerie}</span>
                   <span className="scan-bureau">{t.ajouter.scanSimple.choisirFichier}</span>
                 </button>
               </div>
-              <p style={{ fontSize: 11, color: '#8C5A40', margin: 0 }}>{texteAvecLimiteScan(t.ajouter.scanSimple.limites)}</p>
+              <p style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: 0 }}>{texteAvecLimiteScan(t.ajouter.scanSimple.limites)}</p>
             </div>
           )}
 
           {/* Lecture en cours */}
           {modeSaisie === 'scan' && scanLoading && (
-            <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 18, padding: 16, display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
+            <div style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(18px * var(--lb-rayon, 1))', padding: 16, display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
               {affiche && (
-                <div style={{ position: 'relative', width: 120, height: 160, borderRadius: 12, overflow: 'hidden', flex: 'none', background: '#1A1410' }}>
+                <div style={{ position: 'relative', width: 120, height: 160, borderRadius: 'calc(12px * var(--lb-rayon, 1))', overflow: 'hidden', flex: 'none', background: '#1A1410' }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={affiche.url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.85 }} />
                   <span className="scan-ligne" />
                 </div>
               )}
               <div style={{ flex: 1, minWidth: 180 }}>
-                <p style={{ fontSize: 16, fontWeight: 800, color: '#1A1410', margin: '0 0 2px' }}>{t.ajouter.scanSimple.lectureTitre}</p>
-                <p style={{ fontSize: 12, color: '#8C5A40', margin: '0 0 12px' }}>{t.ajouter.scanSimple.lectureTexte}</p>
+                <p style={{ fontSize: 'calc(16px * var(--lb-echelle, 1))', fontWeight: 800, color: 'var(--lb-texte, #1A1410)', margin: '0 0 2px' }}>{t.ajouter.scanSimple.lectureTitre}</p>
+                <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: '0 0 12px' }}>{t.ajouter.scanSimple.lectureTexte}</p>
                 <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 7 }}>
                   {[t.ajouter.scanSimple.champTitre, t.ajouter.scanSimple.champDate, t.ajouter.scanSimple.champLieu, t.ajouter.scanSimple.champPrix].map((c, i) => (
-                    <li key={c} className="scan-item" style={{ animationDelay: `${0.3 + i * 0.7}s`, display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#1A1410' }}>
-                      <span className="scan-point" style={{ width: 8, height: 8, borderRadius: '50%', background: '#C8431A', animationDelay: `${i * 0.2}s` }} />
+                    <li key={c} className="scan-item" style={{ animationDelay: `${0.3 + i * 0.7}s`, display: 'flex', alignItems: 'center', gap: 8, fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)' }}>
+                      <span className="scan-point" style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--lb-accent, #C8431A)', animationDelay: `${i * 0.2}s` }} />
                       {c}…
                     </li>
                   ))}
@@ -2106,10 +2106,10 @@ function AjouterEvenement() {
 
           {scanMessage && (
             <div style={{
-              padding: '10px 14px', borderRadius: 10, fontSize: 13, lineHeight: 1.5, marginTop: 10,
-              background: scanMessage.type === 'verifier' ? 'white' : 'rgba(200,67,26,0.08)',
-              border: `1px solid ${scanMessage.type === 'verifier' ? '#E8E0D0' : 'rgba(200,67,26,0.3)'}`,
-              color: scanMessage.type === 'verifier' ? '#1A1410' : '#C8431A',
+              padding: '10px 14px', borderRadius: 'calc(10px * var(--lb-rayon, 1))', fontSize: 'calc(13px * var(--lb-echelle, 1))', lineHeight: 1.5, marginTop: 10,
+              background: scanMessage.type === 'verifier' ? 'var(--lb-surface, #FFFFFF)' : 'color-mix(in srgb, var(--lb-accent, #C8431A) 8%, transparent)',
+              border: `1px solid ${scanMessage.type === 'verifier' ? 'var(--lb-bord, #E8E0D0)' : 'color-mix(in srgb, var(--lb-accent, #C8431A) 30%, transparent)'}`,
+              color: scanMessage.type === 'verifier' ? 'var(--lb-texte, #1A1410)' : 'var(--lb-accent, #C8431A)',
             }}>
               {scanMessage.type === 'verifier' ? null : <Icone nom="alerte" taille={15} />}{' '}{scanMessage.texte}
             </div>
@@ -2117,36 +2117,36 @@ function AjouterEvenement() {
 
           {/* Ce que LOTBO a lu */}
           {filledByScan && scanReconnu && (
-            <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 18, padding: 16, marginTop: 10, display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+            <div style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(18px * var(--lb-rayon, 1))', padding: 16, marginTop: 10, display: 'flex', gap: 16, flexWrap: 'wrap' }}>
               {affiche && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={affiche.url} alt="" style={{ width: 96, height: 128, objectFit: 'cover', borderRadius: 10, flex: 'none' }} />
+                <img src={affiche.url} alt="" style={{ width: 96, height: 128, objectFit: 'cover', borderRadius: 'calc(10px * var(--lb-rayon, 1))', flex: 'none' }} />
               )}
               <div style={{ flex: 1, minWidth: 200 }}>
-                <p style={{ fontSize: 11, fontWeight: 800, color: '#8C5A40', textTransform: 'uppercase', letterSpacing: '0.06em', margin: '0 0 8px' }}>{t.ajouter.scanSimple.reconnuTitre}</p>
+                <p style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 800, color: 'var(--lb-doux, #8C5A40)', textTransform: 'uppercase', letterSpacing: '0.06em', margin: '0 0 8px' }}>{t.ajouter.scanSimple.reconnuTitre}</p>
                 <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
                   {scanReconnu.map((r, i) => (
-                    <li key={r.cle} className="scan-item" style={{ animationDelay: `${i * 0.12}s`, display: 'flex', gap: 8, alignItems: 'baseline', fontSize: 13 }}>
-                      <span style={{ color: r.valeur ? '#C8431A' : '#B8A890', display: 'inline-flex', transform: 'translateY(2px)' }}>
+                    <li key={r.cle} className="scan-item" style={{ animationDelay: `${i * 0.12}s`, display: 'flex', gap: 8, alignItems: 'baseline', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>
+                      <span style={{ color: r.valeur ? 'var(--lb-accent, #C8431A)' : '#B8A890', display: 'inline-flex', transform: 'translateY(2px)' }}>
                         <Icone nom={r.valeur ? 'coche' : 'autre'} taille={14} />
                       </span>
-                      <span style={{ color: '#8C5A40', minWidth: 86 }}>{r.cle}</span>
-                      <span style={{ color: r.valeur ? '#1A1410' : '#B8A890', fontWeight: r.valeur ? 600 : 400, minWidth: 0, overflowWrap: 'anywhere' }}>{r.valeur || t.ajouter.scanSimple.nonTrouve}</span>
+                      <span style={{ color: 'var(--lb-doux, #8C5A40)', minWidth: 86 }}>{r.cle}</span>
+                      <span style={{ color: r.valeur ? 'var(--lb-texte, #1A1410)' : '#B8A890', fontWeight: r.valeur ? 600 : 400, minWidth: 0, overflowWrap: 'anywhere' }}>{r.valeur || t.ajouter.scanSimple.nonTrouve}</span>
                     </li>
                   ))}
                 </ul>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
                   {affiche && (image === affiche.fichier
-                    ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: '#8C5A40', background: '#F7F2E8', borderRadius: 999, padding: '7px 12px' }}><Icone nom="coche" taille={13} />{t.ajouter.scanSimple.afficheUtilisee}</span>
+                    ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-doux, #8C5A40)', background: 'var(--lb-fond, #F7F2E8)', borderRadius: 999, padding: '7px 12px' }}><Icone nom="coche" taille={13} />{t.ajouter.scanSimple.afficheUtilisee}</span>
                     : !image && !imageUnsplash && !typeMimeScan(affiche.fichier).includes('hei') && (
                       <button type="button" onClick={() => { setImage(affiche.fichier); setImageUnsplash(null); setShowImageBloc(false) }}
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: '#C8431A', background: 'rgba(200,67,26,0.06)', border: '1px solid rgba(200,67,26,0.35)', borderRadius: 999, padding: '7px 12px', cursor: 'pointer' }}>
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-accent, #C8431A)', background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--lb-accent, #C8431A) 35%, transparent)', borderRadius: 999, padding: '7px 12px', cursor: 'pointer' }}>
                         <Icone nom="carte" taille={14} />{t.ajouter.scanSimple.utiliserAffiche}
                       </button>
                     ))}
                   {scanMultiTotal <= 1 && (
                     <button type="button" onClick={() => scanInputRef.current?.click()}
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: '#8C5A40', background: 'white', border: '1px solid #E8E0D0', borderRadius: 999, padding: '7px 12px', cursor: 'pointer' }}>
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-doux, #8C5A40)', background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 999, padding: '7px 12px', cursor: 'pointer' }}>
                       <Icone nom="scan" taille={14} />{t.ajouter.scanSimple.nouvelleAffiche}
                     </button>
                   )}
@@ -2157,52 +2157,52 @@ function AjouterEvenement() {
 
           {filledByScan && (
             <div style={{
-              borderRadius: 12,
-              border: alerteRgpd ? '1px solid rgba(200,67,26,0.5)' : '1px solid rgba(212,168,32,0.4)',
-              background: alerteRgpd ? 'rgba(200,67,26,0.06)' : 'rgba(212,168,32,0.06)',
+              borderRadius: 'calc(12px * var(--lb-rayon, 1))',
+              border: alerteRgpd ? '1px solid color-mix(in srgb, var(--lb-accent, #C8431A) 50%, transparent)' : '1px solid rgba(212,168,32,0.4)',
+              background: alerteRgpd ? 'color-mix(in srgb, var(--lb-accent, #C8431A) 6%, transparent)' : 'rgba(212,168,32,0.06)',
               padding: '14px 16px',
               marginTop: 8,
             }}>
-              <p style={{ fontWeight: 'bold', fontSize: 13, color: alerteRgpd ? '#C8431A' : '#D4A820', marginBottom: 8 }}>
+              <p style={{ fontWeight: 'bold', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: alerteRgpd ? 'var(--lb-accent, #C8431A)' : '#D4A820', marginBottom: 8 }}>
                 {t.ajouter.rgpd.verifieAvantPublier}
               </p>
               {alerteRgpd && (
-                <p style={{ fontSize: 12, color: '#C8431A', marginBottom: 8, fontWeight: 'bold' }}>
+                <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-accent, #C8431A)', marginBottom: 8, fontWeight: 'bold' }}>
                   {t.ajouter.rgpd.donneesMasquees}
                 </p>
               )}
               <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
                 <div style={{ flex: 1, minWidth: 140 }}>
-                  <p style={{ fontSize: 11, color: '#8C5A40', fontWeight: 'bold', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.ajouter.rgpd.aRetirer}</p>
+                  <p style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', fontWeight: 'bold', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.ajouter.rgpd.aRetirer}</p>
                   {[t.ajouter.rgpd.telephonePersonnel, t.ajouter.rgpd.emailPersonnel, t.ajouter.rgpd.adressePersonnelle].map(item => (
-                    <p key={item} style={{ fontSize: 12, color: '#C8431A', marginBottom: 2 }}>✗ {item}</p>
+                    <p key={item} style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-accent, #C8431A)', marginBottom: 2 }}>✗ {item}</p>
                   ))}
                 </div>
                 <div style={{ flex: 1, minWidth: 140 }}>
-                  <p style={{ fontSize: 11, color: '#8C5A40', fontWeight: 'bold', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.ajouter.rgpd.okAConserver}</p>
+                  <p style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', fontWeight: 'bold', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.ajouter.rgpd.okAConserver}</p>
                   {[t.ajouter.rgpd.nomEvenement, t.ajouter.rgpd.lieuPublic, t.ajouter.rgpd.dateEtHeure, t.ajouter.rgpd.prix, t.ajouter.rgpd.siteWebOfficiel, t.ajouter.rgpd.pageOfficielle].map(item => (
-                    <p key={item} style={{ fontSize: 12, color: '#1A1410', marginBottom: 2 }}>✓ {item}</p>
+                    <p key={item} style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', marginBottom: 2 }}>✓ {item}</p>
                   ))}
                 </div>
               </div>
             </div>
           )}
           {modeSaisie === 'formulaire' && !filledByScan && (
-            <p style={{ color: '#8C5A40', fontSize: 13 }}>{t.ajouter.sous_titre}</p>
+            <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{t.ajouter.sous_titre}</p>
           )}
         </div>
 
         {scanMultiSelectMode && scanMultiEvents.length > 0 && (
-          <div style={{ background: 'white', border: '2px solid #C8431A', borderRadius: 16, padding: 20, marginBottom: 24 }}>
+          <div style={{ background: 'var(--lb-surface, #FFFFFF)', border: '2px solid var(--lb-accent, #C8431A)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 20, marginBottom: 24 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-              <h3 style={{ fontSize: 15, fontWeight: 'bold', color: '#1A1410', margin: 0 }}>
+              <h3 style={{ fontSize: 'calc(15px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-texte, #1A1410)', margin: 0 }}>
                 <Icone nom="formulaire" taille={15} />{' '}{scanMultiEvents.length} {t.ajouter.multiScan.evenementsDetectes}
               </h3>
-              <span style={{ fontSize: 12, color: '#8C5A40' }}>
+              <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>
                 {scanMultiSelected.size} {t.ajouter.multiScan.selectionnes}
               </span>
             </div>
-            <p style={{ fontSize: 13, color: '#8C5A40', marginBottom: 14 }}>
+            <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', marginBottom: 14 }}>
               {t.ajouter.multiScan.instructionSelection}
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
@@ -2217,18 +2217,18 @@ function AjouterEvenement() {
                   })}
                   style={{
                     display: 'flex', gap: 12, alignItems: 'flex-start', cursor: 'pointer',
-                    background: scanMultiSelected.has(i) ? 'rgba(200,67,26,0.06)' : '#F7F2E8',
-                    border: `1px solid ${scanMultiSelected.has(i) ? 'rgba(200,67,26,0.3)' : '#E8E0D0'}`,
-                    borderRadius: 10, padding: '10px 14px',
+                    background: scanMultiSelected.has(i) ? 'color-mix(in srgb, var(--lb-accent, #C8431A) 6%, transparent)' : 'var(--lb-fond, #F7F2E8)',
+                    border: `1px solid ${scanMultiSelected.has(i) ? 'color-mix(in srgb, var(--lb-accent, #C8431A) 30%, transparent)' : 'var(--lb-bord, #E8E0D0)'}`,
+                    borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 14px',
                   }}
                 >
                   <input type="checkbox" checked={scanMultiSelected.has(i)} onChange={() => {}}
                     style={{ marginTop: 2, accentColor: '#C8431A', flexShrink: 0 }} />
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ fontWeight: 'bold', fontSize: 13, color: '#1A1410', marginBottom: 2 }}>
+                    <p style={{ fontWeight: 'bold', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', marginBottom: 2 }}>
                       {ev.titre || 'Sans titre'}
                     </p>
-                    <p style={{ fontSize: 11, color: '#8C5A40' }}>
+                    <p style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>
                       {ev.date_debut && `${ev.date_debut}`}
                       {ev.heure_debut && ` · ${ev.heure_debut}`}
                       {ev.lieu && ` · ${ev.lieu}`}
@@ -2239,8 +2239,8 @@ function AjouterEvenement() {
               ))}
             </div>
             {affiche && !typeMimeScan(affiche.fichier).includes('hei') && (
-              <div style={{ borderTop: '1px dashed #E8E0D0', paddingTop: 12, marginBottom: 14 }}>
-                <p style={{ fontSize: 11, fontWeight: 800, color: '#8C5A40', textTransform: 'uppercase', letterSpacing: '0.05em', margin: '0 0 8px' }}>
+              <div style={{ borderTop: '1px dashed var(--lb-bord, #E8E0D0)', paddingTop: 12, marginBottom: 14 }}>
+                <p style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 800, color: 'var(--lb-doux, #8C5A40)', textTransform: 'uppercase', letterSpacing: '0.05em', margin: '0 0 8px' }}>
                   {t.ajouter.multiScan.imageTitre}
                 </p>
                 {([
@@ -2249,19 +2249,19 @@ function AjouterEvenement() {
                 ]).map(o => (
                   <label key={o.cle} style={{
                     display: 'flex', gap: 10, alignItems: 'center', cursor: 'pointer', marginBottom: 6,
-                    border: `1px solid ${imageMulti === o.cle ? '#C8431A' : '#E8E0D0'}`,
-                    background: imageMulti === o.cle ? 'rgba(200,67,26,0.06)' : 'white',
-                    borderRadius: 12, padding: '8px 10px',
+                    border: `1px solid ${imageMulti === o.cle ? 'var(--lb-accent, #C8431A)' : 'var(--lb-bord, #E8E0D0)'}`,
+                    background: imageMulti === o.cle ? 'color-mix(in srgb, var(--lb-accent, #C8431A) 6%, transparent)' : 'var(--lb-surface, #FFFFFF)',
+                    borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '8px 10px',
                   }}>
                     <input type="radio" name="image-multi" checked={imageMulti === o.cle} onChange={() => setImageMulti(o.cle)}
                       style={{ accentColor: '#C8431A', flexShrink: 0 }} />
                     {o.cle === 'affiche'
                       // eslint-disable-next-line @next/next/no-img-element
-                      ? <img src={affiche.url} alt="" style={{ width: 34, height: 44, objectFit: 'cover', borderRadius: 6, flex: 'none' }} />
-                      : <span style={{ width: 34, height: 44, borderRadius: 6, border: '1.5px dashed #C9B79F', color: '#C9B79F', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, flex: 'none' }}>＋</span>}
-                    <span style={{ fontSize: 13, color: '#1A1410', lineHeight: 1.3 }}>
+                      ? <img src={affiche.url} alt="" style={{ width: 34, height: 44, objectFit: 'cover', borderRadius: 'calc(6px * var(--lb-rayon, 1))', flex: 'none' }} />
+                      : <span style={{ width: 34, height: 44, borderRadius: 'calc(6px * var(--lb-rayon, 1))', border: '1.5px dashed #C9B79F', color: '#C9B79F', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'calc(16px * var(--lb-echelle, 1))', flex: 'none' }}>＋</span>}
+                    <span style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', lineHeight: 1.3 }}>
                       {o.titre}
-                      <small style={{ display: 'block', fontSize: 11, color: '#8C5A40' }}>{o.aide}</small>
+                      <small style={{ display: 'block', fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{o.aide}</small>
                     </span>
                   </label>
                 ))}
@@ -2270,7 +2270,7 @@ function AjouterEvenement() {
             <div style={{ display: 'flex', gap: 10 }}>
               <button
                 onClick={() => setScanMultiSelectMode(false)}
-                style={{ flex: 1, background: 'white', color: '#8C5A40', border: '1px solid #E8E0D0', borderRadius: 10, padding: '10px', fontSize: 13, cursor: 'pointer' }}
+                style={{ flex: 1, background: 'var(--lb-surface, #FFFFFF)', color: 'var(--lb-doux, #8C5A40)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px', fontSize: 'calc(13px * var(--lb-echelle, 1))', cursor: 'pointer' }}
               >
                 {t.ajouter.annuler}
               </button>
@@ -2285,9 +2285,9 @@ function AjouterEvenement() {
                   await chargerEvenementScan(selectedEvents, 0, selectedEvents.length)
                 }}
                 style={{
-                  flex: 2, background: scanMultiSelected.size === 0 ? '#E8E0D0' : '#C8431A',
-                  color: 'white', border: 'none', borderRadius: 10, padding: '10px',
-                  fontSize: 13, fontWeight: 'bold', cursor: scanMultiSelected.size === 0 ? 'not-allowed' : 'pointer'
+                  flex: 2, background: scanMultiSelected.size === 0 ? 'var(--lb-puce, #E8E0D0)' : 'var(--lb-accent, #C8431A)',
+                  color: 'white', border: 'none', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px',
+                  fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: scanMultiSelected.size === 0 ? 'not-allowed' : 'pointer'
                 }}
               >
                 {String(t.ajouter.continuerAvec).replace('{n}', String(scanMultiSelected.size)).replace('{s}', scanMultiSelected.size > 1 ? 's' : '')}
@@ -2311,20 +2311,20 @@ function AjouterEvenement() {
           style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
 
           {brouillonEtat === 'repris' && (
-            <p role="status" style={{ margin: 0, background: '#fff', border: '1px solid #E8E0D0', borderRadius: 12, padding: '10px 14px', fontSize: 13, color: '#1A1410' }}>
+            <p role="status" style={{ margin: 0, background: 'var(--lb-surface, #fff)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '10px 14px', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)' }}>
               {t.ajouter.brouillonRepris}
             </p>
           )}
 
           {!brouillonId && mesBrouillons.length > 0 && (
-            <details style={{ background: '#fff', border: '1px solid #E8E0D0', borderRadius: 12, padding: '10px 14px' }}>
-              <summary style={{ cursor: 'pointer', fontSize: 14, fontWeight: 700, color: '#1A1410' }}>
+            <details style={{ background: 'var(--lb-surface, #fff)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '10px 14px' }}>
+              <summary style={{ cursor: 'pointer', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-texte, #1A1410)' }}>
                 {t.ajouter.brouillonsReprendre} ({mesBrouillons.length})
               </summary>
               <ul style={{ listStyle: 'none', padding: 0, margin: '8px 0 0', display: 'flex', flexDirection: 'column', gap: 4 }}>
                 {mesBrouillons.slice(0, 20).map(b => (
                   <li key={b.id}>
-                    <a href={`/ajouter?brouillon=${b.id}`} style={{ display: 'block', padding: '8px 10px', borderRadius: 8, background: '#F7F2E8', color: '#1A1410', textDecoration: 'none', fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <a href={`/ajouter?brouillon=${b.id}`} style={{ display: 'block', padding: '8px 10px', borderRadius: 'calc(8px * var(--lb-rayon, 1))', background: 'var(--lb-fond, #F7F2E8)', color: 'var(--lb-texte, #1A1410)', textDecoration: 'none', fontSize: 'calc(14px * var(--lb-echelle, 1))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {b.titre?.trim() || t.organisation.gestion.sansTitre}
                     </a>
                   </li>
@@ -2334,23 +2334,23 @@ function AjouterEvenement() {
           )}
 
           {copie && (
-            <div style={{ background: 'linear-gradient(160deg,#C8431A,#8C3A18)', color: '#F7F2E8', borderRadius: 14, padding: '12px 16px', marginBottom: 4 }}>
-              <p style={{ margin: 0, fontWeight: 700, fontSize: 14 }}>⧉ {t.ajouter.copie.bandeauTitre.replace('{titre}', copie.titre)}</p>
-              <p style={{ margin: '4px 0 0', fontSize: 13, opacity: 0.9 }}>{t.ajouter.copie.bandeauTexte}</p>
+            <div style={{ background: 'linear-gradient(160deg,var(--lb-accent, #C8431A),#8C3A18)', color: '#F7F2E8', borderRadius: 'calc(14px * var(--lb-rayon, 1))', padding: '12px 16px', marginBottom: 4 }}>
+              <p style={{ margin: 0, fontWeight: 700, fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>⧉ {t.ajouter.copie.bandeauTitre.replace('{titre}', copie.titre)}</p>
+              <p style={{ margin: '4px 0 0', fontSize: 'calc(13px * var(--lb-echelle, 1))', opacity: 0.9 }}>{t.ajouter.copie.bandeauTexte}</p>
             </div>
           )}
 
           {scanMultiTotal > 1 && (
-            <div style={{ background: '#C8431A', color: 'white', borderRadius: 10, padding: '12px 16px', marginBottom: 16 }}>
+            <div style={{ background: 'var(--lb-accent, #C8431A)', color: 'white', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '12px 16px', marginBottom: 16 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                <span style={{ fontWeight: 'bold', fontSize: 14 }}><Icone nom="formulaire" taille={15} />{' '}Événement {scanMultiIndex + 1} / {scanMultiTotal}</span>
+                <span style={{ fontWeight: 'bold', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}><Icone nom="formulaire" taille={15} />{' '}Événement {scanMultiIndex + 1} / {scanMultiTotal}</span>
                 <div style={{ display: 'flex', gap: 6 }}>
                   {Array.from({ length: scanMultiTotal }, (_, i) => (
-                    <div key={i} style={{ width: 8, height: 8, borderRadius: '50%', background: i === scanMultiIndex ? 'white' : 'rgba(255,255,255,0.4)' }} />
+                    <div key={i} style={{ width: 8, height: 8, borderRadius: '50%', background: i === scanMultiIndex ? 'var(--lb-surface, #FFFFFF)' : 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 40%, transparent)' }} />
                   ))}
                 </div>
               </div>
-              <p style={{ fontSize: 12, opacity: 0.85, margin: 0 }}>
+              <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', opacity: 0.85, margin: 0 }}>
                 Vérifie et complète les infos, puis soumets ou passe au suivant.
               </p>
             </div>
@@ -2368,26 +2368,26 @@ function AjouterEvenement() {
                 <button
                   type="button"
                   onClick={() => setSoumisEnTantQue('organisateur')}
-                  style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '14px 16px', borderRadius: 12, textAlign: 'left', cursor: 'pointer', background: soumisEnTantQue === 'organisateur' ? 'rgba(200,67,26,0.10)' : 'white', border: soumisEnTantQue === 'organisateur' ? '2px solid #C8431A' : '1px solid #E8E0D0', width: '100%' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '14px 16px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', textAlign: 'left', cursor: 'pointer', background: soumisEnTantQue === 'organisateur' ? 'color-mix(in srgb, var(--lb-accent, #C8431A) 10%, transparent)' : 'var(--lb-surface, #FFFFFF)', border: soumisEnTantQue === 'organisateur' ? '2px solid var(--lb-accent, #C8431A)' : '1px solid var(--lb-bord, #E8E0D0)', width: '100%' }}
                 >
-                  <span style={{ fontSize: 28, flexShrink: 0 }}><Icone nom="festival" taille={28} /></span>
+                  <span style={{ fontSize: 'calc(28px * var(--lb-echelle, 1))', flexShrink: 0 }}><Icone nom="festival" taille={28} /></span>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 2 }}>{t.ajouter.roleOrganisateur}</p>
-                    <p style={{ color: '#8C5A40', fontSize: 12 }}>{t.ajouter.roleOrganisateurDesc}</p>
+                    <p style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 2 }}>{t.ajouter.roleOrganisateur}</p>
+                    <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))' }}>{t.ajouter.roleOrganisateurDesc}</p>
                   </div>
-                  {soumisEnTantQue === 'organisateur' && <span style={{ color: '#C8431A', fontSize: 18, flexShrink: 0 }}>✓</span>}
+                  {soumisEnTantQue === 'organisateur' && <span style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(18px * var(--lb-echelle, 1))', flexShrink: 0 }}>✓</span>}
                 </button>
                 <button
                   type="button"
                   onClick={() => setSoumisEnTantQue('contributeur')}
-                  style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '14px 16px', borderRadius: 12, textAlign: 'left', cursor: 'pointer', background: soumisEnTantQue === 'contributeur' ? 'rgba(212,168,32,0.10)' : 'white', border: soumisEnTantQue === 'contributeur' ? '2px solid #D4A820' : '1px solid #E8E0D0', width: '100%' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '14px 16px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', textAlign: 'left', cursor: 'pointer', background: soumisEnTantQue === 'contributeur' ? 'rgba(212,168,32,0.10)' : 'var(--lb-surface, #FFFFFF)', border: soumisEnTantQue === 'contributeur' ? '2px solid #D4A820' : '1px solid var(--lb-bord, #E8E0D0)', width: '100%' }}
                 >
-                  <span style={{ fontSize: 28, flexShrink: 0 }}><Icone nom="palier" taille={28} /></span>
+                  <span style={{ fontSize: 'calc(28px * var(--lb-echelle, 1))', flexShrink: 0 }}><Icone nom="palier" taille={28} /></span>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 2 }}>{t.ajouter.roleContributeur}</p>
-                    <p style={{ color: '#8C5A40', fontSize: 12 }}>{t.ajouter.roleContributeurDesc}</p>
+                    <p style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 2 }}>{t.ajouter.roleContributeur}</p>
+                    <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))' }}>{t.ajouter.roleContributeurDesc}</p>
                   </div>
-                  {soumisEnTantQue === 'contributeur' && <span style={{ color: '#D4A820', fontSize: 18, flexShrink: 0 }}>✓</span>}
+                  {soumisEnTantQue === 'contributeur' && <span style={{ color: '#D4A820', fontSize: 'calc(18px * var(--lb-echelle, 1))', flexShrink: 0 }}>✓</span>}
                 </button>
               </div>
 
@@ -2400,18 +2400,18 @@ function AjouterEvenement() {
               <label style={labelStyle}>{t.ajouter.type}</label>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 4 }}>
                 {EVENT_TYPES.map(type => (
-                  <button key={type.id} type="button" onClick={() => setSelectedType(type.id)} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', borderRadius: 10, fontSize: 13, textAlign: 'left', cursor: 'pointer', background: selectedType === type.id ? 'rgba(200,67,26,0.15)' : 'white', border: selectedType === type.id ? '1px solid #C8431A' : '1px solid #E8E0D0', color: selectedType === type.id ? '#1A1410' : '#8C5A40' }}>
-                    <span style={{ display: 'inline-flex', color: selectedType === type.id ? '#C8431A' : '#8C5A40' }}><Icone nom={type.icone} taille={18} /></span><span>{(t.ajouter.typesItems as Record<string,string>)[String(type.id)] || type.nom}</span>
+                  <button key={type.id} type="button" onClick={() => setSelectedType(type.id)} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', borderRadius: 'calc(10px * var(--lb-rayon, 1))', fontSize: 'calc(13px * var(--lb-echelle, 1))', textAlign: 'left', cursor: 'pointer', background: selectedType === type.id ? 'color-mix(in srgb, var(--lb-accent, #C8431A) 15%, transparent)' : 'var(--lb-surface, #FFFFFF)', border: selectedType === type.id ? '1px solid var(--lb-accent, #C8431A)' : '1px solid var(--lb-bord, #E8E0D0)', color: selectedType === type.id ? 'var(--lb-texte, #1A1410)' : 'var(--lb-doux, #8C5A40)' }}>
+                    <span style={{ display: 'inline-flex', color: selectedType === type.id ? 'var(--lb-accent, #C8431A)' : 'var(--lb-doux, #8C5A40)' }}><Icone nom={type.icone} taille={18} /></span><span>{(t.ajouter.typesItems as Record<string,string>)[String(type.id)] || type.nom}</span>
                   </button>
                 ))}
               </div>
             </div>
 
             <div>
-              <label style={labelStyle}>{t.ajouter.themesLabel} <span style={{ color: '#8C5A40' }}>{t.ajouter.themesAide}</span></label>
+              <label style={labelStyle}>{t.ajouter.themesLabel} <span style={{ color: 'var(--lb-doux, #8C5A40)' }}>{t.ajouter.themesAide}</span></label>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
                 {themesParents.map(theme => (
-                  <button key={theme.id} type="button" onClick={() => toggleTheme(theme.id)} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 999, fontSize: 12, cursor: 'pointer', background: selectedThemes.includes(theme.id) ? 'rgba(200,67,26,0.15)' : 'white', border: selectedThemes.includes(theme.id) ? '1px solid #C8431A' : '1px solid #E8E0D0', color: selectedThemes.includes(theme.id) ? '#1A1410' : '#8C5A40' }}>
+                  <button key={theme.id} type="button" onClick={() => toggleTheme(theme.id)} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 999, fontSize: 'calc(12px * var(--lb-echelle, 1))', cursor: 'pointer', background: selectedThemes.includes(theme.id) ? 'color-mix(in srgb, var(--lb-accent, #C8431A) 15%, transparent)' : 'var(--lb-surface, #FFFFFF)', border: selectedThemes.includes(theme.id) ? '1px solid var(--lb-accent, #C8431A)' : '1px solid var(--lb-bord, #E8E0D0)', color: selectedThemes.includes(theme.id) ? 'var(--lb-texte, #1A1410)' : 'var(--lb-doux, #8C5A40)' }}>
                     <span>{theme.nom}</span>
                   </button>
                 ))}
@@ -2419,11 +2419,11 @@ function AjouterEvenement() {
               {themesParents
                 .filter(parent => selectedThemes.includes(parent.id) && themesEnfantsParParent(parent.id).length > 0)
                 .map(parent => (
-                  <div key={parent.id} style={{ marginTop: 10, paddingLeft: 12, borderLeft: '2px solid #E8E0D0' }}>
-                    <p style={{ color: '#8C5A40', fontSize: 11, marginBottom: 6 }}>{parent.nom} — précise si possible :</p>
+                  <div key={parent.id} style={{ marginTop: 10, paddingLeft: 12, borderLeft: '2px solid var(--lb-bord, #E8E0D0)' }}>
+                    <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', marginBottom: 6 }}>{parent.nom} — précise si possible :</p>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                       {themesEnfantsParParent(parent.id).map(enfant => (
-                        <button key={enfant.id} type="button" onClick={() => toggleTheme(enfant.id)} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 10px', borderRadius: 999, fontSize: 11, cursor: 'pointer', background: selectedThemes.includes(enfant.id) ? 'rgba(200,67,26,0.15)' : 'white', border: selectedThemes.includes(enfant.id) ? '1px solid #C8431A' : '1px solid #E8E0D0', color: selectedThemes.includes(enfant.id) ? '#1A1410' : '#8C5A40' }}>
+                        <button key={enfant.id} type="button" onClick={() => toggleTheme(enfant.id)} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 10px', borderRadius: 999, fontSize: 'calc(11px * var(--lb-echelle, 1))', cursor: 'pointer', background: selectedThemes.includes(enfant.id) ? 'color-mix(in srgb, var(--lb-accent, #C8431A) 15%, transparent)' : 'var(--lb-surface, #FFFFFF)', border: selectedThemes.includes(enfant.id) ? '1px solid var(--lb-accent, #C8431A)' : '1px solid var(--lb-bord, #E8E0D0)', color: selectedThemes.includes(enfant.id) ? 'var(--lb-texte, #1A1410)' : 'var(--lb-doux, #8C5A40)' }}>
                           <span>{enfant.nom}</span>
                         </button>
                       ))}
@@ -2437,15 +2437,15 @@ function AjouterEvenement() {
             ouvert={sectionsOuvertes.date} onBasculer={() => basculerSection('date')}
             libelleRempli={t.ajouter.scanSimple.rempli} libelleAConfirmer={t.ajouter.scanSimple.aConfirmer}>
             <div>
-              <button type="button" onClick={() => { setMultiJours(!multiJours); if (multiJours) setForm(f => ({ ...f, date_fin: '' })) }} style={{ display: 'flex', alignItems: 'center', gap: 10, background: multiJours ? 'rgba(200,67,26,0.12)' : 'white', border: multiJours ? '1px solid #C8431A' : '1px solid #E8E0D0', borderRadius: 10, padding: '10px 14px', color: multiJours ? '#1A1410' : '#8C5A40', fontSize: 13, cursor: 'pointer', width: '100%', textAlign: 'left' }}>
-                <span style={{ display: 'inline-flex', width: 18, height: 18, borderRadius: 5, border: '1.5px solid #C8431A', background: multiJours ? '#C8431A' : 'white', color: '#F7F2E8', alignItems: 'center', justifyContent: 'center' }}>{multiJours && <Icone nom="coche" taille={13} />}</span>
+              <button type="button" onClick={() => { setMultiJours(!multiJours); if (multiJours) setForm(f => ({ ...f, date_fin: '' })) }} style={{ display: 'flex', alignItems: 'center', gap: 10, background: multiJours ? 'color-mix(in srgb, var(--lb-accent, #C8431A) 12%, transparent)' : 'var(--lb-surface, #FFFFFF)', border: multiJours ? '1px solid var(--lb-accent, #C8431A)' : '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 14px', color: multiJours ? 'var(--lb-texte, #1A1410)' : 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', cursor: 'pointer', width: '100%', textAlign: 'left' }}>
+                <span style={{ display: 'inline-flex', width: 18, height: 18, borderRadius: 'calc(5px * var(--lb-rayon, 1))', border: '1.5px solid var(--lb-accent, #C8431A)', background: multiJours ? 'var(--lb-accent, #C8431A)' : 'var(--lb-surface, #FFFFFF)', color: '#F7F2E8', alignItems: 'center', justifyContent: 'center' }}>{multiJours && <Icone nom="coche" taille={13} />}</span>
                 <span>{t.ajouter.multiJours}</span>
               </button>
             </div>
 
             <div style={{ display: 'flex', gap: 12 }}>
               <div style={{ flex: 1 }}>
-                <label style={labelStyle}>{multiJours ? t.ajouter.dateDebut : t.ajouter.date}{copie && <span style={{ color: '#C8431A', marginLeft: 6, textTransform: 'none' }}>· {t.ajouter.copie.aVerifier}</span>}</label>
+                <label style={labelStyle}>{multiJours ? t.ajouter.dateDebut : t.ajouter.date}{copie && <span style={{ color: 'var(--lb-accent, #C8431A)', marginLeft: 6, textTransform: 'none' }}>· {t.ajouter.copie.aVerifier}</span>}</label>
                 <input type="date" name="date" value={form.date} onChange={handleChange} onBlur={gererBlurChampObligatoire('date', form.date, t.loyita.formulaire_date)} style={inputStyle} required />
               </div>
               {multiJours && (
@@ -2469,7 +2469,7 @@ function AjouterEvenement() {
                 }}
                 style={{ width: 16, height: 16, cursor: 'pointer', accentColor: '#C8431A' }}
               />
-              <label htmlFor="toute-journee" style={{ fontSize: 14, color: '#1A1410', cursor: 'pointer' }}>
+              <label htmlFor="toute-journee" style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', cursor: 'pointer' }}>
                 {t.ajouter.touteJournee}
               </label>
             </div>
@@ -2492,7 +2492,7 @@ function AjouterEvenement() {
                       <option key={i} value={String(i).padStart(2, '0')}>{String(i).padStart(2, '0')}</option>
                     ))}
                   </select>
-                  <span style={{ alignSelf: 'center', color: '#8C5A40' }}>:</span>
+                  <span style={{ alignSelf: 'center', color: 'var(--lb-doux, #8C5A40)' }}>:</span>
                   <select
                     value={form.heure_debut.split(':')[1] || ''}
                     onChange={e => setForm(prev => ({
@@ -2510,7 +2510,7 @@ function AjouterEvenement() {
                 </div>
               </div>
               <div style={{ flex: '1 1 200px', minWidth: 0 }}>
-                <label style={labelStyle}>{t.ajouter.heureFin} <span style={{ color: '#8C5A40' }}>{t.ajouter.heureFinOptionnel}</span></label>
+                <label style={labelStyle}>{t.ajouter.heureFin} <span style={{ color: 'var(--lb-doux, #8C5A40)' }}>{t.ajouter.heureFinOptionnel}</span></label>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <select
                     value={form.heure_fin.split(':')[0] || ''}
@@ -2525,7 +2525,7 @@ function AjouterEvenement() {
                       <option key={i} value={String(i).padStart(2, '0')}>{String(i).padStart(2, '0')}</option>
                     ))}
                   </select>
-                  <span style={{ alignSelf: 'center', color: '#8C5A40' }}>:</span>
+                  <span style={{ alignSelf: 'center', color: 'var(--lb-doux, #8C5A40)' }}>:</span>
                   <select
                     value={form.heure_fin.split(':')[1] || ''}
                     onChange={e => setForm(prev => ({
@@ -2547,13 +2547,13 @@ function AjouterEvenement() {
 
             {/* ── F8 — Récurrence ── */}
             <div>
-              <button type="button" onClick={() => setEstRecurrent(!estRecurrent)} style={{ display: 'flex', alignItems: 'center', gap: 10, background: estRecurrent ? 'rgba(200,67,26,0.12)' : 'white', border: estRecurrent ? '1px solid #C8431A' : '1px solid #E8E0D0', borderRadius: 10, padding: '10px 14px', color: estRecurrent ? '#1A1410' : '#8C5A40', fontSize: 13, cursor: 'pointer', width: '100%', textAlign: 'left' as const }}>
-                <span style={{ display: 'inline-flex', width: 18, height: 18, borderRadius: 5, border: '1.5px solid #C8431A', background: estRecurrent ? '#C8431A' : 'white', color: '#F7F2E8', alignItems: 'center', justifyContent: 'center' }}>{estRecurrent && <Icone nom="coche" taille={13} />}</span>
+              <button type="button" onClick={() => setEstRecurrent(!estRecurrent)} style={{ display: 'flex', alignItems: 'center', gap: 10, background: estRecurrent ? 'color-mix(in srgb, var(--lb-accent, #C8431A) 12%, transparent)' : 'var(--lb-surface, #FFFFFF)', border: estRecurrent ? '1px solid var(--lb-accent, #C8431A)' : '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 14px', color: estRecurrent ? 'var(--lb-texte, #1A1410)' : 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', cursor: 'pointer', width: '100%', textAlign: 'left' as const }}>
+                <span style={{ display: 'inline-flex', width: 18, height: 18, borderRadius: 'calc(5px * var(--lb-rayon, 1))', border: '1.5px solid var(--lb-accent, #C8431A)', background: estRecurrent ? 'var(--lb-accent, #C8431A)' : 'var(--lb-surface, #FFFFFF)', color: '#F7F2E8', alignItems: 'center', justifyContent: 'center' }}>{estRecurrent && <Icone nom="coche" taille={13} />}</span>
                 <span>{t.ajouter.recurrence.seRepete}</span>
               </button>
 
               {estRecurrent && (
-                <div style={{ background: 'rgba(200,67,26,0.04)', border: '1px solid rgba(200,67,26,0.2)', borderRadius: 12, padding: '16px', marginTop: 8, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div style={{ background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 4%, transparent)', border: '1px solid color-mix(in srgb, var(--lb-accent, #C8431A) 20%, transparent)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '16px', marginTop: 8, display: 'flex', flexDirection: 'column', gap: 14 }}>
                   <div>
                     <label style={labelStyle}>{t.ajouter.recurrence.frequence}</label>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
@@ -2563,7 +2563,7 @@ function AjouterEvenement() {
                         { key: 'mensuel',      label: t.ajouter.recurrence.mensuel },
                         { key: 'annuel',       label: t.ajouter.recurrence.annuel },
                       ].map(opt => (
-                        <button key={opt.key} type="button" onClick={() => setTypeRecurrence(opt.key as typeof typeRecurrence)} style={{ padding: '7px 14px', borderRadius: 999, fontSize: 12, fontWeight: 'bold', border: 'none', cursor: 'pointer', background: typeRecurrence === opt.key ? '#C8431A' : 'rgba(255,255,255,0.6)', color: typeRecurrence === opt.key ? 'white' : '#8C5A40' }}>{opt.label}</button>
+                        <button key={opt.key} type="button" onClick={() => setTypeRecurrence(opt.key as typeof typeRecurrence)} style={{ padding: '7px 14px', borderRadius: 999, fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', border: 'none', cursor: 'pointer', background: typeRecurrence === opt.key ? 'var(--lb-accent, #C8431A)' : 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 60%, transparent)', color: typeRecurrence === opt.key ? 'white' : 'var(--lb-doux, #8C5A40)' }}>{opt.label}</button>
                       ))}
                     </div>
                   </div>
@@ -2577,7 +2577,7 @@ function AjouterEvenement() {
                           const cles = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'] as const
                           const label = t.ajouter.recurrence[cles[idx]]
                           return (
-                            <button key={jour} type="button" onClick={() => setJoursRecurrence(prev => actif ? prev.filter(j => j !== jour) : [...prev, jour])} style={{ padding: '6px 12px', borderRadius: 999, fontSize: 12, fontWeight: 'bold', border: actif ? 'none' : '1px solid #E8E0D0', cursor: 'pointer', background: actif ? '#C8431A' : 'white', color: actif ? 'white' : '#8C5A40' }}>{label}</button>
+                            <button key={jour} type="button" onClick={() => setJoursRecurrence(prev => actif ? prev.filter(j => j !== jour) : [...prev, jour])} style={{ padding: '6px 12px', borderRadius: 999, fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', border: actif ? 'none' : '1px solid var(--lb-bord, #E8E0D0)', cursor: 'pointer', background: actif ? 'var(--lb-accent, #C8431A)' : 'var(--lb-surface, #FFFFFF)', color: actif ? 'white' : 'var(--lb-doux, #8C5A40)' }}>{label}</button>
                           )
                         })}
                       </div>
@@ -2592,7 +2592,7 @@ function AjouterEvenement() {
                         { key: 'date',        label: t.ajouter.recurrence.finDate },
                         { key: 'occurrences', label: t.ajouter.recurrence.finOccurrences },
                       ].map(f => (
-                        <button key={f.key} type="button" onClick={() => setFinRecurrenceType(f.key as typeof finRecurrenceType)} style={{ padding: '7px 14px', borderRadius: 999, fontSize: 12, fontWeight: 'bold', border: 'none', cursor: 'pointer', background: finRecurrenceType === f.key ? '#1A1410' : 'rgba(255,255,255,0.6)', color: finRecurrenceType === f.key ? '#F7F2E8' : '#8C5A40' }}>{f.label}</button>
+                        <button key={f.key} type="button" onClick={() => setFinRecurrenceType(f.key as typeof finRecurrenceType)} style={{ padding: '7px 14px', borderRadius: 999, fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', border: 'none', cursor: 'pointer', background: finRecurrenceType === f.key ? '#1A1410' : 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 60%, transparent)', color: finRecurrenceType === f.key ? '#F7F2E8' : 'var(--lb-doux, #8C5A40)' }}>{f.label}</button>
                       ))}
                     </div>
                     {finRecurrenceType === 'date' && (
@@ -2601,7 +2601,7 @@ function AjouterEvenement() {
                     {finRecurrenceType === 'occurrences' && (
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 4 }}>
                         <input type="number" min={2} max={52} value={finRecurrenceNb} onChange={e => setFinRecurrenceNb(parseInt(e.target.value))} style={{ ...inputStyle, width: 80 }} />
-                        <span style={{ color: '#8C5A40', fontSize: 13 }}>{t.ajouter.recurrence.occurrences}</span>
+                        <span style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{t.ajouter.recurrence.occurrences}</span>
                       </div>
                     )}
                   </div>
@@ -2610,7 +2610,7 @@ function AjouterEvenement() {
             </div>
 
             <div>
-              <label style={labelStyle}>{t.ajouter.fuseau} <span style={{ color: '#8C5A40', marginLeft: 4 }}>{t.ajouter.aideFuseau}</span></label>
+              <label style={labelStyle}>{t.ajouter.fuseau} <span style={{ color: 'var(--lb-doux, #8C5A40)', marginLeft: 4 }}>{t.ajouter.aideFuseau}</span></label>
               <select name="fuseau_organisateur" value={form.fuseau_organisateur} onChange={(e) => { handleChange(e); setFuseauModifieManuellement(true) }} style={inputStyle}>
                 {Object.entries(FUSEAUX_PAR_REGION).map(([region, fuseaux]) => (
                   <optgroup key={region} label={REGIONS[region][langue]}>
@@ -2626,7 +2626,7 @@ function AjouterEvenement() {
             libelleRempli={t.ajouter.scanSimple.rempli} libelleAConfirmer={t.ajouter.scanSimple.aConfirmer}>
             <div style={{ display: 'flex', gap: 12 }}>
               <div style={{ flex: 1 }}>
-                <label style={labelStyle}>{t.ajouter.ville}{copie && !form.ville && <span style={{ color: '#C8431A', marginLeft: 6, textTransform: 'none' }}>· {t.ajouter.copie.aChanger}</span>}</label>
+                <label style={labelStyle}>{t.ajouter.ville}{copie && !form.ville && <span style={{ color: 'var(--lb-accent, #C8431A)', marginLeft: 6, textTransform: 'none' }}>· {t.ajouter.copie.aChanger}</span>}</label>
                 <input name="ville" value={form.ville} placeholder={t.ajouter.placeholderVille} onChange={handleChange} onBlur={gererBlurChampObligatoire('ville', form.ville, t.loyita.formulaire_ville)} style={inputStyle} required />
               </div>
               <div style={{ flex: 1 }}>
@@ -2636,32 +2636,32 @@ function AjouterEvenement() {
             </div>
 
             <div>
-              <label style={labelStyle}>{t.ajouter.nomLieu}{copie && !form.nom_lieu && <span style={{ color: '#C8431A', marginLeft: 6, textTransform: 'none' }}>· {t.ajouter.copie.aChanger}</span>}</label>
+              <label style={labelStyle}>{t.ajouter.nomLieu}{copie && !form.nom_lieu && <span style={{ color: 'var(--lb-accent, #C8431A)', marginLeft: 6, textTransform: 'none' }}>· {t.ajouter.copie.aChanger}</span>}</label>
               <input name="nom_lieu" value={form.nom_lieu} placeholder={t.ajouter.placeholderNomLieu} onChange={handleChange} onBlur={gererBlurChampObligatoire('nom_lieu', form.nom_lieu, t.loyita.formulaire_nom_lieu)} style={inputStyle} required autoComplete="off" />
-              <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 4 }}>{t.ajouter.aideLieu}</p>
+              <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', marginTop: 4 }}>{t.ajouter.aideLieu}</p>
             </div>
 
             <div>
-              <label style={labelStyle}>{t.ajouter.adresse} <span style={{ color: '#8C5A40' }}>{t.ajouter.adresseOptionnel}</span></label>
+              <label style={labelStyle}>{t.ajouter.adresse} <span style={{ color: 'var(--lb-doux, #8C5A40)' }}>{t.ajouter.adresseOptionnel}</span></label>
               <input name="adresse" value={form.adresse} placeholder={t.ajouter.placeholderAdresse} onChange={handleChange} style={inputStyle} />
-              <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 4 }}>{t.ajouter.aideAdresse}</p>
+              <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', marginTop: 4 }}>{t.ajouter.aideAdresse}</p>
             </div>
 
             <div>
               <label style={labelStyle}>{t.ajouter.localisation}</label>
-              <p style={{ color: '#8C5A40', fontSize: 11, marginBottom: 8 }}>{t.ajouter.aideLocalisation}</p>
+              <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', marginBottom: 8 }}>{t.ajouter.aideLocalisation}</p>
               <div style={{ position: 'relative' }} ref={suggestionsRef}>
-                <input value={rechercheTexte} onChange={handleRechercheChange} onFocus={() => suggestions.length > 0 && setShowSuggestions(true)} placeholder={t.ajouter.placeholderRecherche} style={{ ...inputStyle, border: pinConfirme ? '1px solid #8C5A40' : coordsPin ? '1px solid #D4A820' : '1px solid #E8E0D0' }} autoComplete="off" />
-                {pinConfirme && <span style={{ position: 'absolute', right: 14, top: 14, color: '#8C5A40', fontSize: 16 }}>✓</span>}
+                <input value={rechercheTexte} onChange={handleRechercheChange} onFocus={() => suggestions.length > 0 && setShowSuggestions(true)} placeholder={t.ajouter.placeholderRecherche} style={{ ...inputStyle, border: pinConfirme ? '1px solid #8C5A40' : coordsPin ? '1px solid #D4A820' : '1px solid var(--lb-bord, #E8E0D0)' }} autoComplete="off" />
+                {pinConfirme && <span style={{ position: 'absolute', right: 14, top: 14, color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(16px * var(--lb-echelle, 1))' }}>✓</span>}
                 {showSuggestions && suggestions.length > 0 && (
-                  <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 100, marginTop: 4, background: 'white', border: '1px solid #E8E0D0', borderRadius: 10, overflow: 'hidden', boxShadow: '0 8px 24px rgba(0,0,0,0.12)' }}>
+                  <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 100, marginTop: 4, background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', overflow: 'hidden', boxShadow: '0 8px 24px rgba(0,0,0,0.12)' }}>
                     {suggestions.map((s, i) => (
-                      <button key={i} type="button" onClick={() => handleSelectSuggestion(s)} style={{ width: '100%', textAlign: 'left', padding: '10px 14px', background: 'transparent', border: 'none', borderBottom: i < suggestions.length - 1 ? '1px solid #E8E0D0' : 'none', color: '#1A1410', fontSize: 13, cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 2 }}
+                      <button key={i} type="button" onClick={() => handleSelectSuggestion(s)} style={{ width: '100%', textAlign: 'left', padding: '10px 14px', background: 'transparent', border: 'none', borderBottom: i < suggestions.length - 1 ? '1px solid var(--lb-bord, #E8E0D0)' : 'none', color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(13px * var(--lb-echelle, 1))', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 2 }}
                         onMouseEnter={e => (e.currentTarget.style.background = '#F7F2E8')}
                         onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
                       >
-                        <span style={{ fontWeight: 'bold', fontSize: 13 }}>{s.text || s.place_name.split(',')[0]}</span>
-                        <span style={{ color: '#8C5A40', fontSize: 11 }}>{s.place_name}</span>
+                        <span style={{ fontWeight: 'bold', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{s.text || s.place_name.split(',')[0]}</span>
+                        <span style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))' }}>{s.place_name}</span>
                       </button>
                     ))}
                   </div>
@@ -2675,31 +2675,31 @@ function AjouterEvenement() {
                     const paysSaisi = codePaysSaisi ? nomPaysAffiche(codePaysSaisi, form.pays) : form.pays
                     const lieu = (form.nom_lieu || rechercheTexte.split(',')[0] || form.ville).trim()
                     return (
-                      <div style={{ background: '#FBEDE4', border: '1px solid #E9B79B', borderRadius: 12, padding: '11px 12px', marginTop: 10 }}>
-                        <p style={{ fontSize: 13, fontWeight: 'bold', color: '#8C3A18', margin: '0 0 4px' }}><Icone nom="alerte" taille={15} />{' '}{t.ajouter.alertePaysTitre.replace('{paysPoint}', paysPoint)}</p>
-                        <p style={{ fontSize: 12, color: '#6B3A22', margin: 0, lineHeight: 1.45 }}>{t.ajouter.alertePaysTexte.replace('{pays}', paysSaisi)}</p>
+                      <div style={{ background: 'var(--lb-puce, #FBEDE4)', border: '1px solid #E9B79B', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '11px 12px', marginTop: 10 }}>
+                        <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-doux, #8C3A18)', margin: '0 0 4px' }}><Icone nom="alerte" taille={15} />{' '}{t.ajouter.alertePaysTitre.replace('{paysPoint}', paysPoint)}</p>
+                        <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #6B3A22)', margin: 0, lineHeight: 1.45 }}>{t.ajouter.alertePaysTexte.replace('{pays}', paysSaisi)}</p>
                         <button type="button" onClick={chercherDansPaysSaisi} disabled={rechercheEnPays === 'encours'}
-                          style={{ display: 'block', width: '100%', marginTop: 10, background: '#C8431A', color: 'white', border: 'none', borderRadius: 20, padding: '10px 12px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer' }}>
+                          style={{ display: 'block', width: '100%', marginTop: 10, background: 'var(--lb-accent, #C8431A)', color: 'white', border: 'none', borderRadius: 'calc(20px * var(--lb-rayon, 1))', padding: '10px 12px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer' }}>
                           {t.ajouter.chercherEnPays.replace('{lieu}', lieu).replace('{pays}', paysSaisi)}
                         </button>
                         <button type="button" onClick={() => setAidePlacement(true)}
-                          style={{ display: 'block', width: '100%', marginTop: 7, background: 'white', color: '#C8431A', border: '1px solid #C8431A', borderRadius: 20, padding: '9px 12px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer' }}>
+                          style={{ display: 'block', width: '100%', marginTop: 7, background: 'var(--lb-surface, #FFFFFF)', color: 'var(--lb-accent, #C8431A)', border: '1px solid var(--lb-accent, #C8431A)', borderRadius: 'calc(20px * var(--lb-rayon, 1))', padding: '9px 12px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer' }}>
                           {t.ajouter.placerALaMain}
                         </button>
                         {(aidePlacement || rechercheEnPays === 'introuvable') && (
-                          <p style={{ fontSize: 12, color: '#6B3A22', margin: '8px 0 0' }}>
+                          <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #6B3A22)', margin: '8px 0 0' }}>
                             {rechercheEnPays === 'introuvable' ? t.ajouter.lieuIntrouvableEnPays.replace('{pays}', paysSaisi) : t.ajouter.aidePlacerALaMain}
                           </p>
                         )}
                         <button type="button" onClick={() => setForm(f => ({ ...f, pays: paysDuPoint.nom }))}
-                          style={{ display: 'block', margin: '9px auto 0', background: 'none', border: 'none', color: '#8C5A40', fontSize: 12, textDecoration: 'underline', cursor: 'pointer' }}>
+                          style={{ display: 'block', margin: '9px auto 0', background: 'none', border: 'none', color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', textDecoration: 'underline', cursor: 'pointer' }}>
                           {t.ajouter.lieuBienEn.replace('{paysPoint}', paysPoint)}
                         </button>
                       </div>
                     )
                   })()}
                   {!paysIncoherent && paysDuPoint && codePaysSaisi && (
-                    <p style={{ fontSize: 12, color: '#3A2E26', margin: '8px 0 0' }}>
+                    <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: '#3A2E26', margin: '8px 0 0' }}>
                       ✓ {t.ajouter.pointVerifie
                         .replace('{pays}', nomPaysAffiche(paysDuPoint.code, paysDuPoint.nom))
                         .replace('{ville}', paysDuPoint.ville ? `, ${paysDuPoint.ville}` : '')}
@@ -2708,13 +2708,13 @@ function AjouterEvenement() {
                   <div style={{ marginTop: 10, display: paysIncoherent ? 'none' : 'block' }}>
                     {!pinConfirme ? (
                       <div style={{ display: 'flex', gap: 8 }}>
-                        <button type="button" onClick={() => setPinConfirme(true)} style={{ flex: 2, background: '#8C5A40', color: 'white', border: 'none', borderRadius: 8, padding: '10px 12px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer' }}>{t.ajouter.confirmerEmplacement}</button>
-                        <button type="button" onClick={() => { setCoordsPin(null); setPinConfirme(false); setRechercheTexte('') }} style={{ flex: 1, background: 'white', color: '#8C5A40', border: '1px solid #E8E0D0', borderRadius: 8, padding: '10px 12px', fontSize: 13, cursor: 'pointer' }}>{t.ajouter.reinitialiser}</button>
+                        <button type="button" onClick={() => setPinConfirme(true)} style={{ flex: 2, background: '#8C5A40', color: 'white', border: 'none', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '10px 12px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer' }}>{t.ajouter.confirmerEmplacement}</button>
+                        <button type="button" onClick={() => { setCoordsPin(null); setPinConfirme(false); setRechercheTexte('') }} style={{ flex: 1, background: 'var(--lb-surface, #FFFFFF)', color: 'var(--lb-doux, #8C5A40)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '10px 12px', fontSize: 'calc(13px * var(--lb-echelle, 1))', cursor: 'pointer' }}>{t.ajouter.reinitialiser}</button>
                       </div>
                     ) : (
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <span style={{ color: '#8C5A40', fontSize: 13, fontWeight: 'bold' }}>{t.ajouter.emplacementConfirme}</span>
-                        <button type="button" onClick={() => setPinConfirme(false)} style={{ background: 'none', border: 'none', color: '#8C5A40', fontSize: 12, cursor: 'pointer', textDecoration: 'underline' }}>{t.ajouter.modifier}</button>
+                        <span style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold' }}>{t.ajouter.emplacementConfirme}</span>
+                        <button type="button" onClick={() => setPinConfirme(false)} style={{ background: 'none', border: 'none', color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', cursor: 'pointer', textDecoration: 'underline' }}>{t.ajouter.modifier}</button>
                       </div>
                     )}
                   </div>
@@ -2757,7 +2757,7 @@ function AjouterEvenement() {
             <div ref={setImageSectionEl}>
               <label style={labelStyle}>
                 {t.ajouter.photo}
-                <span style={{ color: '#8C5A40', marginLeft: 6 }}>{t.ajouter.photoOptionnel}</span>
+                <span style={{ color: 'var(--lb-doux, #8C5A40)', marginLeft: 6 }}>{t.ajouter.photoOptionnel}</span>
               </label>
 
               {showImageBloc && !imageConfirmee && !imageBlocIgnore && (
@@ -2783,20 +2783,20 @@ function AjouterEvenement() {
               )}
 
               {scanMultiTotal > 1 && affiche && !typeMimeScan(affiche.fichier).includes('hei') && (
-                <div style={{ display: 'flex', gap: 10, alignItems: 'center', border: '1px solid #EFE3D2', borderRadius: 12, padding: 8, marginTop: 8, background: image === affiche.fichier ? '#FFF9F2' : 'white' }}>
+                <div style={{ display: 'flex', gap: 10, alignItems: 'center', border: '1px solid var(--lb-bord, #EFE3D2)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: 8, marginTop: 8, background: image === affiche.fichier ? 'var(--lb-puce, #FFF9F2)' : 'var(--lb-surface, #FFFFFF)' }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={affiche.url} alt="" style={{ width: 48, height: 62, objectFit: 'cover', borderRadius: 8, flex: 'none', opacity: image === affiche.fichier ? 1 : 0.55 }} />
+                  <img src={affiche.url} alt="" style={{ width: 48, height: 62, objectFit: 'cover', borderRadius: 'calc(8px * var(--lb-rayon, 1))', flex: 'none', opacity: image === affiche.fichier ? 1 : 0.55 }} />
                   {image === affiche.fichier ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'flex-start' }}>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 700, color: '#8C5A40', background: '#F7F2E8', borderRadius: 999, padding: '5px 10px' }}>✓ {t.ajouter.scanSimple.afficheUtilisee}</span>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-doux, #8C5A40)', background: 'var(--lb-fond, #F7F2E8)', borderRadius: 999, padding: '5px 10px' }}>✓ {t.ajouter.scanSimple.afficheUtilisee}</span>
                       <button type="button" onClick={() => fileInputRef.current?.click()}
-                        style={{ background: 'none', border: 'none', padding: 0, color: '#C8431A', fontSize: 12, fontWeight: 700, cursor: 'pointer', textDecoration: 'underline' }}>
+                        style={{ background: 'none', border: 'none', padding: 0, color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, cursor: 'pointer', textDecoration: 'underline' }}>
                         {t.ajouter.multiScan.changerPourCeluiCi}
                       </button>
                     </div>
                   ) : (
                     <button type="button" onClick={() => { setImage(affiche.fichier); setImageUnsplash(null); setShowImageBloc(false) }}
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: '#C8431A', background: 'rgba(200,67,26,0.06)', border: '1px solid rgba(200,67,26,0.35)', borderRadius: 999, padding: '7px 12px', cursor: 'pointer' }}>
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-accent, #C8431A)', background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--lb-accent, #C8431A) 35%, transparent)', borderRadius: 999, padding: '7px 12px', cursor: 'pointer' }}>
                       <Icone nom="carte" taille={15} />{' '}{t.ajouter.scanSimple.utiliserAffiche}
                     </button>
                   )}
@@ -2804,23 +2804,23 @@ function AjouterEvenement() {
               )}
 
               {imageCopie && !image && !imageUnsplash && (
-                <div style={{ display: 'flex', gap: 10, alignItems: 'center', border: '1px solid #EFE3D2', borderRadius: 12, padding: 8, marginTop: 8, background: '#FFF9F2' }}>
+                <div style={{ display: 'flex', gap: 10, alignItems: 'center', border: '1px solid var(--lb-bord, #EFE3D2)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: 8, marginTop: 8, background: 'var(--lb-puce, #FFF9F2)' }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={imageCopie} alt="" style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 8, flex: 'none' }} />
+                  <img src={imageCopie} alt="" style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 'calc(8px * var(--lb-rayon, 1))', flex: 'none' }} />
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'flex-start' }}>
-                    <span style={{ fontSize: 12, fontWeight: 700, color: '#8C5A40' }}>✓ {t.ajouter.copie.bandeauTitre.replace('{titre}', copie?.titre ?? '')}</span>
+                    <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-doux, #8C5A40)' }}>✓ {t.ajouter.copie.bandeauTitre.replace('{titre}', copie?.titre ?? '')}</span>
                     <button type="button" onClick={() => setImageCopie(null)}
-                      style={{ background: 'none', border: 'none', padding: 0, color: '#8C5A40', fontSize: 11, cursor: 'pointer', textDecoration: 'underline' }}>{t.ajouter.photoSupprimer}</button>
+                      style={{ background: 'none', border: 'none', padding: 0, color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', cursor: 'pointer', textDecoration: 'underline' }}>{t.ajouter.photoSupprimer}</button>
                   </div>
                 </div>
               )}
 
               {imageUnsplash && !image && (
-                <div style={{ position: 'relative', borderRadius: 10, overflow: 'hidden', border: '2px solid #8C5A40', marginTop: 8 }}>
+                <div style={{ position: 'relative', borderRadius: 'calc(10px * var(--lb-rayon, 1))', overflow: 'hidden', border: '2px solid #8C5A40', marginTop: 8 }}>
                   <img src={imageUnsplash.thumb} alt="suggestion" style={{ width: '100%', height: 160, objectFit: 'cover', display: 'block' }} />
                   <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'rgba(0,0,0,0.6)', padding: '8px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: 11 }}>{t.ajouter.photoCredit} {imageUnsplash.author}</p>
-                    <button type="button" onClick={() => { setImageUnsplash(null); setShowImageBloc(true) }} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.7)', fontSize: 11, cursor: 'pointer', textDecoration: 'underline' }}>{t.ajouter.photoChanger}</button>
+                    <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: 'calc(11px * var(--lb-echelle, 1))' }}>{t.ajouter.photoCredit} {imageUnsplash.author}</p>
+                    <button type="button" onClick={() => { setImageUnsplash(null); setShowImageBloc(true) }} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.7)', fontSize: 'calc(11px * var(--lb-echelle, 1))', cursor: 'pointer', textDecoration: 'underline' }}>{t.ajouter.photoChanger}</button>
                   </div>
                 </div>
               )}
@@ -2844,8 +2844,8 @@ function AjouterEvenement() {
 
               {image && !(scanMultiTotal > 1 && affiche && image === affiche.fichier) && (
                 <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <span style={{ color: '#8C5A40', fontSize: 12, fontWeight: 'bold' }}>✓ {image.name}</span>
-                  <button type="button" onClick={() => setImage(null)} style={{ background: 'none', border: 'none', color: '#8C5A40', fontSize: 11, cursor: 'pointer', textDecoration: 'underline' }}>{t.ajouter.photoSupprimer}</button>
+                  <span style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold' }}>✓ {image.name}</span>
+                  <button type="button" onClick={() => setImage(null)} style={{ background: 'none', border: 'none', color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', cursor: 'pointer', textDecoration: 'underline' }}>{t.ajouter.photoSupprimer}</button>
                 </div>
               )}
               {(apercuImage || imageUnsplash) && (
@@ -2862,11 +2862,11 @@ function AjouterEvenement() {
               <label style={labelStyle}>{t.ajouter.visibilite}</label>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 4 }}>
                 {VISIBILITES.map(v => (
-                  <button key={v.value} type="button" onClick={() => setVisibilite(v.value as 'public' | 'discret' | 'prive')} style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '12px 14px', borderRadius: 12, textAlign: 'left', cursor: 'pointer', background: visibilite === v.value ? v.bg : 'white', border: visibilite === v.value ? `1px solid ${v.border}` : '1px solid #E8E0D0' }}>
+                  <button key={v.value} type="button" onClick={() => setVisibilite(v.value as 'public' | 'discret' | 'prive')} style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '12px 14px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', textAlign: 'left', cursor: 'pointer', background: visibilite === v.value ? v.bg : 'var(--lb-surface, #FFFFFF)', border: visibilite === v.value ? `1px solid ${v.border}` : '1px solid #E8E0D0' }}>
                     <div style={{ width: 18, height: 18, borderRadius: '50%', flexShrink: 0, marginTop: 2, border: visibilite === v.value ? `2px solid ${v.color}` : '2px solid #E8E0D0', background: visibilite === v.value ? v.color : 'transparent' }} />
                     <div>
-                      <p style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 2 }}>{(t.ajouter.visibilites as Record<string,string>)[v.value + '_label'] || v.label}</p>
-                      <p style={{ color: '#8C5A40', fontSize: 12, lineHeight: 1.5 }}>{(t.ajouter.visibilites as Record<string,string>)[v.value + '_desc'] || v.description}</p>
+                      <p style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 2 }}>{(t.ajouter.visibilites as Record<string,string>)[v.value + '_label'] || v.label}</p>
+                      <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', lineHeight: 1.5 }}>{(t.ajouter.visibilites as Record<string,string>)[v.value + '_desc'] || v.description}</p>
                     </div>
                   </button>
                 ))}
@@ -2874,33 +2874,33 @@ function AjouterEvenement() {
               {visibilite === 'discret' && (
                 <div style={{ marginTop: 12 }}>
                   <label style={{ ...labelStyle, color: '#D4A820' }}>{t.ajouter.codeAcces}</label>
-                  <input type="text" inputMode="numeric" maxLength={6} value={codeAcces} onChange={e => setCodeAcces(e.target.value.replace(/\D/g, ''))} placeholder={t.ajouter.placeholderCode} style={{ ...inputStyle, border: '1px solid rgba(212,168,32,0.4)', letterSpacing: 8, fontSize: 18 }} />
-                  <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 6 }}>{t.ajouter.aideCode}</p>
+                  <input type="text" inputMode="numeric" maxLength={6} value={codeAcces} onChange={e => setCodeAcces(e.target.value.replace(/\D/g, ''))} placeholder={t.ajouter.placeholderCode} style={{ ...inputStyle, border: '1px solid rgba(212,168,32,0.4)', letterSpacing: 8, fontSize: 'calc(18px * var(--lb-echelle, 1))' }} />
+                  <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', marginTop: 6 }}>{t.ajouter.aideCode}</p>
                 </div>
               )}
               {visibilite === 'prive' && (
-                <div style={{ marginTop: 12, background: 'rgba(200,67,26,0.08)', border: '1px solid rgba(200,67,26,0.2)', borderRadius: 10, padding: '12px 14px' }}>
-                  <p style={{ color: '#C8431A', fontSize: 13, lineHeight: 1.6 }}>{t.ajouter.lienSecret}</p>
+                <div style={{ marginTop: 12, background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--lb-accent, #C8431A) 20%, transparent)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '12px 14px' }}>
+                  <p style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(13px * var(--lb-echelle, 1))', lineHeight: 1.6 }}>{t.ajouter.lienSecret}</p>
                 </div>
               )}
             </div>
 
             {mesOrgs.length > 0 && (
               <div style={{ marginBottom: 16 }}>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 'bold', color: '#1A1410', marginBottom: 6 }}>
+                <label style={{ display: 'block', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-texte, #1A1410)', marginBottom: 6 }}>
                   {t.ajouter.organisation}
                 </label>
                 <select
                   value={orgSelectionnee}
                   onChange={e => setOrgSelectionnee(e.target.value)}
-                  style={{ width: '100%', background: 'white', border: '1px solid #E8E0D0', borderRadius: 10, padding: '10px 12px', fontSize: 14, color: '#1A1410', outline: 'none' }}
+                  style={{ width: '100%', background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 12px', fontSize: 'calc(14px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', outline: 'none' }}
                 >
                   <option value="">{t.ajouter.aucuneOrganisation}</option>
                   {mesOrgs.map(org => (
                     <option key={org.id} value={org.id}>{org.nom}</option>
                   ))}
                 </select>
-                <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 4 }}>
+                <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', marginTop: 4 }}>
                   {t.ajouter.aideOrganisation}
                 </p>
               </div>
@@ -2917,13 +2917,13 @@ function AjouterEvenement() {
                 await chargerEvenementScan(scanMultiEvents, nextIndex, scanMultiTotal)
                 setScanMessage({ type: 'verifier', texte: `${t.ajouter.scanVerifier}` })
               }}
-              style={{ width: '100%', background: 'white', color: '#8C5A40', border: '1px solid #E8E0D0', borderRadius: 10, padding: '12px', fontSize: 14, fontWeight: 'bold', cursor: 'pointer', marginBottom: 8 }}
+              style={{ width: '100%', background: 'var(--lb-surface, #FFFFFF)', color: 'var(--lb-doux, #8C5A40)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '12px', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer', marginBottom: 8 }}
             >
               {String(t.ajouter.passerEvenement).replace('{a}', String(scanMultiIndex + 2)).replace('{b}', String(scanMultiTotal))}
             </button>
           )}
-          <div style={{ position: 'sticky', bottom: 0, zIndex: 5, margin: '4px -16px 0', padding: '14px 16px calc(14px + env(safe-area-inset-bottom))', background: 'linear-gradient(to bottom, rgba(247,242,232,0), #F7F2E8 35%)' }}>
-          <button type="submit" disabled={loading} style={{ width: '100%', background: loading ? '#8C5A40' : '#C8431A', color: '#F7F2E8', fontWeight: 'bold', padding: '15px', borderRadius: 12, border: 'none', fontSize: 16, cursor: loading ? 'not-allowed' : 'pointer', boxShadow: '0 6px 18px rgba(200,67,26,0.28)' }}>
+          <div style={{ position: 'sticky', bottom: 0, zIndex: 5, margin: '4px -16px 0', padding: '14px 16px calc(14px + env(safe-area-inset-bottom))', background: 'linear-gradient(to bottom, rgba(247,242,232,0), var(--lb-fond, #F7F2E8) 35%)' }}>
+          <button type="submit" disabled={loading} style={{ width: '100%', background: loading ? '#8C5A40' : 'var(--lb-accent, #C8431A)', color: '#F7F2E8', fontWeight: 'bold', padding: '15px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', border: 'none', fontSize: 'calc(16px * var(--lb-echelle, 1))', cursor: loading ? 'not-allowed' : 'pointer', boxShadow: '0 6px 18px color-mix(in srgb, var(--lb-accent, #C8431A) 28%, transparent)' }}>
             {loading
               ? t.ajouter.publication
               : scanMultiTotal > 1 && scanMultiIndex < scanMultiTotal - 1
@@ -2935,15 +2935,15 @@ function AjouterEvenement() {
           </button>
           {scanMultiTotal <= 1 && (
             <button type="button" onClick={() => { void enregistrerBrouillon() }} disabled={brouillonEtat === 'enregistrement' || loading}
-              style={{ width: '100%', marginTop: 8, background: 'white', color: '#1A1410', fontWeight: 'bold', padding: '12px', borderRadius: 12, border: '1px solid #E8E0D0', fontSize: 14, cursor: brouillonEtat === 'enregistrement' ? 'wait' : 'pointer' }}>
+              style={{ width: '100%', marginTop: 8, background: 'var(--lb-surface, #FFFFFF)', color: 'var(--lb-texte, #1A1410)', fontWeight: 'bold', padding: '12px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', border: '1px solid var(--lb-bord, #E8E0D0)', fontSize: 'calc(14px * var(--lb-echelle, 1))', cursor: brouillonEtat === 'enregistrement' ? 'wait' : 'pointer' }}>
               {brouillonEtat === 'enregistrement' ? t.ajouter.brouillonEnCours : t.ajouter.enregistrerBrouillon}
             </button>
           )}
           {brouillonEtat === 'enregistre' && (
-            <p role="status" style={{ margin: '8px 0 0', fontSize: 13, color: '#1A1410', textAlign: 'center' }}>✓ {t.ajouter.brouillonEnregistre}</p>
+            <p role="status" style={{ margin: '8px 0 0', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', textAlign: 'center' }}>✓ {t.ajouter.brouillonEnregistre}</p>
           )}
           {brouillonErreur && (
-            <p role="alert" style={{ margin: '8px 0 0', fontSize: 13, color: '#C8431A', textAlign: 'center' }}>{brouillonErreur}</p>
+            <p role="alert" style={{ margin: '8px 0 0', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-accent, #C8431A)', textAlign: 'center' }}>{brouillonErreur}</p>
           )}
           </div>
 

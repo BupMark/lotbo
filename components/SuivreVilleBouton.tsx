@@ -57,8 +57,8 @@ export default function SuivreVilleBouton({ ville, pays, libelles, variante }: P
 
   return (
     <button onClick={toggle} className={suivie ? 'l-btn-clair' : 'l-btn'} style={{
-      ...(suivie ? { color: '#C8431A' } : {}),
-      ...(variante === 'pilule' ? { padding: '10px 18px', fontSize: 13 } : { borderRadius: 10, padding: '11px 20px', fontSize: 13 }),
+      ...(suivie ? { color: 'var(--lb-accent, #C8431A)' } : {}),
+      ...(variante === 'pilule' ? { padding: '10px 18px', fontSize: 'calc(13px * var(--lb-echelle, 1))' } : { borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '11px 20px', fontSize: 'calc(13px * var(--lb-echelle, 1))' }),
     }}>
       {libelles
         ? (suivie ? `✓ ${libelles.suivie}` : `+ ${libelles.suivre}`)

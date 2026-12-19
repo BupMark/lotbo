@@ -74,20 +74,20 @@ export default function SuggestionsProches({ ville, userId, textes, forme, libel
   return (
     <section className={`sp sp-${forme}`}>
       <style>{`
-        .sp{background:#fff;border:1px solid #E8E0D0;border-radius:16px;padding:14px}
-        .sp h3{font-size:14px;margin:0;color:#1A1410;font-weight:700}
-        .sp-aide{font-size:12px;color:#8C5A40;margin:4px 0 10px;line-height:1.45}
+        .sp{background:var(--lb-surface, #fff);border:1px solid var(--lb-bord, #E8E0D0);border-radius:calc(16px * var(--lb-rayon, 1));padding:14px}
+        .sp h3{font-size:calc(14px * var(--lb-echelle, 1));margin:0;color:var(--lb-texte, #1A1410);font-weight:700}
+        .sp-aide{font-size:calc(12px * var(--lb-echelle, 1));color:var(--lb-doux, #8C5A40);margin:4px 0 10px;line-height:1.45}
         .sp ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
         .sp li{display:flex;gap:10px;align-items:center}
-        .sp-nom{margin:0;font-size:13px;font-weight:700;display:flex;gap:4px;align-items:center;color:#1A1410;text-decoration:none;min-width:0}
+        .sp-nom{margin:0;font-size:calc(13px * var(--lb-echelle, 1));font-weight:700;display:flex;gap:4px;align-items:center;color:var(--lb-texte, #1A1410);text-decoration:none;min-width:0}
         .sp-nom span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-        .sp-desc{margin:0;font-size:11px;color:#8C5A40;line-height:1.35}
-        .sp-btn{display:inline-flex;gap:4px;align-items:center;flex:none;border:1px solid #C8431A;color:#C8431A;background:#fff;border-radius:999px;padding:5px 10px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
-        .sp-btn.plein{background:#C8431A;color:#fff}
-        .sp-btn.fait{border-color:#E1D3BF;color:#8C5A40;background:#F7F2E8}
+        .sp-desc{margin:0;font-size:calc(11px * var(--lb-echelle, 1));color:var(--lb-doux, #8C5A40);line-height:1.35}
+        .sp-btn{display:inline-flex;gap:4px;align-items:center;flex:none;border:1px solid var(--lb-accent, #C8431A);color:var(--lb-accent, #C8431A);background:var(--lb-surface, #fff);border-radius:999px;padding:5px 10px;font:inherit;font-size:calc(11.5px * var(--lb-echelle, 1));font-weight:700;cursor:pointer}
+        .sp-btn.plein{background:var(--lb-accent, #C8431A);color:#fff}
+        .sp-btn.fait{border-color:var(--lb-bord, #E1D3BF);color:var(--lb-doux, #8C5A40);background:var(--lb-fond, #F7F2E8)}
         .sp-rang{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px 2px;scroll-snap-type:x mandatory}
         .sp-rang::-webkit-scrollbar{display:none}
-        .sp-c{flex:0 0 140px;scroll-snap-align:start;border:1px solid #EFE6D8;background:#FBF7F0;border-radius:14px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+        .sp-c{flex:0 0 140px;scroll-snap-align:start;border:1px solid var(--lb-bord, #EFE6D8);background:var(--lb-puce, #FBF7F0);border-radius:calc(14px * var(--lb-rayon, 1));padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
         .sp-c .sp-btn{margin-top:6px}
       `}</style>
       <h3>{textes.titre}{forme === 'rangee' ? ` · ${ville}` : ''}</h3>
@@ -98,7 +98,7 @@ export default function SuggestionsProches({ ville, userId, textes, forme, libel
             <li key={l.cle}>
               <a href={l.lien} aria-label={l.nom}><AvatarMembre nom={l.nom} photo={l.photo} taille={36} userId={l.genre === 'membre' ? l.id : null} /></a>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <a href={l.lien} className="sp-nom"><span>{l.nom}</span>{l.verifie && libelleVerifie && <CocheVerifie libelle={libelleVerifie} taille={14} />}{l.genre === 'orga' && <IconeSociale nom="orga" taille={13} style={{ color: '#8C5A40' }} />}</a>
+                <a href={l.lien} className="sp-nom"><span>{l.nom}</span>{l.verifie && libelleVerifie && <CocheVerifie libelle={libelleVerifie} taille={14} />}{l.genre === 'orga' && <IconeSociale nom="orga" taille={13} style={{ color: 'var(--lb-doux, #8C5A40)' }} />}</a>
                 <p className="sp-desc">{l.desc}</p>
               </div>
               {bouton(l, false)}

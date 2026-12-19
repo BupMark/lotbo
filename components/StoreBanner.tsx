@@ -37,7 +37,7 @@ export default function StoreBanner() {
       padding: '10px 16px',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       gap: 16, flexWrap: 'wrap',
-      fontSize: 13, textAlign: 'center',
+      fontSize: 'calc(13px * var(--lb-echelle, 1))', textAlign: 'center',
       borderBottom: '1px solid rgba(247,242,232,0.08)',
     }}>
       <span><Icone nom="telephone" taille={15} />{' '}LOTBO est maintenant sur App Store et Google Play</span>
@@ -46,7 +46,7 @@ export default function StoreBanner() {
           href="https://apps.apple.com/us/app/lotbo-local-events/id6779059022"
           target="_blank" rel="noopener noreferrer"
           onClick={clicBadge}
-          style={{ color: '#C8431A', fontWeight: 'bold', textDecoration: 'none', fontSize: 13 }}
+          style={{ color: 'var(--lb-accent, #C8431A)', fontWeight: 'bold', textDecoration: 'none', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}
         >
           App Store →
         </a>
@@ -54,7 +54,7 @@ export default function StoreBanner() {
           href="https://play.google.com/store/apps/details?id=app.lotbo.app.twa"
           target="_blank" rel="noopener noreferrer"
           onClick={clicBadge}
-          style={{ color: '#C8431A', fontWeight: 'bold', textDecoration: 'none', fontSize: 13 }}
+          style={{ color: 'var(--lb-accent, #C8431A)', fontWeight: 'bold', textDecoration: 'none', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}
         >
           Google Play →
         </a>
@@ -64,7 +64,7 @@ export default function StoreBanner() {
         aria-label="Fermer"
         style={{
           background: 'none', border: 'none', color: 'rgba(247,242,232,0.4)',
-          fontSize: 16, cursor: 'pointer', padding: 4, lineHeight: 1,
+          fontSize: 'calc(16px * var(--lb-echelle, 1))', cursor: 'pointer', padding: 4, lineHeight: 1,
         }}
       >
         ✕

@@ -9,16 +9,16 @@ export default function MedailleVillesOuvertes({ nb, taille = 62, entoure = fals
     <span style={{
       position: 'relative', width: taille, height: taille, borderRadius: '50%', flex: 'none',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      background: 'radial-gradient(circle at 30% 25%,#FFE7C2 0%,#E8865F 45%,#C8431A 100%)',
+      background: 'radial-gradient(circle at 30% 25%,var(--lb-puce, #FFE7C2) 0%,#E8865F 45%,var(--lb-accent, #C8431A) 100%)',
       boxShadow: entoure
-        ? '0 0 0 3px #F7F2E8, 0 0 0 6px #C8431A, 0 6px 14px rgba(200,67,26,.32)'
-        : 'inset 0 2px 0 rgba(255,255,255,.5), 0 6px 14px rgba(200,67,26,.32)',
+        ? '0 0 0 3px #F7F2E8, 0 0 0 6px #C8431A, 0 6px 14px color-mix(in srgb, var(--lb-accent, #C8431A) 32%, transparent)'
+        : 'inset 0 2px 0 rgba(255,255,255,.5), 0 6px 14px color-mix(in srgb, var(--lb-accent, #C8431A) 32%, transparent)',
     }}>
       <Icone3D nom="lieu" taille={Math.round(taille * 0.6)} />
       {nb > 0 && (
         <span aria-hidden="true" style={{
           position: 'absolute', right: -4, bottom: -4, minWidth: pastille, height: pastille, borderRadius: pastille / 2,
-          background: '#1A1410', color: '#F7F2E8', border: '2px solid #F7F2E8', padding: '0 5px', boxSizing: 'border-box',
+          background: '#1A1410', color: '#F7F2E8', border: '2px solid var(--lb-bord, #F7F2E8)', padding: '0 5px', boxSizing: 'border-box',
           display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: Math.max(11, Math.round(pastille * 0.5)), fontWeight: 800,
         }}>{nb}</span>
       )}

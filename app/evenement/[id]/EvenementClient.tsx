@@ -23,16 +23,16 @@ function MiniCalendrier({ date, langue, petit = false }: { date: string, langue:
   if (!date || isNaN(d.getTime())) return null
   const mois = d.toLocaleDateString(LOCALE_DATES[langue] ?? 'fr-FR', { month: 'short' })
   return (
-    <span aria-hidden="true" style={{ display: 'inline-block', width: petit ? 34 : 42, borderRadius: petit ? 7 : 9, overflow: 'hidden', textAlign: 'center', flexShrink: 0, border: '1px solid #E8E0D0', background: 'white', boxShadow: petit ? '0 2px 6px rgba(0,0,0,0.18)' : 'none' }}>
-      <span style={{ display: 'block', background: '#C8431A', color: '#F7F2E8', fontSize: petit ? 8 : 9, fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.06em', padding: '2px 0' }}>{mois}</span>
-      <span style={{ display: 'block', fontSize: petit ? 13 : 17, fontWeight: 800, color: '#1A1410', padding: petit ? '1px 0 2px' : '2px 0 3px' }}>{d.getDate()}</span>
+    <span aria-hidden="true" style={{ display: 'inline-block', width: petit ? 34 : 42, borderRadius: petit ? 7 : 9, overflow: 'hidden', textAlign: 'center', flexShrink: 0, border: '1px solid var(--lb-bord, #E8E0D0)', background: 'var(--lb-surface, #FFFFFF)', boxShadow: petit ? '0 2px 6px rgba(0,0,0,0.18)' : 'none' }}>
+      <span style={{ display: 'block', background: 'var(--lb-accent, #C8431A)', color: '#F7F2E8', fontSize: petit ? 8 : 9, fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.06em', padding: '2px 0' }}>{mois}</span>
+      <span style={{ display: 'block', fontSize: petit ? 13 : 17, fontWeight: 800, color: 'var(--lb-texte, #1A1410)', padding: petit ? '1px 0 2px' : '2px 0 3px' }}>{d.getDate()}</span>
     </span>
   )
 }
 
 // Rond d'icône brique (menus « S'y rendre » et « Calendrier »)
-const rondIcone: React.CSSProperties = { width: 30, height: 30, borderRadius: '50%', background: 'rgba(200,67,26,0.1)', color: '#C8431A', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }
-const flecheMenu = <span style={{ marginLeft: 'auto', color: '#8C5A40', display: 'inline-flex' }}><Icone nom="fleche" taille={16} /></span>
+const rondIcone: React.CSSProperties = { width: 30, height: 30, borderRadius: '50%', background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 10%, transparent)', color: 'var(--lb-accent, #C8431A)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }
+const flecheMenu = <span style={{ marginLeft: 'auto', color: 'var(--lb-doux, #8C5A40)', display: 'inline-flex' }}><Icone nom="fleche" taille={16} /></span>
 import { lancerConfettis, depuisElement } from '../../../lib/confettis'
 import { uuidDansSegment, urlEvenement as lienEvenement } from '../../../lib/lienEvenement'
 import { EntreesRetrait, FeuilleRetrait } from '../../../components/evenement/RetraitEvenement'
@@ -204,15 +204,15 @@ function ReactionBar({ commentaireId, reactionsInitiales }: {
             onClick={() => toggleReaction(emoji)}
             style={{
               display: 'flex', alignItems: 'center', gap: 3,
-              padding: '3px 8px', borderRadius: 999, fontSize: 13,
-              border: aReagi ? '1px solid #C8431A' : '1px solid #E8E0D0',
-              background: aReagi ? 'rgba(200,67,26,0.1)' : 'rgba(255,255,255,0.5)',
+              padding: '3px 8px', borderRadius: 999, fontSize: 'calc(13px * var(--lb-echelle, 1))',
+              border: aReagi ? '1px solid var(--lb-accent, #C8431A)' : '1px solid var(--lb-bord, #E8E0D0)',
+              background: aReagi ? 'color-mix(in srgb, var(--lb-accent, #C8431A) 10%, transparent)' : 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 50%, transparent)',
               cursor: 'pointer', transition: 'all 0.15s',
-              color: aReagi ? '#C8431A' : '#8C5A40',
+              color: aReagi ? 'var(--lb-accent, #C8431A)' : 'var(--lb-doux, #8C5A40)',
             }}
           >
             <span>{emoji}</span>
-            {count > 0 && <span style={{ fontSize: 11, fontWeight: 'bold' }}>{count}</span>}
+            {count > 0 && <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 'bold' }}>{count}</span>}
           </button>
         )
       })}
@@ -255,17 +255,17 @@ function CommentaireForm({
   if (!userProfile) {
     return (
       <div style={{
-        background: 'rgba(200,67,26,0.04)', border: '1px solid rgba(200,67,26,0.15)',
-        borderRadius: 12, padding: compact ? '12px 16px' : '16px 20px',
+        background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 4%, transparent)', border: '1px solid color-mix(in srgb, var(--lb-accent, #C8431A) 15%, transparent)',
+        borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: compact ? '12px 16px' : '16px 20px',
         marginBottom: compact ? 0 : 24, display: 'flex', alignItems: 'center',
         justifyContent: 'space-between', gap: 12, flexWrap: 'wrap',
       }}>
-        <span style={{ color: '#8C5A40', fontSize: 13 }}>
+        <span style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>
           {parentId ? t.evenement.connecteToiRepondre : t.evenement.connecteToiCommenter}
         </span>
         <a href="/login" style={{
-          background: '#C8431A', color: 'white', padding: '8px 16px',
-          borderRadius: 8, fontSize: 13, fontWeight: 'bold', textDecoration: 'none', whiteSpace: 'nowrap',
+          background: 'var(--lb-accent, #C8431A)', color: 'white', padding: '8px 16px',
+          borderRadius: 'calc(8px * var(--lb-rayon, 1))', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none', whiteSpace: 'nowrap',
         }}>
           {t.evenement.seConnecter}
         </a>
@@ -324,11 +324,11 @@ function CommentaireForm({
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {userProfile.photo_url
             ? <img src={userProfile.photo_url} alt="" style={{ width: 28, height: 28, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
-            : <div style={{ width: 28, height: 28, borderRadius: '50%', background: '#C8431A', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 'bold', color: 'white', flexShrink: 0 }}>
+            : <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'var(--lb-accent, #C8431A)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'white', flexShrink: 0 }}>
                 {userProfile.nom[0]?.toUpperCase()}
               </div>
           }
-          <span style={{ fontSize: 13, fontWeight: 'bold', color: '#1A1410' }}>{userProfile.nom}</span>
+          <span style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-texte, #1A1410)' }}>{userProfile.nom}</span>
         </div>
         <textarea
           value={contenu}
@@ -337,24 +337,24 @@ function CommentaireForm({
           maxLength={500}
           rows={compact ? 2 : 3}
           required
-          style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 10, padding: compact ? '8px 12px' : '10px 14px', fontSize: 13, color: '#1A1410', outline: 'none', resize: 'vertical', fontFamily: 'inherit' }}
+          style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: compact ? '8px 12px' : '10px 14px', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', outline: 'none', resize: 'vertical', fontFamily: 'inherit' }}
         />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
           {envoye
-            ? <p style={{ color: '#2D9E6B', fontSize: 13 }}>✓ {parentId ? t.evenement.reponseAjoutee : t.evenement.commentaireAjoute}</p>
+            ? <p style={{ color: '#2D9E6B', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>✓ {parentId ? t.evenement.reponseAjoutee : t.evenement.commentaireAjoute}</p>
             : <div />
           }
           <div style={{ display: 'flex', gap: 8 }}>
             {onCancel && (
-              <button type="button" onClick={onCancel} style={{ background: 'none', border: 'none', color: '#8C5A40', fontSize: 13, cursor: 'pointer', padding: '8px 12px' }}>
+              <button type="button" onClick={onCancel} style={{ background: 'none', border: 'none', color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', cursor: 'pointer', padding: '8px 12px' }}>
                 {t.evenement.annuler}
               </button>
             )}
             <button type="submit" disabled={loading} style={{
-              background: loading ? '#E8E0D0' : '#C8431A',
+              background: loading ? 'var(--lb-puce, #E8E0D0)' : 'var(--lb-accent, #C8431A)',
               color: '#F7F2E8', fontWeight: 'bold',
               padding: compact ? '8px 16px' : '10px 20px',
-              borderRadius: 10, border: 'none', fontSize: 13,
+              borderRadius: 'calc(10px * var(--lb-rayon, 1))', border: 'none', fontSize: 'calc(13px * var(--lb-echelle, 1))',
               cursor: loading ? 'not-allowed' : 'pointer',
             }}>
               {loading ? '...' : parentId ? t.evenement.repondreBouton : t.evenement.commenterBouton}
@@ -391,12 +391,12 @@ function CarteCommentaire({
 
   return (
     <div style={{
-      background: estReponse ? 'rgba(26,20,16,0.02)' : 'white',
-      border: '1px solid #E8E0D0',
-      borderRadius: 12,
+      background: estReponse ? 'rgba(26,20,16,0.02)' : 'var(--lb-surface, #FFFFFF)',
+      border: '1px solid var(--lb-bord, #E8E0D0)',
+      borderRadius: 'calc(12px * var(--lb-rayon, 1))',
       padding: '14px 16px',
       marginLeft: estReponse ? 20 : 0,
-      borderLeft: estReponse ? '3px solid rgba(200,67,26,0.3)' : '1px solid #E8E0D0',
+      borderLeft: estReponse ? '3px solid color-mix(in srgb, var(--lb-accent, #C8431A) 30%, transparent)' : '1px solid var(--lb-bord, #E8E0D0)',
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
         {(() => {
@@ -404,22 +404,22 @@ function CarteCommentaire({
             <AvecMedaille userId={commentaire.user_id} taille={28}>
             {commentaire.photo_url
               ? <img src={commentaire.photo_url} alt="" style={{ width: 28, height: 28, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
-              : <div style={{ width: 28, height: 28, borderRadius: '50%', background: '#C8431A', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 'bold', color: 'white', flexShrink: 0 }}>
+              : <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'var(--lb-accent, #C8431A)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'white', flexShrink: 0 }}>
                   {commentaire.auteur[0]?.toUpperCase()}
                 </div>
             }
             </AvecMedaille>
-            <span style={{ fontWeight: 'bold', fontSize: 13, color: '#1A1410' }}>{commentaire.auteur}</span>
+            <span style={{ fontWeight: 'bold', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)' }}>{commentaire.auteur}</span>
           </>
           return lienMembre
             ? <Link href={lienMembre} style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none' }}>{contenu}</Link>
             : <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>{contenu}</div>
         })()}
-        <span style={{ fontSize: 11, color: '#8C5A40' }}>
+        <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>
           {new Date(commentaire.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}
         </span>
       </div>
-      <p style={{ fontSize: 13, color: '#3D2B1F', lineHeight: 1.6, marginBottom: 8 }}>{commentaire.contenu}</p>
+      <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: '#3D2B1F', lineHeight: 1.6, marginBottom: 8 }}>{commentaire.contenu}</p>
       <ReactionBar
         commentaireId={commentaire.id}
         reactionsInitiales={commentaire.reactions || {}}
@@ -429,11 +429,11 @@ function CarteCommentaire({
           {!showRepondre ? (
             <button
               onClick={() => setShowRepondre(true)}
-              style={{ background: 'none', border: 'none', color: '#8C5A40', fontSize: 12, cursor: 'pointer', padding: '4px 0', display: 'flex', alignItems: 'center', gap: 4 }}
+              style={{ background: 'none', border: 'none', color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', cursor: 'pointer', padding: '4px 0', display: 'flex', alignItems: 'center', gap: 4 }}
             >
               {t.evenement.repondreOuvrir}
               {commentaire.reponses && commentaire.reponses.length > 0 && (
-                <span style={{ background: 'rgba(200,67,26,0.1)', color: '#C8431A', borderRadius: 999, padding: '1px 7px', fontSize: 11, fontWeight: 'bold' }}>
+                <span style={{ background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 10%, transparent)', color: 'var(--lb-accent, #C8431A)', borderRadius: 999, padding: '1px 7px', fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 'bold' }}>
                   {commentaire.reponses.length}
                 </span>
               )}
@@ -506,7 +506,7 @@ function CommentairesList({
   const visibles = tries.slice(0, nbVisible)
 
   if (racines.length === 0) {
-    return <p style={{ color: '#8C5A40', fontSize: 13, textAlign: 'center', padding: '16px 0' }}>{t.evenement.aucunCommentaire}</p>
+    return <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', textAlign: 'center', padding: '16px 0' }}>{t.evenement.aucunCommentaire}</p>
   }
 
   return (
@@ -514,13 +514,13 @@ function CommentairesList({
       <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
         {[{ key: 'recent', label: t.evenement.plusRecents }, { key: 'likes', label: t.evenement.plusLikes }].map(opt => (
           <button key={opt.key} onClick={() => setTri(opt.key as 'recent' | 'likes')} style={{
-            padding: '5px 12px', borderRadius: 999, fontSize: 12, fontWeight: 'bold',
+            padding: '5px 12px', borderRadius: 999, fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold',
             border: 'none', cursor: 'pointer',
-            background: tri === opt.key ? 'rgba(200,67,26,0.15)' : 'rgba(255,255,255,0.04)',
-            color: tri === opt.key ? '#C8431A' : '#8C5A40',
+            background: tri === opt.key ? 'color-mix(in srgb, var(--lb-accent, #C8431A) 15%, transparent)' : 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 4%, transparent)',
+            color: tri === opt.key ? 'var(--lb-accent, #C8431A)' : 'var(--lb-doux, #8C5A40)',
           }}>{opt.label}</button>
         ))}
-        <span style={{ color: '#555', fontSize: 12, marginLeft: 'auto', alignSelf: 'center' }}>
+        <span style={{ color: 'var(--lb-doux, #555)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginLeft: 'auto', alignSelf: 'center' }}>
           {racines.length} {racines.length > 1 ? t.evenement.commentairePluriel : t.evenement.commentaireSingulier}
         </span>
       </div>
@@ -540,9 +540,9 @@ function CommentairesList({
       {nbVisible < racines.length && (
         <button onClick={() => setNbVisible(n => n + COMMENTS_PER_PAGE)} style={{
           width: '100%', marginTop: 16,
-          background: 'rgba(255,255,255,0.04)',
-          border: '1px solid #E8E0D0', borderRadius: 10,
-          padding: '12px', fontSize: 13, color: '#8C5A40',
+          background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 4%, transparent)',
+          border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))',
+          padding: '12px', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)',
           cursor: 'pointer', fontWeight: 'bold',
         }}>
           {t.evenement.voirPlusRestants.replace('{n}', String(racines.length - nbVisible))}
@@ -939,16 +939,16 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
   }
 
   if (loading) return (
-    <main style={{ minHeight: '100dvh', background: '#F7F2E8' }} className="flex items-center justify-center">
-      <p style={{ color: '#8C5A40' }}>Chargement...</p>
+    <main style={{ minHeight: '100dvh', background: 'var(--lb-fond, #F7F2E8)' }} className="flex items-center justify-center">
+      <p style={{ color: 'var(--lb-doux, #8C5A40)' }}>Chargement...</p>
     </main>
   )
 
   if (!ev) return (
-    <main style={{ minHeight: '100dvh', background: '#F7F2E8' }} className="flex items-center justify-center">
+    <main style={{ minHeight: '100dvh', background: 'var(--lb-fond, #F7F2E8)' }} className="flex items-center justify-center">
       <div style={{ textAlign: 'center' }}>
-        <p style={{ color: '#8C5A40', marginBottom: 16 }}>{t.evenement.evenementIntrouvable}</p>
-        <button onClick={() => router.push('/')} style={{ background: '#C8431A', color: '#F7F2E8', padding: '10px 20px', borderRadius: 999, border: 'none', cursor: 'pointer', fontSize: 14 }}>{t.evenement.retour}</button>
+        <p style={{ color: 'var(--lb-doux, #8C5A40)', marginBottom: 16 }}>{t.evenement.evenementIntrouvable}</p>
+        <button onClick={() => router.push('/')} style={{ background: 'var(--lb-accent, #C8431A)', color: '#F7F2E8', padding: '10px 20px', borderRadius: 999, border: 'none', cursor: 'pointer', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>{t.evenement.retour}</button>
       </div>
     </main>
   )
@@ -1122,21 +1122,21 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
 
   const boutonSocial = (actif = false): React.CSSProperties => ({
     display: 'inline-flex', alignItems: 'center', gap: 5,
-    background: isDesktop ? (actif ? 'rgba(200,67,26,0.12)' : 'white') : 'transparent',
-    border: isDesktop ? (actif ? '1px solid #C8431A' : '1px solid #E8E0D0') : 'none',
+    background: isDesktop ? (actif ? 'color-mix(in srgb, var(--lb-accent, #C8431A) 12%, transparent)' : 'white') : 'transparent',
+    border: isDesktop ? (actif ? '1px solid var(--lb-accent, #C8431A)' : '1px solid var(--lb-bord, #E8E0D0)') : 'none',
     borderRadius: 999, padding: isDesktop ? '8px 13px' : '8px 11px', cursor: 'pointer',
-    color: actif ? '#C8431A' : '#5C4A3E', fontSize: 13, fontWeight: 'bold', whiteSpace: 'nowrap',
+    color: actif ? 'var(--lb-accent, #C8431A)' : 'var(--lb-doux, #5C4A3E)', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', whiteSpace: 'nowrap',
   })
-  const ligneInfo: React.CSSProperties = { display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 15, color: '#8C5A40' }
-  const iconeInfo: React.CSSProperties = { color: '#C8431A', display: 'inline-flex', marginTop: 2 }
+  const ligneInfo: React.CSSProperties = { display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 'calc(15px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }
+  const iconeInfo: React.CSSProperties = { color: 'var(--lb-accent, #C8431A)', display: 'inline-flex', marginTop: 2 }
   const elementMenu: React.CSSProperties = {
     display: 'flex', alignItems: 'center', gap: 8, width: '100%', textAlign: 'left',
-    background: 'none', border: 'none', padding: '9px 14px', fontSize: 13, color: '#1A1410',
+    background: 'none', border: 'none', padding: '9px 14px', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)',
     cursor: 'pointer', textDecoration: 'none',
   }
   const menuStyle: React.CSSProperties = {
     position: 'absolute', top: 'calc(100% + 6px)', right: 0, zIndex: 60, minWidth: 220,
-    background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '4px 0',
+    background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '4px 0',
     boxShadow: '0 10px 28px rgba(26,20,16,0.14)',
   }
   const reseaux: { nom: string, url: string, canal: string }[] = [
@@ -1152,7 +1152,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
   const boutonGerer = peutGerer ? (
         <div style={{ position: 'relative', zIndex: menuGerer ? 61 : undefined }}>
           <button onClick={() => { setMenuPartage(false); setMenuGerer(m => !m) }} aria-expanded={menuGerer}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#1A1410', border: '1px solid #1A1410', color: '#F7F2E8', borderRadius: 999, padding: '8px 14px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#1A1410', border: '1px solid #1A1410', color: '#F7F2E8', borderRadius: 999, padding: '8px 14px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer', whiteSpace: 'nowrap' }}>
             <Icone nom="gerer" /><span>{t.evenement.gerer} ▾</span>
           </button>
           {menuGerer && (
@@ -1182,7 +1182,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
 
   const ligneSociale = (
     <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: isDesktop ? 8 : 2, marginBottom: isDesktop ? 0 : 12,
-      ...(isDesktop ? {} : { borderTop: '1px solid #E8DFD1', borderBottom: '1px solid #E8DFD1', padding: '4px 0' }) }}>
+      ...(isDesktop ? {} : { borderTop: '1px solid var(--lb-bord, #E8DFD1)', borderBottom: '1px solid var(--lb-bord, #E8DFD1)', padding: '4px 0' }) }}>
       {(menuPartage || menuGerer) && (
         <div onClick={() => { setMenuPartage(false); setMenuGerer(false) }} style={{ position: 'fixed', inset: 0, zIndex: 50 }} />
       )}
@@ -1214,7 +1214,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
       )}
       <div style={{ position: 'relative', zIndex: menuPartage ? 61 : undefined }}>
         <button onClick={partager} aria-expanded={menuPartage}
-          style={{ ...boutonSocial(), background: '#C8431A', border: '1px solid #C8431A', color: 'white' }}>
+          style={{ ...boutonSocial(), background: 'var(--lb-accent, #C8431A)', border: '1px solid var(--lb-accent, #C8431A)', color: 'white' }}>
           <Icone nom="partager" />
           <span>{t.evenement.partager}</span>
         </button>
@@ -1236,7 +1236,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
   )
 
   return (
-    <main style={{ minHeight: '100dvh', background: '#F7F2E8', color: '#1A1410' }}>
+    <main style={{ minHeight: '100dvh', background: 'var(--lb-fond, #F7F2E8)', color: 'var(--lb-texte, #1A1410)' }}>
 
       <FeuilleRetrait key={feuilleRetrait ?? 'fermee'} feuille={feuilleRetrait} evenementId={ev.id} titre={ev.titre} t={t.evenement.retrait}
         onFermer={fermerFeuilleRetrait}
@@ -1255,23 +1255,23 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
         <>
           <div onClick={() => { setPropositionModal(false); setPropositionEnvoyee(false) }}
             style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(4px)' }} />
-          <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 51, background: '#F7F2E8', borderTop: '1px solid #E8E0D0', borderRadius: '20px 20px 0 0', padding: '24px 20px 40px' }}>
-            <h3 style={{ color: '#1A1410', fontSize: 16, fontWeight: 'bold', marginBottom: 4 }}>{t.evenement.proposition.titre}</h3>
-            <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 20, lineHeight: 1.5 }}>
+          <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 51, background: 'var(--lb-fond, #F7F2E8)', borderTop: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: '20px 20px 0 0', padding: '24px 20px 40px' }}>
+            <h3 style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(16px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 4 }}>{t.evenement.proposition.titre}</h3>
+            <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 20, lineHeight: 1.5 }}>
               {t.evenement.proposition.description}
             </p>
             {propositionEnvoyee ? (
               <div style={{ textAlign: 'center', padding: '24px 0' }}>
                 <span style={{ ...rondIcone, width: 52, height: 52, marginBottom: 12 }}><Icone nom="coche" taille={26} /></span>
-                <p style={{ color: '#1A1410', fontWeight: 'bold', fontSize: 15, marginBottom: 6 }}>{t.evenement.proposition.envoyee}</p>
-                <p style={{ color: '#8C5A40', fontSize: 13, marginBottom: 20 }}>{t.evenement.proposition.merci}</p>
+                <p style={{ color: 'var(--lb-texte, #1A1410)', fontWeight: 'bold', fontSize: 'calc(15px * var(--lb-echelle, 1))', marginBottom: 6 }}>{t.evenement.proposition.envoyee}</p>
+                <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', marginBottom: 20 }}>{t.evenement.proposition.merci}</p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   <button onClick={() => { setPropositionEnvoyee(false); setPropositionForm({ champ_modifie: 'titre', ancienne_valeur: ev?.titre || '', nouvelle_valeur: '' }) }}
-                    style={{ background: '#C8431A', color: '#F7F2E8', border: 'none', borderRadius: 10, padding: '12px', fontSize: 14, fontWeight: 'bold', cursor: 'pointer', width: '100%' }}>
+                    style={{ background: 'var(--lb-accent, #C8431A)', color: '#F7F2E8', border: 'none', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '12px', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer', width: '100%' }}>
                     {t.evenement.proposition.proposerAutre}
                   </button>
                   <button onClick={() => { setPropositionModal(false); setPropositionEnvoyee(false) }}
-                    style={{ background: 'transparent', color: '#8C5A40', border: 'none', fontSize: 13, cursor: 'pointer', padding: '6px' }}>
+                    style={{ background: 'transparent', color: 'var(--lb-doux, #8C5A40)', border: 'none', fontSize: 'calc(13px * var(--lb-echelle, 1))', cursor: 'pointer', padding: '6px' }}>
                     {t.evenement.fermer}
                   </button>
                 </div>
@@ -1279,7 +1279,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
             ) : (
               <>
                 <div style={{ marginBottom: 14 }}>
-                  <label style={{ color: '#8C5A40', fontSize: 12, marginBottom: 6, display: 'block' }}>{t.evenement.proposition.champAModifier}</label>
+                  <label style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 6, display: 'block' }}>{t.evenement.proposition.champAModifier}</label>
                   <select value={propositionForm.champ_modifie}
                     onChange={e => {
                       const champ = e.target.value
@@ -1297,7 +1297,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
                       if (champ === 'emplacement_pin') { setPropositionLat(ev?.latitude || 0); setPropositionLng(ev?.longitude || 0) }
                       if (champ === 'image') setPropositionImageFile(null)
                     }}
-                    style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 10, padding: '10px 14px', color: '#1A1410', fontSize: 14, width: '100%' }}>
+                    style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 14px', color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', width: '100%' }}>
                     <option value="titre">{t.evenement.proposition.champTitre}</option>
                     <option value="lieu">{t.evenement.proposition.champLieu}</option>
                     <option value="date">{t.evenement.proposition.champDate}</option>
@@ -1312,54 +1312,54 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
                   </select>
                 </div>
                 <div style={{ marginBottom: 14 }}>
-                  <label style={{ color: '#8C5A40', fontSize: 12, marginBottom: 6, display: 'block' }}>{t.evenement.proposition.valeurActuelle}</label>
-                  <div style={{ background: 'rgba(26,20,16,0.04)', border: '1px solid #E8E0D0', borderRadius: 10, padding: '10px 14px', color: '#8C5A40', fontSize: 13 }}>
+                  <label style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 6, display: 'block' }}>{t.evenement.proposition.valeurActuelle}</label>
+                  <div style={{ background: 'rgba(26,20,16,0.04)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 14px', color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>
                     {propositionForm.ancienne_valeur || t.evenement.proposition.vide}
                   </div>
                 </div>
                 <div style={{ marginBottom: 20 }}>
-                  <label style={{ color: '#8C5A40', fontSize: 12, marginBottom: 6, display: 'block' }}>{t.evenement.proposition.valeurCorrigee}</label>
+                  <label style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 6, display: 'block' }}>{t.evenement.proposition.valeurCorrigee}</label>
                   {propositionForm.champ_modifie === 'description' ? (
                     <textarea value={propositionForm.nouvelle_valeur}
                       onChange={e => setPropositionForm(f => ({ ...f, nouvelle_valeur: e.target.value }))}
                       placeholder={t.evenement.proposition.placeholderNouvelleValeur} rows={4}
-                      style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 10, padding: '10px 14px', color: '#1A1410', fontSize: 14, width: '100%', resize: 'vertical', fontFamily: 'inherit' }} />
+                      style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 14px', color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', width: '100%', resize: 'vertical', fontFamily: 'inherit' }} />
                   ) : propositionForm.champ_modifie === 'emplacement_pin' ? (
                     <div>
-                      <p style={{ fontSize: 12, color: '#8C5A40', marginBottom: 8 }}>
+                      <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', marginBottom: 8 }}>
                         {t.evenement.proposition.coordonneesActuelles} {ev?.latitude?.toFixed(5)}, {ev?.longitude?.toFixed(5)}
                       </p>
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 8 }}>
                         <div>
-                          <label style={{ fontSize: 11, color: '#8C5A40', display: 'block', marginBottom: 4 }}>{t.evenement.proposition.latitude}</label>
+                          <label style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', display: 'block', marginBottom: 4 }}>{t.evenement.proposition.latitude}</label>
                           <input type="number" step="0.00001" value={propositionLat}
                             onChange={e => { setPropositionLat(parseFloat(e.target.value)); setPropositionForm(f => ({ ...f, nouvelle_valeur: `${e.target.value},${propositionLng}` })) }}
-                            style={{ width: '100%', background: 'white', border: '1px solid #E8E0D0', borderRadius: 8, padding: '8px 10px', fontSize: 13, boxSizing: 'border-box' as const }} />
+                            style={{ width: '100%', background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '8px 10px', fontSize: 'calc(13px * var(--lb-echelle, 1))', boxSizing: 'border-box' as const }} />
                         </div>
                         <div>
-                          <label style={{ fontSize: 11, color: '#8C5A40', display: 'block', marginBottom: 4 }}>{t.evenement.proposition.longitude}</label>
+                          <label style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', display: 'block', marginBottom: 4 }}>{t.evenement.proposition.longitude}</label>
                           <input type="number" step="0.00001" value={propositionLng}
                             onChange={e => { setPropositionLng(parseFloat(e.target.value)); setPropositionForm(f => ({ ...f, nouvelle_valeur: `${propositionLat},${e.target.value}` })) }}
-                            style={{ width: '100%', background: 'white', border: '1px solid #E8E0D0', borderRadius: 8, padding: '8px 10px', fontSize: 13, boxSizing: 'border-box' as const }} />
+                            style={{ width: '100%', background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '8px 10px', fontSize: 'calc(13px * var(--lb-echelle, 1))', boxSizing: 'border-box' as const }} />
                         </div>
                       </div>
-                      <p style={{ fontSize: 11, color: '#8C5A40', fontStyle: 'italic' }}>
+                      <p style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', fontStyle: 'italic' }}>
                         {t.evenement.proposition.aideCoordonnees}
                       </p>
                     </div>
                   ) : propositionForm.champ_modifie === 'image' ? (
                     <div>
-                      <label style={{ display: 'block', background: 'white', border: '1px dashed #C8431A', borderRadius: 10, padding: '12px 16px', cursor: 'pointer', fontSize: 13, color: '#C8431A', fontWeight: 'bold', textAlign: 'center' as const }}>
+                      <label style={{ display: 'block', background: 'var(--lb-surface, #FFFFFF)', border: '1px dashed var(--lb-accent, #C8431A)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '12px 16px', cursor: 'pointer', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-accent, #C8431A)', fontWeight: 'bold', textAlign: 'center' as const }}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><Icone nom="appareil" taille={16} />{propositionImageFile ? propositionImageFile.name : t.evenement.proposition.choisirNouvelleImage}</span>
                         <input type="file" accept="image/jpeg,image/png,image/webp" style={{ display: 'none' }}
                           onChange={e => { const file = e.target.files?.[0]; if (!file) return; setPropositionImageFile(file); setPropositionForm(f => ({ ...f, nouvelle_valeur: file.name })) }} />
                       </label>
-                      {propositionImageFile && <p style={{ fontSize: 11, color: '#2D9E6B', marginTop: 6 }}>{t.evenement.proposition.imageSelectionnee} {propositionImageFile.name}</p>}
+                      {propositionImageFile && <p style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: '#2D9E6B', marginTop: 6 }}>{t.evenement.proposition.imageSelectionnee} {propositionImageFile.name}</p>}
                     </div>
                   ) : propositionForm.champ_modifie === 'categorie' ? (
                     <select value={propositionForm.nouvelle_valeur}
                       onChange={e => setPropositionForm(f => ({ ...f, nouvelle_valeur: e.target.value }))}
-                      style={{ width: '100%', background: 'white', border: '1px solid #E8E0D0', borderRadius: 8, padding: '10px 12px', fontSize: 13, color: '#1A1410' }}>
+                      style={{ width: '100%', background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '10px 12px', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)' }}>
                       <option value="">{t.evenement.proposition.choisirCategorie}</option>
                       <option value="Festival">{t.evenement.proposition.catFestival}</option>
                       <option value="Concert/Spectacle">{t.evenement.proposition.catConcert}</option>
@@ -1373,16 +1373,16 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
                   ) : propositionForm.champ_modifie === 'heure' ? (
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                       <div>
-                        <label style={{ fontSize: 11, color: '#8C5A40', display: 'block', marginBottom: 4 }}>{t.evenement.proposition.heureDebut}</label>
+                        <label style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', display: 'block', marginBottom: 4 }}>{t.evenement.proposition.heureDebut}</label>
                         <input type="time"
                           onChange={e => setPropositionForm(f => ({ ...f, nouvelle_valeur: `début:${e.target.value}${f.nouvelle_valeur.includes('fin:') ? ' ' + f.nouvelle_valeur.substring(f.nouvelle_valeur.indexOf('fin:')) : ''}` }))}
-                          style={{ width: '100%', background: 'white', border: '1px solid #E8E0D0', borderRadius: 8, padding: '8px 10px', fontSize: 13, boxSizing: 'border-box' as const }} />
+                          style={{ width: '100%', background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '8px 10px', fontSize: 'calc(13px * var(--lb-echelle, 1))', boxSizing: 'border-box' as const }} />
                       </div>
                       <div>
-                        <label style={{ fontSize: 11, color: '#8C5A40', display: 'block', marginBottom: 4 }}>{t.evenement.proposition.heureFin}</label>
+                        <label style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', display: 'block', marginBottom: 4 }}>{t.evenement.proposition.heureFin}</label>
                         <input type="time"
                           onChange={e => setPropositionForm(f => ({ ...f, nouvelle_valeur: f.nouvelle_valeur.replace(/ fin:.*$/, '') + ` fin:${e.target.value}` }))}
-                          style={{ width: '100%', background: 'white', border: '1px solid #E8E0D0', borderRadius: 8, padding: '8px 10px', fontSize: 13, boxSizing: 'border-box' as const }} />
+                          style={{ width: '100%', background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '8px 10px', fontSize: 'calc(13px * var(--lb-echelle, 1))', boxSizing: 'border-box' as const }} />
                       </div>
                     </div>
                   ) : propositionForm.champ_modifie === 'prix_acces' ? (
@@ -1391,7 +1391,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
                         {(['gratuit', 'payant'] as const).map(p => (
                           <button key={p} type="button"
                             onClick={() => setPropositionForm(f => ({ ...f, nouvelle_valeur: f.nouvelle_valeur.includes('prix:') ? f.nouvelle_valeur.replace(/prix:\w+/, `prix:${p}`) : `prix:${p} ${f.nouvelle_valeur}`.trim() }))}
-                            style={{ flex: 1, padding: '10px 0', borderRadius: 8, fontSize: 13, fontWeight: 'bold', cursor: 'pointer', background: propositionForm.nouvelle_valeur.includes(`prix:${p}`) ? '#C8431A' : 'white', color: propositionForm.nouvelle_valeur.includes(`prix:${p}`) ? 'white' : '#8C5A40', border: `1px solid ${propositionForm.nouvelle_valeur.includes(`prix:${p}`) ? '#C8431A' : '#E8E0D0'}` }}>
+                            style={{ flex: 1, padding: '10px 0', borderRadius: 'calc(8px * var(--lb-rayon, 1))', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer', background: propositionForm.nouvelle_valeur.includes(`prix:${p}`) ? 'var(--lb-accent, #C8431A)' : 'var(--lb-surface, #FFFFFF)', color: propositionForm.nouvelle_valeur.includes(`prix:${p}`) ? 'white' : 'var(--lb-doux, #8C5A40)', border: `1px solid ${propositionForm.nouvelle_valeur.includes(`prix:${p}`) ? 'var(--lb-accent, #C8431A)' : 'var(--lb-bord, #E8E0D0)'}` }}>
                             {p === 'gratuit' ? t.evenement.proposition.gratuit : t.evenement.proposition.payant}
                           </button>
                         ))}
@@ -1400,7 +1400,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
                         {(['public', 'prive'] as const).map(a => (
                           <button key={a} type="button"
                             onClick={() => setPropositionForm(f => ({ ...f, nouvelle_valeur: f.nouvelle_valeur.includes('acces:') ? f.nouvelle_valeur.replace(/acces:\w+/, `acces:${a}`) : `${f.nouvelle_valeur} acces:${a}`.trim() }))}
-                            style={{ flex: 1, padding: '10px 0', borderRadius: 8, fontSize: 13, fontWeight: 'bold', cursor: 'pointer', background: propositionForm.nouvelle_valeur.includes(`acces:${a}`) ? '#1A1410' : 'white', color: propositionForm.nouvelle_valeur.includes(`acces:${a}`) ? 'white' : '#8C5A40', border: `1px solid ${propositionForm.nouvelle_valeur.includes(`acces:${a}`) ? '#1A1410' : '#E8E0D0'}` }}>
+                            style={{ flex: 1, padding: '10px 0', borderRadius: 'calc(8px * var(--lb-rayon, 1))', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer', background: propositionForm.nouvelle_valeur.includes(`acces:${a}`) ? '#1A1410' : 'var(--lb-surface, #FFFFFF)', color: propositionForm.nouvelle_valeur.includes(`acces:${a}`) ? 'white' : 'var(--lb-doux, #8C5A40)', border: `1px solid ${propositionForm.nouvelle_valeur.includes(`acces:${a}`) ? '#1A1410' : 'var(--lb-bord, #E8E0D0)'}` }}>
                             {a === 'public' ? t.evenement.proposition.public : t.evenement.proposition.prive}
                           </button>
                         ))}
@@ -1411,7 +1411,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
                       value={propositionForm.nouvelle_valeur}
                       onChange={e => setPropositionForm(f => ({ ...f, nouvelle_valeur: e.target.value }))}
                       placeholder="Nouvelle valeur..."
-                      style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 10, padding: '10px 14px', color: '#1A1410', fontSize: 14, width: '100%' }} />
+                      style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 14px', color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', width: '100%' }} />
                   )}
                 </div>
                 <button
@@ -1438,9 +1438,9 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
                   }}
                   style={{
                     width: '100%', padding: '13px',
-                    background: propositionForm.nouvelle_valeur.trim() ? '#C8431A' : 'rgba(26,20,16,0.1)',
-                    color: propositionForm.nouvelle_valeur.trim() ? '#F7F2E8' : '#8C5A40',
-                    border: 'none', borderRadius: 10, fontSize: 14, fontWeight: 'bold',
+                    background: propositionForm.nouvelle_valeur.trim() ? 'var(--lb-accent, #C8431A)' : 'rgba(26,20,16,0.1)',
+                    color: propositionForm.nouvelle_valeur.trim() ? '#F7F2E8' : 'var(--lb-doux, #8C5A40)',
+                    border: 'none', borderRadius: 'calc(10px * var(--lb-rayon, 1))', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold',
                     cursor: propositionForm.nouvelle_valeur.trim() ? 'pointer' : 'not-allowed',
                   }}>
                   {t.evenement.envoyerProposition}
@@ -1455,8 +1455,8 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
         <>
           <div onClick={() => { setSignalementModal(false); setSignalementConfirmation(false); setRaisonSignalement(''); setErreurSignalement('') }}
             style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(4px)' }} />
-          <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 51, background: '#F7F2E8', borderTop: '1px solid #E8E0D0', borderRadius: '20px 20px 0 0', padding: '24px 20px 40px' }}>
-            <h3 style={{ color: '#1A1410', fontSize: 16, fontWeight: 'bold', marginBottom: 16 }}>{t.evenement.signaler}</h3>
+          <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 51, background: 'var(--lb-fond, #F7F2E8)', borderTop: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: '20px 20px 0 0', padding: '24px 20px 40px' }}>
+            <h3 style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(16px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 16 }}>{t.evenement.signaler}</h3>
             {!signalementConfirmation ? (
               <>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
@@ -1467,35 +1467,35 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
                     { code: 'spam_doublon',       label: t.evenement.raisonSpamDoublon },
                   ].map(r => (
                     <button key={r.code} onClick={() => setRaisonSignalement(r.code)} style={{
-                      padding: '12px 16px', borderRadius: 10, fontSize: 14, textAlign: 'left', cursor: 'pointer',
-                      background: raisonSignalement === r.code ? 'rgba(200,67,26,0.15)' : 'white',
-                      border: raisonSignalement === r.code ? '1px solid #C8431A' : '1px solid #E8E0D0',
-                      color: '#1A1410',
+                      padding: '12px 16px', borderRadius: 'calc(10px * var(--lb-rayon, 1))', fontSize: 'calc(14px * var(--lb-echelle, 1))', textAlign: 'left', cursor: 'pointer',
+                      background: raisonSignalement === r.code ? 'color-mix(in srgb, var(--lb-accent, #C8431A) 15%, transparent)' : 'var(--lb-surface, #FFFFFF)',
+                      border: raisonSignalement === r.code ? '1px solid var(--lb-accent, #C8431A)' : '1px solid var(--lb-bord, #E8E0D0)',
+                      color: 'var(--lb-texte, #1A1410)',
                     }}>{r.label}</button>
                   ))}
                 </div>
                 <button onClick={() => setSignalementConfirmation(true)} disabled={!raisonSignalement}
-                  style={{ width: '100%', padding: '13px', background: raisonSignalement ? '#C8431A' : 'rgba(255,255,255,0.04)', color: raisonSignalement ? '#F7F2E8' : '#555', border: 'none', borderRadius: 10, fontSize: 14, fontWeight: 'bold', cursor: raisonSignalement ? 'pointer' : 'not-allowed' }}>
+                  style={{ width: '100%', padding: '13px', background: raisonSignalement ? 'var(--lb-accent, #C8431A)' : 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 4%, transparent)', color: raisonSignalement ? '#F7F2E8' : 'var(--lb-doux, #555)', border: 'none', borderRadius: 'calc(10px * var(--lb-rayon, 1))', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: raisonSignalement ? 'pointer' : 'not-allowed' }}>
                   {t.evenement.envoyerSignalement}
                 </button>
               </>
             ) : (
               <>
-                <p style={{ color: '#1A1410', fontSize: 14, lineHeight: 1.6, marginBottom: 20 }}>
-                  {t.evenement.confirmerSignalementPour} <strong style={{ color: '#C8431A' }}>{
+                <p style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', lineHeight: 1.6, marginBottom: 20 }}>
+                  {t.evenement.confirmerSignalementPour} <strong style={{ color: 'var(--lb-accent, #C8431A)' }}>{
                     ({ info_incorrecte: t.evenement.raisonInfoIncorrecte, annule_non_maj: t.evenement.raisonAnnuleNonMaj, contenu_dangereux: t.evenement.raisonContenuDangereux, spam_doublon: t.evenement.raisonSpamDoublon } as Record<string, string>)[raisonSignalement] || raisonSignalement
                   }</strong> ?
                 </p>
                 {erreurSignalement && (
-                  <p style={{ color: '#C8431A', fontSize: 13, background: 'rgba(200,67,26,0.08)', border: '1px solid rgba(200,67,26,0.2)', borderRadius: 8, padding: '10px 14px', marginBottom: 16 }}>
+                  <p style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(13px * var(--lb-echelle, 1))', background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--lb-accent, #C8431A) 20%, transparent)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '10px 14px', marginBottom: 16 }}>
                     {erreurSignalement}
                   </p>
                 )}
                 <div style={{ display: 'flex', gap: 10 }}>
                   <button onClick={() => { setSignalementConfirmation(false); setErreurSignalement('') }}
-                    style={{ flex: 1, background: 'white', border: '1px solid #E8E0D0', color: '#8C5A40', borderRadius: 10, padding: '12px', fontSize: 14, cursor: 'pointer', fontWeight: 'bold' }}>{t.evenement.annuler}</button>
+                    style={{ flex: 1, background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', color: 'var(--lb-doux, #8C5A40)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '12px', fontSize: 'calc(14px * var(--lb-echelle, 1))', cursor: 'pointer', fontWeight: 'bold' }}>{t.evenement.annuler}</button>
                   <button onClick={handleSignalement}
-                    style={{ flex: 2, background: '#C8431A', color: '#F7F2E8', border: 'none', borderRadius: 10, padding: '12px', fontSize: 14, cursor: 'pointer', fontWeight: 'bold' }}>{t.evenement.confirmerSignalement}</button>
+                    style={{ flex: 2, background: 'var(--lb-accent, #C8431A)', color: '#F7F2E8', border: 'none', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '12px', fontSize: 'calc(14px * var(--lb-echelle, 1))', cursor: 'pointer', fontWeight: 'bold' }}>{t.evenement.confirmerSignalement}</button>
                 </div>
               </>
             )}
@@ -1507,29 +1507,29 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
         <>
           <div onClick={() => { setClaimModal(false); setClaimEnvoye(false); setClaimMessage('') }}
             style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(4px)' }} />
-          <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 51, background: '#F7F2E8', borderTop: '1px solid #E8E0D0', borderRadius: '20px 20px 0 0', padding: '24px 20px 40px' }}>
-            <h3 style={{ color: '#1A1410', fontSize: 16, fontWeight: 'bold', marginBottom: 4 }}>{t.evenement.cestMonEvenement}</h3>
-            <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 20, lineHeight: 1.5 }}>
+          <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 51, background: 'var(--lb-fond, #F7F2E8)', borderTop: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: '20px 20px 0 0', padding: '24px 20px 40px' }}>
+            <h3 style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(16px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 4 }}>{t.evenement.cestMonEvenement}</h3>
+            <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 20, lineHeight: 1.5 }}>
               {t.evenement.claimDescription}
             </p>
             {claimEnvoye ? (
               <div style={{ textAlign: 'center', padding: '24px 0' }}>
                 <span style={{ ...rondIcone, width: 52, height: 52, marginBottom: 12 }}><Icone nom="coche" taille={26} /></span>
-                <p style={{ color: '#1A1410', fontWeight: 'bold', fontSize: 15, marginBottom: 6 }}>{t.evenement.demandeEnvoyee}</p>
-                <p style={{ color: '#8C5A40', fontSize: 13, marginBottom: 20 }}>{t.evenement.claimMerci}</p>
+                <p style={{ color: 'var(--lb-texte, #1A1410)', fontWeight: 'bold', fontSize: 'calc(15px * var(--lb-echelle, 1))', marginBottom: 6 }}>{t.evenement.demandeEnvoyee}</p>
+                <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', marginBottom: 20 }}>{t.evenement.claimMerci}</p>
                 <button onClick={() => { setClaimModal(false); setClaimEnvoye(false) }}
-                  style={{ background: '#C8431A', color: '#F7F2E8', border: 'none', borderRadius: 10, padding: '12px 24px', fontSize: 14, fontWeight: 'bold', cursor: 'pointer' }}>
+                  style={{ background: 'var(--lb-accent, #C8431A)', color: '#F7F2E8', border: 'none', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '12px 24px', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer' }}>
                   {t.evenement.fermer}
                 </button>
               </div>
             ) : (
               <>
                 <div style={{ marginBottom: 20 }}>
-                  <label style={{ color: '#8C5A40', fontSize: 12, marginBottom: 6, display: 'block' }}>{t.evenement.expliquePourquoi}</label>
+                  <label style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 6, display: 'block' }}>{t.evenement.expliquePourquoi}</label>
                   <textarea value={claimMessage} onChange={e => setClaimMessage(e.target.value)}
                     placeholder={t.evenement.placeholderClaim}
                     rows={3} maxLength={300}
-                    style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 10, padding: '10px 14px', color: '#1A1410', fontSize: 14, width: '100%', resize: 'vertical', fontFamily: 'inherit' }} />
+                    style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 14px', color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', width: '100%', resize: 'vertical', fontFamily: 'inherit' }} />
                 </div>
                 <button disabled={claimLoading}
                   onClick={async () => {
@@ -1550,7 +1550,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
                     }
                     setClaimLoading(false)
                   }}
-                  style={{ width: '100%', padding: '13px', background: claimLoading ? 'rgba(26,20,16,0.1)' : '#C8431A', color: claimLoading ? '#8C5A40' : '#F7F2E8', border: 'none', borderRadius: 10, fontSize: 14, fontWeight: 'bold', cursor: claimLoading ? 'not-allowed' : 'pointer' }}>
+                  style={{ width: '100%', padding: '13px', background: claimLoading ? 'rgba(26,20,16,0.1)' : 'var(--lb-accent, #C8431A)', color: claimLoading ? 'var(--lb-doux, #8C5A40)' : '#F7F2E8', border: 'none', borderRadius: 'calc(10px * var(--lb-rayon, 1))', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: claimLoading ? 'not-allowed' : 'pointer' }}>
                   {claimLoading ? '...' : t.evenement.envoyerReclamation}
                 </button>
               </>
@@ -1563,10 +1563,10 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
 
         {/* Colonne gauche — image puis carte (29 nov. 2026 : plus d'image pleine hauteur) */}
         <div style={{ position: isDesktop ? 'sticky' : 'static', top: isDesktop ? 24 : undefined, display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div style={{ position: 'relative', height: isDesktop ? 360 : 300, overflow: 'hidden', borderRadius: isDesktop ? 16 : 0, background: '#E9E1D2' }}>
+          <div style={{ position: 'relative', height: isDesktop ? 360 : 300, overflow: 'hidden', borderRadius: isDesktop ? 16 : 0, background: 'var(--lb-puce, #E9E1D2)' }}>
             {!isDesktop && (
               <button onClick={() => router.push('/')} aria-label="Retour"
-                style={{ position: 'absolute', top: 12, left: 12, zIndex: 2, width: 36, height: 36, borderRadius: '50%', border: 'none', background: 'rgba(26,20,16,0.55)', color: 'white', fontSize: 18, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                style={{ position: 'absolute', top: 12, left: 12, zIndex: 2, width: 36, height: 36, borderRadius: '50%', border: 'none', background: 'rgba(26,20,16,0.55)', color: 'white', fontSize: 'calc(18px * var(--lb-echelle, 1))', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 ←
               </button>
             )}
@@ -1574,25 +1574,25 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
               style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: ev.annule_at ? 'grayscale(.85) brightness(.85)' : undefined,
                 objectPosition: ev.image_url ? `${ev.image_focus_x ?? 50}% ${ev.image_focus_y ?? 50}%` : undefined }} />
             {ev.annule_at && (
-              <span style={{ position: 'absolute', top: 14, right: 14, zIndex: 2, background: '#B3261E', color: '#fff', fontWeight: 800, fontSize: 12, letterSpacing: '.08em', borderRadius: 8, padding: '6px 10px', display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+              <span style={{ position: 'absolute', top: 14, right: 14, zIndex: 2, background: '#B3261E', color: '#fff', fontWeight: 800, fontSize: 'calc(12px * var(--lb-echelle, 1))', letterSpacing: '.08em', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '6px 10px', display: 'inline-flex', gap: 6, alignItems: 'center' }}>
                 <Icone nom="calendrierBarre" taille={14} />{t.evenement.retrait.badge}
               </span>
             )}
             {!ev.image_url && imageAuteur && (
-              <p style={{ position: 'absolute', bottom: 6, right: 10, fontSize: 10, color: 'rgba(255,255,255,0.7)', margin: 0 }}>
+              <p style={{ position: 'absolute', bottom: 6, right: 10, fontSize: 'calc(10px * var(--lb-echelle, 1))', color: 'rgba(255,255,255,0.7)', margin: 0 }}>
                 Photo: {imageAuteur} / Unsplash
               </p>
             )}
           </div>
           {isDesktop && !enLigne && ev.latitude && ev.longitude && process.env.NEXT_PUBLIC_MAPBOX_TOKEN && (
-            <div style={{ position: 'relative', height: 200, borderRadius: 16, overflow: 'hidden', background: '#E9E1D2' }}>
+            <div style={{ position: 'relative', height: 200, borderRadius: 'calc(16px * var(--lb-rayon, 1))', overflow: 'hidden', background: 'var(--lb-puce, #E9E1D2)' }}>
               <a href={`/?lat=${Number(ev.latitude).toFixed(5)}&lng=${Number(ev.longitude).toFixed(5)}&zoom=15`} aria-label={ev.lieu || ''}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                   src={`https://api.mapbox.com/styles/v1/mapbox/streets-v12/static/pin-l+C8431A(${Number(ev.longitude).toFixed(5)},${Number(ev.latitude).toFixed(5)})/${Number(ev.longitude).toFixed(5)},${Number(ev.latitude).toFixed(5)},14,0/640x400@2x?access_token=${process.env.NEXT_PUBLIC_MAPBOX_TOKEN}`} />
               </a>
               <a href={urlGoogleMaps} target="_blank" rel="noopener noreferrer"
-                style={{ position: 'absolute', right: 10, bottom: 10, background: '#F7F2E8', color: '#C8431A', fontSize: 12, fontWeight: 'bold', padding: '5px 12px', borderRadius: 14, textDecoration: 'none' }}>
+                style={{ position: 'absolute', right: 10, bottom: 10, background: 'var(--lb-fond, #F7F2E8)', color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', padding: '5px 12px', borderRadius: 'calc(14px * var(--lb-rayon, 1))', textDecoration: 'none' }}>
                 {t.evenement.itineraire} →
               </a>
             </div>
@@ -1604,11 +1604,11 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
 
           <div style={{ display: isDesktop || isAdmin || peutGerer ? 'flex' : 'none', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: isDesktop ? 24 : 10 }}>
             {isDesktop ? (
-              <button onClick={() => router.push('/')} style={{ background: 'none', border: 'none', color: '#8C5A40', fontSize: 13, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, padding: 0 }}>
+              <button onClick={() => router.push('/')} style={{ background: 'none', border: 'none', color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, padding: 0 }}>
                 ← Retour à la carte
               </button>
             ) : (
-              <span style={{ color: '#8C5A40', fontSize: 12 }}>{peutGerer ? t.evenement.tuGeres : ''}</span>
+              <span style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))' }}>{peutGerer ? t.evenement.tuGeres : ''}</span>
             )}
             <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             {boutonGerer}
@@ -1628,23 +1628,23 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
                 }
                 alert('Événement(s) mis hors ligne ✓')
                 router.push('/')
-              }} style={{ background: 'rgba(212,168,32,0.15)', border: '1px solid rgba(212,168,32,0.4)', color: '#D4A820', borderRadius: 8, padding: '6px 12px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              }} style={{ background: 'rgba(212,168,32,0.15)', border: '1px solid rgba(212,168,32,0.4)', color: '#D4A820', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '6px 12px', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                 <Icone nom="horsLigne" taille={15} />Mettre hors ligne
               </button>
             )}
             </span>
           </div>
 
-          <h1 style={{ fontSize: isDesktop ? 36 : 22, fontWeight: 'bold', marginBottom: isDesktop ? 16 : 8, fontFamily: isDesktop ? 'serif' : 'inherit', fontStyle: isDesktop ? 'italic' : 'normal', color: '#1A1410', lineHeight: 1.2, textDecoration: ev.annule_at ? 'line-through' : undefined, textDecorationColor: 'rgba(179,38,30,.6)' }}>{ev.titre}</h1>
+          <h1 style={{ fontSize: isDesktop ? 36 : 22, fontWeight: 'bold', marginBottom: isDesktop ? 16 : 8, fontFamily: isDesktop ? 'serif' : 'inherit', fontStyle: isDesktop ? 'italic' : 'normal', color: 'var(--lb-texte, #1A1410)', lineHeight: 1.2, textDecoration: ev.annule_at ? 'line-through' : undefined, textDecorationColor: 'rgba(179,38,30,.6)' }}>{ev.titre}</h1>
           {ev.annule_at && (
             <div style={{ marginBottom: 16 }}>
-              <div style={{ background: '#FBEAE7', border: '1px solid #F0C6BF', borderRadius: 12, padding: '10px 12px', fontSize: 14, color: '#7A1F17', lineHeight: 1.45, display: 'flex', gap: 9 }}>
+              <div style={{ background: 'var(--lb-puce, #FBEAE7)', border: '1px solid var(--lb-bord, #F0C6BF)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '10px 12px', fontSize: 'calc(14px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #7A1F17)', lineHeight: 1.45, display: 'flex', gap: 9 }}>
                 <span style={{ display: 'inline-flex', marginTop: 1 }}><Icone nom="info" taille={18} /></span>
                 <span>{t.evenement.retrait.bandeau.replace('{date}', dateAnnulation(ev.annule_at))}</span>
               </div>
               {ev.annule_message && (
-                <div style={{ background: '#fff', border: '1px solid #E8E0D0', borderRadius: 12, padding: '10px 12px', fontSize: 14, color: '#3B2E25', lineHeight: 1.45, marginTop: 8, whiteSpace: 'pre-wrap' }}>
-                  <b style={{ display: 'block', fontSize: 12, color: '#8C5A40', marginBottom: 3 }}>{t.evenement.retrait.messageOrga}</b>{ev.annule_message}
+                <div style={{ background: 'var(--lb-surface, #fff)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '10px 12px', fontSize: 'calc(14px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #3B2E25)', lineHeight: 1.45, marginTop: 8, whiteSpace: 'pre-wrap' }}>
+                  <b style={{ display: 'block', fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', marginBottom: 3 }}>{t.evenement.retrait.messageOrga}</b>{ev.annule_message}
                 </div>
               )}
             </div>
@@ -1652,13 +1652,13 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
           {!isDesktop && ligneSociale}
 
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 24 }}>
-            <span style={{ background: 'rgba(200,67,26,0.15)', color: '#C8431A', padding: '4px 12px', borderRadius: 999, fontSize: 13, fontWeight: 'bold' }}>{ev.categorie}</span>
-            {enLigne && <span style={{ background: 'rgba(45,158,107,0.15)', color: '#2D9E6B', padding: '4px 12px', borderRadius: 999, fontSize: 13, fontWeight: 'bold', display: 'inline-flex', alignItems: 'center', gap: 5 }}><Icone nom="enLigne" taille={15} />En ligne</span>}
-            {estMultiJours && <span style={{ background: 'rgba(212,168,32,0.15)', color: '#D4A820', padding: '4px 12px', borderRadius: 999, fontSize: 13, fontWeight: 'bold', display: 'inline-flex', alignItems: 'center', gap: 5 }}><Icone nom="date" taille={15} />Multi-jours</span>}
-            <span style={{ background: 'rgba(26,20,16,0.04)', color: '#8C5A40', padding: '4px 12px', borderRadius: 999, fontSize: 13 }}>{ev.acces || 'public'}</span>
-            <span style={{ background: 'rgba(26,20,16,0.04)', color: '#8C5A40', padding: '4px 12px', borderRadius: 999, fontSize: 13 }}>{ev.prix || 'gratuit'}</span>
+            <span style={{ background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 15%, transparent)', color: 'var(--lb-accent, #C8431A)', padding: '4px 12px', borderRadius: 999, fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold' }}>{ev.categorie}</span>
+            {enLigne && <span style={{ background: 'rgba(45,158,107,0.15)', color: '#2D9E6B', padding: '4px 12px', borderRadius: 999, fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', display: 'inline-flex', alignItems: 'center', gap: 5 }}><Icone nom="enLigne" taille={15} />En ligne</span>}
+            {estMultiJours && <span style={{ background: 'rgba(212,168,32,0.15)', color: '#D4A820', padding: '4px 12px', borderRadius: 999, fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', display: 'inline-flex', alignItems: 'center', gap: 5 }}><Icone nom="date" taille={15} />Multi-jours</span>}
+            <span style={{ background: 'rgba(26,20,16,0.04)', color: 'var(--lb-doux, #8C5A40)', padding: '4px 12px', borderRadius: 999, fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{ev.acces || 'public'}</span>
+            <span style={{ background: 'rgba(26,20,16,0.04)', color: 'var(--lb-doux, #8C5A40)', padding: '4px 12px', borderRadius: 999, fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{ev.prix || 'gratuit'}</span>
             {nbParticipants > 0 && (
-              <span style={{ background: 'rgba(200,67,26,0.1)', color: '#C8431A', padding: '4px 12px', borderRadius: 999, fontSize: 13, fontWeight: 'bold', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+              <span style={{ background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 10%, transparent)', color: 'var(--lb-accent, #C8431A)', padding: '4px 12px', borderRadius: 999, fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                 <Icone3D nom="serai-la" taille={18} />{nbParticipants} {nbParticipants === 1 ? 'personne' : 'personnes'} seront là
               </span>
             )}
@@ -1666,16 +1666,16 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: isDesktop ? 10 : 6, marginBottom: isDesktop ? 32 : 14 }}>
             {enLigne ? (
-              <div style={ligneInfo}><span style={iconeInfo}><Icone nom="enLigne" /></span><span style={{ color: '#1A1410', fontWeight: 'bold' }}>{ev.lieu}</span></div>
+              <div style={ligneInfo}><span style={iconeInfo}><Icone nom="enLigne" /></span><span style={{ color: 'var(--lb-texte, #1A1410)', fontWeight: 'bold' }}>{ev.lieu}</span></div>
             ) : sansCoordonnes ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                <div style={ligneInfo}><span style={iconeInfo}><Icone nom="lieu" /></span><span style={{ color: '#1A1410', fontWeight: 'bold' }}>{ev.lieu || ev.ville ? <LieuAvecVille lieu={ev.lieu} ville={ev.ville} /> : 'Lieu à confirmer'}</span></div>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: 'rgba(200,67,26,0.08)', color: '#8C5A40', border: '1px solid rgba(200,67,26,0.2)', padding: '2px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' }}><Icone nom="lieu" taille={12} />{t.evenement.adresseNonCommuniquee}</span>
+                <div style={ligneInfo}><span style={iconeInfo}><Icone nom="lieu" /></span><span style={{ color: 'var(--lb-texte, #1A1410)', fontWeight: 'bold' }}>{ev.lieu || ev.ville ? <LieuAvecVille lieu={ev.lieu} ville={ev.ville} /> : 'Lieu à confirmer'}</span></div>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 8%, transparent)', color: 'var(--lb-doux, #8C5A40)', border: '1px solid color-mix(in srgb, var(--lb-accent, #C8431A) 20%, transparent)', padding: '2px 10px', borderRadius: 999, fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 'bold' }}><Icone nom="lieu" taille={12} />{t.evenement.adresseNonCommuniquee}</span>
               </div>
             ) : (
-              <div style={ligneInfo}><span style={iconeInfo}><Icone nom="lieu" /></span><span style={{ color: '#1A1410', fontWeight: 'bold' }}><LieuAvecVille lieu={ev.lieu} ville={ev.ville} /></span></div>
+              <div style={ligneInfo}><span style={iconeInfo}><Icone nom="lieu" /></span><span style={{ color: 'var(--lb-texte, #1A1410)', fontWeight: 'bold' }}><LieuAvecVille lieu={ev.lieu} ville={ev.ville} /></span></div>
             )}
-            <div style={ligneInfo}><span style={iconeInfo}><Icone nom="date" /></span><span style={{ color: '#1A1410' }}>{periodeAffichee}</span></div>
+            <div style={ligneInfo}><span style={iconeInfo}><Icone nom="date" /></span><span style={{ color: 'var(--lb-texte, #1A1410)' }}>{periodeAffichee}</span></div>
             {ev.heure_debut && (() => {
               const fuseau = ev.fuseau_organisateur || 'America/Port-au-Prince'
               const debut = heuresFuseau(ev.heure_debut, fuseau, ev.date)
@@ -1685,10 +1685,10 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
                 <div style={ligneInfo}>
                   <span style={iconeInfo}><Icone nom="heure" /></span>
                   <div>
-                    <span style={{ color: '#1A1410' }}>{debut.lieu}{fin ? ` → ${fin.lieu}` : ''}</span>
-                    {debut.visiteur && <span style={{ color: '#8C5A40', fontSize: 13 }}> · {ou}</span>}
+                    <span style={{ color: 'var(--lb-texte, #1A1410)' }}>{debut.lieu}{fin ? ` → ${fin.lieu}` : ''}</span>
+                    {debut.visiteur && <span style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}> · {ou}</span>}
                     {debut.visiteur && (
-                      <p style={{ color: '#8C5A40', fontSize: 13, margin: '2px 0 0' }}>
+                      <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', margin: '2px 0 0' }}>
                         {t.evenement.pourToi.replace('{heure}', `${debut.visiteur}${fin?.visiteur ? ` → ${fin.visiteur}` : ''}`)}
                       </p>
                     )}
@@ -1696,12 +1696,12 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
                 </div>
               )
             })()}
-            {ev.organisateur && <div style={ligneInfo}><span style={iconeInfo}><Icone nom="organisateur" /></span><span style={{ color: '#1A1410' }}>{ev.organisateur}</span></div>}
+            {ev.organisateur && <div style={ligneInfo}><span style={iconeInfo}><Icone nom="organisateur" /></span><span style={{ color: 'var(--lb-texte, #1A1410)' }}>{ev.organisateur}</span></div>}
             {coOrganisateurs.length > 0 && (
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
                 {coOrganisateurs.map((c, i) => (
-                  <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'white', border: '1px solid #E8E0D0', color: '#8C5A40', borderRadius: 999, padding: '4px 12px', fontSize: 12 }}>
-                    <span style={{ color: '#C8431A', display: 'inline-flex' }}><Icone nom="coOrganise" taille={14} /></span>{t.evenement.coOrganisePar} <b style={{ color: '#1A1410' }}>{c.nom}</b>
+                  <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', color: 'var(--lb-doux, #8C5A40)', borderRadius: 999, padding: '4px 12px', fontSize: 'calc(12px * var(--lb-echelle, 1))' }}>
+                    <span style={{ color: 'var(--lb-accent, #C8431A)', display: 'inline-flex' }}><Icone nom="coOrganise" taille={14} /></span>{t.evenement.coOrganisePar} <b style={{ color: 'var(--lb-texte, #1A1410)' }}>{c.nom}</b>
                   </span>
                 ))}
               </div>
@@ -1713,19 +1713,19 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
                 <div style={{ position: 'relative', flex: 1 }}>
                   <button
                     onClick={() => setShowNavMenu(v => !v)}
-                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', background: 'white', border: '1px solid #E8E0D0', borderRadius: 999, padding: '10px 12px', color: '#1A1410', fontSize: 14, fontWeight: 'bold', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 999, padding: '10px 12px', color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer', whiteSpace: 'nowrap' }}
                   >
-                    <span style={{ color: '#C8431A', display: 'inline-flex' }}><Icone nom="lieu" /></span>
+                    <span style={{ color: 'var(--lb-accent, #C8431A)', display: 'inline-flex' }}><Icone nom="lieu" /></span>
                     <span>{t.evenement.syRendre}</span>
-                    <span style={{ fontSize: 10, color: '#8C5A40' }}>{showNavMenu ? '▲' : '▼'}</span>
+                    <span style={{ fontSize: 'calc(10px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{showNavMenu ? '▲' : '▼'}</span>
                   </button>
                   {showNavMenu && (
-                    <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 10, background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, marginTop: 4, overflow: 'hidden', boxShadow: '0 4px 16px rgba(0,0,0,0.08)' }}>
+                    <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 10, background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', marginTop: 4, overflow: 'hidden', boxShadow: '0 4px 16px rgba(0,0,0,0.08)' }}>
                       <a
                         href={urlGoogleMaps}
                         target="_blank"
                         onClick={() => setShowNavMenu(false)}
-                        style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px', textDecoration: 'none', color: '#1A1410', fontSize: 14, fontWeight: 'bold', borderBottom: '1px solid #E8E0D0' }}
+                        style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px', textDecoration: 'none', color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', borderBottom: '1px solid var(--lb-bord, #E8E0D0)' }}
                       >
                         <span style={rondIcone}><Icone nom="plan" taille={16} /></span>Google Maps{flecheMenu}
                       </a>
@@ -1733,7 +1733,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
                         href={urlAppleMaps}
                         target="_blank"
                         onClick={() => setShowNavMenu(false)}
-                        style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px', textDecoration: 'none', color: '#1A1410', fontSize: 14, fontWeight: 'bold' }}
+                        style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px', textDecoration: 'none', color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold' }}
                       >
                         <span style={rondIcone}><Icone nom="boussole" taille={16} /></span>{t.evenement.plansApple}{flecheMenu}
                       </a>
@@ -1745,25 +1745,25 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
                 <div style={{ position: 'relative', flex: 1 }}>
                   <button
                     onClick={() => setShowCalMenu(v => !v)}
-                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', background: 'white', border: '1px solid #E8E0D0', borderRadius: 999, padding: '10px 12px', color: '#1A1410', fontSize: 14, fontWeight: 'bold', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 999, padding: '10px 12px', color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer', whiteSpace: 'nowrap' }}
                   >
-                    <span style={{ color: '#C8431A', display: 'inline-flex' }}><Icone nom="date" /></span>
+                    <span style={{ color: 'var(--lb-accent, #C8431A)', display: 'inline-flex' }}><Icone nom="date" /></span>
                     <span>{t.evenement.calendrier}</span>
-                    <span style={{ fontSize: 10, color: '#8C5A40' }}>{showCalMenu ? '▲' : '▼'}</span>
+                    <span style={{ fontSize: 'calc(10px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{showCalMenu ? '▲' : '▼'}</span>
                   </button>
                   {showCalMenu && (
-                    <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 10, background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, marginTop: 4, overflow: 'hidden', boxShadow: '0 4px 16px rgba(0,0,0,0.08)' }}>
+                    <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 10, background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', marginTop: 4, overflow: 'hidden', boxShadow: '0 4px 16px rgba(0,0,0,0.08)' }}>
                       <a
                         href={urlGoogleCalendar}
                         target="_blank"
                         onClick={() => setShowCalMenu(false)}
-                        style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px', textDecoration: 'none', color: '#1A1410', fontSize: 14, fontWeight: 'bold', borderBottom: '1px solid #E8E0D0' }}
+                        style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px', textDecoration: 'none', color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', borderBottom: '1px solid var(--lb-bord, #E8E0D0)' }}
                       >
                         <span style={rondIcone}><Icone nom="date" taille={16} /></span>{t.evenement.googleCalendar}{flecheMenu}
                       </a>
                       <button
                         onClick={() => { genererICS(); setShowCalMenu(false) }}
-                        style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px', background: 'none', border: 'none', color: '#1A1410', fontSize: 14, fontWeight: 'bold', cursor: 'pointer', width: '100%', textAlign: 'left' }}
+                        style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px', background: 'none', border: 'none', color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer', width: '100%', textAlign: 'left' }}
                       >
                         <span style={rondIcone}><Icone nom="telecharger" taille={16} /></span>{t.evenement.appleOutlook}{flecheMenu}
                       </button>
@@ -1774,21 +1774,21 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
             )}
 
             {enLigne && ev.lien && (
-              <a href={ev.lien} target="_blank" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: 'rgba(45,158,107,0.1)', border: '1px solid rgba(45,158,107,0.3)', borderRadius: 12, padding: '12px 16px', textDecoration: 'none', color: '#2D9E6B', fontSize: 14, fontWeight: 'bold' }}>
+              <a href={ev.lien} target="_blank" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: 'rgba(45,158,107,0.1)', border: '1px solid rgba(45,158,107,0.3)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '12px 16px', textDecoration: 'none', color: '#2D9E6B', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold' }}>
                 <Icone nom="enLigne" taille={20} />{t.evenement.rejoindreEnLigne}
               </a>
             )}
           </div>
 
           {ev.description && (
-            <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: 24, marginBottom: 24 }}>
-              <h2 style={{ fontSize: 16, fontWeight: 'bold', marginBottom: 12, color: '#1A1410' }}>{t.evenement.aPropos}</h2>
-              <p style={{ color: '#3D2B1F', lineHeight: 1.7, fontSize: 14, whiteSpace: 'pre-wrap' }}>{ev.description}</p>
+            <div style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 24, marginBottom: 24 }}>
+              <h2 style={{ fontSize: 'calc(16px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 12, color: 'var(--lb-texte, #1A1410)' }}>{t.evenement.aPropos}</h2>
+              <p style={{ color: '#3D2B1F', lineHeight: 1.7, fontSize: 'calc(14px * var(--lb-echelle, 1))', whiteSpace: 'pre-wrap' }}>{ev.description}</p>
             </div>
           )}
 
           {ev.lien && !enLigne && (
-            <a href={ev.lien} target="_blank" style={{ display: 'block', width: '100%', textAlign: 'center', background: '#C8431A', color: '#F7F2E8', fontWeight: 'bold', padding: '14px', borderRadius: 12, marginBottom: 12, textDecoration: 'none', fontSize: 15 }}>
+            <a href={ev.lien} target="_blank" style={{ display: 'block', width: '100%', textAlign: 'center', background: 'var(--lb-accent, #C8431A)', color: '#F7F2E8', fontWeight: 'bold', padding: '14px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', marginBottom: 12, textDecoration: 'none', fontSize: 'calc(15px * var(--lb-echelle, 1))' }}>
               Plus de détails →
             </a>
           )}
@@ -1796,17 +1796,17 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
           <div style={{ marginBottom: 16 }}>
             <button ref={boutonSeraiLaRef} onClick={handleSeraiLa} disabled={loadingParticipation || !!ev.annule_at} style={{
               opacity: ev.annule_at ? 0.45 : 1,
-              width: '100%', padding: '16px', borderRadius: 12,
-              border: seraiLa ? '2px solid #C8431A' : '2px solid rgba(26,20,16,0.2)',
-              background: seraiLa ? 'rgba(200,67,26,0.15)' : 'rgba(26,20,16,0.04)',
-              color: seraiLa ? '#C8431A' : '#1A1410',
-              fontSize: 16, fontWeight: 'bold', cursor: loadingParticipation ? 'not-allowed' : 'pointer',
+              width: '100%', padding: '16px', borderRadius: 'calc(12px * var(--lb-rayon, 1))',
+              border: seraiLa ? '2px solid var(--lb-accent, #C8431A)' : '2px solid rgba(26,20,16,0.2)',
+              background: seraiLa ? 'color-mix(in srgb, var(--lb-accent, #C8431A) 15%, transparent)' : 'rgba(26,20,16,0.04)',
+              color: seraiLa ? 'var(--lb-accent, #C8431A)' : 'var(--lb-texte, #1A1410)',
+              fontSize: 'calc(16px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: loadingParticipation ? 'not-allowed' : 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, transition: 'all 0.2s',
             }}>
               <Icone3D nom="serai-la" taille={26} anime={seraiLa} key={String(seraiLa)} />
               <span>{seraiLa ? `${expressionChoisie.replace(/^🙋\s*/u, '')} ✓` : t.evenement.jeSeraiLa}</span>
               {nbParticipants > 0 && (
-                <span style={{ background: seraiLa ? '#C8431A' : 'rgba(255,255,255,0.1)', color: seraiLa ? 'white' : '#8C5A40', padding: '2px 10px', borderRadius: 999, fontSize: 13 }}>
+                <span style={{ background: seraiLa ? 'var(--lb-accent, #C8431A)' : 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 10%, transparent)', color: seraiLa ? 'white' : 'var(--lb-doux, #8C5A40)', padding: '2px 10px', borderRadius: 999, fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>
                   {nbParticipants}
                 </span>
               )}
@@ -1814,8 +1814,8 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
             {seraiLa && (
               <button onClick={() => setCarteVisuelleouverte(true)} style={{
                 width: '100%', marginTop: 8, padding: '11px',
-                background: 'white', border: '1px solid #E8E0D0',
-                borderRadius: 10, color: '#8C5A40', fontSize: 13, cursor: 'pointer',
+                background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)',
+                borderRadius: 'calc(10px * var(--lb-rayon, 1))', color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', cursor: 'pointer',
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
               }}>
                 {t.evenement.creerCarteVisuelle}
@@ -1833,10 +1833,10 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
             )}
           </div>
 
-          <div style={{ height: 1, background: '#E8E0D0', marginBottom: 32 }} />
+          <div style={{ height: 1, background: 'var(--lb-puce, #E8E0D0)', marginBottom: 32 }} />
 
           <div style={{ marginBottom: 48 }}>
-            <h2 style={{ fontSize: 18, fontWeight: 'bold', marginBottom: 20, color: '#1A1410' }}>{t.evenement.commentaires}</h2>
+            <h2 style={{ fontSize: 'calc(18px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 20, color: 'var(--lb-texte, #1A1410)' }}>{t.evenement.commentaires}</h2>
             <CommentaireForm
               evenementId={ev.id}
               userProfile={userProfile}
@@ -1859,9 +1859,9 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
             <div style={{ marginBottom: 24 }}>
               <a href={'/evenement/' + similaires[0].id} style={{
                 display: 'flex', alignItems: 'center', gap: 8,
-                background: 'rgba(200,67,26,0.08)', border: '1px solid rgba(200,67,26,0.2)',
-                borderRadius: 12, padding: '12px 16px', textDecoration: 'none', color: '#C8431A',
-                fontSize: 13, fontWeight: 'bold',
+                background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--lb-accent, #C8431A) 20%, transparent)',
+                borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '12px 16px', textDecoration: 'none', color: 'var(--lb-accent, #C8431A)',
+                fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold',
               }}>
                 <Icone nom="repeter" taille={16} />{t.evenement.voirSerie} : {similaires[0].titre}
               </a>
@@ -1870,24 +1870,24 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
 
           {occurrences.length > 0 && (
             <div style={{ marginBottom: 32 }}>
-              <h2 style={{ fontSize: 18, fontWeight: 'bold', marginBottom: 16, color: '#1A1410', display: 'flex', alignItems: 'center', gap: 8 }}><span style={{ ...rondIcone, width: 26, height: 26, borderRadius: 8 }}><Icone nom="repeter" taille={15} /></span>{t.evenement.prochainesDates}</h2>
+              <h2 style={{ fontSize: 'calc(18px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 16, color: 'var(--lb-texte, #1A1410)', display: 'flex', alignItems: 'center', gap: 8 }}><span style={{ ...rondIcone, width: 26, height: 26, borderRadius: 'calc(8px * var(--lb-rayon, 1))' }}><Icone nom="repeter" taille={15} /></span>{t.evenement.prochainesDates}</h2>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {occurrences.map(occ => (
                   <a key={occ.id} href={'/evenement/' + occ.id} style={{
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                    background: 'white', border: '1px solid #E8E0D0',
-                    borderRadius: 10, padding: '12px 16px', textDecoration: 'none', color: '#1A1410',
+                    background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)',
+                    borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '12px 16px', textDecoration: 'none', color: 'var(--lb-texte, #1A1410)',
                   }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                       <MiniCalendrier date={occ.date} langue={langue} />
                       <div>
-                        <p style={{ fontWeight: 'bold', fontSize: 13, color: '#1A1410' }}>
+                        <p style={{ fontWeight: 'bold', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)' }}>
                           {new Date(occ.date).toLocaleDateString(LOCALE_DATES[langue] ?? 'fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
                         </p>
-                        {occ.heure_debut && <p style={{ color: '#8C5A40', fontSize: 12, display: 'flex', alignItems: 'center', gap: 4, marginTop: 2 }}><Icone nom="heure" taille={12} />{occ.heure_debut}</p>}
+                        {occ.heure_debut && <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', display: 'flex', alignItems: 'center', gap: 4, marginTop: 2 }}><Icone nom="heure" taille={12} />{occ.heure_debut}</p>}
                       </div>
                     </div>
-                    <span style={{ color: '#C8431A', display: 'inline-flex' }}><Icone nom="fleche" taille={16} /></span>
+                    <span style={{ color: 'var(--lb-accent, #C8431A)', display: 'inline-flex' }}><Icone nom="fleche" taille={16} /></span>
                   </a>
                 ))}
               </div>
@@ -1895,16 +1895,16 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
           )}
 
           {!isConnected && (
-            <div style={{ background: '#1A1410', borderRadius: 16, padding: '20px 16px', marginBottom: 24 }}>
-              <p style={{ color: '#F7F2E8', fontSize: 15, fontWeight: 'bold', marginBottom: 6 }}>{t.evenement.connecteToiTitre2}</p>
-              <p style={{ color: 'rgba(247,242,232,0.65)', fontSize: 13, lineHeight: 1.5, marginBottom: 16 }}>
+            <div style={{ background: '#1A1410', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: '20px 16px', marginBottom: 24 }}>
+              <p style={{ color: '#F7F2E8', fontSize: 'calc(15px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 6 }}>{t.evenement.connecteToiTitre2}</p>
+              <p style={{ color: 'rgba(247,242,232,0.65)', fontSize: 'calc(13px * var(--lb-echelle, 1))', lineHeight: 1.5, marginBottom: 16 }}>
                 {t.evenement.connecteToiDesc2.split('{jeSeraisLa}')[0]}<strong style={{ color: '#F7F2E8' }}>{t.evenement.jeSeraiLaCourt}</strong>{t.evenement.connecteToiDesc2.split('{jeSeraisLa}')[1]}
               </p>
               <div style={{ display: 'flex', gap: 10 }}>
-                <a href="/login" style={{ flex: 1, background: 'rgba(255,255,255,0.1)', color: '#F7F2E8', borderRadius: 999, padding: '10px 0', fontSize: 13, fontWeight: 'bold', textAlign: 'center', textDecoration: 'none' }}>
+                <a href="/login" style={{ flex: 1, background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 10%, transparent)', color: '#F7F2E8', borderRadius: 999, padding: '10px 0', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', textAlign: 'center', textDecoration: 'none' }}>
                   {t.evenement.seConnecter}
                 </a>
-                <a href="/login?mode=inscription" style={{ flex: 1, background: '#C8431A', color: '#F7F2E8', borderRadius: 999, padding: '10px 0', fontSize: 13, fontWeight: 'bold', textAlign: 'center', textDecoration: 'none' }}>
+                <a href="/login?mode=inscription" style={{ flex: 1, background: 'var(--lb-accent, #C8431A)', color: '#F7F2E8', borderRadius: 999, padding: '10px 0', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', textAlign: 'center', textDecoration: 'none' }}>
                   {t.evenement.creerCompte}
                 </a>
               </div>
@@ -1913,21 +1913,21 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
 
           {similaires.length > 0 && (
             <div>
-              <h2 style={{ fontSize: 18, fontWeight: 'bold', marginBottom: 16, color: '#1A1410' }}>{t.evenement.similaires}</h2>
+              <h2 style={{ fontSize: 'calc(18px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 16, color: 'var(--lb-texte, #1A1410)' }}>{t.evenement.similaires}</h2>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {similaires.map(sim => (
-                  <a href={'/evenement/' + sim.id} key={sim.id} style={{ display: 'flex', gap: 12, background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 12, textDecoration: 'none', color: '#1A1410' }}>
+                  <a href={'/evenement/' + sim.id} key={sim.id} style={{ display: 'flex', gap: 12, background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: 12, textDecoration: 'none', color: 'var(--lb-texte, #1A1410)' }}>
                     <div style={{ position: 'relative', width: 64, height: 64, flexShrink: 0 }}>
                       <img src={getEventImage(sim.image_url, sim.categorie)} alt={sim.titre}
-                        style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 8, display: 'block', background: '#E8E0D0' }}
+                        style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 'calc(8px * var(--lb-rayon, 1))', display: 'block', background: 'var(--lb-puce, #E8E0D0)' }}
                         onError={(e) => { if (sim.image_url) { (e.target as HTMLImageElement).style.visibility = 'hidden'; return; } const img = e.target as HTMLImageElement; const fb = getEventImage(null, sim.categorie); if (img.src !== fb) img.src = fb; else img.style.visibility = 'hidden' }} />
                       <span style={{ position: 'absolute', left: -6, bottom: -6 }}><MiniCalendrier date={sim.date || ''} langue={langue} petit /></span>
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{ fontWeight: 'bold', fontSize: 14, marginBottom: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sim.titre}</p>
-                      <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 2, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom={estEnLigne(sim.lieu || '') ? 'enLigne' : 'lieu'} taille={13} />{sim.lieu}</p>
-                      <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="date" taille={13} />{afficherPeriode(sim, langue)}</p>
-                      <span style={{ background: 'rgba(200,67,26,0.12)', color: '#C8431A', padding: '2px 8px', borderRadius: 999, fontSize: 11, fontWeight: 'bold' }}>{sim.categorie}</span>
+                      <p style={{ fontWeight: 'bold', fontSize: 'calc(14px * var(--lb-echelle, 1))', marginBottom: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sim.titre}</p>
+                      <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 2, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom={estEnLigne(sim.lieu || '') ? 'enLigne' : 'lieu'} taille={13} />{sim.lieu}</p>
+                      <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="date" taille={13} />{afficherPeriode(sim, langue)}</p>
+                      <span style={{ background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 12%, transparent)', color: 'var(--lb-accent, #C8431A)', padding: '2px 8px', borderRadius: 999, fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 'bold' }}>{sim.categorie}</span>
                     </div>
                   </a>
                 ))}
@@ -1944,7 +1944,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
 /** Lieu avec la ville cliquable vers sa page (/ville/[nom]) */
 function LieuAvecVille({ lieu, ville }: { lieu: string | null | undefined; ville: string | null | undefined }) {
   const lien = (v: string) => (
-    <a href={`/ville/${encodeURIComponent(v)}`} style={{ color: '#C8431A', fontWeight: 'bold', textDecoration: 'underline', textDecorationThickness: 1, textUnderlineOffset: 3 }}>{v}</a>
+    <a href={`/ville/${encodeURIComponent(v)}`} style={{ color: 'var(--lb-accent, #C8431A)', fontWeight: 'bold', textDecoration: 'underline', textDecorationThickness: 1, textUnderlineOffset: 3 }}>{v}</a>
   )
   if (!ville) return <>{lieu}</>
   if (!lieu) return lien(ville)

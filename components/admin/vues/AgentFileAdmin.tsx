@@ -51,11 +51,11 @@ const COULEUR_ORIGINE: Record<string, { fond: string; bord: string }> = {
 }
 
 const st = {
-  champ: { width: '100%', minHeight: 40, borderRadius: 8, border: '1px solid #E2D6C4', padding: '8px 10px', fontSize: 14, background: '#fff', color: '#1A1410' } as CSSProperties,
-  etiquette: { display: 'block', fontSize: 12, color: '#8C5A40', marginBottom: 3 } as CSSProperties,
-  bouton: { minHeight: 40, padding: '0 16px', borderRadius: 999, border: '1px solid #C8B9A6', background: '#fff', color: '#1A1410', fontSize: 13, fontWeight: 600, cursor: 'pointer' } as CSSProperties,
-  primaire: { minHeight: 40, padding: '0 18px', borderRadius: 999, border: 'none', background: '#C8431A', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer' } as CSSProperties,
-  pastille: { border: '1px solid #C8B9A6', borderRadius: 999, padding: '6px 12px', fontSize: 12, background: '#fff', cursor: 'pointer', minHeight: 36 } as CSSProperties,
+  champ: { width: '100%', minHeight: 40, borderRadius: 'calc(8px * var(--lb-rayon, 1))', border: '1px solid var(--lb-bord, #E2D6C4)', padding: '8px 10px', fontSize: 'calc(14px * var(--lb-echelle, 1))', background: 'var(--lb-surface, #fff)', color: 'var(--lb-texte, #1A1410)' } as CSSProperties,
+  etiquette: { display: 'block', fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', marginBottom: 3 } as CSSProperties,
+  bouton: { minHeight: 40, padding: '0 16px', borderRadius: 999, border: '1px solid #C8B9A6', background: 'var(--lb-surface, #fff)', color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 600, cursor: 'pointer' } as CSSProperties,
+  primaire: { minHeight: 40, padding: '0 18px', borderRadius: 999, border: 'none', background: 'var(--lb-accent, #C8431A)', color: '#fff', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 700, cursor: 'pointer' } as CSSProperties,
+  pastille: { border: '1px solid #C8B9A6', borderRadius: 999, padding: '6px 12px', fontSize: 'calc(12px * var(--lb-echelle, 1))', background: 'var(--lb-surface, #fff)', cursor: 'pointer', minHeight: 36 } as CSSProperties,
 }
 
 function brouillonDe(f: FicheUI): Brouillon {
@@ -175,17 +175,17 @@ export default function AgentFileAdmin({ jeton, ta, locale, vue }: { jeton: stri
   // ── Échecs ─────────────────────────────────────────────────────────────
   if (vue === 'echec') {
     return (
-      <div style={{ background: '#fff', border: '1px solid #E2D6C4', borderRadius: 12, overflow: 'hidden' }}>
-        {message && <p style={{ margin: 0, padding: '10px 14px', fontSize: 13, color: '#5C4A3E' }}>{message}</p>}
-        {echecs?.length === 0 && <p style={{ padding: 14, margin: 0, color: '#8C5A40' }}>{tf.aucune}</p>}
+      <div style={{ background: 'var(--lb-surface, #fff)', border: '1px solid var(--lb-bord, #E2D6C4)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', overflow: 'hidden' }}>
+        {message && <p style={{ margin: 0, padding: '10px 14px', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #5C4A3E)' }}>{message}</p>}
+        {echecs?.length === 0 && <p style={{ padding: 14, margin: 0, color: 'var(--lb-doux, #8C5A40)' }}>{tf.aucune}</p>}
         {(echecs ?? []).map(e => (
-          <div key={e.id} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '10px 14px', borderTop: '1px solid #F3ECE0', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: 12, color: '#8C5A40', minWidth: 48 }}>{(t.types as Record<string, string>)[e.type] ?? e.type}</span>
+          <div key={e.id} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '10px 14px', borderTop: '1px solid var(--lb-bord, #F3ECE0)', flexWrap: 'wrap' }}>
+            <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', minWidth: 48 }}>{(t.types as Record<string, string>)[e.type] ?? e.type}</span>
             <span style={{ flex: 1, minWidth: 160 }}>{e.nom ?? '—'}</span>
-            <span style={{ fontSize: 12, color: '#8A1F1F' }}>{e.raison ? (t.raisons as Record<string, string>)[e.raison] ?? e.raison : ''}</span>
+            <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8A1F1F)' }}>{e.raison ? (t.raisons as Record<string, string>)[e.raison] ?? e.raison : ''}</span>
             {e.reessayable
               ? <button type="button" style={st.bouton} onClick={() => reessayer(e.id)}>{tf.reessayer}</button>
-              : <span style={{ fontSize: 12, color: '#8C5A40', width: '100%' }}>{tf.nonReessayable}</span>}
+              : <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', width: '100%' }}>{tf.nonReessayable}</span>}
           </div>
         ))}
       </div>
@@ -219,7 +219,7 @@ export default function AgentFileAdmin({ jeton, ta, locale, vue }: { jeton: stri
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {vue === 'pret' && pretes.length > 0 && (
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, minHeight: 40 }}>
+            <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 'calc(13px * var(--lb-echelle, 1))', minHeight: 40 }}>
               <input type="checkbox" checked={tousCoches} onChange={() => setSelection(tousCoches ? new Set() : new Set(pretes.map(f => f.id)))} style={{ width: 18, height: 18 }} />
               {remplir(tf.tout, { n: pretes.length })}
             </label>
@@ -228,20 +228,20 @@ export default function AgentFileAdmin({ jeton, ta, locale, vue }: { jeton: stri
             </button>
           </div>
         )}
-        {fiches?.length === 0 && <p style={{ color: '#8C5A40', margin: 0 }}>{tf.aucune}</p>}
+        {fiches?.length === 0 && <p style={{ color: 'var(--lb-doux, #8C5A40)', margin: 0 }}>{tf.aucune}</p>}
         {(fiches ?? []).map(f => (
           <div key={f.id} onClick={() => ouvrir(f)} role="button" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') ouvrir(f) }}
-            style={{ background: '#fff', border: f.id === ouverte ? '2px solid #C8431A' : '1px solid #E2D6C4', borderRadius: 10, padding: '10px 12px', cursor: 'pointer', display: 'flex', gap: 10 }}>
+            style={{ background: 'var(--lb-surface, #fff)', border: f.id === ouverte ? '2px solid var(--lb-accent, #C8431A)' : '1px solid var(--lb-bord, #E2D6C4)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 12px', cursor: 'pointer', display: 'flex', gap: 10 }}>
             {vue === 'pret' && (
               <input type="checkbox" checked={selection.has(f.id)} onClick={e => e.stopPropagation()} onChange={() => basculer(f.id)} style={{ width: 18, height: 18, marginTop: 2 }} aria-label={f.titre ?? ''} />
             )}
             <div style={{ minWidth: 0 }}>
-              <div style={{ fontWeight: 600, fontSize: 14, color: '#1A1410' }}>{f.titre ?? tf.sansTitre}</div>
-              <div style={{ fontSize: 12, color: '#8C5A40' }}>
+              <div style={{ fontWeight: 600, fontSize: 'calc(14px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)' }}>{f.titre ?? tf.sansTitre}</div>
+              <div style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>
                 {[dateCourte(f.date_debut), f.ville, f.depot_nom ?? (t.types as Record<string, string>)[f.depot_type ?? ''] ?? ''].filter(Boolean).join(' · ')}
               </div>
               {vue === 'a_completer' && f.champs_manquants.length > 0 && (
-                <div style={{ fontSize: 12, color: '#9A3412', marginTop: 2 }}>{remplir(tf.aCompleter, { champs: f.champs_manquants.map(libelleManquant).join(', ') })}</div>
+                <div style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: '#9A3412', marginTop: 2 }}>{remplir(tf.aCompleter, { champs: f.champs_manquants.map(libelleManquant).join(', ') })}</div>
               )}
             </div>
           </div>
@@ -249,20 +249,20 @@ export default function AgentFileAdmin({ jeton, ta, locale, vue }: { jeton: stri
       </div>
 
       {/* Fiche ouverte */}
-      <div style={{ background: '#fff', border: '1px solid #E2D6C4', borderRadius: 12, padding: 14 }}>
-        {!fiche && <p style={{ margin: 0, color: '#8C5A40' }}>{tf.choisir}</p>}
+      <div style={{ background: 'var(--lb-surface, #fff)', border: '1px solid var(--lb-bord, #E2D6C4)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: 14 }}>
+        {!fiche && <p style={{ margin: 0, color: 'var(--lb-doux, #8C5A40)' }}>{tf.choisir}</p>}
         {fiche && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {fiche.champs_manquants.includes('verification_deces') && (
-              <div style={{ background: '#F4ECCF', border: '1px solid #E3C56A', borderRadius: 10, padding: 10, fontSize: 13, color: '#6B5410' }}>
+              <div style={{ background: 'var(--lb-puce, #F4ECCF)', border: '1px solid #E3C56A', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: 10, fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #6B5410)' }}>
                 {tf.decesAvert}{' '}
                 <button type="button" style={{ ...st.bouton, minHeight: 32, marginTop: 6 }} onClick={() => envoyer({ action: 'deces_verifie' })}>{tf.decesVerifie}</button>
               </div>
             )}
             {fiche.statut === 'doublon' && fiche.existant && (
-              <div style={{ background: '#F7F2E8', border: '1px solid #E2D6C4', borderRadius: 10, padding: 10, fontSize: 13 }}>
+              <div style={{ background: 'var(--lb-fond, #F7F2E8)', border: '1px solid var(--lb-bord, #E2D6C4)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: 10, fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>
                 <div style={{ fontWeight: 600 }}>{remplir(tf.doublonTitre, { similarite: fiche.similarite ?? '—' })}</div>
-                <div style={{ color: '#5C4A3E', margin: '4px 0 8px' }}>{fiche.existant.titre} · {dateCourte(fiche.existant.date)} · {fiche.existant.lieu ?? fiche.existant.ville ?? ''}</div>
+                <div style={{ color: 'var(--lb-doux, #5C4A3E)', margin: '4px 0 8px' }}>{fiche.existant.titre} · {dateCourte(fiche.existant.date)} · {fiche.existant.lieu ?? fiche.existant.ville ?? ''}</div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <a href={`/evenement/${fiche.existant.id}`} target="_blank" rel="noopener noreferrer" style={{ ...st.bouton, display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>{tf.voirExistant}</a>
                   <button type="button" style={st.bouton} onClick={() => envoyer({ action: 'pas_doublon' })}>{tf.pasDoublon}</button>
@@ -272,17 +272,17 @@ export default function AgentFileAdmin({ jeton, ta, locale, vue }: { jeton: stri
 
             {/* Image */}
             {fiche.statut !== 'publie' && (
-              <div style={{ background: '#F7F2E8', border: '1px solid #E2D6C4', borderRadius: 12, padding: 12 }}>
-                <div style={{ fontWeight: 600, fontSize: 13 }}>{tf.image.titre}</div>
-                <div style={{ fontSize: 12, color: '#8C5A40', marginBottom: 8 }}>{tf.image.note}</div>
+              <div style={{ background: 'var(--lb-fond, #F7F2E8)', border: '1px solid var(--lb-bord, #E2D6C4)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: 12 }}>
+                <div style={{ fontWeight: 600, fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{tf.image.titre}</div>
+                <div style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', marginBottom: 8 }}>{tf.image.note}</div>
                 {fiche.image_url ? (
-                  <img src={fiche.image_url} alt="" style={{ width: '100%', maxHeight: 180, objectFit: 'cover', borderRadius: 10, marginBottom: 8 }} />
+                  <img src={fiche.image_url} alt="" style={{ width: '100%', maxHeight: 180, objectFit: 'cover', borderRadius: 'calc(10px * var(--lb-rayon, 1))', marginBottom: 8 }} />
                 ) : photos.length > 0 && (
                   <>
-                    <div style={{ fontSize: 11, color: '#8C5A40', marginBottom: 6 }}>{tf.image.suggestions}</div>
+                    <div style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', marginBottom: 6 }}>{tf.image.suggestions}</div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 8 }}>
                       {photos.map(p => (
-                        <button key={p.url} type="button" onClick={() => choisirImage(p.url)} style={{ padding: 0, border: '2px solid transparent', borderRadius: 10, overflow: 'hidden', cursor: 'pointer', aspectRatio: '4 / 3' }}>
+                        <button key={p.url} type="button" onClick={() => choisirImage(p.url)} style={{ padding: 0, border: '2px solid transparent', borderRadius: 'calc(10px * var(--lb-rayon, 1))', overflow: 'hidden', cursor: 'pointer', aspectRatio: '4 / 3' }}>
                           <img src={p.thumb} alt={p.author} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                         </button>
                       ))}
@@ -292,7 +292,7 @@ export default function AgentFileAdmin({ jeton, ta, locale, vue }: { jeton: stri
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <button type="button" style={st.pastille} onClick={() => entreeImage.current?.click()}>{tf.image.mienne}</button>
                   <button type="button" style={st.pastille} onClick={() => choisirImage(null)}>{tf.image.sans}</button>
-                  {fiche.affiche_disponible && <button type="button" style={{ ...st.pastille, color: '#8C5A40' }} onClick={voirAffiche}>{tf.image.affiche}</button>}
+                  {fiche.affiche_disponible && <button type="button" style={{ ...st.pastille, color: 'var(--lb-doux, #8C5A40)' }} onClick={voirAffiche}>{tf.image.affiche}</button>}
                 </div>
                 <input ref={entreeImage} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={e => { const f = e.target.files?.[0]; if (f) envoyerMonImage(f); e.target.value = '' }} />
               </div>
@@ -330,19 +330,19 @@ export default function AgentFileAdmin({ jeton, ta, locale, vue }: { jeton: stri
               <label style={st.etiquette} htmlFor="fiche-description">{tf.champs.description}</label>
               <textarea id="fiche-description" rows={4} value={brouillon.description ?? ''} onChange={e => setBrouillon(b => ({ ...b, description: e.target.value }))} style={{ ...styleChamp('description'), resize: 'vertical' }} />
             </div>
-            <p style={{ fontSize: 12, color: '#5C4A3E', margin: 0 }}>
+            <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #5C4A3E)', margin: 0 }}>
               {remplir(tf.mention, { mention: brouillon.source_nom ? `Source : ${brouillon.source_nom} · importé par l'équipe LOTBO` : "Importé par l'équipe LOTBO" })}
             </p>
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', fontSize: 11, color: '#5C4A3E' }}>
-              <span><span style={{ display: 'inline-block', width: 10, height: 10, border: '1px solid #C8B9A6', background: '#fff', marginRight: 4 }} />{tf.origines.source}</span>
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #5C4A3E)' }}>
+              <span><span style={{ display: 'inline-block', width: 10, height: 10, border: '1px solid #C8B9A6', background: 'var(--lb-surface, #fff)', marginRight: 4 }} />{tf.origines.source}</span>
               {(['ia', 'geocodage', 'admin'] as const).map(o => (
                 <span key={o}><span style={{ display: 'inline-block', width: 10, height: 10, background: COULEUR_ORIGINE[o].fond, border: `1px solid ${COULEUR_ORIGINE[o].bord}`, marginRight: 4 }} />{tf.origines[o]}</span>
               ))}
             </div>
             {fiche.champs_manquants.filter(c => c !== 'verification_deces').length > 0 && (
-              <p style={{ fontSize: 13, color: '#9A3412', margin: 0 }}>{remplir(tf.aCompleter, { champs: fiche.champs_manquants.filter(c => c !== 'verification_deces').map(libelleManquant).join(', ') })}</p>
+              <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: '#9A3412', margin: 0 }}>{remplir(tf.aCompleter, { champs: fiche.champs_manquants.filter(c => c !== 'verification_deces').map(libelleManquant).join(', ') })}</p>
             )}
-            {message && <p role="status" style={{ fontSize: 13, color: '#5C4A3E', margin: 0 }}>{message}</p>}
+            {message && <p role="status" style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #5C4A3E)', margin: 0 }}>{message}</p>}
 
             {fiche.statut === 'publie' ? (
               fiche.evenement_id && <a href={`/evenement/${fiche.evenement_id}`} target="_blank" rel="noopener noreferrer" style={{ ...st.primaire, display: 'inline-flex', alignItems: 'center', textDecoration: 'none', alignSelf: 'flex-end' }}>{tf.voirEvenement}</a>

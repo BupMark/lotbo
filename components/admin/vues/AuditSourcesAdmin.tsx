@@ -31,24 +31,24 @@ const COULEURS: Record<Statut, { fond: string; texte: string }> = {
   a_faire: { fond: '#EFE6D6', texte: '#5C4A3E' },
   conforme: { fond: '#1A1410', texte: '#F7F2E8' },
   a_risque: { fond: '#FBF1E6', texte: '#8C5A40' },
-  interdite: { fond: 'rgba(200,67,26,.12)', texte: '#C8431A' },
+  interdite: { fond: 'color-mix(in srgb, var(--lb-accent, #C8431A) 12%, transparent)', texte: '#C8431A' },
 }
 
 const CSS = `
-.as-k{flex:1 1 110px;background:#fff;border:1px solid #E8E0D0;border-radius:10px;padding:8px 10px;text-align:left;cursor:pointer;font:inherit;color:#1A1410}
-.as-k b{display:block;font-size:20px}
-.as-k.on{box-shadow:inset 0 -3px #C8431A}
-.as-t{background:#fff;border:1px solid #E8E0D0;border-radius:12px;overflow:hidden}
-.as-r{display:grid;grid-template-columns:minmax(0,1fr) 90px 110px 70px 24px;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid #F0E8DA;width:100%;background:none;border-left:none;border-right:none;border-top:none;text-align:left;font:inherit;color:#1A1410;cursor:pointer}
-.as-r:hover{background:#FBF7EF}
-.as-h{cursor:default;background:#FBF7EF;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#8C5A40}
-.as-p{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap;display:inline-block}
-.as-f{background:#FBF7EF;border-bottom:1px solid #E8E0D0;padding:14px}
-.as-f label{display:block;font-size:12px;color:#8C5A40}
-.as-f input[type=url],.as-f textarea{width:100%;box-sizing:border-box;margin-top:4px;border:1px solid #E0D5C4;border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;background:#fff;color:#1A1410}
+.as-k{flex:1 1 110px;background:var(--lb-surface, #fff);border:1px solid var(--lb-bord, #E8E0D0);border-radius:calc(10px * var(--lb-rayon, 1));padding:8px 10px;text-align:left;cursor:pointer;font:inherit;color:var(--lb-texte, #1A1410)}
+.as-k b{display:block;font-size:calc(20px * var(--lb-echelle, 1))}
+.as-k.on{box-shadow:inset 0 -3px var(--lb-accent, #C8431A)}
+.as-t{background:var(--lb-surface, #fff);border:1px solid var(--lb-bord, #E8E0D0);border-radius:calc(12px * var(--lb-rayon, 1));overflow:hidden}
+.as-r{display:grid;grid-template-columns:minmax(0,1fr) 90px 110px 70px 24px;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--lb-bord, #F0E8DA);width:100%;background:none;border-left:none;border-right:none;border-top:none;text-align:left;font:inherit;color:var(--lb-texte, #1A1410);cursor:pointer}
+.as-r:hover{background:var(--lb-puce, #FBF7EF)}
+.as-h{cursor:default;background:var(--lb-puce, #FBF7EF);font-size:calc(11px * var(--lb-echelle, 1));font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--lb-doux, #8C5A40)}
+.as-p{font-size:calc(11px * var(--lb-echelle, 1));font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.as-f{background:var(--lb-puce, #FBF7EF);border-bottom:1px solid var(--lb-bord, #E8E0D0);padding:14px}
+.as-f label{display:block;font-size:calc(12px * var(--lb-echelle, 1));color:var(--lb-doux, #8C5A40)}
+.as-f input[type=url],.as-f textarea{width:100%;box-sizing:border-box;margin-top:4px;border:1px solid var(--lb-bord, #E0D5C4);border-radius:calc(8px * var(--lb-rayon, 1));padding:8px 10px;font:inherit;font-size:calc(13px * var(--lb-echelle, 1));background:var(--lb-surface, #fff);color:var(--lb-texte, #1A1410)}
 .as-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
-.as-btn{border:1px solid #E0D5C4;background:#fff;color:#1A1410;border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
-.as-choix{border:1px solid #E0D5C4;border-radius:999px;padding:5px 11px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.as-btn{border:1px solid var(--lb-bord, #E0D5C4);background:var(--lb-surface, #fff);color:var(--lb-texte, #1A1410);border-radius:999px;padding:6px 12px;font:inherit;font-size:calc(12px * var(--lb-echelle, 1));font-weight:600;cursor:pointer}
+.as-choix{border:1px solid var(--lb-bord, #E0D5C4);border-radius:999px;padding:5px 11px;font:inherit;font-size:calc(12px * var(--lb-echelle, 1));font-weight:600;cursor:pointer}
 @media (max-width:700px){.as-r{grid-template-columns:minmax(0,1fr) 90px 24px}.as-r .as-m{display:none}.as-g{grid-template-columns:1fr}}
 `
 
@@ -106,7 +106,7 @@ export default function AuditSourcesAdmin({ jeton, ta, locale, onAFaire }: { jet
     if (res && res.ok) await charger()
   }
 
-  if (!sources) return <p style={{ color: '#8C5A40' }}>…</p>
+  if (!sources) return <p style={{ color: 'var(--lb-doux, #8C5A40)' }}>…</p>
 
   const compte = (f: Filtre) => f === 'toutes' ? sources.length
     : f === 'non_indexees' ? sources.filter(s => s.indexation_interdite).length
@@ -119,21 +119,21 @@ export default function AuditSourcesAdmin({ jeton, ta, locale, onAFaire }: { jet
     <div style={{ maxWidth: 1100 }}>
       <style>{CSS}</style>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
-        <h1 style={{ margin: 0, fontFamily: 'serif', fontStyle: 'italic', fontSize: 24 }}>{t.titre}</h1>
-        <span style={{ color: '#8C5A40', fontSize: 13 }}>{t.sousTitre}</span>
+        <h1 style={{ margin: 0, fontFamily: 'serif', fontStyle: 'italic', fontSize: 'calc(24px * var(--lb-echelle, 1))' }}>{t.titre}</h1>
+        <span style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{t.sousTitre}</span>
       </div>
 
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
         {([...STATUTS, 'non_indexees', 'toutes'] as Filtre[]).map(f => (
           <button key={f} type="button" className={`as-k${filtre === f ? ' on' : ''}`} onClick={() => { setFiltre(f); setOuverte(null) }} aria-pressed={filtre === f}>
             <b>{nb(compte(f))}</b>
-            <span style={{ fontSize: 12, color: '#5C4A3E' }}>{f === 'non_indexees' ? t.nonIndexees : f === 'toutes' ? t.tous : t.statuts[f]}</span>
+            <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #5C4A3E)' }}>{f === 'non_indexees' ? t.nonIndexees : f === 'toutes' ? t.tous : t.statuts[f]}</span>
           </button>
         ))}
       </div>
 
       {liste.length === 0 ? (
-        <p style={{ color: '#8C5A40', background: '#fff', border: '1px solid #E8E0D0', borderRadius: 12, padding: 20, textAlign: 'center' }}>{t.aucune}</p>
+        <p style={{ color: 'var(--lb-doux, #8C5A40)', background: 'var(--lb-surface, #fff)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: 20, textAlign: 'center' }}>{t.aucune}</p>
       ) : (
         <div className="as-t">
           <div className="as-r as-h" aria-hidden="true">
@@ -146,11 +146,11 @@ export default function AuditSourcesAdmin({ jeton, ta, locale, onAFaire }: { jet
                 <button type="button" className="as-r" onClick={() => ouvrir(s)} aria-expanded={ouvert}>
                   <span style={{ minWidth: 0 }}>
                     <b style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.nom || s.source}</b>
-                    <span style={{ fontSize: 12, color: '#8C5A40' }}>{[s.site, s.source].filter(Boolean).join(' · ')}</span>
+                    <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{[s.site, s.source].filter(Boolean).join(' · ')}</span>
                   </span>
                   <span>{nb(s.evenements)}</span>
                   <span className="as-m"><span className="as-p" style={{ background: COULEURS[s.audit_statut].fond, color: COULEURS[s.audit_statut].texte }}>{t.statuts[s.audit_statut]}</span></span>
-                  <span className="as-m" style={{ color: s.indexation_interdite ? '#C8431A' : '#1A1410' }}>{s.indexation_interdite ? t.non : t.oui}</span>
+                  <span className="as-m" style={{ color: s.indexation_interdite ? 'var(--lb-accent, #C8431A)' : 'var(--lb-texte, #1A1410)' }}>{s.indexation_interdite ? t.non : t.oui}</span>
                   <span style={{ transform: ouvert ? 'rotate(90deg)' : 'none', display: 'inline-flex', transition: 'transform .15s' }}><Icone nom="chevron" taille={16} /></span>
                 </button>
 
@@ -165,40 +165,40 @@ export default function AuditSourcesAdmin({ jeton, ta, locale, onAFaire }: { jet
                       </label>
                     </div>
 
-                    <div style={{ background: '#fff', border: '1px solid #E8E0D0', borderRadius: 10, padding: 12, marginBottom: 12 }}>
+                    <div style={{ background: 'var(--lb-surface, #fff)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: 12, marginBottom: 12 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
-                        <b style={{ fontSize: 13 }}>{t.analyseTitre}</b>
+                        <b style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{t.analyseTitre}</b>
                         <button type="button" className="as-btn" style={{ marginLeft: 'auto' }} onClick={() => { void lancerAnalyse(s) }} disabled={analyseEnCours}>
                           {analyseEnCours ? t.enCours : t.lancer}
                         </button>
                       </div>
                       {analyse?.source === s.source && (
                         <>
-                          {analyse.interdit && <p style={{ margin: '0 0 6px', color: '#C8431A', fontSize: 13, fontWeight: 700 }}>{t.analyseInterdit}</p>}
-                          <p style={{ margin: '0 0 8px', fontSize: 13, color: '#3D2F25', whiteSpace: 'pre-wrap' }}>{analyse.texte}</p>
+                          {analyse.interdit && <p style={{ margin: '0 0 6px', color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 700 }}>{t.analyseInterdit}</p>}
+                          <p style={{ margin: '0 0 8px', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #3D2F25)', whiteSpace: 'pre-wrap' }}>{analyse.texte}</p>
                           <button type="button" className="as-btn" onClick={() => setBrouillon({ ...brouillon, audit_note: [brouillon.audit_note, analyse.texte].filter(Boolean).join('\n\n') })}>{t.ajouterNote}</button>
                         </>
                       )}
-                      <p style={{ margin: '8px 0 0', fontSize: 11, color: '#8C5A40' }}>{t.avertissement}</p>
+                      <p style={{ margin: '8px 0 0', fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{t.avertissement}</p>
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 10 }} role="radiogroup" aria-label={t.decision}>
-                      <span style={{ fontSize: 13, fontWeight: 700 }}>{t.decision} :</span>
+                      <span style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 700 }}>{t.decision} :</span>
                       {STATUTS.map(st => {
                         const actif = brouillon.audit_statut === st
                         return (
                           <button key={st} type="button" role="radio" aria-checked={actif} className="as-choix" onClick={() => setBrouillon({ ...brouillon, audit_statut: st })}
-                            style={{ background: actif ? COULEURS[st].fond : '#fff', color: actif ? COULEURS[st].texte : '#5C4A3E', borderColor: actif ? COULEURS[st].texte : '#E0D5C4' }}>
+                            style={{ background: actif ? COULEURS[st].fond : 'var(--lb-surface, #fff)', color: actif ? COULEURS[st].texte : 'var(--lb-doux, #5C4A3E)', borderColor: actif ? COULEURS[st].texte : 'var(--lb-bord, #E0D5C4)' }}>
                             {t.statuts[st]}
                           </button>
                         )
                       })}
                     </div>
 
-                    <label style={{ display: 'flex', alignItems: 'flex-start', gap: 8, color: '#1A1410', fontSize: 13, marginBottom: 10 }}>
+                    <label style={{ display: 'flex', alignItems: 'flex-start', gap: 8, color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(13px * var(--lb-echelle, 1))', marginBottom: 10 }}>
                       <input type="checkbox" checked={brouillon.indexation_interdite} onChange={e => setBrouillon({ ...brouillon, indexation_interdite: e.target.checked })}
                         style={{ accentColor: '#C8431A', width: 18, height: 18, marginTop: 1 }} />
-                      <span><b>{t.indexation}</b><br /><span style={{ fontSize: 12, color: '#8C5A40' }}>{t.indexationAide}</span></span>
+                      <span><b>{t.indexation}</b><br /><span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{t.indexationAide}</span></span>
                     </label>
 
                     <label>{t.note}
@@ -206,11 +206,11 @@ export default function AuditSourcesAdmin({ jeton, ta, locale, onAFaire }: { jet
                     </label>
 
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', marginTop: 10 }}>
-                      <span style={{ fontSize: 12, color: '#8C5A40' }}>{s.audit_le ? remplir(t.dernierAudit, { date: date(s.audit_le) }) : t.jamais}</span>
+                      <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{s.audit_le ? remplir(t.dernierAudit, { date: date(s.audit_le) }) : t.jamais}</span>
                       <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        {message && <span role="status" style={{ fontSize: 12, color: message === t.enregistre ? '#1A1410' : '#C8431A' }}>{message}</span>}
+                        {message && <span role="status" style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: message === t.enregistre ? 'var(--lb-texte, #1A1410)' : 'var(--lb-accent, #C8431A)' }}>{message}</span>}
                         <button type="button" onClick={() => { void enregistrer(s) }} disabled={enregistrement}
-                          style={{ background: '#C8431A', color: '#fff', border: 'none', borderRadius: 999, padding: '9px 18px', font: 'inherit', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+                          style={{ background: 'var(--lb-accent, #C8431A)', color: '#fff', border: 'none', borderRadius: 999, padding: '9px 18px', font: 'inherit', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 700, cursor: 'pointer' }}>
                           {t.enregistrer}
                         </button>
                       </span>

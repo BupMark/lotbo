@@ -117,11 +117,11 @@ export default function RechercheGlobale({ ouvert, onFermer, libelles }: {
   }
 
   const titreSection = (texte: string) => (
-    <p style={{ fontSize: 12, fontWeight: 700, color: '#8C5A40', margin: '16px 0 8px' }}>{texte}</p>
+    <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-doux, #8C5A40)', margin: '16px 0 8px' }}>{texte}</p>
   )
   const pastille: React.CSSProperties = {
-    fontSize: 13, background: 'white', border: '1px solid #E8E0D0', borderRadius: 999,
-    padding: '6px 12px', color: '#1A1410', cursor: 'pointer',
+    fontSize: 'calc(13px * var(--lb-echelle, 1))', background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 999,
+    padding: '6px 12px', color: 'var(--lb-texte, #1A1410)', cursor: 'pointer',
   }
 
   return (
@@ -129,10 +129,10 @@ export default function RechercheGlobale({ ouvert, onFermer, libelles }: {
       onClick={e => { if (e.target === e.currentTarget) onFermer() }}>
       <style>{`
         .lotbo-recherche-voile { position: fixed; inset: 0; z-index: 1200; background: rgba(26,20,16,.55); display: flex; flex-direction: column; align-items: stretch; animation: lotboVoile .18s ease-out; }
-        .lotbo-recherche-boite { background: #F7F2E8; border-radius: 0 0 20px 20px; padding: calc(14px + env(safe-area-inset-top)) 14px 18px; max-height: 88dvh; overflow-y: auto; animation: lotboBoiteHaut .22s ease-out; }
+        .lotbo-recherche-boite { background: var(--lb-fond, #F7F2E8); border-radius: 0 0 20px 20px; padding: calc(14px + env(safe-area-inset-top)) 14px 18px; max-height: 88dvh; overflow-y: auto; animation: lotboBoiteHaut .22s ease-out; }
         @media (min-width: 768px) {
           .lotbo-recherche-voile { align-items: center; padding-top: 10vh; }
-          .lotbo-recherche-boite { width: min(560px, 92vw); border-radius: 20px; padding: 18px 20px 20px; box-shadow: 0 18px 50px rgba(0,0,0,.25); }
+          .lotbo-recherche-boite { width: min(560px, 92vw); border-radius: calc(20px * var(--lb-rayon, 1)); padding: 18px 20px 20px; box-shadow: 0 18px 50px rgba(0,0,0,.25); }
         }
         @keyframes lotboVoile { from { opacity: 0 } to { opacity: 1 } }
         @keyframes lotboBoiteHaut { from { transform: translateY(-14px); opacity: 0 } to { transform: none; opacity: 1 } }
@@ -144,13 +144,13 @@ export default function RechercheGlobale({ ouvert, onFermer, libelles }: {
       <div className="lotbo-recherche-boite"
         onMouseDown={e => { if ((e.target as HTMLElement).closest('button')) e.preventDefault() }}>
         <form onSubmit={valider} role="search" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <label style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 8, background: 'white', border: '2px solid #C8431A', borderRadius: 999, padding: '9px 14px', color: '#C8431A' }}>
+          <label style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 8, background: 'var(--lb-surface, #FFFFFF)', border: '2px solid var(--lb-accent, #C8431A)', borderRadius: 999, padding: '9px 14px', color: 'var(--lb-accent, #C8431A)' }}>
             <Icone nom="recherche" taille={18} />
             <input ref={champRef} type="search" enterKeyHint="search" value={terme} onChange={e => setTerme(e.target.value)}
               placeholder={libelles.placeholder} aria-label={libelles.placeholder}
-              style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'transparent', fontSize: 16, color: '#1A1410' }} />
+              style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'transparent', fontSize: 'calc(16px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)' }} />
           </label>
-          <button type="button" onClick={onFermer} style={{ background: 'none', border: 'none', color: '#8C5A40', fontSize: 14, cursor: 'pointer', padding: '6px 2px' }}>
+          <button type="button" onClick={onFermer} style={{ background: 'none', border: 'none', color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(14px * var(--lb-echelle, 1))', cursor: 'pointer', padding: '6px 2px' }}>
             {libelles.annuler}
           </button>
         </form>
@@ -159,14 +159,14 @@ export default function RechercheGlobale({ ouvert, onFermer, libelles }: {
           <>
             <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
               {titreSection(libelles.recentes)}
-              <button type="button" onClick={effacerRecentes} style={{ background: 'none', border: 'none', color: '#8C5A40', fontSize: 12, textDecoration: 'underline', cursor: 'pointer' }}>{libelles.effacerRecentes}</button>
+              <button type="button" onClick={effacerRecentes} style={{ background: 'none', border: 'none', color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', textDecoration: 'underline', cursor: 'pointer' }}>{libelles.effacerRecentes}</button>
             </div>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
               {recentes.map(r => (
                 <li key={r}>
                   <button type="button" onClick={() => aller({ q: r })}
-                    style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', background: 'none', border: 'none', padding: '8px 2px', fontSize: 14, color: '#1A1410', cursor: 'pointer', textAlign: 'left' }}>
-                    <span style={{ color: '#8C5A40', display: 'inline-flex' }}><Icone nom="heure" taille={16} /></span>{r}
+                    style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', background: 'none', border: 'none', padding: '8px 2px', fontSize: 'calc(14px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', cursor: 'pointer', textAlign: 'left' }}>
+                    <span style={{ color: 'var(--lb-doux, #8C5A40)', display: 'inline-flex' }}><Icone nom="heure" taille={16} /></span>{r}
                   </button>
                 </li>
               ))}
@@ -180,7 +180,7 @@ export default function RechercheGlobale({ ouvert, onFermer, libelles }: {
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {villes.map(v => (
                 <button key={v} type="button" onClick={() => aller({ q: v })} style={pastille}>
-                  <span style={{ display: 'inline-flex', verticalAlign: '-3px', marginRight: 4, color: '#C8431A' }}><Icone nom="lieu" taille={14} /></span>{v}
+                  <span style={{ display: 'inline-flex', verticalAlign: '-3px', marginRight: 4, color: 'var(--lb-accent, #C8431A)' }}><Icone nom="lieu" taille={14} /></span>{v}
                 </button>
               ))}
             </div>
@@ -191,7 +191,7 @@ export default function RechercheGlobale({ ouvert, onFermer, libelles }: {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(76px, 1fr))', gap: 8 }}>
           {CATEGORIES.map(c => (
             <button key={c.nom} type="button" onClick={() => { const q = terme.trim(); aller(q ? { q, categorie: c.nom } : { categorie: c.nom }) }}
-              className="l-carte" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, borderRadius: 14, padding: '10px 4px', fontSize: 12, color: '#1A1410', cursor: 'pointer' }}>
+              className="l-carte" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, borderRadius: 'calc(14px * var(--lb-rayon, 1))', padding: '10px 4px', fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', cursor: 'pointer' }}>
               <Icone3D nom={c.icone} taille={32} />
               {c.nom === 'Conference' ? 'Conférence' : c.nom}
             </button>
@@ -199,7 +199,7 @@ export default function RechercheGlobale({ ouvert, onFermer, libelles }: {
         </div>
 
         <button type="button" onClick={() => { const q = terme.trim(); aller(q ? { q } : {}) }}
-          style={{ width: '100%', marginTop: 18, background: '#C8431A', color: '#F7F2E8', border: 'none', borderRadius: 12, padding: '13px', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
+          style={{ width: '100%', marginTop: 18, background: 'var(--lb-accent, #C8431A)', color: '#F7F2E8', border: 'none', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '13px', fontSize: 'calc(15px * var(--lb-echelle, 1))', fontWeight: 700, cursor: 'pointer' }}>
           {libelles.voirEvenements}
         </button>
       </div>

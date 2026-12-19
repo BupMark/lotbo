@@ -27,7 +27,7 @@ type CleStatut = keyof typeof fr.organisation.gestion.statuts
 const COULEUR_STATUT: Record<CleStatut, { fond: string; texte: string }> = {
   approuve: { fond: '#1A1410', texte: '#F7F2E8' },
   en_attente: { fond: '#FBF1E6', texte: '#8C5A40' },
-  rejete: { fond: 'rgba(200,67,26,.12)', texte: '#C8431A' },
+  rejete: { fond: 'color-mix(in srgb, var(--lb-accent, #C8431A) 12%, transparent)', texte: '#C8431A' },
   hors_ligne: { fond: '#EFE6D6', texte: '#5C4A3E' },
 }
 
@@ -74,16 +74,16 @@ export default function ListeEvenementsGestion() {
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
-        <h1 style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 24, margin: 0 }}>{tg.vues[vue]}</h1>
-        <span style={{ color: '#8C5A40', fontSize: 14, marginRight: 'auto' }}>{donnees.compteurs[vue]}</span>
+        <h1 style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 'calc(24px * var(--lb-echelle, 1))', margin: 0 }}>{tg.vues[vue]}</h1>
+        <span style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(14px * var(--lb-echelle, 1))', marginRight: 'auto' }}>{donnees.compteurs[vue]}</span>
         <Link href={`/ajouter?organisation_id=${donnees.org.id}&organisateur=${encodeURIComponent(donnees.org.nom)}`}
-          style={{ background: '#C8431A', color: '#fff', borderRadius: 999, padding: '9px 16px', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
+          style={{ background: 'var(--lb-accent, #C8431A)', color: '#fff', borderRadius: 999, padding: '9px 16px', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 700, textDecoration: 'none' }}>
           + {tg.ajouter}
         </Link>
       </div>
 
       {!chargement && evenements.length === 0 && (
-        <p style={{ color: '#8C5A40', background: '#fff', border: '1px solid #E8E0D0', borderRadius: 12, padding: '20px 16px', textAlign: 'center' }}>{tg.aucun}</p>
+        <p style={{ color: 'var(--lb-doux, #8C5A40)', background: 'var(--lb-surface, #fff)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '20px 16px', textAlign: 'center' }}>{tg.aucun}</p>
       )}
 
       {evenements.length > 0 && (
@@ -108,7 +108,7 @@ export default function ListeEvenementsGestion() {
                   </div>
                   <span className="og-ev-date">{date}</span>
                   <span className="og-ev-statut">
-                    <span style={{ fontSize: 11, fontWeight: 700, borderRadius: 999, padding: '2px 8px', whiteSpace: 'nowrap', background: COULEUR_STATUT[cle].fond, color: COULEUR_STATUT[cle].texte }}>
+                    <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 700, borderRadius: 999, padding: '2px 8px', whiteSpace: 'nowrap', background: COULEUR_STATUT[cle].fond, color: COULEUR_STATUT[cle].texte }}>
                       {tg.statuts[cle]}
                     </span>
                   </span>
@@ -122,10 +122,10 @@ export default function ListeEvenementsGestion() {
         </div>
       )}
 
-      {chargement && <p style={{ color: '#8C5A40', textAlign: 'center', padding: 20 }}>{tg.chargement}</p>}
+      {chargement && <p style={{ color: 'var(--lb-doux, #8C5A40)', textAlign: 'center', padding: 20 }}>{tg.chargement}</p>}
       {!chargement && suite && (
         <button type="button" onClick={() => { void charger(page + 1) }}
-          style={{ display: 'block', margin: '16px auto 0', background: '#fff', border: '1px solid #E8E0D0', borderRadius: 999, padding: '10px 20px', fontSize: 14, fontWeight: 600, color: '#1A1410', cursor: 'pointer' }}>
+          style={{ display: 'block', margin: '16px auto 0', background: 'var(--lb-surface, #fff)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 999, padding: '10px 20px', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 600, color: 'var(--lb-texte, #1A1410)', cursor: 'pointer' }}>
           {tg.voirPlus}
         </button>
       )}

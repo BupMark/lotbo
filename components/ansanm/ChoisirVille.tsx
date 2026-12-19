@@ -47,21 +47,21 @@ export default function ChoisirVille({ userId, textes, onChoisie }: {
   return (
     <section className="cv">
       <style>{`
-        .cv{background:linear-gradient(160deg,#FFF7EE,#FBEADB);border:1px solid #EBD9C3;border-radius:16px;padding:14px}
-        .cv h3{margin:0;font-size:14px;color:#1A1410}
-        .cv-aide{font-size:12px;color:#8C5A40;margin:4px 0 10px;line-height:1.45}
-        .cv-champ{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid #E1D3BF;border-radius:12px;padding:0 12px;color:#8C5A40}
-        .cv-champ input{flex:1;min-width:0;border:none;outline:none;background:none;font:inherit;font-size:16px;padding:9px 0;color:#1A1410}
-        .cv-res{list-style:none;margin:6px 0 0;padding:0;background:#fff;border:1px solid #E1D3BF;border-radius:12px;overflow:hidden}
-        .cv-res button{display:flex;justify-content:space-between;width:100%;border:none;background:none;padding:9px 12px;font:inherit;font-size:13px;cursor:pointer;color:#1A1410;text-align:left}
-        .cv-res li+li button{border-top:1px solid #F0E8DC}
-        .cv-res em{font-style:normal;color:#8C5A40;font-size:11px}
+        .cv{background:linear-gradient(160deg,var(--lb-puce, #FFF7EE),var(--lb-puce, #FBEADB));border:1px solid var(--lb-bord, #EBD9C3);border-radius:calc(16px * var(--lb-rayon, 1));padding:14px}
+        .cv h3{margin:0;font-size:calc(14px * var(--lb-echelle, 1));color:var(--lb-texte, #1A1410)}
+        .cv-aide{font-size:calc(12px * var(--lb-echelle, 1));color:var(--lb-doux, #8C5A40);margin:4px 0 10px;line-height:1.45}
+        .cv-champ{display:flex;gap:8px;align-items:center;background:var(--lb-surface, #fff);border:1px solid var(--lb-bord, #E1D3BF);border-radius:calc(12px * var(--lb-rayon, 1));padding:0 12px;color:var(--lb-doux, #8C5A40)}
+        .cv-champ input{flex:1;min-width:0;border:none;outline:none;background:none;font:inherit;font-size:calc(16px * var(--lb-echelle, 1));padding:9px 0;color:var(--lb-texte, #1A1410)}
+        .cv-res{list-style:none;margin:6px 0 0;padding:0;background:var(--lb-surface, #fff);border:1px solid var(--lb-bord, #E1D3BF);border-radius:calc(12px * var(--lb-rayon, 1));overflow:hidden}
+        .cv-res button{display:flex;justify-content:space-between;width:100%;border:none;background:none;padding:9px 12px;font:inherit;font-size:calc(13px * var(--lb-echelle, 1));cursor:pointer;color:var(--lb-texte, #1A1410);text-align:left}
+        .cv-res li+li button{border-top:1px solid var(--lb-bord, #F0E8DC)}
+        .cv-res em{font-style:normal;color:var(--lb-doux, #8C5A40);font-size:calc(11px * var(--lb-echelle, 1))}
         .cv-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-        .cv-pills button{font:inherit;font-size:11.5px;border:1px solid #E1D3BF;background:#fff;border-radius:999px;padding:5px 10px;font-weight:600;color:#1A1410;cursor:pointer}
-        .cv-pills button:hover{border-color:#C8431A;color:#C8431A}
+        .cv-pills button{font:inherit;font-size:calc(11.5px * var(--lb-echelle, 1));border:1px solid var(--lb-bord, #E1D3BF);background:var(--lb-surface, #fff);border-radius:999px;padding:5px 10px;font-weight:600;color:var(--lb-texte, #1A1410);cursor:pointer}
+        .cv-pills button:hover{border-color:var(--lb-accent, #C8431A);color:var(--lb-accent, #C8431A)}
       `}</style>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-        <IconeSociale nom="lieu" taille={20} style={{ color: '#C8431A' }} /><h3>{textes.titre}</h3>
+        <IconeSociale nom="lieu" taille={20} style={{ color: 'var(--lb-accent, #C8431A)' }} /><h3>{textes.titre}</h3>
       </div>
       <p className="cv-aide">{textes.aide}</p>
       <label className="cv-champ">
