@@ -4,7 +4,8 @@
 // Remplace l'ancien graphique unique à deux échelles (GraphiqueStatsAdmin) :
 // chaque graphique n'a plus qu'une échelle (événements d'un côté, membres de l'autre).
 // Données : /api/admin/stats-temporelles (séries), /api/admin/scrapers (gratteurs et
-// ajouts des 24 h), répartition des villes déjà chargée par AdminApp.
+// ajouts des 24 h), /api/classement/villes (classement à venir, commun à tous les
+// écrans), total des villes depuis le début déjà chargé par AdminApp.
 
 import { useEffect, useState } from 'react'
 import { type TextesAdmin, remplir } from '../../lib/textesAdmin'
@@ -108,6 +109,17 @@ export default function TableauBordAdmin({ accessToken, tuiles, villes, ta, loca
   const [chargeePour, setChargeePour] = useState<Granularite | null>(null)
   const [workflows, setWorkflows] = useState<Workflow[] | null>(null)
   const [ajouts, setAjouts] = useState<{ source: string; nb: number }[]>([])
+  // Classement à venir : le même que le site vitrine, l'app et le trophée (19 déc. 2026).
+  const [villesAVenir, setVillesAVenir] = useState<{ ville: string; evenements: number }[]>([])
+
+  useEffect(() => {
+    let actif = true
+    fetch('/api/classement/villes')
+      .then(r => r.ok ? r.json() as Promise<{ villes?: { ville: string; evenements: number }[] }> : null)
+      .then(d => { if (actif && d?.villes) setVillesAVenir(d.villes) })
+      .catch(() => { /* carte masquée si le classement est indisponible */ })
+    return () => { actif = false }
+  }, [])
 
   useEffect(() => {
     let actif = true
@@ -228,6 +240,11 @@ export default function TableauBordAdmin({ accessToken, tuiles, villes, ta, loca
       )}
 
       <GrilleCartes min={360}>
+        {villesAVenir.length > 0 && (
+          <Carte titre={tt.villesAVenirTitre} sousTitre={tt.villesAVenirSous}>
+            <BarresHorizontales locale={locale} unite={tt.unite} lignes={villesAVenir.slice(0, 8).map(v => ({ cle: v.ville, nom: v.ville, valeur: v.evenements }))} />
+          </Carte>
+        )}
         {villes.length > 0 && (
           <Carte titre={tt.villesTitre} sousTitre={tt.villesSous}>
             <BarresHorizontales locale={locale} unite={tt.unite} lignes={villes.slice(0, 8).map(v => ({ cle: v.ville, nom: v.ville, valeur: v.nb }))} />
