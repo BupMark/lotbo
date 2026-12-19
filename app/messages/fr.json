@@ -2768,7 +2768,8 @@
       "cibles": {
         "profil": "Profil",
         "felicitation": "Félicitation",
-        "suivi": "Relation de suivi"
+        "suivi": "Relation de suivi",
+        "partage": "Carte partagée sur Ansanm"
       },
       "actions": {
         "classer": "Classer sans suite",
@@ -2863,7 +2864,10 @@
       "felicitation_averti": "Avertissement de l'équipe LOTBO",
       "felicitation_restreint": "Tu ne peux plus suivre ni féliciter pour le moment",
       "suivi_supprime": "Un de tes abonnements a été supprimé",
-      "suivi_bloque": "Tu ne peux plus suivre un membre"
+      "suivi_bloque": "Tu ne peux plus suivre un membre",
+      "partage_supprime": "Une carte que tu as partagée sur Ansanm a été retirée",
+      "partage_averti": "Avertissement de l'équipe LOTBO",
+      "partage_restreint": "Tu ne peux plus suivre, féliciter ni partager pour le moment"
     },
     "libMotif": "Motif",
     "libPrecision": "Précision",
@@ -3015,6 +3019,54 @@
       "libelle": "Compte vérifié",
       "explication": "L'équipe LOTBO a confirmé l'identité de ce membre. Ce badge ne garantit pas la tenue de ses événements.",
       "apercuAdmin": "Aperçu admin : la coche n'est pas encore visible du public."
+    },
+    "partage": {
+      "titre": "Partager sur Ansanm",
+      "titreSeraiLa": "Aussi sur Ansanm ?",
+      "tous": "Tout Ansanm",
+      "tousAide": "Tout le monde voit ta carte",
+      "abonnes": "Mes abonnés",
+      "abonnesAide": "Seulement les gens qui te suivent",
+      "recommande": "Recommandé",
+      "aidePalier": "Un palier ne dit rien de l'endroit où tu seras : « Tout Ansanm » est proposé d'abord. Tu peux retirer ta carte quand tu veux.",
+      "aideSeraiLa": "Ta carte disparaît d'Ansanm à la fin de l'événement. Tu peux la retirer avant. Les personnes que tu as bloquées ne la voient pas.",
+      "publier": "Publier sur Ansanm",
+      "publie": "Ta carte est sur Ansanm ({public})",
+      "retirer": "Retirer d'Ansanm",
+      "changerPublic": "Changer le public",
+      "voirFil": "Voir dans Ansanm",
+      "expressionLibre": "Le texte personnalisé reste réservé au téléchargement et aux réseaux. Sur Ansanm, choisis une des 7 expressions.",
+      "prive": "Ton profil est privé : le partage sur Ansanm n'est pas disponible.",
+      "erreur": "Le partage a échoué. Réessaie plus tard.",
+      "etiquettePalier": "Palier",
+      "avecLotbo": "avec LOTBO",
+      "nbEvenements": "événements",
+      "nbVilles": "villes",
+      "nbPoints": "points",
+      "moiAussi": "Moi aussi",
+      "moiAussiFait": "Tu y seras aussi",
+      "voirEvenement": "Voir l'événement",
+      "creerCarte": "Créer ma carte",
+      "seront": [
+        "{n} personne sera là",
+        "{n} personnes seront là"
+      ],
+      "disparait": "Disparaît après l'événement",
+      "publicAbonnes": "Abonnés",
+      "publicTous": "Tout Ansanm",
+      "signaler": "Signaler cette carte",
+      "titreSignaler": "Signaler la carte de {nom}",
+      "plus": "Plus d'actions",
+      "expressions": {
+        "sera_la": "Je serai là",
+        "ecoute": "Je l'écoute",
+        "regarde": "Je regarde",
+        "lis": "Je lis",
+        "place": "J'ai ma place",
+        "passe": "Je passe",
+        "fete": "Je fête"
+      },
+      "partager": "Partager"
     }
   },
   "cookies": {

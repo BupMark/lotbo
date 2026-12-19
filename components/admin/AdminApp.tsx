@@ -579,7 +579,7 @@ export default function Admin() {
     }
     setMisEnAvantConfigs(cfgs)
     // N° 16 : les signalements sociaux (profil, félicitation, suivi) ont leur propre bloc
-    setSignalements(((sigs as Signalement[]) || []).filter(x => !['profil', 'felicitation', 'suivi'].includes(x.cible_type ?? 'evenement')))
+    setSignalements(((sigs as Signalement[]) || []).filter(x => !['profil', 'felicitation', 'suivi', 'partage'].includes(x.cible_type ?? 'evenement')))
     const reclsBase = (reclsData as Reclamation[]) || []
     const reclsOrgBase = (reclsOrgData as ReclamationOrganisation[]) || []
     const reclamantIds = [...new Set([...reclsBase.map(r => r.reclamant_id), ...reclsOrgBase.map(r => r.reclamant_id)])]

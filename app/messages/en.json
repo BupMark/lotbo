@@ -2768,7 +2768,8 @@
       "cibles": {
         "profil": "Profile",
         "felicitation": "Congratulation",
-        "suivi": "Follow"
+        "suivi": "Follow",
+        "partage": "Card shared on Ansanm"
       },
       "actions": {
         "classer": "Dismiss",
@@ -2863,7 +2864,10 @@
       "felicitation_averti": "Warning from the LOTBO team",
       "felicitation_restreint": "You can't follow or congratulate for now",
       "suivi_supprime": "One of your follows was removed",
-      "suivi_bloque": "You can no longer follow a member"
+      "suivi_bloque": "You can no longer follow a member",
+      "partage_supprime": "A card you shared on Ansanm was removed",
+      "partage_averti": "Warning from the LOTBO team",
+      "partage_restreint": "You can't follow, congratulate or share for now"
     },
     "libMotif": "Reason",
     "libPrecision": "Details",
@@ -3015,6 +3019,54 @@
       "libelle": "Verified account",
       "explication": "The LOTBO team has confirmed this member's identity. This badge does not guarantee their events will take place.",
       "apercuAdmin": "Admin preview: the tick is not yet visible to the public."
+    },
+    "partage": {
+      "titre": "Share on Ansanm",
+      "titreSeraiLa": "Also on Ansanm?",
+      "tous": "All of Ansanm",
+      "tousAide": "Everyone sees your card",
+      "abonnes": "My followers",
+      "abonnesAide": "Only people who follow you",
+      "recommande": "Recommended",
+      "aidePalier": "A milestone says nothing about where you will be, so « All of Ansanm » comes first. You can remove your card at any time.",
+      "aideSeraiLa": "Your card leaves Ansanm when the event ends. You can remove it before. People you have blocked can't see it.",
+      "publier": "Post on Ansanm",
+      "publie": "Your card is on Ansanm ({public})",
+      "retirer": "Remove from Ansanm",
+      "changerPublic": "Change audience",
+      "voirFil": "See it in Ansanm",
+      "expressionLibre": "Custom text stays for downloads and social networks. On Ansanm, pick one of the 7 expressions.",
+      "prive": "Your profile is private: sharing on Ansanm isn't available.",
+      "erreur": "Sharing failed. Please try again later.",
+      "etiquettePalier": "Milestone",
+      "avecLotbo": "with LOTBO",
+      "nbEvenements": "events",
+      "nbVilles": "cities",
+      "nbPoints": "points",
+      "moiAussi": "Me too",
+      "moiAussiFait": "You'll be there too",
+      "voirEvenement": "See the event",
+      "creerCarte": "Make my card",
+      "seront": [
+        "{n} person will be there",
+        "{n} people will be there"
+      ],
+      "disparait": "Disappears after the event",
+      "publicAbonnes": "Followers",
+      "publicTous": "All of Ansanm",
+      "signaler": "Report this card",
+      "titreSignaler": "Report {nom}'s card",
+      "plus": "More actions",
+      "expressions": {
+        "sera_la": "I'll be there",
+        "ecoute": "I'm listening",
+        "regarde": "I'm watching",
+        "lis": "I'm reading",
+        "place": "I've got my ticket",
+        "passe": "I'm stopping by",
+        "fete": "I'm celebrating"
+      },
+      "partager": "Share"
     }
   },
   "cookies": {

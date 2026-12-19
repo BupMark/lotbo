@@ -2803,7 +2803,8 @@
       "cibles": {
         "profil": "Pwofil",
         "felicitation": "Felisitasyon",
-        "suivi": "Swivi"
+        "suivi": "Swivi",
+        "partage": "Kat pataje sou Ansanm"
       },
       "actions": {
         "classer": "Klase san swit",
@@ -2898,7 +2899,10 @@
       "felicitation_averti": "Avètisman ekip LOTBO a",
       "felicitation_restreint": "Ou pa ka swiv ni felisite pou kounye a",
       "suivi_supprime": "Youn nan swivi ou yo retire",
-      "suivi_bloque": "Ou pa ka swiv yon manm ankò"
+      "suivi_bloque": "Ou pa ka swiv yon manm ankò",
+      "partage_supprime": "Yo retire yon kat ou te pataje sou Ansanm",
+      "partage_averti": "Avètisman ekip LOTBO a",
+      "partage_restreint": "Pou kounye a ou pa ka swiv, felisite ni pataje"
     },
     "libMotif": "Rezon",
     "libPrecision": "Presizyon",
@@ -3050,6 +3054,54 @@
       "libelle": "Kont verifye",
       "explication": "Ekip LOTBO a konfime idantite manm sa a. Badj sa a pa garanti evènman li yo ap fèt.",
       "apercuAdmin": "Apèsi admin : piblik la poko wè mak la."
+    },
+    "partage": {
+      "titre": "Pataje sou Ansanm",
+      "titreSeraiLa": "Sou Ansanm tou ?",
+      "tous": "Tout Ansanm",
+      "tousAide": "Tout moun wè kat ou",
+      "abonnes": "Abonnen m yo",
+      "abonnesAide": "Sèlman moun k ap swiv ou",
+      "recommande": "Nou konseye l",
+      "aidePalier": "Yon etap pa di kote w ap ye : « Tout Ansanm » parèt an premye. Ou ka retire kat ou lè w vle.",
+      "aideSeraiLa": "Kat ou ap disparèt sou Ansanm lè evènman an fini. Ou ka retire l anvan. Moun ou bloke yo pa wè l.",
+      "publier": "Pibliye sou Ansanm",
+      "publie": "Kat ou sou Ansanm ({public})",
+      "retirer": "Retire l sou Ansanm",
+      "changerPublic": "Chanje piblik la",
+      "voirFil": "Gade l sou Ansanm",
+      "expressionLibre": "Tèks pèsonalize a rete pou telechaje ak rezo sosyal yo. Sou Ansanm, chwazi youn nan 7 ekspresyon yo.",
+      "prive": "Pwofil ou prive : ou pa ka pataje sou Ansanm.",
+      "erreur": "Pataj la pa mache. Eseye ankò pita.",
+      "etiquettePalier": "Etap",
+      "avecLotbo": "ak LOTBO",
+      "nbEvenements": "evènman",
+      "nbVilles": "vil",
+      "nbPoints": "pwen",
+      "moiAussi": "Mwen tou",
+      "moiAussiFait": "W ap la tou",
+      "voirEvenement": "Gade evènman an",
+      "creerCarte": "Fè kat pa m",
+      "seront": [
+        "{n} moun ap la",
+        "{n} moun ap la"
+      ],
+      "disparait": "L ap disparèt apre evènman an",
+      "publicAbonnes": "Abonnen",
+      "publicTous": "Tout Ansanm",
+      "signaler": "Siyale kat sa a",
+      "titreSignaler": "Siyale kat {nom}",
+      "plus": "Plis aksyon",
+      "expressions": {
+        "sera_la": "M ap la",
+        "ecoute": "M ap koute l",
+        "regarde": "M ap gade l",
+        "lis": "M ap li l",
+        "place": "Mwen gen plas mwen",
+        "passe": "M ap pase",
+        "fete": "M ap fete"
+      },
+      "partager": "Pataje"
     }
   },
   "cookies": {

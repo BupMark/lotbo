@@ -58,7 +58,7 @@ export function FenetreSociale({ titre, onFermer, children }: { titre: string; o
 
 /** Signaler un profil, une félicitation ou une relation de suivi. */
 export function SignalerSocial({ cibleType, cibleId, titre, t, onFermer }: {
-  cibleType: 'profil' | 'felicitation' | 'suivi'; cibleId: string; titre: string; t: TextesSocial; onFermer: () => void
+  cibleType: 'profil' | 'felicitation' | 'suivi' | 'partage'; cibleId: string; titre: string; t: TextesSocial; onFermer: () => void
 }) {
   const [motif, setMotif] = useState<MotifSignalementSocial | null>(null)
   const [detail, setDetail] = useState('')

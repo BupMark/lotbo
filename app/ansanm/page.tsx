@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import CarteAnnonceAnsanm, { type ApercuEvenementAnnonce } from '../../components/CarteAnnonceAnsanm'
 import CompteurAnime from '../../components/CompteurAnime'
 import CarteFilAnsanm, { type PersonneFil } from '../../components/CarteFilAnsanm'
+import CartePartageAnsanm from '../../components/ansanm/CartePartageAnsanm'
+import type { PartageFil, PublicPartage } from '../../lib/partagesAnsanm'
 import { supabase } from '../../lib/supabase'
 import { useLangue } from '../../lib/useLangue'
 import { type Langue, getTraductions } from '../../lib/i18n'
@@ -47,7 +49,15 @@ interface EntreeFil {
   personnel?: boolean
   suivi?: boolean
   auteur?: AuteurAnnonce | null
+  /** Carte partagée volontairement par un membre (palier ou « Je serai là », 19 déc. 2026) */
+  partage?: PartageFil
 }
+
+const entreeDePartage = (p: PartageFil): EntreeFil => ({
+  type: p.type === 'palier' ? 'partage_palier' : 'partage_serai_la',
+  ville: p.evenement?.ville ?? null, count: 1, libelle: '', highlight: false,
+  derniere_activite: p.created_at, personnel: p.mien, suivi: p.suivi, partage: p,
+})
 
 // Mise en page du fil (12 déc. 2026). Grand écran : 3 colonnes, les deux colonnes de côté font la hauteur
 // de l'écran et défilent seules. Écran moyen : fil + 1 colonne (droite puis gauche).
@@ -159,6 +169,7 @@ export default function AnsanmPage() {
   // ── Fil d'activité communautaire ──
   const [filEvenements, setFilEvenements] = useState<EntreeFil[]>([])
   const [filAutres, setFilAutres] = useState<EntreeFil[]>([])
+  const [filPartages, setFilPartages] = useState<EntreeFil[]>([])
   // Cartes d'annonce (29 nov. 2026) : affiches des événements et photos des villes
   const [apercusEv, setApercusEv] = useState<Record<string, ApercuEvenementAnnonce>>({})
   const [photosVilles, setPhotosVilles] = useState<Record<string, string>>({})
@@ -323,7 +334,7 @@ export default function AnsanmPage() {
         const autres: EntreeFil[] = filData.fil_autres || []
         setFilEvenements(evs)
         setFilAutres(autres)
-        setTirages(new Map([...evs, ...autres].map(e => [e, Math.random()])))
+        setTirages(prev => new Map([...prev, ...[...evs, ...autres].map(e => [e, Math.random()] as [EntreeFil, number])]))
         setMaintenant(Date.now())
       })
       .catch(() => {
@@ -332,6 +343,32 @@ export default function AnsanmPage() {
       })
       .finally(() => setLoadingFil(false))
   }, [accessToken, langue])
+
+  // Partages volontaires (paliers, « Je serai là ») : seulement quand le social est ouvert
+  useEffect(() => {
+    if (!accessToken || !socialVisible) return
+    let annule = false
+    fetch('/api/ansanm/partages', { headers: { Authorization: `Bearer ${accessToken}` } })
+      .then(r => r.ok ? r.json() as Promise<{ partages: PartageFil[] }> : { partages: [] })
+      .then(d => {
+        if (annule) return
+        const entrees = (d.partages ?? []).map(entreeDePartage)
+        setFilPartages(entrees)
+        setTirages(prev => new Map([...prev, ...entrees.map(e => [e, Math.random()] as [EntreeFil, number])]))
+        setMaintenant(m => m || Date.now())
+      })
+      .catch(() => {})
+    return () => { annule = true }
+  }, [accessToken, socialVisible])
+
+  const partageRetire = useCallback((id: string) => {
+    setFilPartages(liste => liste.filter(e => e.partage?.id !== id))
+  }, [])
+  // Public changé depuis le menu ··· : retenu à part pour garder la place de la carte dans le fil
+  const [publicsModifies, setPublicsModifies] = useState<Record<string, PublicPartage>>({})
+  const partagePublic = useCallback((id: string, pub: PublicPartage) => {
+    setPublicsModifies(m => ({ ...m, [id]: pub }))
+  }, [])
 
   useEffect(() => {
     const moyen = window.matchMedia('(min-width: 900px)')
@@ -422,7 +459,7 @@ export default function AnsanmPage() {
   }))
 
   const tn = t.ansanm.nouveauFil
-  const tous = [...filEvenements, ...filAutres]
+  const tous = [...filEvenements, ...filAutres, ...(socialVisible ? filPartages : [])]
   const comptes = compter(tous)
   const filOrdonne = ordonner(tous, filtre === 'suivis' && !socialVisible ? 'tout' : filtre, maintenant, [...mesVilles, ...(localisation ? [localisation.ville] : [])], tirages)
   const doitChoisirVille = !!userId && villesChargees && mesVilles.length === 0 && !localisation
@@ -430,8 +467,15 @@ export default function AnsanmPage() {
   const blocSuggestions = (forme: 'liste' | 'rangee') => (
     <SuggestionsProches ville={villeRef} userId={userId} textes={tn.suggestions} forme={forme} libelleVerifie={t.social.verifie.libelle} />
   )
-  const cleEntree = (e: EntreeFil, i: number) => `${e.type}-${e.ville}-${e.derniere_activite}-${e.auteur?.id ?? ''}-${i}`
+  const cleEntree = (e: EntreeFil, i: number) => e.partage ? `partage-${e.partage.id}` : `${e.type}-${e.ville}-${e.derniere_activite}-${e.auteur?.id ?? ''}-${i}`
   const rendreEntree = (entree: EntreeFil) => {
+    if (entree.partage) {
+      return (
+        <CartePartageAnsanm partage={{ ...entree.partage, public: publicsModifies[entree.partage.id] ?? entree.partage.public }} langue={langue} t={t.social}
+          quand={maintenant ? ilYa(entree.derniere_activite, maintenant, langue) : null}
+          onRetire={partageRetire} onPublic={partagePublic} />
+      )
+    }
     if (entree.type === 'evenement_approuve') {
       const ids = entree.evenement_ids || []
       const href = ids.length === 1

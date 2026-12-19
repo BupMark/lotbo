@@ -4,6 +4,8 @@ import { cssUrl } from '../lib/cssUrl'
 import { urlEvenement } from '../lib/lienEvenement'
 import { useEffect, useRef, useState } from 'react'
 import Icone3D from './Icone3D'
+import PartagerSurAnsanm from './ansanm/PartagerSurAnsanm'
+import { estExpressionAnsanm } from '../lib/partagesAnsanm'
 
 const FONDS = [
   { id: 'creme', label: 'Crème', bg: '#F7F2E8' },
@@ -955,6 +957,10 @@ export default function CarteVisuelle({ evenement, expression: expressionInitial
               }}>
                 ← Modifier l'expression
               </button>
+
+              {/* Aussi sur Ansanm (19 déc. 2026) : seulement les 7 expressions prédéfinies, public choisi à chaque partage */}
+              <PartagerSurAnsanm type="serai_la" evenementId={evenement.id} theme="blanc"
+                expression={estExpressionAnsanm(expressionSelectionnee.id) ? expressionSelectionnee.id : null} />
 
               {/* Partage */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

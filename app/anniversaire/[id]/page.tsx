@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { chargerAnniversaire } from '../../../lib/carteAnniversaire'
 import { TEXTES_ANNIV, remplirA, libellePalier } from '../../../lib/textesAnniversaire'
+import PartagerSurAnsanm from '../../../components/ansanm/PartagerSurAnsanm'
 
 // Page publique d'une carte d'anniversaire LOTBO (lien partagé sur les réseaux)
 
@@ -37,6 +38,8 @@ export default async function PageAnniversaire({ params }: { params: Promise<{ i
       <h1 style={{ fontSize: 22, color: '#1A1410', margin: '22px 0 8px', textAlign: 'center', maxWidth: 420 }}>{titre}</h1>
       <p style={{ fontSize: 15, color: '#5C4A3E', margin: '0 0 18px', textAlign: 'center', maxWidth: 420, lineHeight: 1.5 }}>{t.pageTexte}</p>
       <Link href="/?utm_source=anniversaire&utm_medium=partage" style={{ background: '#C8431A', color: '#fff', borderRadius: 999, padding: '12px 26px', fontWeight: 700, fontSize: 15, textDecoration: 'none' }}>{t.pageBouton}</Link>
+      {/* Partager sur Ansanm : visible seulement par la personne dont c'est le palier (et si le social est ouvert) */}
+      <div style={{ width: '100%', maxWidth: 420, marginTop: 22 }}><PartagerSurAnsanm type="palier" anniversaireId={a.id} theme="blanc" /></div>
     </main>
   )
 }
