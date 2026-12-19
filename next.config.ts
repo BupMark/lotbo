@@ -12,7 +12,8 @@ const nextConfig: NextConfig = {
         // Sans /api/ : les routes d'API gardent leur propre Cache-Control (s-maxage),
         // que worker.ts utilise pour les garder dans le cache Cloudflare.
         // Next.js met déjà « no-store » par défaut sur les routes dynamiques sans en-tête.
-        source: '/((?!api/|_next/static|_next/image|favicon|icon|manifest|.*\\.png|.*\\.svg|.*\\.ico).*)',
+        // Sans sitemap*.xml non plus : les plans du site sont mis en cache de la même façon.
+        source: '/((?!api/|sitemap[^/]*\\.xml$|_next/static|_next/image|favicon|icon|manifest|.*\\.png|.*\\.svg|.*\\.ico).*)',
         headers: [
           { key: 'Cache-Control', value: 'no-store, no-cache, must-revalidate' },
         ],

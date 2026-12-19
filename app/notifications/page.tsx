@@ -23,6 +23,7 @@ function icone(type: string): string {
     case 'badge_debloque':      return '🏅'
     case 'nouveau_commentaire': return '💬'
     case 'classement':          return '📈'
+    case 'resume_villes_suivies': return '📍'
     default:                    return '🔔'
   }
 }
