@@ -182,7 +182,7 @@ export default function PageOrganisations() {
 
 
   return (
-    <main style={{ minHeight: '100dvh', background: '#F7F2E8', color: '#1A1410', paddingBottom: 96 }}>
+    <main style={{ minHeight: '100dvh', background: 'var(--lb-fond, #F7F2E8)', color: 'var(--lb-texte, #1A1410)', paddingBottom: 96 }}>
       <style>{`
         .og-pad{padding-left:12px;padding-right:12px}
         .og-grille{display:grid;grid-template-columns:1fr;gap:12px}
@@ -199,13 +199,13 @@ export default function PageOrganisations() {
       {/* En-tête */}
       <header style={{ background: '#1A1410', color: '#F7F2E8' }}>
         <div className="og-pad" style={{ paddingTop: 28, paddingBottom: 22 }}>
-          <p style={{ fontSize: 12, letterSpacing: '.08em', color: '#E8B49A', margin: 0 }}>{t.surtitre}</p>
-          <h1 style={{ fontSize: 30, fontWeight: 700, margin: '4px 0 14px' }}>{t.titre}</h1>
+          <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', letterSpacing: '.08em', color: '#E8B49A', margin: 0 }}>{t.surtitre}</p>
+          <h1 style={{ fontSize: 'calc(30px * var(--lb-echelle, 1))', fontWeight: 700, margin: '4px 0 14px' }}>{t.titre}</h1>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-            <label style={{ flex: '1 1 260px', maxWidth: 640, display: 'flex', alignItems: 'center', gap: 8, background: '#fff', borderRadius: 999, padding: '10px 16px', color: '#8C5A40' }}>
+            <label style={{ flex: '1 1 260px', maxWidth: 640, display: 'flex', alignItems: 'center', gap: 8, background: 'var(--lb-surface, #fff)', borderRadius: 999, padding: '10px 16px', color: 'var(--lb-doux, #8C5A40)' }}>
               <Icone nom="recherche" taille={18} />
               <input value={q} onChange={e => setQ(e.target.value)} placeholder={t.rechercher} aria-label={t.rechercher}
-                style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'transparent', fontSize: 15, color: '#1A1410' }} />
+                style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'transparent', fontSize: 'calc(15px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)' }} />
             </label>
             <Link href="/organisation/creer" className="l-btn" style={{ padding: '10px 18px' }}>+ {t.creer}</Link>
           </div>
@@ -213,8 +213,8 @@ export default function PageOrganisations() {
             <div style={{ display: 'flex', gap: 28, marginTop: 16, flexWrap: 'wrap' }}>
               {[[orgs.length, t.nbOrgs], [totalAVenir, t.nbAVenir], [totalAbonnes, t.nbAbonnes]].map(([n, f]) => (
                 <div key={(f as string[])[1]}>
-                  <b style={{ display: 'block', fontSize: 26, color: '#F7F2E8' }}>{(n as number).toLocaleString(locale)}</b>
-                  <span style={{ fontSize: 12, color: '#C9B79F' }}>{(n as number) > 1 ? (f as string[])[1] : (f as string[])[0]}</span>
+                  <b style={{ display: 'block', fontSize: 'calc(26px * var(--lb-echelle, 1))', color: '#F7F2E8' }}>{(n as number).toLocaleString(locale)}</b>
+                  <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: '#C9B79F' }}>{(n as number) > 1 ? (f as string[])[1] : (f as string[])[0]}</span>
                 </div>
               ))}
             </div>
@@ -230,10 +230,10 @@ export default function PageOrganisations() {
             <button type="button" className={filtre === 'verifiees' ? 'l-pastille on' : 'l-pastille'} style={{ paddingLeft: 13 }} onClick={() => setFiltre('verifiees')}>{t.verifiees}</button>
             {pays.map(p => <button key={p} type="button" className={filtre === `pays:${p}` ? 'l-pastille on' : 'l-pastille'} style={{ paddingLeft: 13 }} onClick={() => setFiltre(`pays:${p}`)}>{p}</button>)}
           </div>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#8C5A40' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>
             {t.trier}
             <select value={tri} onChange={e => setTri(e.target.value as Tri)}
-              style={{ border: '1px solid #D9C9B0', borderRadius: 999, padding: '6px 10px', background: '#fff', color: '#1A1410', fontSize: 13 }}>
+              style={{ border: '1px solid var(--lb-bord, #D9C9B0)', borderRadius: 999, padding: '6px 10px', background: 'var(--lb-surface, #fff)', color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>
               <option value="recommande">{t.triRecommande}</option>
               <option value="evenements">{t.triEvenements}</option>
               <option value="az">{t.triAZ}</option>
@@ -243,9 +243,9 @@ export default function PageOrganisations() {
         </div>
 
         {loading ? (
-          <p style={{ color: '#8C5A40', fontSize: 14 }}>{t.chargement}</p>
+          <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>{t.chargement}</p>
         ) : visibles.length === 0 ? (
-          <div className="l-carte" style={{ padding: '32px 20px', textAlign: 'center', color: '#8C5A40', fontSize: 15 }}>
+          <div className="l-carte" style={{ padding: '32px 20px', textAlign: 'center', color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(15px * var(--lb-echelle, 1))' }}>
             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 8 }}><Icone3D nom={orgs.length === 0 ? 'organisation' : 'recherche'} taille={56} anime /></div>
             {orgs.length === 0 ? t.aucune : t.aucunResultat}
           </div>
@@ -254,7 +254,7 @@ export default function PageOrganisations() {
             {/* Mes organisations, ou invitation si la personne n'est membre d'aucune */}
             {userId && (mesOrgs.length > 0 ? (
               <section id="mes-organisations" style={{ marginBottom: 22, scrollMarginTop: 16 }}>
-                <h2 style={{ fontSize: 18, fontWeight: 700, margin: '0 0 10px' }}>{t.mesOrganisations}</h2>
+                <h2 style={{ fontSize: 'calc(18px * var(--lb-echelle, 1))', fontWeight: 700, margin: '0 0 10px' }}>{t.mesOrganisations}</h2>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 8 }}>
                   {mesOrgs.map(org => {
                     const role = roleDe(org) as RoleMembre
@@ -263,18 +263,18 @@ export default function PageOrganisations() {
                         style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '10px 12px', textDecoration: 'none', color: 'inherit', minHeight: 56 }}>
                         {org.logo_url
                           // eslint-disable-next-line @next/next/no-img-element
-                          ? <img src={org.logo_url} alt="" style={{ width: 40, height: 40, borderRadius: 10, objectFit: 'cover', flex: 'none' }} />
-                          : <span style={{ width: 40, height: 40, borderRadius: 10, background: '#C8431A', color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 700, flex: 'none' }}>{getInitiales(org.nom)}</span>}
+                          ? <img src={org.logo_url} alt="" style={{ width: 40, height: 40, borderRadius: 'calc(10px * var(--lb-rayon, 1))', objectFit: 'cover', flex: 'none' }} />
+                          : <span style={{ width: 40, height: 40, borderRadius: 'calc(10px * var(--lb-rayon, 1))', background: 'var(--lb-accent, #C8431A)', color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 700, flex: 'none' }}>{getInitiales(org.nom)}</span>}
                         <span style={{ flex: 1, minWidth: 0 }}>
-                          <b style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 14, minWidth: 0 }}>
+                          <b style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 'calc(14px * var(--lb-echelle, 1))', minWidth: 0 }}>
                             <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{org.nom}</span>
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             {org.verified && <img src="/badge-verifie.svg" width={16} height={16} alt={t.verifieeAlt} style={{ flex: 'none' }} />}
                           </b>
-                          <span style={{ fontSize: 12, color: '#8C5A40' }}>{[org.ville, t.aVenir.replace('{n}', org.nbEvenements.toLocaleString(locale))].filter(Boolean).join(' · ')}</span>
+                          <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{[org.ville, t.aVenir.replace('{n}', org.nbEvenements.toLocaleString(locale))].filter(Boolean).join(' · ')}</span>
                         </span>
-                        <span style={{ fontSize: 11, fontWeight: 700, borderRadius: 999, padding: '3px 9px', flex: 'none',
-                          ...(role === 'owner' ? { background: '#C8431A', color: '#fff' } : role === 'admin' ? { background: '#FBE3D6', color: '#9A3412' } : { background: '#EFE6D8', color: '#5C4A3E' }) }}>
+                        <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 700, borderRadius: 999, padding: '3px 9px', flex: 'none',
+                          ...(role === 'owner' ? { background: 'var(--lb-accent, #C8431A)', color: '#fff' } : role === 'admin' ? { background: 'var(--lb-puce, #FBE3D6)', color: '#9A3412' } : { background: 'var(--lb-puce, #EFE6D8)', color: 'var(--lb-doux, #5C4A3E)' }) }}>
                           {t.roles[role]}
                         </span>
                       </Link>
@@ -283,21 +283,21 @@ export default function PageOrganisations() {
                 </div>
               </section>
             ) : filtre === 'toutes' && !q.trim() && (
-              <section id="mes-organisations" className="l-carte" style={{ marginBottom: 22, padding: '18px 16px', textAlign: 'center', border: '1px dashed #D8C8B2', scrollMarginTop: 16 }}>
-                <p style={{ margin: '0 0 4px', fontWeight: 700, fontSize: 15 }}>{t.aucuneMembre}</p>
-                <p style={{ margin: '0 0 12px', color: '#8C5A40', fontSize: 13 }}>{t.aucuneMembreTexte}</p>
+              <section id="mes-organisations" className="l-carte" style={{ marginBottom: 22, padding: '18px 16px', textAlign: 'center', border: '1px dashed var(--lb-bord, #D8C8B2)', scrollMarginTop: 16 }}>
+                <p style={{ margin: '0 0 4px', fontWeight: 700, fontSize: 'calc(15px * var(--lb-echelle, 1))' }}>{t.aucuneMembre}</p>
+                <p style={{ margin: '0 0 12px', color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{t.aucuneMembreTexte}</p>
                 <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
-                  <a href="#toutes-organisations" className="l-btn-clair" style={{ padding: '10px 16px', fontSize: 13 }}>{t.suivreDes}</a>
-                  <Link href="/organisation/creer" className="l-btn" style={{ padding: '10px 16px', fontSize: 13 }}>{t.creer}</Link>
+                  <a href="#toutes-organisations" className="l-btn-clair" style={{ padding: '10px 16px', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{t.suivreDes}</a>
+                  <Link href="/organisation/creer" className="l-btn" style={{ padding: '10px 16px', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{t.creer}</Link>
                 </div>
               </section>
             ))}
 
             <div id="toutes-organisations" style={{ scrollMarginTop: 16 }}>
-              {userId && mesOrgs.length > 0 && <h2 style={{ fontSize: 18, fontWeight: 700, margin: '0 0 10px' }}>{t.toutesOrganisations}</h2>}
+              {userId && mesOrgs.length > 0 && <h2 style={{ fontSize: 'calc(18px * var(--lb-echelle, 1))', fontWeight: 700, margin: '0 0 10px' }}>{t.toutesOrganisations}</h2>}
               {groupes.map(g => (
                 <div key={g.cle} style={{ marginBottom: 16 }}>
-                  {g.titre && <p style={{ margin: '0 0 8px', fontSize: 13, color: '#8C5A40', fontWeight: 600 }}>{g.titre}</p>}
+                  {g.titre && <p style={{ margin: '0 0 8px', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', fontWeight: 600 }}>{g.titre}</p>}
                   <div className="og-grille">
                     {g.liste.map(org => {
               const estOwner = userId === org.owner_id
@@ -309,16 +309,16 @@ export default function PageOrganisations() {
                     <div style={{ padding: '0 14px', flex: 1 }}>
                       {org.logo_url
                         // eslint-disable-next-line @next/next/no-img-element
-                        ? <img src={org.logo_url} alt="" style={{ width: 56, height: 56, borderRadius: '50%', objectFit: 'cover', border: '3px solid #fff', marginTop: -28, background: '#fff', display: 'block' }} />
-                        : <div style={{ width: 56, height: 56, borderRadius: '50%', border: '3px solid #fff', marginTop: -28, background: '#C8431A', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 18 }}>{getInitiales(org.nom)}</div>}
-                      <p style={{ margin: '8px 0 0', fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
+                        ? <img src={org.logo_url} alt="" style={{ width: 56, height: 56, borderRadius: '50%', objectFit: 'cover', border: '3px solid var(--lb-bord, #fff)', marginTop: -28, background: 'var(--lb-surface, #fff)', display: 'block' }} />
+                        : <div style={{ width: 56, height: 56, borderRadius: '50%', border: '3px solid var(--lb-bord, #fff)', marginTop: -28, background: 'var(--lb-accent, #C8431A)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 'calc(18px * var(--lb-echelle, 1))' }}>{getInitiales(org.nom)}</div>}
+                      <p style={{ margin: '8px 0 0', fontSize: 'calc(16px * var(--lb-echelle, 1))', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
                         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{org.nom}</span>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         {org.verified && <img src="/badge-verifie.svg" width={18} height={18} alt={t.verifieeAlt} style={{ flex: 'none' }} />}
                       </p>
-                      {(org.ville || org.pays) && <p style={{ margin: '2px 0 0', fontSize: 13, color: '#8C5A40' }}>{[org.ville, org.pays].filter(Boolean).join(', ')}</p>}
-                      {org.slogan && <p style={{ margin: '6px 0 0', fontSize: 13, color: '#5C4A3E', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{org.slogan}</p>}
-                      <p style={{ margin: '8px 0 0', fontSize: 12, color: '#5C4A3E' }}>
+                      {(org.ville || org.pays) && <p style={{ margin: '2px 0 0', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{[org.ville, org.pays].filter(Boolean).join(', ')}</p>}
+                      {org.slogan && <p style={{ margin: '6px 0 0', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #5C4A3E)', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{org.slogan}</p>}
+                      <p style={{ margin: '8px 0 0', fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #5C4A3E)' }}>
                         {t.aVenir.replace('{n}', org.nbEvenements.toLocaleString(locale))} · {accorder(org.nbFollowers, t.nbAbonnes)}
                       </p>
                     </div>
@@ -326,12 +326,12 @@ export default function PageOrganisations() {
                   <div style={{ display: 'flex', gap: 6, padding: '12px 14px 14px' }}>
                     {!estOwner && (
                       <button type="button" onClick={() => toggleSuivi(org)} disabled={suiviLoading === org.id}
-                        className={suivi ? 'l-btn-clair' : 'l-btn'} style={{ flex: 1, padding: '8px 12px', fontSize: 13, opacity: suiviLoading === org.id ? 0.6 : 1, ...(suivi ? { color: '#C8431A' } : {}) }}>
+                        className={suivi ? 'l-btn-clair' : 'l-btn'} style={{ flex: 1, padding: '8px 12px', fontSize: 'calc(13px * var(--lb-echelle, 1))', opacity: suiviLoading === org.id ? 0.6 : 1, ...(suivi ? { color: 'var(--lb-accent, #C8431A)' } : {}) }}>
                         {suivi ? to.suivi : to.suivre}
                       </button>
                     )}
                     <button type="button" onClick={() => partager(org)} aria-label={t.partager}
-                      style={{ flex: estOwner ? 1 : 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 999, padding: '8px 12px', fontSize: 13, cursor: 'pointer', border: '1px solid #D9C9B0', background: '#fff', color: '#1A1410' }}>
+                      style={{ flex: estOwner ? 1 : 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 999, padding: '8px 12px', fontSize: 'calc(13px * var(--lb-echelle, 1))', cursor: 'pointer', border: '1px solid var(--lb-bord, #D9C9B0)', background: 'var(--lb-surface, #fff)', color: 'var(--lb-texte, #1A1410)' }}>
                       <Icone nom="partager" taille={15} />{(estOwner || lienCopie === org.id) && <span>{lienCopie === org.id ? t.lienCopie : t.partager}</span>}
                     </button>
                   </div>

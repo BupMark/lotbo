@@ -55,32 +55,32 @@ export default function CarteAnnonceAnsanm({ href, ville, nombre, evenements, ph
   const phrase = (modele ?? '{nom} · {n} · {ville}').replace('{n}', String(nombre)).replace('{ville}', ville ?? '')
   const [avantNom, apresNom] = phrase.split('{nom}')
   const carte = (
-    <Conteneur {...(href ? { href } : {})} className="caa" style={{ textDecoration: 'none', color: '#1A1410' }}>
+    <Conteneur {...(href ? { href } : {})} className="caa" style={{ textDecoration: 'none', color: 'var(--lb-texte, #1A1410)' }}>
       <style>{`
         .caa{display:block;container-type:inline-size}
-        .caa-c{position:relative;display:grid;grid-template-columns:1fr;background:#FBF1E6;border:1px solid #EBD9C3;border-radius:16px;overflow:hidden;animation:caa-in .5s ease-out both}
-        .caa-v{position:relative;height:104px;background:#C8431A center/cover no-repeat}
-        .caa-cr{position:absolute;left:0;right:0;bottom:0;z-index:1;background:rgba(26,20,16,.65);color:#F1E6D6;font-size:10px;line-height:1.3;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-        .caa-v.sans{background:linear-gradient(135deg,#C8431A,#8C3A18)}
-        .caa-b{position:absolute;top:10px;left:10px;z-index:2;background:#C8431A;color:#fff;border:2px solid #FBF1E6;border-radius:12px;padding:4px 9px;font-size:15px;font-weight:bold;animation:caa-pop .6s .15s ease-out both}
+        .caa-c{position:relative;display:grid;grid-template-columns:1fr;background:var(--lb-puce, #FBF1E6);border:1px solid var(--lb-bord, #EBD9C3);border-radius:calc(16px * var(--lb-rayon, 1));overflow:hidden;animation:caa-in .5s ease-out both}
+        .caa-v{position:relative;height:104px;background:var(--lb-accent, #C8431A) center/cover no-repeat}
+        .caa-cr{position:absolute;left:0;right:0;bottom:0;z-index:1;background:rgba(26,20,16,.65);color:#F1E6D6;font-size:calc(10px * var(--lb-echelle, 1));line-height:1.3;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .caa-v.sans{background:linear-gradient(135deg,var(--lb-accent, #C8431A),#8C3A18)}
+        .caa-b{position:absolute;top:10px;left:10px;z-index:2;background:var(--lb-accent, #C8431A);color:#fff;border:2px solid var(--lb-bord, #FBF1E6);border-radius:calc(12px * var(--lb-rayon, 1));padding:4px 9px;font-size:calc(15px * var(--lb-echelle, 1));font-weight:bold;animation:caa-pop .6s .15s ease-out both}
         .caa-e{position:absolute;right:12px;top:54px;width:150px;height:84px;z-index:2}
-        .caa-a{position:absolute;top:0;width:58px;height:74px;border-radius:9px;border:3px solid #fff;box-shadow:0 6px 14px rgba(26,20,16,.2);overflow:hidden;background:#E9E1D2;animation:caa-fan .6s ease-out both}
+        .caa-a{position:absolute;top:0;width:58px;height:74px;border-radius:calc(9px * var(--lb-rayon, 1));border:3px solid var(--lb-bord, #fff);box-shadow:0 6px 14px rgba(26,20,16,.2);overflow:hidden;background:var(--lb-puce, #E9E1D2);animation:caa-fan .6s ease-out both}
         .caa-a img{width:100%;height:100%;object-fit:cover;display:block}
         .caa-t{padding:30px 14px 14px}
-        .caa-h{font-size:16px;font-weight:bold;margin:0;line-height:1.25}
-        .caa-h b{color:#C8431A}
-        .caa-l{font-size:13px;font-weight:bold;margin:4px 0 0;display:flex;align-items:center;gap:4px}
-        .caa-q{font-size:12px;color:#8C5A40;margin:2px 0 0}
-        .caa-k{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#8C5A40;margin:6px 0 0}
-        .caa-btn{display:inline-block;background:#C8431A;color:#fff;border-radius:18px;padding:7px 14px;font-size:12px;font-weight:bold;margin-top:10px}
+        .caa-h{font-size:calc(16px * var(--lb-echelle, 1));font-weight:bold;margin:0;line-height:1.25}
+        .caa-h b{color:var(--lb-accent, #C8431A)}
+        .caa-l{font-size:calc(13px * var(--lb-echelle, 1));font-weight:bold;margin:4px 0 0;display:flex;align-items:center;gap:4px}
+        .caa-q{font-size:calc(12px * var(--lb-echelle, 1));color:var(--lb-doux, #8C5A40);margin:2px 0 0}
+        .caa-k{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:calc(12px * var(--lb-echelle, 1));color:var(--lb-doux, #8C5A40);margin:6px 0 0}
+        .caa-btn{display:inline-block;background:var(--lb-accent, #C8431A);color:#fff;border-radius:calc(18px * var(--lb-rayon, 1));padding:7px 14px;font-size:calc(12px * var(--lb-echelle, 1));font-weight:bold;margin-top:10px}
         @container (min-width:520px){
           .caa-c{grid-template-columns:150px minmax(0,1fr) 190px;align-items:center;min-height:148px}
           .caa-v{height:100%;min-height:148px}
-          .caa-v::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(251,241,230,0) 55%,#FBF1E6 100%)}
+          .caa-v::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(251,241,230,0) 55%,var(--lb-puce, #FBF1E6) 100%)}
           .caa-e{position:relative;right:auto;top:auto;width:190px;height:120px}
           .caa-a{width:82px;height:104px;top:8px}
           .caa-t{padding:14px 8px}
-          .caa-h{font-size:19px}
+          .caa-h{font-size:calc(19px * var(--lb-echelle, 1))}
         }
         @keyframes caa-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
         @keyframes caa-pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
@@ -126,12 +126,12 @@ export default function CarteAnnonceAnsanm({ href, ville, nombre, evenements, ph
   return (
     <div className="caa-p">
       <style>{`
-        .caa-p{background:#fff;border:1px solid rgba(200,67,26,.35);box-shadow:0 0 0 3px rgba(200,67,26,.06);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px;animation:caa-in .5s ease-out both}
+        .caa-p{background:var(--lb-surface, #fff);border:1px solid color-mix(in srgb, var(--lb-accent, #C8431A) 35%, transparent);box-shadow:0 0 0 3px color-mix(in srgb, var(--lb-accent, #C8431A) 6%, transparent);border-radius:calc(18px * var(--lb-rayon, 1));padding:12px;display:flex;flex-direction:column;gap:10px;animation:caa-in .5s ease-out both}
         .caa-p-t{display:flex;gap:10px;align-items:center;min-width:0}
-        .caa-p-t p{margin:0;font-size:13.5px;line-height:1.35;color:#1A1410}
+        .caa-p-t p{margin:0;font-size:calc(13.5px * var(--lb-echelle, 1));line-height:1.35;color:var(--lb-texte, #1A1410)}
         .caa-p-t a{color:inherit;text-decoration:none;font-weight:700}
-        .caa-p-q{font-size:11.5px;color:#8C5A40;margin:2px 0 0 !important;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-        .caa-p-s{display:inline-flex;gap:3px;align-items:center;color:#C8431A;font-weight:700}
+        .caa-p-q{font-size:calc(11.5px * var(--lb-echelle, 1));color:var(--lb-doux, #8C5A40);margin:2px 0 0 !important;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+        .caa-p-s{display:inline-flex;gap:3px;align-items:center;color:var(--lb-accent, #C8431A);font-weight:700}
         @media (prefers-reduced-motion:reduce){.caa-p{animation:none}}
       `}</style>
       <div className="caa-p-t">

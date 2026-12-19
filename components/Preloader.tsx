@@ -23,13 +23,13 @@ export default function Preloader() {
     <>
       <style>{`
         .pl-L{position:relative;width:38px;height:50px}
-        .pl-bv,.pl-bh{position:absolute;left:0;bottom:0;background:#1A1410;border-radius:2px}
+        .pl-bv,.pl-bh{position:absolute;left:0;bottom:0;background:#1A1410;border-radius:calc(2px * var(--lb-rayon, 1))}
         .pl-bv{width:13px;height:50px;transform-origin:bottom;transform:scaleY(0);animation:pl-bv .35s cubic-bezier(.3,.7,.3,1) forwards}
         .pl-bh{width:37px;height:13px;transform-origin:left;transform:scaleX(0);animation:pl-bh .3s cubic-bezier(.3,.7,.3,1) .35s forwards}
         .pl-pt{position:absolute;top:-3px;right:-9px;width:15px;height:15px;border-radius:50%;
           background:radial-gradient(circle,#F2B233 0 38%,#D9481A 41% 100%);transform:scale(0);
           animation:pl-pt-in .3s ease-out .62s forwards, pl-pt-pulse 1.1s ease-out .95s infinite}
-        .pl-mot{margin:0;font-family:var(--font-playfair),Georgia,serif;font-style:italic;font-weight:700;font-size:26px;
+        .pl-mot{margin:0;font-family:var(--font-playfair),Georgia,serif;font-style:italic;font-weight:700;font-size:calc(26px * var(--lb-echelle, 1));
           letter-spacing:.03em;user-select:none;opacity:0;animation:pl-mot .35s ease-out .8s forwards}
         @keyframes pl-bv{to{transform:scaleY(1)}}
         @keyframes pl-bh{to{transform:scaleX(1)}}
@@ -63,8 +63,8 @@ export default function Preloader() {
           <div className="pl-pt" />
         </div>
         <p className="pl-mot">
-          <span style={{ color: '#1A1410' }}>lot</span>
-          <span style={{ color: '#C8431A' }}>bo</span>
+          <span style={{ color: 'var(--lb-texte, #1A1410)' }}>lot</span>
+          <span style={{ color: 'var(--lb-accent, #C8431A)' }}>bo</span>
         </p>
       </div>
     </>

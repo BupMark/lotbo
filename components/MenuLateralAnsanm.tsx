@@ -58,9 +58,9 @@ export default function MenuLateralAnsanm() {
         style={{
           position: 'fixed', top: 16, left: 16, zIndex: 51,
           width: 40, height: 40, borderRadius: '50%',
-          background: '#C8431A', border: 'none', color: '#fff',
+          background: 'var(--lb-accent, #C8431A)', border: 'none', color: '#fff',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          boxShadow: '0 2px 8px rgba(200,67,26,0.35)', cursor: 'pointer',
+          boxShadow: '0 2px 8px color-mix(in srgb, var(--lb-accent, #C8431A) 35%, transparent)', cursor: 'pointer',
         }}
       >
         <Icone nom="menu" taille={20} />
@@ -72,9 +72,9 @@ export default function MenuLateralAnsanm() {
         titre={tm.titre}
         entete={
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 6px 12px 14px' }}>
-            <span style={{ color: '#F7F2E8', fontFamily: 'Georgia, serif', fontStyle: 'italic', fontWeight: 700, fontSize: 20 }}>Ansanm</span>
+            <span style={{ color: '#F7F2E8', fontFamily: 'Georgia, serif', fontStyle: 'italic', fontWeight: 700, fontSize: 'calc(20px * var(--lb-echelle, 1))' }}>Ansanm</span>
             <button type="button" onClick={fermer} aria-label={getTraductions(langue).nav.choixAjout.fermer}
-              style={{ width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(255,255,255,0.06)', border: 'none', borderRadius: 999, color: '#F7F2E8', cursor: 'pointer' }}>
+              style={{ width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 6%, transparent)', border: 'none', borderRadius: 999, color: '#F7F2E8', cursor: 'pointer' }}>
               <Icone nom="fermer" taille={18} />
             </button>
           </div>

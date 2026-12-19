@@ -25,6 +25,7 @@ import { celebrerPremiereFois } from '../lib/celebrerAction'
 import { envolerMascotte } from '../lib/mascotteVol'
 import { MenuAjoutEntete } from '../components/ChoixAjout'
 import { periodesFetesVisibles, periodeFeteActive, periodeFeteParId, libellePeriodeFete, type PeriodeFete } from '../lib/periodesFetes'
+import { estSombre, lireApparence } from '../lib/apparence'
 
 mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN as string
 
@@ -425,7 +426,7 @@ export default function Home() {
     if (!mapContainer.current) return
     const map = new mapboxgl.Map({
       container: mapContainer.current,
-      style: 'mapbox://styles/mapbox/streets-v12',
+      style: estSombre(lireApparence()) ? 'mapbox://styles/mapbox/dark-v11' : 'mapbox://styles/mapbox/streets-v12',
       center: [-72.3388, 18.5444],
       zoom: 8,
     })
@@ -932,10 +933,10 @@ export default function Home() {
           const bordure = estPaire ? 'rgba(247,242,232,0.08)' : 'rgba(26,20,16,0.08)'
           return `
             <a href="/evenement/${ev.id}" style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;text-decoration:none;border-bottom:1px solid ${bordure};background:${fond};">
-              <div style="flex-shrink:0;width:34px;height:34px;border-radius:50%;background:#C8431A;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;color:#F7F2E8;">${jour}</div>
+              <div style="flex-shrink:0;width:34px;height:34px;border-radius:50%;background:var(--lb-accent, #C8431A);display:flex;align-items:center;justify-content:center;font-size:calc(12px * var(--lb-echelle, 1));font-weight:bold;color:#F7F2E8;">${jour}</div>
               <div style="min-width:0;">
-                <p style="font-weight:bold;font-size:12px;margin:0 0 3px;color:${couleurTexte};line-height:1.3;">${ev.titre}</p>
-                <p style="font-size:10px;color:${couleurSousTexte};margin:0;">${heureStr ? iconeSvgHtml('heure', 10) : ''}${mois}${heureStr ? ' · ' + heureStr : ''}</p>
+                <p style="font-weight:bold;font-size:calc(12px * var(--lb-echelle, 1));margin:0 0 3px;color:${couleurTexte};line-height:1.3;">${ev.titre}</p>
+                <p style="font-size:calc(10px * var(--lb-echelle, 1));color:${couleurSousTexte};margin:0;">${heureStr ? iconeSvgHtml('heure', 10) : ''}${mois}${heureStr ? ' · ' + heureStr : ''}</p>
               </div>
             </a>
           `
@@ -946,7 +947,7 @@ export default function Home() {
           .setHTML(`
             <div style="background:#1A1410;max-height:44dvh;overflow-y:auto;">
               <div style="padding:10px 12px;border-bottom:1px solid rgba(247,242,232,0.1);position:sticky;top:0;background:#1A1410;z-index:1;">
-                <p style="font-size:13px;font-weight:bold;color:#F7F2E8;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${iconeSvgHtml('lieu')}${titreListe}</p>
+                <p style="font-size:calc(13px * var(--lb-echelle, 1));font-weight:bold;color:#F7F2E8;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${iconeSvgHtml('lieu')}${titreListe}</p>
               </div>
               ${evList.map((ev, i) => rowHTML(ev, i)).join('')}
             </div>
@@ -978,14 +979,14 @@ export default function Home() {
             <a href="/evenement/${ev.id}" style="text-decoration:none;color:inherit;display:block;">
               ${imageUrl ? `<img src="${imageUrl}" style="width:100%;height:120px;object-fit:cover;border-radius:8px 8px 0 0;display:block;" crossorigin="anonymous"/>` : ''}
               <div style="padding:10px 12px;background:#1A1410;">
-                <p style="font-weight:bold;font-size:13px;margin:0 0 4px;color:#F7F2E8;line-height:1.3;">${ev.titre}</p>
-                ${ev.lieu ? `<p style="font-size:11px;color:rgba(247,242,232,0.7);margin:0 0 2px;display:flex;align-items:center;">${iconeSvgHtml('lieu', 11)}${ev.lieu}</p>` : ''}
-                ${periodeAffichee ? `<p style="font-size:11px;color:rgba(247,242,232,0.7);margin:0;display:flex;align-items:center;">${iconeSvgHtml('date', 11)}${periodeAffichee}</p>` : ''}
+                <p style="font-weight:bold;font-size:calc(13px * var(--lb-echelle, 1));margin:0 0 4px;color:#F7F2E8;line-height:1.3;">${ev.titre}</p>
+                ${ev.lieu ? `<p style="font-size:calc(11px * var(--lb-echelle, 1));color:rgba(247,242,232,0.7);margin:0 0 2px;display:flex;align-items:center;">${iconeSvgHtml('lieu', 11)}${ev.lieu}</p>` : ''}
+                ${periodeAffichee ? `<p style="font-size:calc(11px * var(--lb-echelle, 1));color:rgba(247,242,232,0.7);margin:0;display:flex;align-items:center;">${iconeSvgHtml('date', 11)}${periodeAffichee}</p>` : ''}
                 <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:7px;">
-                  ${ev.categorie ? `<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:bold;background:rgba(247,242,232,0.14);color:#F7F2E8;">${ICONE_CATEGORIE[ev.categorie] ? iconeSvgHtml(ICONE_CATEGORIE[ev.categorie], 10) : ''}${ev.categorie}</span>` : ''}
-                  ${ev.prix ? `<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:bold;background:${ev.prix === 'gratuit' ? '#F7F2E8' : 'rgba(200,67,26,0.25)'};color:${ev.prix === 'gratuit' ? '#C8431A' : '#F7F2E8'};">${iconeSvgHtml('ticket', 10)}${ev.prix === 'gratuit' ? tRef.current.carte.gratuit : ev.prix === 'payant' ? tRef.current.carte.payant : ev.prix}</span>` : ''}
+                  ${ev.categorie ? `<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:calc(10px * var(--lb-echelle, 1));font-weight:bold;background:rgba(247,242,232,0.14);color:#F7F2E8;">${ICONE_CATEGORIE[ev.categorie] ? iconeSvgHtml(ICONE_CATEGORIE[ev.categorie], 10) : ''}${ev.categorie}</span>` : ''}
+                  ${ev.prix ? `<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:calc(10px * var(--lb-echelle, 1));font-weight:bold;background:${ev.prix === 'gratuit' ? 'var(--lb-fond, #F7F2E8)' : 'color-mix(in srgb, var(--lb-accent, #C8431A) 25%, transparent)'};color:${ev.prix === 'gratuit' ? 'var(--lb-accent, #C8431A)' : '#F7F2E8'};">${iconeSvgHtml('ticket', 10)}${ev.prix === 'gratuit' ? tRef.current.carte.gratuit : ev.prix === 'payant' ? tRef.current.carte.payant : ev.prix}</span>` : ''}
                 </div>
-                <p style="display:flex;align-items:center;gap:4px;margin:9px 0 0;font-size:11px;font-weight:bold;color:#E8620A;">${tRef.current.carte.voirEvenement}${iconeSvgHtml('fleche', 11).replace('margin-right:4px', 'margin-left:2px')}</p>
+                <p style="display:flex;align-items:center;gap:4px;margin:9px 0 0;font-size:calc(11px * var(--lb-echelle, 1));font-weight:bold;color:#E8620A;">${tRef.current.carte.voirEvenement}${iconeSvgHtml('fleche', 11).replace('margin-right:4px', 'margin-left:2px')}</p>
               </div>
             </a>
           `)
@@ -1074,10 +1075,10 @@ export default function Home() {
   }, [evenementsFiltres, enCoursIds])
 
   const btnStyle = (actif: boolean) => ({
-    padding: '6px 14px', borderRadius: 999, fontSize: 12, fontWeight: 'bold' as const,
-    border: actif ? 'none' : '1px solid #E8E0D0', cursor: 'pointer', whiteSpace: 'nowrap' as const,
-    background: actif ? '#C8431A' : '#F7F2E8',
-    color: actif ? 'white' : '#8C5A40',
+    padding: '6px 14px', borderRadius: 999, fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold' as const,
+    border: actif ? 'none' : '1px solid var(--lb-bord, #E8E0D0)', cursor: 'pointer', whiteSpace: 'nowrap' as const,
+    background: actif ? 'var(--lb-accent, #C8431A)' : 'var(--lb-fond, #F7F2E8)',
+    color: actif ? 'white' : 'var(--lb-doux, #8C5A40)',
   })
 
   const centrerSurPosition = () => {
@@ -1260,12 +1261,12 @@ export default function Home() {
           display: flex;
           flex-direction: row;
           gap: 12px;
-          background: white;
-          border: 1px solid #E8E0D0;
-          border-radius: 12px;
+          background: var(--lb-surface, #FFFFFF);
+          border: 1px solid var(--lb-bord, #E8E0D0);
+          border-radius: calc(12px * var(--lb-rayon, 1));
           padding: 12px;
           text-decoration: none;
-          color: #1A1410;
+          color: var(--lb-texte, #1A1410);
           overflow: hidden;
           box-shadow: 0 1px 4px rgba(26,20,16,0.06);
           transition: box-shadow 0.15s, transform 0.15s;
@@ -1278,19 +1279,19 @@ export default function Home() {
           width: 72px;
           height: 72px;
           object-fit: cover;
-          border-radius: 8px;
+          border-radius: calc(8px * var(--lb-rayon, 1));
           flex-shrink: 0;
         }
         .lotbo-event-card .card-image-placeholder {
           width: 72px;
           height: 72px;
-          background: linear-gradient(135deg, #F7F2E8 0%, #E8E0D0 100%);
-          border-radius: 8px;
+          background: linear-gradient(135deg, var(--lb-fond, #F7F2E8) 0%, var(--lb-puce, #E8E0D0) 100%);
+          border-radius: calc(8px * var(--lb-rayon, 1));
           flex-shrink: 0;
           display: flex;
           align-items: center;
           justify-content: center;
-          font-size: 28px;
+          font-size: calc(28px * var(--lb-echelle, 1));
         }
         .lotbo-event-card .card-body {
           flex: 1;
@@ -1298,76 +1299,76 @@ export default function Home() {
         }
         .card-titre {
           font-weight: bold;
-          font-size: 14px;
+          font-size: calc(14px * var(--lb-echelle, 1));
           margin-bottom: 3px;
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
-          color: #1A1410;
+          color: var(--lb-texte, #1A1410);
         }
 
         .card-actions { display: none; }
         /* Bandeau de la vue liste (29 nov. 2026) */
-        .lv-hero { position: relative; overflow: hidden; border-radius: 20px; margin-bottom: 20px; color: #F7F2E8; background: #2A1F18; }
+        .lv-hero { position: relative; overflow: hidden; border-radius: calc(20px * var(--lb-rayon, 1)); margin-bottom: 20px; color: #F7F2E8; background: #2A1F18; }
         .lv-hero-photo { position: absolute; inset: 0; background: url("https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1600&q=80") center/cover; opacity: .55; }
         .lv-hero-voile { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(26,20,16,.35) 0%, rgba(26,20,16,.88) 100%); }
         .lv-hero-in { position: relative; text-align: center; padding: 48px 20px 26px; }
-        .lv-kick { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #E8B49A; margin: 0; }
-        .lv-tag { font-family: Georgia, serif; font-style: italic; font-weight: bold; font-size: 28px; line-height: 1.15; margin: 6px 0 0; color: #F7F2E8; }
+        .lv-kick { font-size: calc(11px * var(--lb-echelle, 1)); letter-spacing: .14em; text-transform: uppercase; color: #E8B49A; margin: 0; }
+        .lv-tag { font-family: Georgia, serif; font-style: italic; font-weight: bold; font-size: calc(28px * var(--lb-echelle, 1)); line-height: 1.15; margin: 6px 0 0; color: #F7F2E8; }
         .lv-cpt { display: flex; justify-content: center; gap: 40px; margin: 18px 0 24px; }
-        .lv-cpt b { display: block; font-size: 34px; line-height: 1.1; font-weight: bold; color: #F08A5D; }
-        .lv-cpt span { font-size: 12px; color: #D9C9B0; }
-        .lv-rech { max-width: 640px; margin: 0 auto; display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 30px; padding: 8px 8px 8px 18px; color: #8C5A40; box-shadow: 0 6px 22px rgba(0,0,0,.25); }
-        .lv-rech input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-size: 15px; color: #1A1410; padding: 8px 0; }
-        .lv-rech button { display: inline-flex; align-items: center; gap: 6px; flex: none; border: none; cursor: pointer; background: #F7F2E8; color: #5C4A3E; border-radius: 20px; padding: 9px 14px; font-size: 13px; font-weight: bold; }
-        .lv-rech button.on { background: #C8431A; color: #fff; }
+        .lv-cpt b { display: block; font-size: calc(34px * var(--lb-echelle, 1)); line-height: 1.1; font-weight: bold; color: #F08A5D; }
+        .lv-cpt span { font-size: calc(12px * var(--lb-echelle, 1)); color: #D9C9B0; }
+        .lv-rech { max-width: 640px; margin: 0 auto; display: flex; align-items: center; gap: 10px; background: var(--lb-surface, #fff); border-radius: calc(30px * var(--lb-rayon, 1)); padding: 8px 8px 8px 18px; color: var(--lb-doux, #8C5A40); box-shadow: 0 6px 22px rgba(0,0,0,.25); }
+        .lv-rech input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-size: calc(15px * var(--lb-echelle, 1)); color: var(--lb-texte, #1A1410); padding: 8px 0; }
+        .lv-rech button { display: inline-flex; align-items: center; gap: 6px; flex: none; border: none; cursor: pointer; background: var(--lb-fond, #F7F2E8); color: var(--lb-doux, #5C4A3E); border-radius: calc(20px * var(--lb-rayon, 1)); padding: 9px 14px; font-size: calc(13px * var(--lb-echelle, 1)); font-weight: bold; }
+        .lv-rech button.on { background: var(--lb-accent, #C8431A); color: #fff; }
         .lv-cats { display: flex; gap: 6px; margin: 20px auto 0; max-width: 760px; overflow-x: auto; scrollbar-width: none; justify-content: flex-start; padding-bottom: 2px; }
         .lv-cats::-webkit-scrollbar { display: none; }
-        .lv-cats button { flex: none; width: 74px; display: flex; flex-direction: column; align-items: center; gap: 5px; background: none; border: none; cursor: pointer; color: #E8DCCB; font-size: 11px; }
-        .lv-cats i { width: 52px; height: 52px; border-radius: 18px; background: linear-gradient(180deg, rgba(247,242,232,.22), rgba(247,242,232,.08)); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 4px 10px rgba(0,0,0,.18); color: #F7F2E8; display: flex; align-items: center; justify-content: center; transition: transform .15s ease; }
+        .lv-cats button { flex: none; width: 74px; display: flex; flex-direction: column; align-items: center; gap: 5px; background: none; border: none; cursor: pointer; color: #E8DCCB; font-size: calc(11px * var(--lb-echelle, 1)); }
+        .lv-cats i { width: 52px; height: 52px; border-radius: calc(18px * var(--lb-rayon, 1)); background: linear-gradient(180deg, rgba(247,242,232,.22), rgba(247,242,232,.08)); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 4px 10px rgba(0,0,0,.18); color: #F7F2E8; display: flex; align-items: center; justify-content: center; transition: transform .15s ease; }
         .lv-cats button:hover i { transform: translateY(-2px); }
-        .lv-cats button.on i { background: linear-gradient(180deg, #E0602F, #C8431A); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 6px 14px rgba(200,67,26,.45); }
+        .lv-cats button.on i { background: linear-gradient(180deg, #E0602F, var(--lb-accent, #C8431A)); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 6px 14px color-mix(in srgb, var(--lb-accent, #C8431A) 45%, transparent); }
         .lv-cats button.on span { color: #fff; font-weight: bold; }
         .lv-chips { display: flex; gap: 8px; margin-top: 14px; overflow-x: auto; scrollbar-width: none; justify-content: flex-start; }
         .lv-chips::-webkit-scrollbar { display: none; }
-        .lv-chips button { flex: none; border: 1px solid rgba(247,242,232,.35); background: transparent; color: #F7F2E8; border-radius: 16px; padding: 6px 13px; font-size: 12px; cursor: pointer; }
-        .lv-chips button.on { background: #F7F2E8; color: #1A1410; border-color: #F7F2E8; font-weight: bold; }
-        .lv-chips button.fete { display: inline-flex; align-items: center; gap: 5px; font-weight: bold; border-color: #E8620A; background: linear-gradient(90deg, rgba(200,67,26,.55), rgba(232,98,10,.45)); color: #F7F2E8; }
-        .lv-chips button.fete.on { background: linear-gradient(90deg, #C8431A, #E8620A); border-color: #E8620A; color: #fff; box-shadow: 0 0 0 2px rgba(247,242,232,.9); }
-        .lv-fete { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; background: #1A1410; color: #F7F2E8; border-radius: 16px; padding: 12px 14px; }
-        .lv-fete-ic { width: 36px; height: 36px; border-radius: 12px; background: linear-gradient(135deg, #C8431A, #E8620A); display: flex; align-items: center; justify-content: center; flex: none; color: #fff; }
-        .lv-fete p { margin: 0; font-size: 13px; line-height: 1.35; }
-        .lv-fete small { color: #E8B49A; font-size: 11px; }
-        .lv-fete button { margin-left: auto; background: none; border: none; color: #E8B49A; font-size: 12px; text-decoration: underline; cursor: pointer; white-space: nowrap; }
+        .lv-chips button { flex: none; border: 1px solid rgba(247,242,232,.35); background: transparent; color: #F7F2E8; border-radius: calc(16px * var(--lb-rayon, 1)); padding: 6px 13px; font-size: calc(12px * var(--lb-echelle, 1)); cursor: pointer; }
+        .lv-chips button.on { background: var(--lb-fond, #F7F2E8); color: var(--lb-texte, #1A1410); border-color: var(--lb-bord, #F7F2E8); font-weight: bold; }
+        .lv-chips button.fete { display: inline-flex; align-items: center; gap: 5px; font-weight: bold; border-color: #E8620A; background: linear-gradient(90deg, color-mix(in srgb, var(--lb-accent, #C8431A) 55%, transparent), rgba(232,98,10,.45)); color: #F7F2E8; }
+        .lv-chips button.fete.on { background: linear-gradient(90deg, var(--lb-accent, #C8431A), #E8620A); border-color: #E8620A; color: #fff; box-shadow: 0 0 0 2px rgba(247,242,232,.9); }
+        .lv-fete { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; background: #1A1410; color: #F7F2E8; border-radius: calc(16px * var(--lb-rayon, 1)); padding: 12px 14px; }
+        .lv-fete-ic { width: 36px; height: 36px; border-radius: calc(12px * var(--lb-rayon, 1)); background: linear-gradient(135deg, var(--lb-accent, #C8431A), #E8620A); display: flex; align-items: center; justify-content: center; flex: none; color: #fff; }
+        .lv-fete p { margin: 0; font-size: calc(13px * var(--lb-echelle, 1)); line-height: 1.35; }
+        .lv-fete small { color: #E8B49A; font-size: calc(11px * var(--lb-echelle, 1)); }
+        .lv-fete button { margin-left: auto; background: none; border: none; color: #E8B49A; font-size: calc(12px * var(--lb-echelle, 1)); text-decoration: underline; cursor: pointer; white-space: nowrap; }
         .lv-une { display: none; }
         @media (max-width: 767px) {
           .lv-hero { border-radius: 0; }
           .lv-hero-in { padding: 34px 12px 20px; }
-          .lv-tag { font-size: 22px; }
+          .lv-tag { font-size: calc(22px * var(--lb-echelle, 1)); }
           .lv-cpt { gap: 22px; }
-          .lv-cpt b { font-size: 24px; }
+          .lv-cpt b { font-size: calc(24px * var(--lb-echelle, 1)); }
         }
         @media (min-width: 768px) {
           .lv-cats, .lv-chips { justify-content: center; }
           .lv-hero-in { padding: 64px 32px 30px; }
-          .lv-tag { font-size: 38px; }
-          .lv-cpt b { font-size: 42px; }
+          .lv-tag { font-size: calc(38px * var(--lb-echelle, 1)); }
+          .lv-cpt b { font-size: calc(42px * var(--lb-echelle, 1)); }
         }
         @media (min-width: 1024px) {
           .lv-corps { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
           .lv-une-haut { display: none; }
           /* 12 déc. 2026 : colonne fixe qui défile toute seule, comme dans Ansanm */
-          .lv-une { display: block; position: sticky; top: 12px; max-height: calc(100dvh - 112px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #4A3B31 transparent; background: linear-gradient(160deg, #2C1E16 0%, #1A1410 100%); color: #F7F2E8; border-radius: 18px; padding: 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 12px 30px rgba(26,20,16,.28); }
-          .lv-une-t { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: bold; color: #1A1410; background: #F7F2E8; border-radius: 12px; padding: 6px 12px; margin: 0 0 10px; box-shadow: 0 4px 14px rgba(232,134,95,.35); }
+          .lv-une { display: block; position: sticky; top: 12px; max-height: calc(100dvh - 112px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #4A3B31 transparent; background: linear-gradient(160deg, #2C1E16 0%, #1A1410 100%); color: #F7F2E8; border-radius: calc(18px * var(--lb-rayon, 1)); padding: 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 12px 30px rgba(26,20,16,.28); }
+          .lv-une-t { display: inline-flex; align-items: center; gap: 6px; font-size: calc(13px * var(--lb-echelle, 1)); font-weight: bold; color: var(--lb-texte, #1A1410); background: var(--lb-fond, #F7F2E8); border-radius: calc(12px * var(--lb-rayon, 1)); padding: 6px 12px; margin: 0 0 10px; box-shadow: 0 4px 14px rgba(232,134,95,.35); }
           .lv-une-l { display: flex; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid #3A2E26; text-decoration: none; color: inherit; }
           .lv-une-l:first-of-type { border-top: none; }
-          .lv-une-l img { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; flex: none; }
+          .lv-une-l img { width: 58px; height: 58px; border-radius: calc(10px * var(--lb-rayon, 1)); object-fit: cover; flex: none; }
           .lv-ville-l { padding: 8px 0; }
           .lv-ville-l:hover .lv-une-n { text-decoration: underline; }
-          .lv-ville-r { width: 24px; height: 24px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 11px; font-weight: bold; color: #F7F2E8; }
-          .lv-une::-webkit-scrollbar { width: 6px; } .lv-une::-webkit-scrollbar-thumb { background: #4A3B31; border-radius: 6px; }
-          .lv-une-n { font-size: 13px; font-weight: bold; margin: 0; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-          .lv-une-m { font-size: 11px; color: #C9B79F; margin: 2px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .lv-ville-r { width: 24px; height: 24px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: calc(11px * var(--lb-echelle, 1)); font-weight: bold; color: #F7F2E8; }
+          .lv-une::-webkit-scrollbar { width: 6px; } .lv-une::-webkit-scrollbar-thumb { background: #4A3B31; border-radius: calc(6px * var(--lb-rayon, 1)); }
+          .lv-une-n { font-size: calc(13px * var(--lb-echelle, 1)); font-weight: bold; margin: 0; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+          .lv-une-m { font-size: calc(11px * var(--lb-echelle, 1)); color: #C9B79F; margin: 2px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
           .lv-corps .lotbo-grid-evenements { grid-template-columns: repeat(3, 1fr); }
         }
         /* Mobile < 768px — densité (29 nov. 2026) : images bord à bord, séparateurs fins */
@@ -1379,18 +1380,18 @@ export default function Home() {
           .lotbo-event-card {
             flex-direction: column; align-items: stretch; gap: 0;
             background: transparent; border: none; border-radius: 0; box-shadow: none;
-            padding: 0 0 12px; margin: 0 0 12px; border-bottom: 1px solid #E8DFD1;
+            padding: 0 0 12px; margin: 0 0 12px; border-bottom: 1px solid var(--lb-bord, #E8DFD1);
           }
           .lotbo-event-card:hover { box-shadow: none; transform: none; }
           .lotbo-event-card .card-image,
           .lotbo-event-card .card-image-placeholder {
-            width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 0; font-size: 40px;
+            width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 0; font-size: calc(40px * var(--lb-echelle, 1));
           }
           .lotbo-event-card .card-body { padding: 8px 12px 0; }
-          .card-titre { white-space: normal; font-size: 15px; }
+          .card-titre { white-space: normal; font-size: calc(15px * var(--lb-echelle, 1)); }
           .card-actions { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
-          .card-actions button { display: inline-flex; align-items: center; gap: 5px; background: none; border: none; padding: 0; color: #5C4A3E; font-size: 12px; font-weight: bold; cursor: pointer; }
-          .card-voir { margin-left: auto; color: #C8431A; font-size: 12px; font-weight: bold; }
+          .card-actions button { display: inline-flex; align-items: center; gap: 5px; background: none; border: none; padding: 0; color: var(--lb-doux, #5C4A3E); font-size: calc(12px * var(--lb-echelle, 1)); font-weight: bold; cursor: pointer; }
+          .card-voir { margin-left: auto; color: var(--lb-accent, #C8431A); font-size: calc(12px * var(--lb-echelle, 1)); font-weight: bold; }
         }
 
         /* Tablette — 2 colonnes ≥ 768px */
@@ -1403,7 +1404,7 @@ export default function Home() {
             flex-direction: column;
             gap: 0;
             padding: 0;
-            border-radius: 14px;
+            border-radius: calc(14px * var(--lb-rayon, 1));
             align-items: stretch;
           }
           .lotbo-event-card .card-image {
@@ -1416,14 +1417,14 @@ export default function Home() {
             width: 100%;
             height: 160px;
             border-radius: 14px 14px 0 0;
-            font-size: 40px;
+            font-size: calc(40px * var(--lb-echelle, 1));
             aspect-ratio: 16/9;
           }
           .lotbo-event-card .card-body {
             padding: 14px;
           }
           .card-titre {
-            font-size: 15px;
+            font-size: calc(15px * var(--lb-echelle, 1));
             white-space: normal;
             display: -webkit-box;
             -webkit-line-clamp: 2;
@@ -1478,7 +1479,7 @@ export default function Home() {
           bottom: 64px;
           left: 0; right: 0;
           z-index: 40;
-          background: #F7F2E8;
+          background: var(--lb-fond, #F7F2E8);
           border-radius: 16px 16px 0 0;
           box-shadow: 0 -4px 24px rgba(26,20,16,0.16);
           pointer-events: auto;
@@ -1492,7 +1493,7 @@ export default function Home() {
             bottom: auto; top: 50%;
             transform: translateY(-50%);
             width: 280px;
-            border-radius: 16px;
+            border-radius: calc(16px * var(--lb-rayon, 1));
             box-shadow: 0 4px 24px rgba(26,20,16,0.18);
           }
         }
@@ -1522,8 +1523,8 @@ export default function Home() {
             flex-direction: column;
             width: 300px;
             flex-shrink: 0;
-            background: #F7F2E8;
-            border-left: 1px solid #E8E0D0;
+            background: var(--lb-fond, #F7F2E8);
+            border-left: 1px solid var(--lb-bord, #E8E0D0);
             overflow-y: auto;
             padding: 16px 0 80px;
           }
@@ -1541,32 +1542,32 @@ export default function Home() {
           align-items: center;
           padding: 10px 16px;
           text-decoration: none;
-          color: #1A1410;
-          border-bottom: 1px solid #F0EBE3;
+          color: var(--lb-texte, #1A1410);
+          border-bottom: 1px solid var(--lb-bord, #F0EBE3);
           transition: background 0.12s;
         }
         .sidebar-aune-card:last-child {
           border-bottom: none;
         }
         .sidebar-aune-card:hover {
-          background: #F0EBE3;
+          background: var(--lb-puce, #F0EBE3);
         }
         .sidebar-aune-card.active {
-          background: rgba(200, 67, 26, 0.06);
-          border-left: 3px solid #C8431A;
+          background: color-mix(in srgb, var(--lb-accent, #C8431A) 6%, transparent);
+          border-left: 3px solid var(--lb-accent, #C8431A);
           padding-left: 13px;
         }
         .sidebar-aune-img {
           width: 52px;
           height: 52px;
           object-fit: cover;
-          border-radius: 8px;
+          border-radius: calc(8px * var(--lb-rayon, 1));
           flex-shrink: 0;
         }
         .sidebar-aune-titre {
-          font-size: 13px;
+          font-size: calc(13px * var(--lb-echelle, 1));
           font-weight: 600;
-          color: #1A1410;
+          color: var(--lb-texte, #1A1410);
           line-height: 1.3;
           display: -webkit-box;
           -webkit-line-clamp: 2;
@@ -1575,8 +1576,8 @@ export default function Home() {
           margin-bottom: 3px;
         }
         .sidebar-aune-meta {
-          font-size: 11px;
-          color: #8C5A40;
+          font-size: calc(11px * var(--lb-echelle, 1));
+          color: var(--lb-doux, #8C5A40);
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
@@ -1589,37 +1590,37 @@ export default function Home() {
           justify-content: space-between;
           padding: 9px 16px;
           cursor: pointer;
-          border-radius: 8px;
+          border-radius: calc(8px * var(--lb-rayon, 1));
           margin: 0 8px;
           transition: background 0.12s;
           text-decoration: none;
-          color: #1A1410;
+          color: var(--lb-texte, #1A1410);
         }
         .sidebar-ville-row:hover {
-          background: #F0EBE3;
+          background: var(--lb-puce, #F0EBE3);
         }
         .puce-rubrique {
           display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-          width: 24px; height: 24px; border-radius: 8px;
-          background: rgba(200,67,26,0.1); color: #C8431A;
+          width: 24px; height: 24px; border-radius: calc(8px * var(--lb-rayon, 1));
+          background: color-mix(in srgb, var(--lb-accent, #C8431A) 10%, transparent); color: var(--lb-accent, #C8431A);
         }
         .pastille-alune {
           display: inline-flex; align-items: center; gap: 5px;
-          background: #C8431A; color: #F7F2E8; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: bold;
+          background: var(--lb-accent, #C8431A); color: #F7F2E8; padding: 4px 10px; border-radius: 999px; font-size: calc(11px * var(--lb-echelle, 1)); font-weight: bold;
         }
-        .pastille-alune.epinglee { background: #F7F2E8; color: #C8431A; }
+        .pastille-alune.epinglee { background: var(--lb-fond, #F7F2E8); color: var(--lb-accent, #C8431A); }
         .sidebar-section-title {
           display: flex; align-items: center; gap: 8px;
-          font-size: 10px;
+          font-size: calc(10px * var(--lb-echelle, 1));
           font-weight: 700;
-          color: #8C5A40;
+          color: var(--lb-doux, #8C5A40);
           text-transform: uppercase;
           letter-spacing: 0.08em;
           padding: 14px 16px 8px;
         }
         .sidebar-divider {
           height: 1px;
-          background: #E8E0D0;
+          background: var(--lb-puce, #E8E0D0);
           margin: 4px 0;
         }
       `}</style>
@@ -1632,15 +1633,15 @@ export default function Home() {
           <div onClick={() => setDrawerOuvert(false)} style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)' }} />
           <div style={{ position: 'fixed', top: 0, left: 0, bottom: 0, width: 280, zIndex: 51, background: '#1A1410', borderRight: '1px solid #2a2a2a', display: 'flex', flexDirection: 'column', padding: '24px 20px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 32 }}>
-              <div style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 22, fontWeight: 'bold' }}>
-                <span style={{ color: '#F7F2E8' }}>lot</span><span style={{ color: '#C8431A' }}>bo</span>
+              <div style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 'calc(22px * var(--lb-echelle, 1))', fontWeight: 'bold' }}>
+                <span style={{ color: '#F7F2E8' }}>lot</span><span style={{ color: 'var(--lb-accent, #C8431A)' }}>bo</span>
               </div>
-              <button onClick={() => setDrawerOuvert(false)} aria-label={t.nav.choixAjout.fermer} style={{ background: 'rgba(255,255,255,0.06)', border: 'none', color: '#F7F2E8', borderRadius: 999, width: 36, height: 36, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icone nom="fermer" taille={18} /></button>
+              <button onClick={() => setDrawerOuvert(false)} aria-label={t.nav.choixAjout.fermer} style={{ background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 6%, transparent)', border: 'none', color: '#F7F2E8', borderRadius: 999, width: 36, height: 36, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icone nom="fermer" taille={18} /></button>
             </div>
 
             <div style={{ marginBottom: 24 }}>
-              <p style={{ color: '#8C5A40', fontSize: 11, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 8 }}>{t.nav.langue}</p>
-              <select value={langue} onChange={e => setLangue(e.target.value as Langue)} style={{ background: 'rgba(255,255,255,0.06)', color: '#F7F2E8', border: '1px solid #2a2a2a', borderRadius: 10, padding: '10px 12px', fontSize: 14, cursor: 'pointer', outline: 'none', width: '100%' }}>
+              <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 8 }}>{t.nav.langue}</p>
+              <select value={langue} onChange={e => setLangue(e.target.value as Langue)} style={{ background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 6%, transparent)', color: '#F7F2E8', border: '1px solid #2a2a2a', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 12px', fontSize: 'calc(14px * var(--lb-echelle, 1))', cursor: 'pointer', outline: 'none', width: '100%' }}>
                 {Object.entries(langues).map(([code, info]) => (
                   <option key={code} value={code}>{info.drapeau} {String((info as Record<string, unknown>).nom ?? code)}</option>
                 ))}
@@ -1652,27 +1653,27 @@ export default function Home() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               {!user ? (
                 <>
-                  <a href="/login" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(200,67,26,0.12)', color: '#C8431A', textDecoration: 'none', fontSize: 14, fontWeight: 'bold' }}><Icone nom="cle" taille={18} />{t.nav.seConnecter}</a>
-                  <a href="/inscription" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#F7F2E8', textDecoration: 'none', fontSize: 14 }}><Icone nom="cloche" taille={18} />{t.nav.recevoirEvenements}</a>
+                  <a href="/login" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 12%, transparent)', color: 'var(--lb-accent, #C8431A)', textDecoration: 'none', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold' }}><Icone nom="cle" taille={18} />{t.nav.seConnecter}</a>
+                  <a href="/inscription" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 4%, transparent)', color: '#F7F2E8', textDecoration: 'none', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}><Icone nom="cloche" taille={18} />{t.nav.recevoirEvenements}</a>
                 </>
               ) : (
                 <>
-                  <a href="/profil" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#F7F2E8', textDecoration: 'none', fontSize: 14 }}><Icone nom="organisateur" taille={18} />{t.nav.profil}</a>
-                  <a href="/inscription" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#F7F2E8', textDecoration: 'none', fontSize: 14 }}><Icone nom="cloche" taille={18} />{t.nav.recevoirEvenements}</a>
-                  {isAdmin && <a href="/admin" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#D4A820', textDecoration: 'none', fontSize: 14 }}><Icone nom="admin" taille={18} />{t.nav.panelAdmin}</a>}
-                  <a href="/classement" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#F7F2E8', textDecoration: 'none', fontSize: 14 }}><Icone nom="trophee" taille={18} />{t.nav.classement}</a>
-                  <a href="/organisations" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#F7F2E8', textDecoration: 'none', fontSize: 14 }}><Icone nom="culture" taille={18} />{t.organisations.titre}</a>
-                  <a href="/apropos" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#F7F2E8', textDecoration: 'none', fontSize: 14 }}><Icone nom="info" taille={18} />{t.nav.aPropos}</a>
-                  <button onClick={async () => { await supabase.auth.signOut(); setUser(null); setDrawerOuvert(false) }} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#8C5A40', border: 'none', fontSize: 14, cursor: 'pointer', textAlign: 'left', width: '100%' }}><Icone nom="deconnexion" taille={18} />{t.nav.deconnexion}</button>
+                  <a href="/profil" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 4%, transparent)', color: '#F7F2E8', textDecoration: 'none', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}><Icone nom="organisateur" taille={18} />{t.nav.profil}</a>
+                  <a href="/inscription" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 4%, transparent)', color: '#F7F2E8', textDecoration: 'none', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}><Icone nom="cloche" taille={18} />{t.nav.recevoirEvenements}</a>
+                  {isAdmin && <a href="/admin" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 4%, transparent)', color: '#D4A820', textDecoration: 'none', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}><Icone nom="admin" taille={18} />{t.nav.panelAdmin}</a>}
+                  <a href="/classement" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 4%, transparent)', color: '#F7F2E8', textDecoration: 'none', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}><Icone nom="trophee" taille={18} />{t.nav.classement}</a>
+                  <a href="/organisations" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 4%, transparent)', color: '#F7F2E8', textDecoration: 'none', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}><Icone nom="culture" taille={18} />{t.organisations.titre}</a>
+                  <a href="/apropos" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 4%, transparent)', color: '#F7F2E8', textDecoration: 'none', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}><Icone nom="info" taille={18} />{t.nav.aPropos}</a>
+                  <button onClick={async () => { await supabase.auth.signOut(); setUser(null); setDrawerOuvert(false) }} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 4%, transparent)', color: 'var(--lb-doux, #8C5A40)', border: 'none', fontSize: 'calc(14px * var(--lb-echelle, 1))', cursor: 'pointer', textAlign: 'left', width: '100%' }}><Icone nom="deconnexion" taille={18} />{t.nav.deconnexion}</button>
                 </>
               )}
             </div>
 
             <div style={{ marginTop: 'auto', paddingTop: 24 }}>
-              <a href="/politique-confidentialite" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#8C5A40', textDecoration: 'none', fontSize: 13 }}><Icone nom="cadenas" taille={18} />{t.nav.confidentialite}</a>
-              <a href="/aide" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#8C5A40', textDecoration: 'none', fontSize: 13 }}><Icone nom="aide" taille={18} />{t.nav.aide}</a>
-              <a href="/cgu" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', color: '#8C5A40', textDecoration: 'none', fontSize: 13 }}><Icone nom="formulaire" taille={18} />{t.nav.cgu}</a>
-              <p style={{ color: '#2a2a2a', fontSize: 11, textAlign: 'center', marginTop: 12 }}>Lotbo v1.0 · né en Haïti 🇭🇹</p>
+              <a href="/politique-confidentialite" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 4%, transparent)', color: 'var(--lb-doux, #8C5A40)', textDecoration: 'none', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}><Icone nom="cadenas" taille={18} />{t.nav.confidentialite}</a>
+              <a href="/aide" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 4%, transparent)', color: 'var(--lb-doux, #8C5A40)', textDecoration: 'none', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}><Icone nom="aide" taille={18} />{t.nav.aide}</a>
+              <a href="/cgu" onClick={() => setDrawerOuvert(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 4%, transparent)', color: 'var(--lb-doux, #8C5A40)', textDecoration: 'none', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}><Icone nom="formulaire" taille={18} />{t.nav.cgu}</a>
+              <p style={{ color: '#2a2a2a', fontSize: 'calc(11px * var(--lb-echelle, 1))', textAlign: 'center', marginTop: 12 }}>Lotbo v1.0 · né en Haïti 🇭🇹</p>
             </div>
           </div>
         </>
@@ -1681,25 +1682,25 @@ export default function Home() {
       {/* ══════════════════════════════════════
           HEADER
       ══════════════════════════════════════ */}
-      <div ref={headerRef} style={{ position: 'relative', zIndex: 20, display: 'flex', flexDirection: 'column', gap: 8, padding: '10px 12px', flexShrink: 0, background: '#F7F2E8', borderBottom: '1px solid #E8E0D0' }}>
+      <div ref={headerRef} style={{ position: 'relative', zIndex: 20, display: 'flex', flexDirection: 'column', gap: 8, padding: '10px 12px', flexShrink: 0, background: 'var(--lb-fond, #F7F2E8)', borderBottom: '1px solid var(--lb-bord, #E8E0D0)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <button className="lotbo-hamburger" onClick={() => setDrawerOuvert(true)} aria-label={t.ansanm.menu.titre.replace('Ansanm', 'LOTBO')} style={{ background: '#1A1410', border: 'none', color: '#F7F2E8', borderRadius: 999, padding: '7px 10px', cursor: 'pointer', flexShrink: 0, display: 'inline-flex', alignItems: 'center' }}><Icone nom="menu" taille={18} /></button>
 
-          <div className="lotbo-mode-header lotbo-mode-switcher" style={{ gap: 2, background: '#E8E0D0', borderRadius: 999, padding: 3, flexShrink: 0 }}>
-            <button onClick={() => setMode('carte')} style={{ padding: '5px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold', border: 'none', cursor: 'pointer', background: mode === 'carte' ? '#C8431A' : 'transparent', color: mode === 'carte' ? 'white' : '#8C5A40', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icone nom="plan" taille={13} />{t.carte.carte}</button>
-            <button onClick={() => setMode('liste')} style={{ padding: '5px 10px', borderRadius: 999, fontSize: 11, fontWeight: 'bold', border: 'none', cursor: 'pointer', background: mode === 'liste' ? '#C8431A' : 'transparent', color: mode === 'liste' ? 'white' : '#8C5A40', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icone nom="liste" taille={13} />{t.carte.liste}</button>
+          <div className="lotbo-mode-header lotbo-mode-switcher" style={{ gap: 2, background: 'var(--lb-puce, #E8E0D0)', borderRadius: 999, padding: 3, flexShrink: 0 }}>
+            <button onClick={() => setMode('carte')} style={{ padding: '5px 10px', borderRadius: 999, fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 'bold', border: 'none', cursor: 'pointer', background: mode === 'carte' ? 'var(--lb-accent, #C8431A)' : 'transparent', color: mode === 'carte' ? 'white' : 'var(--lb-doux, #8C5A40)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icone nom="plan" taille={13} />{t.carte.carte}</button>
+            <button onClick={() => setMode('liste')} style={{ padding: '5px 10px', borderRadius: 999, fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 'bold', border: 'none', cursor: 'pointer', background: mode === 'liste' ? 'var(--lb-accent, #C8431A)' : 'transparent', color: mode === 'liste' ? 'white' : 'var(--lb-doux, #8C5A40)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icone nom="liste" taille={13} />{t.carte.liste}</button>
           </div>
 
-          <div style={{ padding: '5px 0', fontSize: 18, fontWeight: 'bold', fontFamily: 'serif', fontStyle: 'italic', flexShrink: 0 }}>
-            <span style={{ color: '#1A1410' }}>lot</span><span style={{ color: '#C8431A' }}>bo</span>
+          <div style={{ padding: '5px 0', fontSize: 'calc(18px * var(--lb-echelle, 1))', fontWeight: 'bold', fontFamily: 'serif', fontStyle: 'italic', flexShrink: 0 }}>
+            <span style={{ color: 'var(--lb-texte, #1A1410)' }}>lot</span><span style={{ color: 'var(--lb-accent, #C8431A)' }}>bo</span>
           </div>
 
           <div style={{ display: 'flex', gap: 6, flexShrink: 0, alignItems: 'center' }}>
-            <a href="/apropos" className="lotbo-mode-header" style={{ color: '#8C5A40', fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap', background: '#E8E0D0', borderRadius: 999, padding: '5px 10px' }}>{t.nav.aPropos}</a>
-            <a href="/classement" className="lotbo-mode-header" style={{ color: '#8C5A40', fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap', background: '#E8E0D0', borderRadius: 999, padding: '5px 10px' }}>{t.nav.classement}</a>
-            <a href="/organisations" className="lotbo-mode-header" style={{ color: '#8C5A40', fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap', background: '#E8E0D0', borderRadius: 999, padding: '5px 10px' }}>{t.organisations.titre}</a>
+            <a href="/apropos" className="lotbo-mode-header" style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', textDecoration: 'none', whiteSpace: 'nowrap', background: 'var(--lb-puce, #E8E0D0)', borderRadius: 999, padding: '5px 10px' }}>{t.nav.aPropos}</a>
+            <a href="/classement" className="lotbo-mode-header" style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', textDecoration: 'none', whiteSpace: 'nowrap', background: 'var(--lb-puce, #E8E0D0)', borderRadius: 999, padding: '5px 10px' }}>{t.nav.classement}</a>
+            <a href="/organisations" className="lotbo-mode-header" style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', textDecoration: 'none', whiteSpace: 'nowrap', background: 'var(--lb-puce, #E8E0D0)', borderRadius: 999, padding: '5px 10px' }}>{t.organisations.titre}</a>
             <div className="lotbo-langue-desktop">
-              <select value={langue} onChange={e => setLangue(e.target.value as Langue)} style={{ background: '#E8E0D0', color: '#1A1410', border: '1px solid #E8E0D0', borderRadius: 999, padding: '5px 8px', fontSize: 12, cursor: 'pointer', outline: 'none' }}>
+              <select value={langue} onChange={e => setLangue(e.target.value as Langue)} style={{ background: 'var(--lb-puce, #E8E0D0)', color: 'var(--lb-texte, #1A1410)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 999, padding: '5px 8px', fontSize: 'calc(12px * var(--lb-echelle, 1))', cursor: 'pointer', outline: 'none' }}>
                 {Object.entries(langues).map(([code, info]) => (
                   <option key={code} value={code}>{info.drapeau}</option>
                 ))}
@@ -1712,18 +1713,18 @@ export default function Home() {
                   <div style={{ position: 'relative' }}>
                     <button
                       onClick={() => setShowDesktopMenu(v => !v)}
-                      style={{ background: '#1A1410', color: '#F7F2E8', border: 'none', padding: '6px 12px', borderRadius: 999, fontSize: 12, fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}
+                      style={{ background: '#1A1410', color: '#F7F2E8', border: 'none', padding: '6px 12px', borderRadius: 999, fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}
                     >
                       {t.nav.profil} <span style={{ opacity: 0.7, display: 'inline-flex' }}><Icone nom="chevron" taille={14} /></span>
                     </button>
                     {showDesktopMenu && (
                       <>
                         <div onClick={() => setShowDesktopMenu(false)} style={{ position: 'fixed', inset: 0, zIndex: 98 }} />
-                        <div style={{ position: 'absolute', top: '100%', right: 0, zIndex: 99, marginTop: 6, background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.10)', minWidth: 160 }}>
-                          <a href="/profil" onClick={() => setShowDesktopMenu(false)} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 16px', textDecoration: 'none', color: '#1A1410', fontSize: 13, fontWeight: 'bold', borderBottom: '1px solid #F0E8DC' }}>
+                        <div style={{ position: 'absolute', top: '100%', right: 0, zIndex: 99, marginTop: 6, background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.10)', minWidth: 160 }}>
+                          <a href="/profil" onClick={() => setShowDesktopMenu(false)} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 16px', textDecoration: 'none', color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', borderBottom: '1px solid var(--lb-bord, #F0E8DC)' }}>
                             <Icone nom="organisateur" taille={16} />{t.nav.profil}
                           </a>
-                          <button onClick={async () => { await supabase.auth.signOut(); setUser(null); setShowDesktopMenu(false) }} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 16px', background: 'none', border: 'none', color: '#8C5A40', fontSize: 13, cursor: 'pointer', width: '100%', textAlign: 'left' }}>
+                          <button onClick={async () => { await supabase.auth.signOut(); setUser(null); setShowDesktopMenu(false) }} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 16px', background: 'none', border: 'none', color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', cursor: 'pointer', width: '100%', textAlign: 'left' }}>
                             <Icone nom="deconnexion" taille={16} />{t.nav.deconnexion}
                           </button>
                         </div>
@@ -1732,11 +1733,11 @@ export default function Home() {
                   </div>
                 </>
               ) : (
-                <a href="/login" style={{ background: '#1A1410', color: '#F7F2E8', border: 'none', padding: '6px 12px', borderRadius: 999, fontSize: 12, fontWeight: 'bold', textDecoration: 'none' }}>{t.nav.connexion}</a>
+                <a href="/login" style={{ background: '#1A1410', color: '#F7F2E8', border: 'none', padding: '6px 12px', borderRadius: 999, fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none' }}>{t.nav.connexion}</a>
               )}
             </div>
             <NotifCloche userId={user?.id} />
-            <MenuAjoutEntete estAdmin={userRole === 'admin'} l={t.nav.choixAjout} libelle={t.nav.ajouter} className="lotbo-ajouter-header" style={{ background: '#C8431A', color: 'white', padding: '6px 12px', borderRadius: 999, fontSize: 12, fontWeight: 'bold', textDecoration: 'none', whiteSpace: 'nowrap', flexShrink: 0 }} />
+            <MenuAjoutEntete estAdmin={userRole === 'admin'} l={t.nav.choixAjout} libelle={t.nav.ajouter} className="lotbo-ajouter-header" style={{ background: 'var(--lb-accent, #C8431A)', color: 'white', padding: '6px 12px', borderRadius: 999, fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none', whiteSpace: 'nowrap', flexShrink: 0 }} />
           </div>
         </div>
 
@@ -1761,10 +1762,10 @@ export default function Home() {
               }
             }}
             className="lotbo-recherche"
-            style={{ flex: 1, background: 'white', color: '#1A1410', border: '1px solid #E8E0D0', borderRadius: 999, padding: '8px 16px', fontSize: 13, outline: 'none', minWidth: 0 }}
+            style={{ flex: 1, background: 'var(--lb-surface, #FFFFFF)', color: 'var(--lb-texte, #1A1410)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 999, padding: '8px 16px', fontSize: 'calc(13px * var(--lb-echelle, 1))', outline: 'none', minWidth: 0 }}
           />
-          <button onClick={() => setFiltresOuverts(!filtresOuverts)} style={{ background: nbFiltres > 0 ? '#C8431A' : '#1A1410', color: 'white', border: 'none', borderRadius: 999, padding: '8px 14px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer', flexShrink: 0, display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Icone nom="filtres" taille={15} />{t.carte.filtres} {nbFiltres > 0 && <span style={{ background: 'white', color: '#C8431A', borderRadius: 999, fontSize: 10, fontWeight: 'bold', padding: '1px 6px' }}>{nbFiltres}</span>}
+          <button onClick={() => setFiltresOuverts(!filtresOuverts)} style={{ background: nbFiltres > 0 ? 'var(--lb-accent, #C8431A)' : '#1A1410', color: 'white', border: 'none', borderRadius: 999, padding: '8px 14px', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer', flexShrink: 0, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <Icone nom="filtres" taille={15} />{t.carte.filtres} {nbFiltres > 0 && <span style={{ background: 'var(--lb-surface, #FFFFFF)', color: 'var(--lb-accent, #C8431A)', borderRadius: 999, fontSize: 'calc(10px * var(--lb-echelle, 1))', fontWeight: 'bold', padding: '1px 6px' }}>{nbFiltres}</span>}
           </button>
         </div>
       </div>
@@ -1773,36 +1774,36 @@ export default function Home() {
           PANNEAU FILTRES
       ══════════════════════════════════════ */}
       {filtresOuverts && (
-        <div style={{ position: 'absolute', top: headerHeight, left: 12, right: 12, zIndex: 30, background: '#F7F2E8', border: '1px solid #E8E0D0', borderRadius: 20, padding: 20, display: 'flex', flexDirection: 'column', gap: 16, maxHeight: 'calc(100dvh - 220px)', overflowY: 'auto', boxShadow: '0 4px 24px rgba(26,20,16,0.12)' }}>
+        <div style={{ position: 'absolute', top: headerHeight, left: 12, right: 12, zIndex: 30, background: 'var(--lb-fond, #F7F2E8)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(20px * var(--lb-rayon, 1))', padding: 20, display: 'flex', flexDirection: 'column', gap: 16, maxHeight: 'calc(100dvh - 220px)', overflowY: 'auto', boxShadow: '0 4px 24px rgba(26,20,16,0.12)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-            <p style={{ color: '#8C5A40', fontSize: 12, fontWeight: 'bold' }}>{t.carte.filtres}</p>
-            <button onClick={() => setFiltresOuverts(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#8C5A40', fontSize: 20, lineHeight: 1, padding: '2px 6px', borderRadius: 6 }} aria-label="Fermer les filtres"><Icone nom="fermer" taille={18} /></button>
+            <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold' }}>{t.carte.filtres}</p>
+            <button onClick={() => setFiltresOuverts(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(20px * var(--lb-echelle, 1))', lineHeight: 1, padding: '2px 6px', borderRadius: 'calc(6px * var(--lb-rayon, 1))' }} aria-label="Fermer les filtres"><Icone nom="fermer" taille={18} /></button>
           </div>
           <div>
-            <p style={{ color: '#8C5A40', fontSize: 11, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 1 }}>{t.carte.categorie}</p>
+            <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 1 }}>{t.carte.categorie}</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {CATEGORIES.map(cat => <button key={cat} onClick={() => setCategorie(cat)} style={btnStyle(categorie === cat)}>{cat}</button>)}
             </div>
           </div>
           <div>
-            <p style={{ color: '#8C5A40', fontSize: 11, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 1 }}>{t.carte.acces}</p>
+            <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 1 }}>{t.carte.acces}</p>
             <div style={{ display: 'flex', gap: 6 }}>
               {['tous', 'public', 'prive'].map(a => <button key={a} onClick={() => setAcces(a)} style={btnStyle(acces === a)}>{a === 'tous' ? t.carte.tous : a === 'public' ? t.carte.public : t.carte.prive}</button>)}
             </div>
           </div>
           <div>
-            <p style={{ color: '#8C5A40', fontSize: 11, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 1 }}>{t.carte.prix}</p>
+            <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 1 }}>{t.carte.prix}</p>
             <div style={{ display: 'flex', gap: 6 }}>
               {['tous', 'gratuit', 'payant'].map(p => <button key={p} onClick={() => setPrix(p)} style={btnStyle(prix === p)}>{p === 'tous' ? t.carte.tous : p === 'gratuit' ? t.carte.gratuit : t.carte.payant}</button>)}
             </div>
           </div>
           <div>
-            <p style={{ color: '#8C5A40', fontSize: 11, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 1 }}>{t.carte.periode}</p>
+            <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 1 }}>{t.carte.periode}</p>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
               {fetesVisibles.map(f => {
                 const actif = feteActive?.id === f.id
                 return (
-                  <button key={f.id} onClick={() => { setDateDebut(f.debut); setDateFin(f.fin) }} style={{ padding: '6px 12px', borderRadius: 999, fontSize: 12, fontWeight: 'bold', border: `1px solid ${actif ? '#C8431A' : '#E8620A'}`, cursor: 'pointer', whiteSpace: 'nowrap', background: actif ? '#C8431A' : '#FFF4EC', color: actif ? 'white' : '#C8431A', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                  <button key={f.id} onClick={() => { setDateDebut(f.debut); setDateFin(f.fin) }} style={{ padding: '6px 12px', borderRadius: 999, fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', border: `1px solid ${actif ? 'var(--lb-accent, #C8431A)' : '#E8620A'}`, cursor: 'pointer', whiteSpace: 'nowrap', background: actif ? 'var(--lb-accent, #C8431A)' : 'var(--lb-puce, #FFF4EC)', color: actif ? 'white' : 'var(--lb-accent, #C8431A)', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                     <PictoFete id={f.id} taille={12} />{nomFete(f.id)} · {libellePeriodeFete(f, langue)}
                   </button>
                 )
@@ -1813,24 +1814,24 @@ export default function Home() {
                 { id: 'ceMois', label: t.carte.ceMois, fn: () => { const d = new Date(); const debut = new Date(d.getFullYear(), d.getMonth(), 1); const fin = new Date(d.getFullYear(), d.getMonth() + 1, 0); setDateDebut(debut.toISOString().split('T')[0]); setDateFin(fin.toISOString().split('T')[0]) }, check: () => { const d = new Date(); return dateDebut === new Date(d.getFullYear(), d.getMonth(), 1).toISOString().split('T')[0] } },
                 { id: 'ceWeekend', label: t.carte.ceWeekend, fn: () => { const d = new Date(); const sam = new Date(d); sam.setDate(d.getDate() + (6 - d.getDay())); const dim = new Date(sam); dim.setDate(sam.getDate() + 1); setDateDebut(sam.toISOString().split('T')[0]); setDateFin(dim.toISOString().split('T')[0]) }, check: () => { const d = new Date(); const sam = new Date(d); sam.setDate(d.getDate() + (6 - d.getDay())); return dateDebut === sam.toISOString().split('T')[0] } },
               ].map(p => (
-                <button key={p.id} onClick={p.fn} style={{ padding: '6px 12px', borderRadius: 999, fontSize: 12, fontWeight: 'bold', border: p.check() ? 'none' : '1px solid #E8E0D0', cursor: 'pointer', whiteSpace: 'nowrap', background: p.check() ? '#C8431A' : '#F7F2E8', color: p.check() ? 'white' : '#8C5A40' }}>{p.label}</button>
+                <button key={p.id} onClick={p.fn} style={{ padding: '6px 12px', borderRadius: 999, fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', border: p.check() ? 'none' : '1px solid var(--lb-bord, #E8E0D0)', cursor: 'pointer', whiteSpace: 'nowrap', background: p.check() ? 'var(--lb-accent, #C8431A)' : 'var(--lb-fond, #F7F2E8)', color: p.check() ? 'white' : 'var(--lb-doux, #8C5A40)' }}>{p.label}</button>
               ))}
             </div>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: 1 }}>
-                <label style={{ color: '#8C5A40', fontSize: 10 }}>{t.carte.du}</label>
-                <input type="date" value={dateDebut} onChange={e => setDateDebut(e.target.value)} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 10, color: '#1A1410', fontSize: 13, padding: '6px 10px', outline: 'none', cursor: 'pointer', width: '100%', colorScheme: 'light', minWidth: 0 }} />
+                <label style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(10px * var(--lb-echelle, 1))' }}>{t.carte.du}</label>
+                <input type="date" value={dateDebut} onChange={e => setDateDebut(e.target.value)} style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(13px * var(--lb-echelle, 1))', padding: '6px 10px', outline: 'none', cursor: 'pointer', width: '100%', colorScheme: 'light', minWidth: 0 }} />
               </div>
-              <span style={{ color: '#8C5A40', fontSize: 14, marginTop: 14 }}>→</span>
+              <span style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(14px * var(--lb-echelle, 1))', marginTop: 14 }}>→</span>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: 1 }}>
-                <label style={{ color: '#8C5A40', fontSize: 10 }}>{t.carte.au}</label>
-                <input type="date" value={dateFin} onChange={e => setDateFin(e.target.value)} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 10, color: '#1A1410', fontSize: 13, padding: '6px 10px', outline: 'none', cursor: 'pointer', width: '100%', colorScheme: 'light', minWidth: 0 }} />
+                <label style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(10px * var(--lb-echelle, 1))' }}>{t.carte.au}</label>
+                <input type="date" value={dateFin} onChange={e => setDateFin(e.target.value)} style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(13px * var(--lb-echelle, 1))', padding: '6px 10px', outline: 'none', cursor: 'pointer', width: '100%', colorScheme: 'light', minWidth: 0 }} />
               </div>
             </div>
           </div>
           <div style={{ display: 'flex', gap: 10, marginTop: 4 }}>
-            <button onClick={() => { setCategorie('Toutes'); setAcces('tous'); setPrix('tous'); setDateDebut(''); setDateFin('') }} style={{ flex: 1, background: 'white', color: '#8C5A40', border: '1px solid #E8E0D0', borderRadius: 999, padding: '10px', fontSize: 13, cursor: 'pointer', fontWeight: 'bold' }}>{t.carte.reinitialiser}</button>
-            <button onClick={() => setFiltresOuverts(false)} style={{ flex: 2, background: '#C8431A', color: 'white', border: 'none', borderRadius: 999, padding: '10px', fontSize: 13, cursor: 'pointer', fontWeight: 'bold' }}>{t.carte.appliquer}</button>
+            <button onClick={() => { setCategorie('Toutes'); setAcces('tous'); setPrix('tous'); setDateDebut(''); setDateFin('') }} style={{ flex: 1, background: 'var(--lb-surface, #FFFFFF)', color: 'var(--lb-doux, #8C5A40)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 999, padding: '10px', fontSize: 'calc(13px * var(--lb-echelle, 1))', cursor: 'pointer', fontWeight: 'bold' }}>{t.carte.reinitialiser}</button>
+            <button onClick={() => setFiltresOuverts(false)} style={{ flex: 2, background: 'var(--lb-accent, #C8431A)', color: 'white', border: 'none', borderRadius: 999, padding: '10px', fontSize: 'calc(13px * var(--lb-echelle, 1))', cursor: 'pointer', fontWeight: 'bold' }}>{t.carte.appliquer}</button>
           </div>
         </div>
       )}
@@ -1839,7 +1840,7 @@ export default function Home() {
           VUE LISTE — UX4 grille responsive
       ══════════════════════════════════════ */}
       {mode === 'liste' && (
-        <div className="lotbo-vue-liste" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, background: '#F7F2E8', zIndex: 5, overflowY: 'auto', paddingTop: headerHeight + 8, paddingLeft: 16, paddingRight: 16, paddingBottom: 80 }}>
+        <div className="lotbo-vue-liste" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, background: 'var(--lb-fond, #F7F2E8)', zIndex: 5, overflowY: 'auto', paddingTop: headerHeight + 8, paddingLeft: 16, paddingRight: 16, paddingBottom: 80 }}>
 
           {/* ── Bandeau vue liste (29 nov. 2026) : espace façon accueil Google, photo en fond ── */}
           <section className="lv-hero">
@@ -1903,12 +1904,12 @@ export default function Home() {
           {/* ══ Section "À la une" — masquée quand un filtre est actif, pour laisser place aux résultats ══ */}
           {aLaUne.length > 0 && !filtreActifPourAffichage && (
             <div className="lv-une-haut" style={{ marginBottom: 32 }}>
-              <p style={{ color: '#8C5A40', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 12, fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: 8 }}><PuceRubrique nom="flamme" />{t.sidebar.alune}</p>
+              <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 12, fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: 8 }}><PuceRubrique nom="flamme" />{t.sidebar.alune}</p>
 
               {/* Mobile — carrousel */}
               <div className="aune-carousel">
                 <div
-                  style={{ position: 'relative', borderRadius: 16, overflow: 'hidden', background: '#1A1410' }}
+                  style={{ position: 'relative', borderRadius: 'calc(16px * var(--lb-rayon, 1))', overflow: 'hidden', background: '#1A1410' }}
                   onTouchStart={e => { touchStartX.current = e.touches[0].clientX }}
                   onTouchEnd={e => {
                     const dx = e.changedTouches[0].clientX - touchStartX.current
@@ -1928,15 +1929,15 @@ export default function Home() {
                         </span>
                       </div>
                       <button onClick={(e) => toggleFavori(e, ev.id)} disabled={togglingFavori === ev.id} aria-label={favoris.has(ev.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}
-                        style={{ position: 'absolute', top: 10, right: 12, background: 'rgba(255,255,255,0.9)', border: 'none', borderRadius: '50%', width: 30, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
+                        style={{ position: 'absolute', top: 10, right: 12, background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 90%, transparent)', border: 'none', borderRadius: '50%', width: 30, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
                           <path d="M5 3h14a1 1 0 011 1v17l-7-4-7 4V4a1 1 0 011-1z" stroke={favoris.has(ev.id) ? '#C8431A' : '#8C5A40'} strokeWidth="1.8" fill={favoris.has(ev.id) ? '#C8431A' : 'none'} />
                         </svg>
                       </button>
                       <div style={{ position: 'absolute', bottom: 36, left: 14, right: 14 }}>
-                        <p style={{ color: '#F7F2E8', fontWeight: 'bold', fontSize: 17, marginBottom: 4, lineHeight: 1.3 }}>{ev.titre}</p>
-                        <p style={{ color: 'rgba(247,242,232,0.8)', fontSize: 12, marginBottom: 2, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="lieu" taille={13} />{ev.lieu}</p>
-                        <p style={{ color: 'rgba(247,242,232,0.8)', fontSize: 12, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="date" taille={13} />{afficherPeriode(ev, langue)}</p>
+                        <p style={{ color: '#F7F2E8', fontWeight: 'bold', fontSize: 'calc(17px * var(--lb-echelle, 1))', marginBottom: 4, lineHeight: 1.3 }}>{ev.titre}</p>
+                        <p style={{ color: 'rgba(247,242,232,0.8)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 2, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="lieu" taille={13} />{ev.lieu}</p>
+                        <p style={{ color: 'rgba(247,242,232,0.8)', fontSize: 'calc(12px * var(--lb-echelle, 1))', display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="date" taille={13} />{afficherPeriode(ev, langue)}</p>
                       </div>
                     </a>
                   ))}
@@ -1944,7 +1945,7 @@ export default function Home() {
                     <div style={{ position: 'absolute', bottom: 10, left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: 6, zIndex: 2 }}>
                       {aLaUne.map((_, i) => (
                         <button key={i} onClick={e => { e.preventDefault(); setCarouselIdx(i) }}
-                          style={{ width: i === carouselIdx ? 18 : 6, height: 6, borderRadius: 999, background: i === carouselIdx ? 'white' : 'rgba(255,255,255,0.45)', border: 'none', cursor: 'pointer', padding: 0, transition: 'all 0.25s' }} />
+                          style={{ width: i === carouselIdx ? 18 : 6, height: 6, borderRadius: 999, background: i === carouselIdx ? 'var(--lb-surface, #FFFFFF)' : 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 45%, transparent)', border: 'none', cursor: 'pointer', padding: 0, transition: 'all 0.25s' }} />
                       ))}
                     </div>
                   )}
@@ -1954,7 +1955,7 @@ export default function Home() {
               {/* Tablette / Desktop — grille statique */}
               <div className="aune-grid">
                 {aLaUne.map(ev => (
-                  <a key={ev.id} href={'/evenement/' + ev.id} style={{ display: 'block', position: 'relative', borderRadius: 16, overflow: 'hidden', background: '#1A1410', textDecoration: 'none' }}>
+                  <a key={ev.id} href={'/evenement/' + ev.id} style={{ display: 'block', position: 'relative', borderRadius: 'calc(16px * var(--lb-rayon, 1))', overflow: 'hidden', background: '#1A1410', textDecoration: 'none' }}>
                     <img src={getEventImage(ev.image_url, ev.categorie)} alt={ev.titre} style={{ width: '100%', height: 200, objectFit: 'cover', display: 'block' }} onError={(e) => { if (ev.image_url) { (e.target as HTMLImageElement).style.display = 'none'; return; } const img = e.target as HTMLImageElement; const fb = FALLBACK_IMAGES[ev.categorie]; if (fb && img.src !== fb) img.src = fb }} />
                     <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(26,20,16,0.93) 0%, rgba(26,20,16,0.2) 55%, transparent 100%)' }} />
                     <div style={{ position: 'absolute', top: 12, left: 12 }}>
@@ -1964,15 +1965,15 @@ export default function Home() {
                       </span>
                     </div>
                     <button onClick={(e) => toggleFavori(e, ev.id)} disabled={togglingFavori === ev.id} aria-label={favoris.has(ev.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}
-                      style={{ position: 'absolute', top: 10, right: 12, background: 'rgba(255,255,255,0.9)', border: 'none', borderRadius: '50%', width: 30, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
+                      style={{ position: 'absolute', top: 10, right: 12, background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 90%, transparent)', border: 'none', borderRadius: '50%', width: 30, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
                         <path d="M5 3h14a1 1 0 011 1v17l-7-4-7 4V4a1 1 0 011-1z" stroke={favoris.has(ev.id) ? '#C8431A' : '#8C5A40'} strokeWidth="1.8" fill={favoris.has(ev.id) ? '#C8431A' : 'none'} />
                       </svg>
                     </button>
                     <div style={{ position: 'absolute', bottom: 14, left: 14, right: 14 }}>
-                      <p style={{ color: '#F7F2E8', fontWeight: 'bold', fontSize: 15, marginBottom: 4, lineHeight: 1.3, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' as const, overflow: 'hidden' }}>{ev.titre}</p>
-                      <p style={{ color: 'rgba(247,242,232,0.75)', fontSize: 12, marginBottom: 2, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="lieu" taille={13} />{ev.lieu}</p>
-                      <p style={{ color: 'rgba(247,242,232,0.75)', fontSize: 12, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="date" taille={13} />{afficherPeriode(ev, langue)}</p>
+                      <p style={{ color: '#F7F2E8', fontWeight: 'bold', fontSize: 'calc(15px * var(--lb-echelle, 1))', marginBottom: 4, lineHeight: 1.3, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' as const, overflow: 'hidden' }}>{ev.titre}</p>
+                      <p style={{ color: 'rgba(247,242,232,0.75)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 2, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="lieu" taille={13} />{ev.lieu}</p>
+                      <p style={{ color: 'rgba(247,242,232,0.75)', fontSize: 'calc(12px * var(--lb-echelle, 1))', display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="date" taille={13} />{afficherPeriode(ev, langue)}</p>
                     </div>
                   </a>
                 ))}
@@ -1984,26 +1985,26 @@ export default function Home() {
             <div style={{ textAlign: 'center', padding: '32px 16px 24px' }}>
               {/* Emplacement où l'assistant vient se poser */}
               <div ref={etatVideListeRef} aria-hidden="true" style={{ width: 64, height: 64, margin: '0 auto 6px' }} />
-              <div style={{ position: 'relative', display: 'inline-block', maxWidth: 360, background: '#1A1410', color: '#F7F2E8', fontSize: 13, fontWeight: 600, lineHeight: 1.5, borderRadius: 14, padding: '10px 14px', marginBottom: 18, animation: 'lotboConseilApparait .35s ease-out .25s both' }}>
-                <span aria-hidden="true" style={{ position: 'absolute', top: -6, left: '50%', marginLeft: -6, width: 12, height: 12, background: '#1A1410', transform: 'rotate(45deg)', borderRadius: 2 }} />
+              <div style={{ position: 'relative', display: 'inline-block', maxWidth: 360, background: '#1A1410', color: '#F7F2E8', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 600, lineHeight: 1.5, borderRadius: 'calc(14px * var(--lb-rayon, 1))', padding: '10px 14px', marginBottom: 18, animation: 'lotboConseilApparait .35s ease-out .25s both' }}>
+                <span aria-hidden="true" style={{ position: 'absolute', top: -6, left: '50%', marginLeft: -6, width: 12, height: 12, background: '#1A1410', transform: 'rotate(45deg)', borderRadius: 'calc(2px * var(--lb-rayon, 1))' }} />
                 {t.loyita.etat_vide_recherche}
               </div>
               <style>{`@keyframes lotboConseilApparait { from { opacity: 0; transform: translateY(-4px) scale(.97) } to { opacity: 1; transform: none } } @media (prefers-reduced-motion: reduce) { [style*="lotboConseilApparait"] { animation: none !important } }`}</style>
-              <p style={{ color: '#1A1410', fontWeight: 'bold', fontSize: 16, marginBottom: 8 }}>{t.carte.aucunResultat}</p>
-              <p style={{ color: '#8C5A40', fontSize: 13, marginBottom: 14, lineHeight: 1.6 }}>{t.carte.aucunResultatDesc}</p>
-              <button onClick={() => { setRecherche(''); setCategorie('Toutes'); setAcces('tous'); setPrix('tous'); setDateDebut(''); setDateFin('') }} className="l-btn" style={{ padding: '10px 22px', fontSize: 13 }}>
+              <p style={{ color: 'var(--lb-texte, #1A1410)', fontWeight: 'bold', fontSize: 'calc(16px * var(--lb-echelle, 1))', marginBottom: 8 }}>{t.carte.aucunResultat}</p>
+              <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', marginBottom: 14, lineHeight: 1.6 }}>{t.carte.aucunResultatDesc}</p>
+              <button onClick={() => { setRecherche(''); setCategorie('Toutes'); setAcces('tous'); setPrix('tous'); setDateDebut(''); setDateFin('') }} className="l-btn" style={{ padding: '10px 22px', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>
                 {t.carte.reinitialiser}
               </button>
               {evenements.length > 0 && (
                 <div style={{ textAlign: 'left' }}>
-                  <p style={{ color: '#8C5A40', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 12, fontWeight: 'bold' }}>{t.carte.tuPourraisAimer}</p>
+                  <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 12, fontWeight: 'bold' }}>{t.carte.tuPourraisAimer}</p>
                   {evenements.slice(0, 3).map(ev => (
                     <a href={'/evenement/' + ev.id} key={ev.id} className="lotbo-event-card" style={{ marginBottom: 10 }}>
                       <img src={getEventImage(ev.image_url, ev.categorie)} alt={ev.titre} className="card-image" onError={(e) => { if (ev.image_url) { (e.target as HTMLImageElement).style.display = 'none'; return; } const img = e.target as HTMLImageElement; const fb = FALLBACK_IMAGES[ev.categorie]; if (fb && img.src !== fb) img.src = fb }} />
                       <div className="card-body">
                         <p className="card-titre">{ev.titre}</p>
-                        <p style={{ color: '#8C5A40', fontSize: 11, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="lieu" taille={13} />{ev.lieu}</p>
-                        <span style={{ background: '#C8431A', color: 'white', padding: '2px 8px', borderRadius: 20, fontSize: 10 }}>{ev.categorie}</span>
+                        <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="lieu" taille={13} />{ev.lieu}</p>
+                        <span style={{ background: 'var(--lb-accent, #C8431A)', color: 'white', padding: '2px 8px', borderRadius: 'calc(20px * var(--lb-rayon, 1))', fontSize: 'calc(10px * var(--lb-echelle, 1))' }}>{ev.categorie}</span>
                       </div>
                     </a>
                   ))}
@@ -2020,14 +2021,14 @@ export default function Home() {
                 <img src={getEventImage(ev.image_url, ev.categorie)} alt={ev.titre} className="card-image" style={ev.annule_at ? IMAGE_ANNULEE : undefined} onError={(e) => { if (ev.image_url) { (e.target as HTMLImageElement).style.display = 'none'; return; } const img = e.target as HTMLImageElement; const fb = FALLBACK_IMAGES[ev.categorie]; if (fb && img.src !== fb) img.src = fb }} />
                 <div className="card-body">
                   <p className="card-titre" style={ev.annule_at ? { textDecoration: 'line-through' } : undefined}>{ev.titre}</p>
-                  <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 2, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="lieu" taille={13} />{ev.lieu}</p>
-                  <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="date" taille={13} />{afficherPeriode(ev, langue)}</p>
+                  <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 2, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="lieu" taille={13} />{ev.lieu}</p>
+                  <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="date" taille={13} />{afficherPeriode(ev, langue)}</p>
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                    <span style={{ background: '#C8431A', color: 'white', padding: '2px 8px', borderRadius: 20, fontSize: 10 }}>{ev.categorie}</span>
+                    <span style={{ background: 'var(--lb-accent, #C8431A)', color: 'white', padding: '2px 8px', borderRadius: 'calc(20px * var(--lb-rayon, 1))', fontSize: 'calc(10px * var(--lb-echelle, 1))' }}>{ev.categorie}</span>
                     {ev.date_fin && ev.date_fin !== ev.date && (
-                      <span style={{ background: 'rgba(200,67,26,0.1)', color: '#C8431A', padding: '2px 8px', borderRadius: 20, fontSize: 10, fontWeight: 'bold', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icone nom="date" taille={11} />{t.carte.plusieursJours}</span>
+                      <span style={{ background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 10%, transparent)', color: 'var(--lb-accent, #C8431A)', padding: '2px 8px', borderRadius: 'calc(20px * var(--lb-rayon, 1))', fontSize: 'calc(10px * var(--lb-echelle, 1))', fontWeight: 'bold', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icone nom="date" taille={11} />{t.carte.plusieursJours}</span>
                     )}
-                    <span style={{ background: '#E8E0D0', color: '#8C5A40', padding: '2px 8px', borderRadius: 20, fontSize: 10 }}>{ev.prix}</span>
+                    <span style={{ background: 'var(--lb-puce, #E8E0D0)', color: 'var(--lb-doux, #8C5A40)', padding: '2px 8px', borderRadius: 'calc(20px * var(--lb-rayon, 1))', fontSize: 'calc(10px * var(--lb-echelle, 1))' }}>{ev.prix}</span>
                   </div>
                   {/* Actions sous l'événement (mobile) */}
                   <div className="card-actions">
@@ -2052,7 +2053,7 @@ export default function Home() {
                   aria-label={favoris.has(ev.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}
                   style={{
                     position: 'absolute', top: 8, right: 8,
-                    background: 'rgba(255,255,255,0.92)', border: 'none', borderRadius: '50%',
+                    background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 92%, transparent)', border: 'none', borderRadius: '50%',
                     width: 30, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center',
                     cursor: 'pointer', padding: 0, flexShrink: 0,
                     boxShadow: '0 1px 4px rgba(26,20,16,0.12)',
@@ -2106,7 +2107,7 @@ export default function Home() {
                   <p className="lv-une-t" style={{ marginTop: 16 }}><PuceRubrique nom="globe" />{t.sidebar.topvilles}</p>
                   {topVilles.map((v, i) => (
                     <a key={v.ville} href={`/ville/${encodeURIComponent(v.ville)}`} className="lv-une-l lv-ville-l">
-                      <span className="lv-ville-r" style={{ background: i === 0 ? '#C8431A' : i === 1 ? '#D4A820' : '#3A2E26' }}>{i + 1}</span>
+                      <span className="lv-ville-r" style={{ background: i === 0 ? 'var(--lb-accent, #C8431A)' : i === 1 ? '#D4A820' : '#3A2E26' }}>{i + 1}</span>
                       <div style={{ minWidth: 0, flex: 1 }}>
                         <p className="lv-une-n">{v.ville}</p>
                         {v.pays && <p className="lv-une-m">{v.pays}</p>}
@@ -2132,12 +2133,12 @@ export default function Home() {
         <div className="lotbo-carte-inner">
           <div ref={mapContainer} style={{ position: 'absolute', inset: 0 }} />
           {mode === 'carte' && evenementsFiltres.length === 0 && evenements.length > 0 && (
-            <div ref={etatVideCarteRef} className="l-vagues" style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: 10, borderRadius: 16, padding: '24px 20px', boxShadow: '0 8px 32px rgba(26,20,16,0.18)', textAlign: 'center', maxWidth: 280, width: 'calc(100% - 40px)' }}>
-              <button onClick={() => { setCategorie('Toutes'); setAcces('tous'); setPrix('tous'); setDateDebut(''); setDateFin('') }} style={{ position: 'absolute', top: 10, right: 12, background: 'none', border: 'none', cursor: 'pointer', color: '#8C5A40', fontSize: 18, lineHeight: 1, padding: '2px 6px' }} aria-label="Réinitialiser"><Icone nom="fermer" taille={16} /></button>
+            <div ref={etatVideCarteRef} className="l-vagues" style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: 10, borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: '24px 20px', boxShadow: '0 8px 32px rgba(26,20,16,0.18)', textAlign: 'center', maxWidth: 280, width: 'calc(100% - 40px)' }}>
+              <button onClick={() => { setCategorie('Toutes'); setAcces('tous'); setPrix('tous'); setDateDebut(''); setDateFin('') }} style={{ position: 'absolute', top: 10, right: 12, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(18px * var(--lb-echelle, 1))', lineHeight: 1, padding: '2px 6px' }} aria-label="Réinitialiser"><Icone nom="fermer" taille={16} /></button>
               <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 8 }}><Icone3D nom="recherche" taille={56} anime /></div>
-              <p style={{ color: '#1A1410', fontWeight: 'bold', fontSize: 15, marginBottom: 6 }}>{t.carte.aucunResultat}</p>
-              <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 16, lineHeight: 1.6 }}>{t.carte.aucunResultatDesc}</p>
-              <button onClick={() => { setCategorie('Toutes'); setAcces('tous'); setPrix('tous'); setDateDebut(''); setDateFin('') }} className="l-btn" style={{ padding: '10px 22px', fontSize: 13 }}>{t.carte.reinitialiser}</button>
+              <p style={{ color: 'var(--lb-texte, #1A1410)', fontWeight: 'bold', fontSize: 'calc(15px * var(--lb-echelle, 1))', marginBottom: 6 }}>{t.carte.aucunResultat}</p>
+              <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 16, lineHeight: 1.6 }}>{t.carte.aucunResultatDesc}</p>
+              <button onClick={() => { setCategorie('Toutes'); setAcces('tous'); setPrix('tous'); setDateDebut(''); setDateFin('') }} className="l-btn" style={{ padding: '10px 22px', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{t.carte.reinitialiser}</button>
             </div>
           )}
         </div>
@@ -2201,26 +2202,26 @@ export default function Home() {
                       tabIndex={0}
                       onKeyDown={e => e.key === 'Enter' && allerVersVille(v.ville)}
                       aria-label={`Explorer ${v.ville}`}
-                      style={estCelebration ? { background: 'rgba(212,168,32,0.12)', borderRadius: 8 } : undefined}
+                      style={estCelebration ? { background: 'rgba(212,168,32,0.12)', borderRadius: 'calc(8px * var(--lb-rayon, 1))' } : undefined}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
                         <span style={{
                           width: 22, height: 22, borderRadius: '50%', flexShrink: 0,
-                          background: estCelebration ? '#D4A820' : i === 0 ? '#C8431A' : i === 1 ? '#D4A820' : '#E8E0D0',
-                          color: estCelebration ? 'white' : i < 2 ? 'white' : '#8C5A40',
+                          background: estCelebration ? '#D4A820' : i === 0 ? 'var(--lb-accent, #C8431A)' : i === 1 ? '#D4A820' : 'var(--lb-puce, #E8E0D0)',
+                          color: estCelebration ? 'white' : i < 2 ? 'white' : 'var(--lb-doux, #8C5A40)',
                           display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          fontSize: 10, fontWeight: 'bold',
+                          fontSize: 'calc(10px * var(--lb-echelle, 1))', fontWeight: 'bold',
                         }}>
                           {estCelebration ? <Icone nom="trophee" taille={12} /> : i + 1}
                         </span>
                         <div style={{ minWidth: 0 }}>
-                          <p style={{ fontSize: 13, fontWeight: 600, color: '#1A1410', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            <a href={`/ville/${encodeURIComponent(v.ville)}`} onClick={e => e.stopPropagation()} style={{ color: '#1A1410', textDecoration: 'none', borderBottom: '1px solid #E8C9BC' }}>{v.ville}</a>
+                          <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 600, color: 'var(--lb-texte, #1A1410)', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            <a href={`/ville/${encodeURIComponent(v.ville)}`} onClick={e => e.stopPropagation()} style={{ color: 'var(--lb-texte, #1A1410)', textDecoration: 'none', borderBottom: '1px solid var(--lb-bord, #E8C9BC)' }}>{v.ville}</a>
                           </p>
-                          {v.pays && <p style={{ fontSize: 10, color: '#8C5A40', margin: 0 }}>{v.pays}</p>}
+                          {v.pays && <p style={{ fontSize: 'calc(10px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: 0 }}>{v.pays}</p>}
                         </div>
                       </div>
-                      <span style={{ fontSize: 11, color: '#8C5A40', whiteSpace: 'nowrap', flexShrink: 0 }}>
+                      <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', whiteSpace: 'nowrap', flexShrink: 0 }}>
                         {v.count} {t.sidebar.evenements}
                       </span>
                     </div>
@@ -2232,7 +2233,7 @@ export default function Home() {
                 <div style={{ padding: '12px 16px 0' }}>
                   <button
                     onClick={() => setMode('liste')}
-                    style={{ width: '100%', background: 'transparent', border: '1px solid #E8E0D0', borderRadius: 999, padding: '8px', fontSize: 12, color: '#8C5A40', cursor: 'pointer', fontWeight: 600 }}
+                    style={{ width: '100%', background: 'transparent', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 999, padding: '8px', fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', cursor: 'pointer', fontWeight: 600 }}
                   >
                     {t.sidebar.voirtous} →
                   </button>
@@ -2250,16 +2251,16 @@ export default function Home() {
       {favoriTooltipId && (
         <>
           <div onClick={() => setFavoriTooltipId(null)} style={{ position: 'fixed', inset: 0, zIndex: 44 }} />
-          <div style={{ position: 'fixed', bottom: 72, left: 16, right: 16, zIndex: 45, background: '#1A1410', borderRadius: 14, padding: '16px', boxShadow: '0 4px 24px rgba(26,20,16,0.3)' }}>
-            <p style={{ color: '#F7F2E8', fontSize: 14, fontWeight: 'bold', marginBottom: 4 }}>{t.carte.connecteToiTitre}</p>
-            <p style={{ color: 'rgba(247,242,232,0.65)', fontSize: 12, marginBottom: 14 }}>{t.carte.connecteToiDesc}</p>
+          <div style={{ position: 'fixed', bottom: 72, left: 16, right: 16, zIndex: 45, background: '#1A1410', borderRadius: 'calc(14px * var(--lb-rayon, 1))', padding: '16px', boxShadow: '0 4px 24px rgba(26,20,16,0.3)' }}>
+            <p style={{ color: '#F7F2E8', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 4 }}>{t.carte.connecteToiTitre}</p>
+            <p style={{ color: 'rgba(247,242,232,0.65)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 14 }}>{t.carte.connecteToiDesc}</p>
             <div style={{ display: 'flex', gap: 10 }}>
               <a href="/login" onClick={() => setFavoriTooltipId(null)}
-                style={{ flex: 1, background: 'rgba(255,255,255,0.1)', color: '#F7F2E8', border: 'none', borderRadius: 999, padding: '9px 0', fontSize: 13, fontWeight: 'bold', textAlign: 'center', textDecoration: 'none' }}>
+                style={{ flex: 1, background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 10%, transparent)', color: '#F7F2E8', border: 'none', borderRadius: 999, padding: '9px 0', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', textAlign: 'center', textDecoration: 'none' }}>
                 {t.nav.seConnecter}
               </a>
               <a href="/login?mode=inscription" onClick={() => setFavoriTooltipId(null)}
-                style={{ flex: 1, background: '#C8431A', color: '#F7F2E8', border: 'none', borderRadius: 999, padding: '9px 0', fontSize: 13, fontWeight: 'bold', textAlign: 'center', textDecoration: 'none' }}>
+                style={{ flex: 1, background: 'var(--lb-accent, #C8431A)', color: '#F7F2E8', border: 'none', borderRadius: 999, padding: '9px 0', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', textAlign: 'center', textDecoration: 'none' }}>
                 {t.carte.creerCompte}
               </a>
             </div>
@@ -2272,15 +2273,15 @@ export default function Home() {
       ══════════════════════════════════════ */}
       {mode === 'liste' && inviteVisible && !user && (
         <div style={{ position: 'fixed', bottom: 64, left: 0, right: 0, zIndex: 18, background: '#1A1410', padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 12, boxShadow: '0 -2px 16px rgba(26,20,16,0.2)' }}>
-          <p style={{ color: '#F7F2E8', fontSize: 13, flex: 1, lineHeight: 1.4 }}>
+          <p style={{ color: '#F7F2E8', fontSize: 'calc(13px * var(--lb-echelle, 1))', flex: 1, lineHeight: 1.4 }}>
             {t.carte.sauvegardezFavoris}
           </p>
           <a href="/login?mode=inscription"
-            style={{ background: '#C8431A', color: '#F7F2E8', borderRadius: 999, padding: '7px 14px', fontSize: 12, fontWeight: 'bold', textDecoration: 'none', whiteSpace: 'nowrap', flexShrink: 0 }}>
+            style={{ background: 'var(--lb-accent, #C8431A)', color: '#F7F2E8', borderRadius: 999, padding: '7px 14px', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none', whiteSpace: 'nowrap', flexShrink: 0 }}>
             {t.carte.creerCompte}
           </a>
           <button onClick={dismissInvite}
-            style={{ background: 'none', border: 'none', color: 'rgba(247,242,232,0.5)', fontSize: 18, cursor: 'pointer', padding: '0 4px', flexShrink: 0, lineHeight: 1 }}
+            style={{ background: 'none', border: 'none', color: 'rgba(247,242,232,0.5)', fontSize: 'calc(18px * var(--lb-echelle, 1))', cursor: 'pointer', padding: '0 4px', flexShrink: 0, lineHeight: 1 }}
             aria-label="Fermer"><Icone nom="fermer" taille={16} /></button>
         </div>
       )}
@@ -2302,15 +2303,15 @@ export default function Home() {
                   <img
                     src={getEventImage(aLaUne[carouselIdx].image_url, aLaUne[carouselIdx].categorie)}
                     alt={aLaUne[carouselIdx].titre}
-                    style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }}
+                    style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: 'calc(8px * var(--lb-rayon, 1))', flexShrink: 0 }}
                     onError={e => { if (aLaUne[carouselIdx]?.image_url) { (e.target as HTMLImageElement).style.display = 'none'; return; } const img = e.target as HTMLImageElement; const fb = FALLBACK_IMAGES[aLaUne[carouselIdx].categorie]; if (fb && img.src !== fb) img.src = fb }}
                   />
-                  <p style={{ flex: 1, color: '#1A1410', fontWeight: 'bold', fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>
+                  <p style={{ flex: 1, color: 'var(--lb-texte, #1A1410)', fontWeight: 'bold', fontSize: 'calc(14px * var(--lb-echelle, 1))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>
                     {aLaUne[carouselIdx].titre}
                   </p>
                   <button
                     onClick={e => { e.stopPropagation(); setSheetReduit(false) }}
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#8C5A40', fontSize: 18, padding: '4px', flexShrink: 0, lineHeight: 1 }}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(18px * var(--lb-echelle, 1))', padding: '4px', flexShrink: 0, lineHeight: 1 }}
                     aria-label="Agrandir le panneau">▲</button>
                 </>
               )}
@@ -2321,7 +2322,7 @@ export default function Home() {
                 <div style={{ width: 36, height: 4, background: '#D4C8B8', borderRadius: 999 }} />
                 <button
                   onClick={() => setSheetReduit(true)}
-                  style={{ position: 'absolute', right: 12, background: 'none', border: 'none', cursor: 'pointer', color: '#8C5A40', fontSize: 16, padding: '4px', lineHeight: 1 }}
+                  style={{ position: 'absolute', right: 12, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(16px * var(--lb-echelle, 1))', padding: '4px', lineHeight: 1 }}
                   aria-label="Réduire le panneau">▼</button>
               </div>
 
@@ -2333,7 +2334,7 @@ export default function Home() {
                   <div style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
                     {aLaUne.map((_, i) => (
                       <button key={i} onClick={() => setCarouselIdx(i)}
-                        style={{ width: i === carouselIdx ? 16 : 6, height: 6, borderRadius: 999, background: i === carouselIdx ? '#C8431A' : '#D4C8B8', border: 'none', cursor: 'pointer', padding: 0, transition: 'all 0.25s' }}
+                        style={{ width: i === carouselIdx ? 16 : 6, height: 6, borderRadius: 999, background: i === carouselIdx ? 'var(--lb-accent, #C8431A)' : '#D4C8B8', border: 'none', cursor: 'pointer', padding: 0, transition: 'all 0.25s' }}
                         aria-label={`Événement ${i + 1}`} />
                     ))}
                   </div>
@@ -2355,18 +2356,18 @@ export default function Home() {
                     style={{ display: 'flex', gap: 12, alignItems: 'center', textDecoration: 'none' }}>
                     <img
                       src={getEventImage(ev.image_url, ev.categorie)} alt={ev.titre}
-                      style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 10, flexShrink: 0 }}
+                      style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 'calc(10px * var(--lb-rayon, 1))', flexShrink: 0 }}
                       onError={e2 => { if (ev.image_url) { (e2.target as HTMLImageElement).style.display = 'none'; return; } const img = e2.target as HTMLImageElement; const fb = FALLBACK_IMAGES[ev.categorie]; if (fb && img.src !== fb) img.src = fb }}
                     />
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{ color: '#1A1410', fontWeight: 'bold', fontSize: 14, marginBottom: 3 }}>{ev.titre}</p>
-                      <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 2, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="lieu" taille={13} />{ev.lieu}</p>
-                      <p style={{ color: '#8C5A40', fontSize: 12, paddingBottom: 24, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="date" taille={13} />{afficherPeriode(ev, langue)}</p>
+                      <p style={{ color: 'var(--lb-texte, #1A1410)', fontWeight: 'bold', fontSize: 'calc(14px * var(--lb-echelle, 1))', marginBottom: 3 }}>{ev.titre}</p>
+                      <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 2, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="lieu" taille={13} />{ev.lieu}</p>
+                      <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', paddingBottom: 24, display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="date" taille={13} />{afficherPeriode(ev, langue)}</p>
                     </div>
                     <button
                       onClick={e2 => toggleFavori(e2, ev.id)} disabled={togglingFavori === ev.id}
                       aria-label={favoris.has(ev.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}
-                      style={{ background: 'rgba(255,255,255,0.9)', border: 'none', borderRadius: '50%', width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0, flexShrink: 0, boxShadow: '0 1px 4px rgba(26,20,16,0.1)' }}>
+                      style={{ background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 90%, transparent)', border: 'none', borderRadius: '50%', width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0, flexShrink: 0, boxShadow: '0 1px 4px rgba(26,20,16,0.1)' }}>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
                         <path d="M5 3h14a1 1 0 011 1v17l-7-4-7 4V4a1 1 0 011-1z"
                           stroke={favoris.has(ev.id) ? '#C8431A' : '#8C5A40'} strokeWidth="1.8"

@@ -38,16 +38,16 @@ export default function LienGererCookies({ variante = 'lien', style }: { variant
     <button type="button" onClick={ouvrirGestionCookies}
       style={{
         display: 'flex', alignItems: 'center', gap: 12, width: '100%', textAlign: 'left', cursor: 'pointer',
-        background: '#fff', border: '1px solid #E8E0D0', borderRadius: 12, padding: '12px 14px', fontFamily: 'inherit', ...style,
+        background: 'var(--lb-surface, #fff)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '12px 14px', fontFamily: 'inherit', ...style,
       }}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8431A" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
         <path d="M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3-3 3 3 0 0 1-3-3 3 3 0 0 1-3-3z" /><circle cx="8.5" cy="11.5" r="1" /><circle cx="12" cy="16" r="1" />
       </svg>
       <span style={{ flex: 1 }}>
-        <span style={{ display: 'block', fontSize: 14, color: '#1A1410', fontWeight: 600 }}>{t.gerer}</span>
-        <span style={{ display: 'block', fontSize: 12, color: '#8C5A40', marginTop: 2 }}>{resume}</span>
+        <span style={{ display: 'block', fontSize: 'calc(14px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', fontWeight: 600 }}>{t.gerer}</span>
+        <span style={{ display: 'block', fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', marginTop: 2 }}>{resume}</span>
       </span>
-      <span aria-hidden="true" style={{ color: '#8C7B6E', fontSize: 18 }}>›</span>
+      <span aria-hidden="true" style={{ color: '#8C7B6E', fontSize: 'calc(18px * var(--lb-echelle, 1))' }}>›</span>
     </button>
   )
 }

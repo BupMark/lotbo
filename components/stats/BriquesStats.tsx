@@ -60,9 +60,9 @@ export function GrilleCartes({ children, min = 340 }: { children: ReactNode; min
 
 export function Carte({ titre, sousTitre, children, style }: { titre: string; sousTitre?: string; children: ReactNode; style?: CSSProperties }) {
   return (
-    <section style={{ background: 'white', border: `1px solid ${BORD}`, borderRadius: 14, padding: 16, minWidth: 0, ...style }}>
-      <h4 style={{ fontSize: 14, fontWeight: 800, color: SOMBRE, margin: 0 }}>{titre}</h4>
-      {sousTitre && <p style={{ fontSize: 12, color: TERRE, margin: '2px 0 0' }}>{sousTitre}</p>}
+    <section style={{ background: 'var(--lb-surface, #FFFFFF)', border: `1px solid ${'var(--lb-bord, #E8E0D0)'}`, borderRadius: 14, padding: 16, minWidth: 0, ...style }}>
+      <h4 style={{ fontSize: 14, fontWeight: 800, color: 'var(--lb-texte, #1A1410)', margin: 0 }}>{titre}</h4>
+      {sousTitre && <p style={{ fontSize: 12, color: 'var(--lb-doux, #8C5A40)', margin: '2px 0 0' }}>{sousTitre}</p>}
       <div style={{ marginTop: 12 }}>{children}</div>
     </section>
   )
@@ -96,19 +96,19 @@ export function CarteChiffre({ icone, libelle, valeur, variation, sousTexte, ser
   const fgVar = (s: Sens) => une ? (s === 'hausse' ? '#9DBEE3' : s === 'baisse' ? '#E3C27A' : '#CDBFAE') : ETATS[s].fg
   const contenu = (
     <>
-      <span style={{ fontSize: 12, color: une ? '#CDBFAE' : TERRE, display: 'flex', alignItems: 'center', gap: 6, fontWeight: 500 }}>{icone}{libelle}</span>
-      <span style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.15, color: une ? '#F7F2E8' : (couleurValeur ?? SOMBRE), display: 'block', marginTop: 4 }}>{valeur}</span>
+      <span style={{ fontSize: 12, color: une ? '#CDBFAE' : 'var(--lb-doux, #8C5A40)', display: 'flex', alignItems: 'center', gap: 6, fontWeight: 500 }}>{icone}{libelle}</span>
+      <span style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.15, color: une ? '#F7F2E8' : (couleurValeur ?? 'var(--lb-texte, #1A1410)'), display: 'block', marginTop: 4 }}>{valeur}</span>
       {(variation || sousTexte) && (
         <span style={{ fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap', marginTop: 2 }}>
           {variation && <span style={{ color: fgVar(variation.sens) }}>{ETATS[variation.sens].symbole} {variation.texte}</span>}
-          {sousTexte && <span style={{ fontWeight: 500, color: une ? '#CDBFAE' : TERRE }}>{sousTexte}</span>}
+          {sousTexte && <span style={{ fontWeight: 500, color: une ? '#CDBFAE' : 'var(--lb-doux, #8C5A40)' }}>{sousTexte}</span>}
         </span>
       )}
       {serie && <Sparkline valeurs={serie} couleur={une ? '#E8A68F' : COULEURS_SERIES[0]} />}
     </>
   )
   const style: CSSProperties = {
-    background: une ? SOMBRE : 'white', border: `1px solid ${une ? SOMBRE : BORD}`, borderRadius: 14,
+    background: une ? SOMBRE : 'var(--lb-surface, #FFFFFF)', border: `1px solid ${une ? SOMBRE : 'var(--lb-bord, #E8E0D0)'}`, borderRadius: 14,
     padding: '14px 14px 12px', textAlign: 'left', minWidth: 0, width: '100%', font: 'inherit',
     display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'stretch',
   }
@@ -121,7 +121,7 @@ export function CarteChiffre({ icone, libelle, valeur, variation, sousTexte, ser
 
 function Legende({ elements }: { elements: { nom: string; couleur: string; trait?: boolean }[] }) {
   return (
-    <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 12, color: '#5a4a3e', marginBottom: 6 }}>
+    <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 12, color: 'var(--lb-doux, #5a4a3e)', marginBottom: 6 }}>
       {elements.map(e => (
         <span key={e.nom} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <i style={{ display: 'inline-block', width: e.trait ? 14 : 10, height: e.trait ? 2 : 10, borderRadius: e.trait ? 1 : 3, background: e.couleur }} />
@@ -152,7 +152,7 @@ export function HistogrammeCourbe({ donnees, nomBarre, nomLigne, locale, hauteur
           <XAxis dataKey="etiquette" {...AXE} axisLine={{ stroke: '#D9CDBA' }} interval="preserveStartEnd" minTickGap={8} />
           <YAxis {...AXE} axisLine={false} allowDecimals={false} tickFormatter={(v: number) => v.toLocaleString(locale)} width={48} />
           <Tooltip
-            cursor={{ fill: 'rgba(200,67,26,0.06)' }}
+            cursor={{ fill: 'color-mix(in srgb, var(--lb-accent, #C8431A) 6%, transparent)' }}
             contentStyle={STYLE_INFOBULLE} labelStyle={{ color: '#F7F2E8', fontWeight: 800 }} itemStyle={{ color: '#F7F2E8', padding: 0 }}
             formatter={(v) => (typeof v === 'number' ? v.toLocaleString(locale) : String(v ?? ''))}
           />
@@ -203,7 +203,7 @@ export function BarresHorizontales({ lignes, locale, unite }: {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
       {lignes.map(l => (
         <div key={l.cle} title={`${l.nom} : ${l.valeur.toLocaleString(locale)}${unite ? ` ${unite}` : ''}`}
-          style={{ display: 'grid', gridTemplateColumns: 'minmax(80px, 38%) 1fr auto', alignItems: 'center', gap: 10, fontSize: 13, color: SOMBRE }}>
+          style={{ display: 'grid', gridTemplateColumns: 'minmax(80px, 38%) 1fr auto', alignItems: 'center', gap: 10, fontSize: 13, color: 'var(--lb-texte, #1A1410)' }}>
           <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{l.nom}</span>
           <span style={{ height: 12, display: 'block' }}>
             <span style={{ display: 'block', height: 12, width: `${Math.max(1.5, l.valeur / max * 100)}%`, background: COULEURS_SERIES[0], borderRadius: '0 4px 4px 0' }} />
@@ -249,17 +249,17 @@ export function Anneau({ parts, centre, sousCentre, locale }: {
           </PieChart>
         </ResponsiveContainer>
         <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
-          <span style={{ fontSize: 19, fontWeight: 800, color: SOMBRE, lineHeight: 1.1 }}>{centre}</span>
-          <span style={{ fontSize: 10.5, color: TERRE }}>{sousCentre}</span>
+          <span style={{ fontSize: 19, fontWeight: 800, color: 'var(--lb-texte, #1A1410)', lineHeight: 1.1 }}>{centre}</span>
+          <span style={{ fontSize: 10.5, color: 'var(--lb-doux, #8C5A40)' }}>{sousCentre}</span>
         </div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13, flex: 1, minWidth: 150 }}>
         {colorees.map(p => (
-          <div key={p.cle} style={{ display: 'flex', alignItems: 'center', gap: 8, color: SOMBRE }}>
+          <div key={p.cle} style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--lb-texte, #1A1410)' }}>
             <i style={{ width: 10, height: 10, borderRadius: 3, background: p.couleur, flex: 'none' }} />
             <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>{p.nom}</span>
             <b style={{ marginLeft: 'auto', fontVariantNumeric: 'tabular-nums' }}>{p.valeur.toLocaleString(locale)}</b>
-            <span style={{ color: TERRE, fontSize: 12, width: 40, textAlign: 'right' }}>{pc(p.valeur)}</span>
+            <span style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 12, width: 40, textAlign: 'right' }}>{pc(p.valeur)}</span>
           </div>
         ))}
       </div>
@@ -278,24 +278,24 @@ export function Pastille({ etat, texte }: { etat: EtatPastille; texte: string })
   )
 }
 
-export const STYLE_TH: CSSProperties = { textAlign: 'left', fontSize: 11, color: TERRE, textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700, padding: '0 8px 8px', borderBottom: `1px solid ${BORD}`, whiteSpace: 'nowrap' }
-export const STYLE_TD: CSSProperties = { padding: '10px 8px', borderBottom: '1px solid #F0E8DA', fontSize: 13, color: SOMBRE, fontVariantNumeric: 'tabular-nums' }
+export const STYLE_TH: CSSProperties = { textAlign: 'left', fontSize: 11, color: 'var(--lb-doux, #8C5A40)', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700, padding: '0 8px 8px', borderBottom: `1px solid ${'var(--lb-bord, #E8E0D0)'}`, whiteSpace: 'nowrap' }
+export const STYLE_TD: CSSProperties = { padding: '10px 8px', borderBottom: '1px solid var(--lb-bord, #F0E8DA)', fontSize: 13, color: 'var(--lb-texte, #1A1410)', fontVariantNumeric: 'tabular-nums' }
 
 // ─── Points clés ─────────────────────────────────────────────────────────────
 
 export function PointsCles({ titre, points }: { titre: string; points: string[] }) {
   if (points.length === 0) return null
   return (
-    <section style={{ background: 'white', border: `1px solid ${BORD}`, borderLeft: '4px solid #C8431A', borderRadius: 14, padding: '16px 18px', display: 'flex', gap: 16, alignItems: 'flex-start', marginBottom: 14 }}>
-      <span aria-hidden style={{ width: 38, height: 38, borderRadius: 10, background: '#F8E3DC', color: '#C8431A', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
+    <section style={{ background: 'var(--lb-surface, #FFFFFF)', border: `1px solid ${'var(--lb-bord, #E8E0D0)'}`, borderLeft: '4px solid var(--lb-accent, #C8431A)', borderRadius: 14, padding: '16px 18px', display: 'flex', gap: 16, alignItems: 'flex-start', marginBottom: 14 }}>
+      <span aria-hidden style={{ width: 38, height: 38, borderRadius: 10, background: 'var(--lb-puce, #F8E3DC)', color: 'var(--lb-accent, #C8431A)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z" /></svg>
       </span>
       <div style={{ minWidth: 0 }}>
-        <h4 style={{ fontSize: 14, fontWeight: 800, color: SOMBRE, margin: '0 0 8px' }}>{titre}</h4>
+        <h4 style={{ fontSize: 14, fontWeight: 800, color: 'var(--lb-texte, #1A1410)', margin: '0 0 8px' }}>{titre}</h4>
         <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 7 }}>
           {points.map(p => (
-            <li key={p} style={{ fontSize: 13.5, lineHeight: 1.45, paddingLeft: 16, position: 'relative', color: SOMBRE }}>
-              <span aria-hidden style={{ position: 'absolute', left: 0, top: 7, width: 7, height: 7, borderRadius: 2, background: '#C8431A' }} />
+            <li key={p} style={{ fontSize: 13.5, lineHeight: 1.45, paddingLeft: 16, position: 'relative', color: 'var(--lb-texte, #1A1410)' }}>
+              <span aria-hidden style={{ position: 'absolute', left: 0, top: 7, width: 7, height: 7, borderRadius: 2, background: 'var(--lb-accent, #C8431A)' }} />
               {p}
             </li>
           ))}

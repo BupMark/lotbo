@@ -30,7 +30,7 @@ export function CarteCampagne({ c, langue, t, large, anime = true }: { c: Campag
     ? `#5C4A3E ${cssUrl(c.image_url_wikimedia)} center/cover no-repeat`
     : 'linear-gradient(135deg, #C8431A 0%, #8C3A18 55%, #1A1410 100%)'
   return (
-    <div style={{ position: 'relative', height: large ? 280 : 330, borderRadius: 16, overflow: 'hidden', background: fond, color: '#F7F2E8', display: 'flex', alignItems: 'flex-end', boxShadow: '0 10px 24px rgba(26,20,16,0.18)' }}>
+    <div style={{ position: 'relative', height: large ? 280 : 330, borderRadius: 'calc(16px * var(--lb-rayon, 1))', overflow: 'hidden', background: fond, color: '#F7F2E8', display: 'flex', alignItems: 'flex-end', boxShadow: '0 10px 24px rgba(26,20,16,0.18)' }}>
       <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: [
         // Voile bas toujours présent : le texte reste lisible quelle que soit la photo (ciel clair, mur blanc…)
         'linear-gradient(180deg, rgba(26,20,16,.35) 0%, rgba(26,20,16,.15) 22%, rgba(26,20,16,.55) 52%, rgba(26,20,16,.92) 100%)',
@@ -38,16 +38,16 @@ export function CarteCampagne({ c, langue, t, large, anime = true }: { c: Campag
       ].join(', ') }} />
       {c.image_url_wikimedia && credit && (
         <a href={c.lien_source ?? 'https://commons.wikimedia.org'} target="_blank" rel="noopener noreferrer"
-          style={{ position: 'absolute', right: 10, top: 8, zIndex: 2, fontSize: 10, color: 'rgba(247,242,232,.85)', background: 'rgba(26,20,16,.62)', borderRadius: 6, padding: '2px 6px', textDecoration: 'none', maxWidth: '70%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          style={{ position: 'absolute', right: 10, top: 8, zIndex: 2, fontSize: 'calc(10px * var(--lb-echelle, 1))', color: 'rgba(247,242,232,.85)', background: 'rgba(26,20,16,.62)', borderRadius: 'calc(6px * var(--lb-rayon, 1))', padding: '2px 6px', textDecoration: 'none', maxWidth: '70%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {t.photo} : {credit} · Commons
         </a>
       )}
       <div style={{ position: 'relative', padding: large ? '24px 28px 24px 64px' : 16, maxWidth: large ? 600 : undefined }}>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: 'rgba(26,20,16,.45)', border: '1px solid rgba(247,242,232,.45)', borderRadius: 999, padding: '3px 10px', fontSize: 11, fontWeight: 700, letterSpacing: '.03em' }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: 'rgba(26,20,16,.45)', border: '1px solid rgba(247,242,232,.45)', borderRadius: 999, padding: '3px 10px', fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 700, letterSpacing: '.03em' }}>
           ★ {t.types[c.type]}
         </span>
         {c.sponsorise && c.sponsor_nom && (
-          <span style={{ display: 'inline-flex', marginLeft: 6, background: '#F7F2E8', color: '#1A1410', borderRadius: 999, padding: '3px 10px', fontSize: 11, fontWeight: 700 }}>
+          <span style={{ display: 'inline-flex', marginLeft: 6, background: 'var(--lb-fond, #F7F2E8)', color: 'var(--lb-texte, #1A1410)', borderRadius: 999, padding: '3px 10px', fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 700 }}>
             {t.sponsorise} · {c.sponsor_nom}
           </span>
         )}
@@ -57,14 +57,14 @@ export function CarteCampagne({ c, langue, t, large, anime = true }: { c: Campag
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
             {href && (
               <a href={href} {...(externe ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#C8431A', color: '#fff', borderRadius: 999, padding: '9px 16px', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'var(--lb-accent, #C8431A)', color: '#fff', borderRadius: 999, padding: '9px 16px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 700, textDecoration: 'none' }}>
                 {bouton} →
               </a>
             )}
             {/* Deuxième bouton (8 déc. 2026) : la page de la ville, quand la campagne vise une ville */}
             {c.filtre_ville && (
               <a href={`/ville/${encodeURIComponent(c.filtre_ville)}`}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(26,20,16,.45)', color: '#F7F2E8', border: '1px solid rgba(247,242,232,.55)', borderRadius: 999, padding: '8px 15px', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(26,20,16,.45)', color: '#F7F2E8', border: '1px solid rgba(247,242,232,.55)', borderRadius: 999, padding: '8px 15px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 700, textDecoration: 'none' }}>
                 {t.decouvrirVille.replace('{ville}', c.filtre_ville)}
               </a>
             )}
@@ -118,7 +118,7 @@ export default function CampagnesAnsanm({ langue, t, large, villeVisiteur, userI
 
   if (n === 0) return null
   const c = campagnes[Math.min(index, n - 1)]
-  const fleche = (cote: 'left' | 'right'): React.CSSProperties => ({ position: 'absolute', top: '50%', transform: 'translateY(-50%)', [cote]: 12, zIndex: 3, width: 36, height: 36, borderRadius: '50%', border: 'none', background: 'rgba(247,242,232,.92)', color: '#1A1410', fontSize: 18, fontWeight: 700, cursor: 'pointer' })
+  const fleche = (cote: 'left' | 'right'): React.CSSProperties => ({ position: 'absolute', top: '50%', transform: 'translateY(-50%)', [cote]: 12, zIndex: 3, width: 36, height: 36, borderRadius: '50%', border: 'none', background: 'rgba(247,242,232,.92)', color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(18px * var(--lb-echelle, 1))', fontWeight: 700, cursor: 'pointer' })
 
   return (
     <section aria-label={t.region} aria-roledescription="carousel" style={{ margin: '16px 0 4px' }}
@@ -142,7 +142,7 @@ export default function CampagnesAnsanm({ langue, t, large, villeVisiteur, userI
         <div style={{ display: 'flex', gap: 5, justifyContent: 'center', marginTop: 8 }}>
           {campagnes.map((x, i) => (
             <button key={x.id} type="button" aria-label={`${i + 1} / ${n}`} aria-current={i === index} onClick={() => setIndex(i)}
-              style={{ width: i === index ? 18 : 7, height: 7, borderRadius: 9, border: 'none', padding: 0, background: i === index ? '#C8431A' : '#D9C9B0', cursor: 'pointer' }} />
+              style={{ width: i === index ? 18 : 7, height: 7, borderRadius: 'calc(9px * var(--lb-rayon, 1))', border: 'none', padding: 0, background: i === index ? 'var(--lb-accent, #C8431A)' : '#D9C9B0', cursor: 'pointer' }} />
           ))}
         </div>
       )}

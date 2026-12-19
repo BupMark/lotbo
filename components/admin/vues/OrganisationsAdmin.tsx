@@ -110,58 +110,58 @@ export default function OrganisationsAdmin({ filtre, jeton, parPage: PAR_PAGE = 
   }
 
   const pastille = (texte: string, fort: boolean) => (
-    <span style={{ fontSize: 10.5, fontWeight: 700, borderRadius: 999, padding: '2px 8px', marginLeft: 6, whiteSpace: 'nowrap', background: fort ? 'rgba(200,67,26,0.12)' : '#F2EBDD', color: fort ? '#C8431A' : '#8C5A40' }}>{texte}</span>
+    <span style={{ fontSize: 'calc(10.5px * var(--lb-echelle, 1))', fontWeight: 700, borderRadius: 999, padding: '2px 8px', marginLeft: 6, whiteSpace: 'nowrap', background: fort ? 'color-mix(in srgb, var(--lb-accent, #C8431A) 12%, transparent)' : 'var(--lb-puce, #F2EBDD)', color: fort ? 'var(--lb-accent, #C8431A)' : 'var(--lb-doux, #8C5A40)' }}>{texte}</span>
   )
-  const itemMenu: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 8, width: '100%', background: 'none', border: 'none', padding: '9px 12px', fontSize: 13, color: '#1A1410', cursor: 'pointer', textAlign: 'left', textDecoration: 'none' }
+  const itemMenu: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 8, width: '100%', background: 'none', border: 'none', padding: '9px 12px', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', cursor: 'pointer', textAlign: 'left', textDecoration: 'none' }
 
-  if (erreur && !orgs) return <p style={{ color: '#C8431A', fontSize: 14 }}>{erreur}</p>
-  if (!orgs) return <p style={{ color: '#8C5A40', fontSize: 14 }}>{to.chargement}</p>
+  if (erreur && !orgs) return <p style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>{erreur}</p>
+  if (!orgs) return <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>{to.chargement}</p>
 
   return (
     <div>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
-        <label style={{ flex: '1 1 240px', display: 'flex', alignItems: 'center', gap: 8, background: 'white', border: '1px solid #E8E0D0', borderRadius: 999, padding: '8px 14px', color: '#8C5A40' }}>
+        <label style={{ flex: '1 1 240px', display: 'flex', alignItems: 'center', gap: 8, background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 999, padding: '8px 14px', color: 'var(--lb-doux, #8C5A40)' }}>
           <Icone nom="recherche" taille={16} />
           <input value={q} onChange={e => { setQ(e.target.value); setPage(0) }} placeholder={to.rechercher} aria-label={to.rechercherAria}
-            style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'transparent', fontSize: 14, color: '#1A1410' }} />
+            style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'transparent', fontSize: 'calc(14px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)' }} />
         </label>
         <select value={tri} onChange={e => setTri(e.target.value as 'nom' | 'evenements')} aria-label={to.trierAria}
-          style={{ appearance: 'none', background: 'white', border: '1px solid #E8E0D0', borderRadius: 999, padding: '8px 14px', fontSize: 13, color: '#1A1410' }}>
+          style={{ appearance: 'none', background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 999, padding: '8px 14px', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)' }}>
           <option value="nom">{to.triNom}</option>
           <option value="evenements">{to.triEvenements}</option>
         </select>
-        <span style={{ fontSize: 12, color: '#8C5A40' }}>{pluriel(filtrees.length, to.compte, locale)}</span>
+        <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{pluriel(filtrees.length, to.compte, locale)}</span>
       </div>
-      {erreur && <p style={{ color: '#C8431A', fontSize: 13, margin: '0 0 10px' }}>{erreur}</p>}
+      {erreur && <p style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(13px * var(--lb-echelle, 1))', margin: '0 0 10px' }}>{erreur}</p>}
 
-      <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 14 }}>
-        <div className="orgs-ligne orgs-entete" style={{ color: '#8C5A40', fontSize: 12, fontWeight: 700 }}>
+      <div style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(14px * var(--lb-rayon, 1))' }}>
+        <div className="orgs-ligne orgs-entete" style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700 }}>
           <span>{to.colNom}</span><span className="orgs-ville">{to.colVille}</span><span className="orgs-proprio">{to.colProprietaire}</span><span style={{ textAlign: 'right' }}>{to.colEvenements}</span><span />
         </div>
-        {visibles.length === 0 && <p style={{ padding: 16, margin: 0, fontSize: 13, color: '#8C5A40' }}>{to.vide}</p>}
+        {visibles.length === 0 && <p style={{ padding: 16, margin: 0, fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{to.vide}</p>}
         {visibles.map(o => (
-          <div key={o.id} className="orgs-ligne" style={{ borderTop: '1px solid #F0E8DA', fontSize: 13, opacity: enCours === o.id ? 0.5 : 1 }}>
+          <div key={o.id} className="orgs-ligne" style={{ borderTop: '1px solid var(--lb-bord, #F0E8DA)', fontSize: 'calc(13px * var(--lb-echelle, 1))', opacity: enCours === o.id ? 0.5 : 1 }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
               {o.logo_url
                 // eslint-disable-next-line @next/next/no-img-element
-                ? <img src={o.logo_url} alt="" width={28} height={28} style={{ borderRadius: 8, objectFit: 'cover', flex: 'none' }} />
-                : <span style={{ width: 28, height: 28, borderRadius: 8, background: '#F2EBDD', color: '#8C5A40', display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 700, flex: 'none' }}>{o.nom.slice(0, 1).toUpperCase()}</span>}
+                ? <img src={o.logo_url} alt="" width={28} height={28} style={{ borderRadius: 'calc(8px * var(--lb-rayon, 1))', objectFit: 'cover', flex: 'none' }} />
+                : <span style={{ width: 28, height: 28, borderRadius: 'calc(8px * var(--lb-rayon, 1))', background: 'var(--lb-puce, #F2EBDD)', color: 'var(--lb-doux, #8C5A40)', display: 'grid', placeItems: 'center', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, flex: 'none' }}>{o.nom.slice(0, 1).toUpperCase()}</span>}
               <span style={{ minWidth: 0 }}>
-                <span style={{ fontWeight: 700, color: '#1A1410' }}>{o.nom}</span>
+                <span style={{ fontWeight: 700, color: 'var(--lb-texte, #1A1410)' }}>{o.nom}</span>
                 {o.verified && pastille(to.verifiee, false)}
                 {o.suspendue && pastille(o.suspendue_raison === 'litige_claim' ? to.suspendueLitige : to.suspendue, true)}
               </span>
             </span>
-            <span className="orgs-ville" style={{ color: '#5C4A3E' }}>{[o.ville, o.pays].filter(Boolean).join(', ') || '—'}</span>
-            <span className="orgs-proprio" style={{ color: o.owner_id ? '#5C4A3E' : '#C8431A' }}>{o.owner_id ? (o.proprietaire ?? to.membre) : to.aucun}</span>
+            <span className="orgs-ville" style={{ color: 'var(--lb-doux, #5C4A3E)' }}>{[o.ville, o.pays].filter(Boolean).join(', ') || '—'}</span>
+            <span className="orgs-proprio" style={{ color: o.owner_id ? 'var(--lb-doux, #5C4A3E)' : 'var(--lb-accent, #C8431A)' }}>{o.owner_id ? (o.proprietaire ?? to.membre) : to.aucun}</span>
             <span style={{ textAlign: 'right', fontWeight: 700 }}>{o.nb_evenements}</span>
             <span style={{ position: 'relative', textAlign: 'right' }}>
               <button type="button" onClick={() => setMenuOuvert(m => m === o.id ? null : o.id)} aria-expanded={menuOuvert === o.id}
-                style={{ fontSize: 12, fontWeight: 700, color: '#C8431A', background: 'white', border: '1px solid #C8431A', borderRadius: 999, padding: '4px 11px', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-accent, #C8431A)', background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-accent, #C8431A)', borderRadius: 999, padding: '4px 11px', cursor: 'pointer', whiteSpace: 'nowrap' }}>
                 {to.gerer}
               </button>
               {menuOuvert === o.id && (
-                <span style={{ position: 'absolute', right: 0, top: 'calc(100% + 4px)', zIndex: 5, minWidth: 210, background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, boxShadow: '0 10px 28px rgba(0,0,0,.14)', padding: 4, display: 'block', textAlign: 'left' }}>
+                <span style={{ position: 'absolute', right: 0, top: 'calc(100% + 4px)', zIndex: 5, minWidth: 210, background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', boxShadow: '0 10px 28px rgba(0,0,0,.14)', padding: 4, display: 'block', textAlign: 'left' }}>
                   {o.slug && <a href={`/organisation/${o.slug}`} target="_blank" rel="noreferrer" style={itemMenu}><Icone nom="lien" taille={15} />{to.voirVitrine}</a>}
                   <button type="button" style={itemMenu} onClick={() => agir(o, o.verified ? 'retirer_verification' : 'verifier')}>
                     <Icone nom={o.verified ? 'corriger' : 'badge'} taille={15} />{o.verified ? to.retirerVerification : to.marquerVerifiee}
@@ -169,7 +169,7 @@ export default function OrganisationsAdmin({ filtre, jeton, parPage: PAR_PAGE = 
                   <button type="button" style={itemMenu} onClick={() => { setMenuOuvert(null); setTransfert({ id: o.id, nom: o.nom }) }}>
                     <Icone nom="reclamer" taille={15} />{to.transfert.menu}
                   </button>
-                  <button type="button" style={{ ...itemMenu, color: o.suspendue ? '#1A1410' : '#C8431A' }} onClick={() => agir(o, o.suspendue ? 'reactiver' : 'suspendre')}>
+                  <button type="button" style={{ ...itemMenu, color: o.suspendue ? 'var(--lb-texte, #1A1410)' : 'var(--lb-accent, #C8431A)' }} onClick={() => agir(o, o.suspendue ? 'reactiver' : 'suspendre')}>
                     <Icone nom={o.suspendue ? 'coche' : 'signaler'} taille={15} />{o.suspendue ? to.reactiver : to.suspendre}
                   </button>
                 </span>
@@ -180,10 +180,10 @@ export default function OrganisationsAdmin({ filtre, jeton, parPage: PAR_PAGE = 
       </div>
 
       {nbPages > 1 && (
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12, marginTop: 14, fontSize: 13 }}>
-          <button type="button" disabled={pageCourante === 0} onClick={() => setPage(pageCourante - 1)} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 999, padding: '6px 14px', cursor: 'pointer', color: '#1A1410' }}>{to.precedent}</button>
-          <span style={{ color: '#8C5A40' }}>{remplir(to.page, { n: pageCourante + 1, total: nbPages })}</span>
-          <button type="button" disabled={pageCourante >= nbPages - 1} onClick={() => setPage(pageCourante + 1)} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 999, padding: '6px 14px', cursor: 'pointer', color: '#1A1410' }}>{to.suivant}</button>
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12, marginTop: 14, fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>
+          <button type="button" disabled={pageCourante === 0} onClick={() => setPage(pageCourante - 1)} style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 999, padding: '6px 14px', cursor: 'pointer', color: 'var(--lb-texte, #1A1410)' }}>{to.precedent}</button>
+          <span style={{ color: 'var(--lb-doux, #8C5A40)' }}>{remplir(to.page, { n: pageCourante + 1, total: nbPages })}</span>
+          <button type="button" disabled={pageCourante >= nbPages - 1} onClick={() => setPage(pageCourante + 1)} style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 999, padding: '6px 14px', cursor: 'pointer', color: 'var(--lb-texte, #1A1410)' }}>{to.suivant}</button>
         </div>
       )}
 

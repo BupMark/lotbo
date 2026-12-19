@@ -252,8 +252,8 @@ export default function MascotteEnVol({ controleRef }: { controleRef: RefObject<
         role="status"
         style={{
           display: 'none', position: 'fixed', zIndex: 1001, pointerEvents: 'none',
-          background: '#1A1410', color: '#F7F2E8', fontSize: 13, fontWeight: 'bold',
-          padding: '10px 14px', borderRadius: 14, boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
+          background: '#1A1410', color: '#F7F2E8', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold',
+          padding: '10px 14px', borderRadius: 'calc(14px * var(--lb-rayon, 1))', boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
           textAlign: 'center', animation: 'lotboGuideBulleApparait 0.2s ease-out',
         }}
       />

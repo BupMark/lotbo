@@ -78,32 +78,32 @@ export default function ModalReclamerOrganisation({ organisationId, onClose }: {
   return (
     <>
       <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(4px)' }} />
-      <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 61, background: '#F7F2E8', borderTop: '1px solid #E8E0D0', borderRadius: '20px 20px 0 0', padding: '24px 20px 40px', maxHeight: '85vh', overflowY: 'auto' }}>
-        <h3 style={{ color: '#1A1410', fontSize: 16, fontWeight: 'bold', marginBottom: 4 }}>{t.organisation.reclamer_titre}</h3>
+      <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 61, background: 'var(--lb-fond, #F7F2E8)', borderTop: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: '20px 20px 0 0', padding: '24px 20px 40px', maxHeight: '85vh', overflowY: 'auto' }}>
+        <h3 style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(16px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 4 }}>{t.organisation.reclamer_titre}</h3>
 
         {checking ? (
-          <p style={{ color: '#8C5A40', fontSize: 13, padding: '16px 0' }}>...</p>
+          <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', padding: '16px 0' }}>...</p>
         ) : dejaEnAttente ? (
-          <p style={{ color: '#8C5A40', fontSize: 14, padding: '16px 0' }}>{t.organisation.deja_reclamee}</p>
+          <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(14px * var(--lb-echelle, 1))', padding: '16px 0' }}>{t.organisation.deja_reclamee}</p>
         ) : envoye ? (
           <div style={{ textAlign: 'center', padding: '24px 0' }}>
-            <p style={{ fontSize: 32, marginBottom: 12 }}><Icone nom="coche" taille={32} /></p>
-            <p style={{ color: '#1A1410', fontSize: 14, marginBottom: 20 }}>{t.organisation.reclamation_envoyee}</p>
-            <button onClick={onClose} style={{ background: '#C8431A', color: '#F7F2E8', border: 'none', borderRadius: 10, padding: '12px 24px', fontSize: 14, fontWeight: 'bold', cursor: 'pointer' }}>
+            <p style={{ fontSize: 'calc(32px * var(--lb-echelle, 1))', marginBottom: 12 }}><Icone nom="coche" taille={32} /></p>
+            <p style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', marginBottom: 20 }}>{t.organisation.reclamation_envoyee}</p>
+            <button onClick={onClose} style={{ background: 'var(--lb-accent, #C8431A)', color: '#F7F2E8', border: 'none', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '12px 24px', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer' }}>
               OK
             </button>
           </div>
         ) : (
           <>
-            <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 20, lineHeight: 1.5 }}>{t.organisation.reclamer_description}</p>
+            <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 20, lineHeight: 1.5 }}>{t.organisation.reclamer_description}</p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
               {TYPES.map(ty => (
                 <button key={ty.code} onClick={() => setTypePreuve(ty.code)} style={{
-                  padding: '12px 16px', borderRadius: 10, fontSize: 13, textAlign: 'left', cursor: 'pointer',
-                  background: typePreuve === ty.code ? 'rgba(200,67,26,0.15)' : 'white',
-                  border: typePreuve === ty.code ? '1px solid #C8431A' : '1px solid #E8E0D0',
-                  color: '#1A1410',
+                  padding: '12px 16px', borderRadius: 'calc(10px * var(--lb-rayon, 1))', fontSize: 'calc(13px * var(--lb-echelle, 1))', textAlign: 'left', cursor: 'pointer',
+                  background: typePreuve === ty.code ? 'color-mix(in srgb, var(--lb-accent, #C8431A) 15%, transparent)' : 'var(--lb-surface, #FFFFFF)',
+                  border: typePreuve === ty.code ? '1px solid var(--lb-accent, #C8431A)' : '1px solid var(--lb-bord, #E8E0D0)',
+                  color: 'var(--lb-texte, #1A1410)',
                 }}>{ty.label}</button>
               ))}
             </div>
@@ -114,24 +114,24 @@ export default function ModalReclamerOrganisation({ organisationId, onClose }: {
               placeholder={t.organisation.preuve_placeholder}
               rows={2}
               maxLength={300}
-              style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 10, padding: '10px 14px', color: '#1A1410', fontSize: 14, width: '100%', resize: 'vertical', fontFamily: 'inherit', marginBottom: 16, boxSizing: 'border-box' }}
+              style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 14px', color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', width: '100%', resize: 'vertical', fontFamily: 'inherit', marginBottom: 16, boxSizing: 'border-box' }}
             />
 
-            <label style={{ color: '#8C5A40', fontSize: 12, marginBottom: 6, display: 'block' }}>{t.organisation.reclamer_message_label}</label>
+            <label style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 6, display: 'block' }}>{t.organisation.reclamer_message_label}</label>
             <textarea
               value={messageLibre}
               onChange={e => setMessageLibre(e.target.value)}
               rows={2}
               maxLength={300}
-              style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 10, padding: '10px 14px', color: '#1A1410', fontSize: 14, width: '100%', resize: 'vertical', fontFamily: 'inherit', marginBottom: 16, boxSizing: 'border-box' }}
+              style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 14px', color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', width: '100%', resize: 'vertical', fontFamily: 'inherit', marginBottom: 16, boxSizing: 'border-box' }}
             />
 
-            {erreur && <p style={{ color: '#e57373', fontSize: 13, marginBottom: 12 }}>{erreur}</p>}
+            {erreur && <p style={{ color: '#e57373', fontSize: 'calc(13px * var(--lb-echelle, 1))', marginBottom: 12 }}>{erreur}</p>}
 
             <button
               onClick={envoyer}
               disabled={loading || !preuveTexte.trim()}
-              style={{ width: '100%', padding: '13px', background: preuveTexte.trim() ? '#C8431A' : '#E8E0D0', color: preuveTexte.trim() ? 'white' : '#8C5A40', border: 'none', borderRadius: 10, fontSize: 14, fontWeight: 'bold', cursor: preuveTexte.trim() ? 'pointer' : 'not-allowed' }}
+              style={{ width: '100%', padding: '13px', background: preuveTexte.trim() ? 'var(--lb-accent, #C8431A)' : 'var(--lb-puce, #E8E0D0)', color: preuveTexte.trim() ? 'white' : 'var(--lb-doux, #8C5A40)', border: 'none', borderRadius: 'calc(10px * var(--lb-rayon, 1))', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: preuveTexte.trim() ? 'pointer' : 'not-allowed' }}
             >
               {loading ? '...' : t.organisation.envoyer_reclamation}
             </button>

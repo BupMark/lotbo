@@ -352,8 +352,8 @@ export default function Login() {
   }
 
   const inputStyle = {
-    background: 'white', border: '1px solid #E8E0D0', borderRadius: 10,
-    padding: '12px 16px', color: '#1A1410', fontSize: 14, outline: 'none', width: '100%',
+    background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))',
+    padding: '12px 16px', color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', outline: 'none', width: '100%',
   }
 
   const checkboxRowStyle: React.CSSProperties = {
@@ -361,7 +361,7 @@ export default function Login() {
   }
 
   const checkboxLabelStyle: React.CSSProperties = {
-    color: '#8C5A40', fontSize: 12, lineHeight: 1.5,
+    color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', lineHeight: 1.5,
   }
 
   // ── Renvoi email ───────────────────────────────────────────────────────────
@@ -377,38 +377,38 @@ export default function Login() {
       <main className="l-vagues-anime" style={{ minHeight: '100dvh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 16px' }}>
         <div style={{ width: '100%', maxWidth: 400, textAlign: 'center' }}>
           <a href="/" style={{ textDecoration: 'none' }}>
-            <div style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 36, fontWeight: 'bold', marginBottom: 32 }}>
-              <span style={{ color: '#1A1410' }}>lot</span><span style={{ color: '#C8431A' }}>bo</span>
+            <div style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 'calc(36px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 32 }}>
+              <span style={{ color: 'var(--lb-texte, #1A1410)' }}>lot</span><span style={{ color: 'var(--lb-accent, #C8431A)' }}>bo</span>
             </div>
           </a>
-          <div style={{ fontSize: 64, marginBottom: 20 }}><Icone nom="email" taille={64} /></div>
-          <h1 style={{ color: '#1A1410', fontSize: 22, fontWeight: 'bold', marginBottom: 12 }}>Vérifie ta boîte mail</h1>
-          <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: '24px 20px', marginBottom: 20, textAlign: 'left' }}>
-            <p style={{ color: '#1A1410', fontSize: 14, lineHeight: 1.7, marginBottom: 12 }}>Un email de confirmation t&apos;a été envoyé à :</p>
-            <p style={{ color: '#C8431A', fontSize: 15, fontWeight: 'bold', marginBottom: 16, wordBreak: 'break-all' }}>{emailInscription}</p>
-            <p style={{ color: '#8C5A40', fontSize: 13, lineHeight: 1.7 }}>Clique sur le lien dans l&apos;email pour activer ton compte.</p>
+          <div style={{ fontSize: 'calc(64px * var(--lb-echelle, 1))', marginBottom: 20 }}><Icone nom="email" taille={64} /></div>
+          <h1 style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(22px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 12 }}>Vérifie ta boîte mail</h1>
+          <div style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: '24px 20px', marginBottom: 20, textAlign: 'left' }}>
+            <p style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', lineHeight: 1.7, marginBottom: 12 }}>Un email de confirmation t&apos;a été envoyé à :</p>
+            <p style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(15px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 16, wordBreak: 'break-all' }}>{emailInscription}</p>
+            <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', lineHeight: 1.7 }}>Clique sur le lien dans l&apos;email pour activer ton compte.</p>
           </div>
           {invitationToken && (
-            <div style={{ background: 'rgba(200,67,26,0.08)', border: '1px solid rgba(200,67,26,0.25)', borderRadius: 12, padding: '12px 16px', marginBottom: 16, textAlign: 'left' }}>
-              <p style={{ color: '#C8431A', fontSize: 12, lineHeight: 1.6 }}>
+            <div style={{ background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--lb-accent, #C8431A) 25%, transparent)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '12px 16px', marginBottom: 16, textAlign: 'left' }}>
+              <p style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(12px * var(--lb-echelle, 1))', lineHeight: 1.6 }}>
                 <Icone nom="immeuble" taille={15} />{' '}<strong>Ton invitation est enregistrée.</strong> Elle sera acceptée automatiquement à ta première connexion.
               </p>
             </div>
           )}
-          <div style={{ background: 'rgba(212,168,32,0.08)', border: '1px solid rgba(212,168,32,0.3)', borderRadius: 12, padding: '12px 16px', marginBottom: 24, textAlign: 'left' }}>
-            <p style={{ color: '#8C5A40', fontSize: 12, lineHeight: 1.6 }}>
+          <div style={{ background: 'rgba(212,168,32,0.08)', border: '1px solid rgba(212,168,32,0.3)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '12px 16px', marginBottom: 24, textAlign: 'left' }}>
+            <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', lineHeight: 1.6 }}>
               <Icone nom="info" taille={15} />{' '}<strong>Tu ne vois pas l&apos;email ?</strong> Vérifie ton dossier spam. L&apos;expéditeur est <strong>hello@lotbo.app</strong>.
             </p>
           </div>
           {message && (
-            <p style={{ color: messageType === 'succes' ? '#2D9E6B' : '#C8431A', fontSize: 13, marginBottom: 16, background: messageType === 'succes' ? 'rgba(45,158,107,0.08)' : 'rgba(200,67,26,0.08)', padding: '10px 14px', borderRadius: 8 }}>
+            <p style={{ color: messageType === 'succes' ? '#2D9E6B' : 'var(--lb-accent, #C8431A)', fontSize: 'calc(13px * var(--lb-echelle, 1))', marginBottom: 16, background: messageType === 'succes' ? 'rgba(45,158,107,0.08)' : 'color-mix(in srgb, var(--lb-accent, #C8431A) 8%, transparent)', padding: '10px 14px', borderRadius: 'calc(8px * var(--lb-rayon, 1))' }}>
               {message}
             </p>
           )}
-          <button onClick={handleRenvoyerEmail} disabled={loading} style={{ background: 'white', border: '1px solid #E8E0D0', color: '#1A1410', fontWeight: 'bold', padding: '12px', borderRadius: 10, fontSize: 14, cursor: loading ? 'not-allowed' : 'pointer', width: '100%', marginBottom: 12 }}>
+          <button onClick={handleRenvoyerEmail} disabled={loading} style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', color: 'var(--lb-texte, #1A1410)', fontWeight: 'bold', padding: '12px', borderRadius: 'calc(10px * var(--lb-rayon, 1))', fontSize: 'calc(14px * var(--lb-echelle, 1))', cursor: loading ? 'not-allowed' : 'pointer', width: '100%', marginBottom: 12 }}>
             {loading ? 'Envoi...' : 'Renvoyer l\'email de confirmation'}
           </button>
-          <button onClick={() => { setEmailEnvoye(false); setMode('connexion'); resetForm() }} style={{ background: 'none', border: 'none', color: '#8C5A40', fontSize: 13, cursor: 'pointer', textDecoration: 'underline' }}>
+          <button onClick={() => { setEmailEnvoye(false); setMode('connexion'); resetForm() }} style={{ background: 'none', border: 'none', color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', cursor: 'pointer', textDecoration: 'underline' }}>
             ← Retour à la connexion
           </button>
         </div>
@@ -419,27 +419,27 @@ export default function Login() {
   // ── Formulaire principal ───────────────────────────────────────────────────
   // Ordinateur (≥ 1024 px, kit visuel du 30 nov. 2026) : Tilala en plein cadre à gauche, formulaire à droite
   return (
-    <main className="lg-page" style={{ minHeight: '100dvh', background: '#F7F2E8' }}>
+    <main className="lg-page" style={{ minHeight: '100dvh', background: 'var(--lb-fond, #F7F2E8)' }}>
       <style>{`
         .lg-visuel{display:none}
         .lg-droite{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
         @media (max-width:1023px){
-          .lg-droite{background:#F7F2E8 url(/fond-vagues-anime.svg) center / cover no-repeat}
-          .lg-carte{background:rgba(255,255,255,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:24px 20px;box-shadow:0 12px 32px rgba(26,20,16,.1)}
+          .lg-droite{background:var(--lb-fond, #F7F2E8) url(/fond-vagues-anime.svg) center / cover no-repeat}
+          .lg-carte{background:color-mix(in srgb, var(--lb-surface, #FFFFFF) 80%, transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.9);border-radius:calc(22px * var(--lb-rayon, 1));padding:24px 20px;box-shadow:0 12px 32px rgba(26,20,16,.1)}
         }
         @media (min-width:1024px){
           .lg-page{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
           .lg-visuel{display:block;position:sticky;top:0;height:100dvh;overflow:hidden;background:#C98A5A}
           .lg-visuel img{width:100%;height:100%;object-fit:cover;object-position:50% 35%;display:block}
-          .lg-carte{background:linear-gradient(160deg,#FFFFFF 0%,#FBF4EA 100%);border:1px solid #EFE3D2;border-radius:22px;padding:28px 26px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 14px 36px rgba(26,20,16,.12),0 2px 6px rgba(26,20,16,.05)}
+          .lg-carte{background:linear-gradient(160deg,var(--lb-surface, #FFFFFF) 0%,var(--lb-puce, #FBF4EA) 100%);border:1px solid var(--lb-bord, #EFE3D2);border-radius:calc(22px * var(--lb-rayon, 1));padding:28px 26px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 14px 36px rgba(26,20,16,.12),0 2px 6px rgba(26,20,16,.05)}
         }
       `}</style>
       <aside className="lg-visuel" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/tilala-connexion.webp" alt="" />
-        <div style={{ position: 'absolute', left: 24, right: 24, bottom: 28, maxWidth: 440, background: 'rgba(26,20,16,.58)', backdropFilter: 'blur(6px)', color: '#F7F2E8', borderRadius: 18, padding: '16px 20px' }}>
-          <p style={{ margin: 0, fontSize: 22, fontWeight: 700, lineHeight: 1.25 }}>Tous les événements, un seul endroit.</p>
-          <p style={{ margin: '6px 0 0', fontSize: 14, color: '#E8DCCB' }}>Concerts, fêtes, marchés, sport : près de toi, partout.</p>
+        <div style={{ position: 'absolute', left: 24, right: 24, bottom: 28, maxWidth: 440, background: 'rgba(26,20,16,.58)', backdropFilter: 'blur(6px)', color: '#F7F2E8', borderRadius: 'calc(18px * var(--lb-rayon, 1))', padding: '16px 20px' }}>
+          <p style={{ margin: 0, fontSize: 'calc(22px * var(--lb-echelle, 1))', fontWeight: 700, lineHeight: 1.25 }}>Tous les événements, un seul endroit.</p>
+          <p style={{ margin: '6px 0 0', fontSize: 'calc(14px * var(--lb-echelle, 1))', color: '#E8DCCB' }}>Concerts, fêtes, marchés, sport : près de toi, partout.</p>
         </div>
       </aside>
       <div className="lg-droite">
@@ -448,39 +448,39 @@ export default function Login() {
         {/* Logo */}
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
           <a href="/" style={{ textDecoration: 'none' }}>
-            <div style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 36, fontWeight: 'bold' }}>
-              <span style={{ color: '#1A1410' }}>lot</span><span style={{ color: '#C8431A' }}>bo</span>
+            <div style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 'calc(36px * var(--lb-echelle, 1))', fontWeight: 'bold' }}>
+              <span style={{ color: 'var(--lb-texte, #1A1410)' }}>lot</span><span style={{ color: 'var(--lb-accent, #C8431A)' }}>bo</span>
             </div>
           </a>
-          <p style={{ color: '#8C5A40', fontSize: 13, marginTop: 6 }}>Tous les événements, un seul endroit.</p>
+          <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', marginTop: 6 }}>Tous les événements, un seul endroit.</p>
         </div>
 
         {/* Sélecteur mode */}
-        <div style={{ display: 'flex', background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 4, marginBottom: 20, gap: 4 }}>
+        <div style={{ display: 'flex', background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: 4, marginBottom: 20, gap: 4 }}>
           <button type="button" onClick={() => { setMode('connexion'); resetForm() }}
-            style={{ flex: 1, padding: '10px', borderRadius: 9, fontSize: 14, fontWeight: 'bold', border: 'none', cursor: 'pointer', background: mode === 'connexion' ? '#C8431A' : 'transparent', color: mode === 'connexion' ? 'white' : '#8C5A40' }}>
+            style={{ flex: 1, padding: '10px', borderRadius: 'calc(9px * var(--lb-rayon, 1))', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', border: 'none', cursor: 'pointer', background: mode === 'connexion' ? 'var(--lb-accent, #C8431A)' : 'transparent', color: mode === 'connexion' ? 'white' : 'var(--lb-doux, #8C5A40)' }}>
             J&apos;ai un compte
           </button>
           <button type="button" onClick={() => { setMode('inscription'); resetForm() }}
-            style={{ flex: 1, padding: '10px', borderRadius: 9, fontSize: 14, fontWeight: 'bold', border: 'none', cursor: 'pointer', background: mode === 'inscription' ? '#C8431A' : 'transparent', color: mode === 'inscription' ? 'white' : '#8C5A40' }}>
+            style={{ flex: 1, padding: '10px', borderRadius: 'calc(9px * var(--lb-rayon, 1))', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', border: 'none', cursor: 'pointer', background: mode === 'inscription' ? 'var(--lb-accent, #C8431A)' : 'transparent', color: mode === 'inscription' ? 'white' : 'var(--lb-doux, #8C5A40)' }}>
             Créer un compte
           </button>
         </div>
 
         {/* Bandeau invitation */}
         {invitationToken && mode === 'inscription' && (
-          <div style={{ background: 'rgba(200,67,26,0.08)', border: '1px solid rgba(200,67,26,0.25)', borderRadius: 10, padding: '12px 14px', marginBottom: 20 }}>
-            <p style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', marginBottom: 2 }}><Icone nom="immeuble" taille={15} />{' '}Tu as été invité à rejoindre une organisation</p>
-            <p style={{ color: '#8C5A40', fontSize: 12 }}>Crée ton compte pour accepter.</p>
+          <div style={{ background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--lb-accent, #C8431A) 25%, transparent)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '12px 14px', marginBottom: 20 }}>
+            <p style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 2 }}><Icone nom="immeuble" taille={15} />{' '}Tu as été invité à rejoindre une organisation</p>
+            <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))' }}>Crée ton compte pour accepter.</p>
           </div>
         )}
 
         {/* Titre */}
         <div style={{ marginBottom: 20 }}>
-          <h1 style={{ color: '#1A1410', fontSize: 20, fontWeight: 'bold', marginBottom: 4 }}>
+          <h1 style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(20px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 4 }}>
             {mode === 'connexion' ? 'Bon retour !' : 'Rejoins LOTBO'}
           </h1>
-          <p style={{ color: '#8C5A40', fontSize: 13, lineHeight: 1.6 }}>
+          <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', lineHeight: 1.6 }}>
             {mode === 'connexion'
               ? 'Connecte-toi pour accéder à ton espace.'
               : 'Crée ton compte gratuitement et rejoins la communauté mondiale.'}
@@ -489,8 +489,8 @@ export default function Login() {
 
         {/* ── Bouton Google ── */}
         <button type="button" onClick={handleGoogle} disabled={loadingGoogle || loadingFacebook || loadingApple}
-          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, width: '100%', padding: '12px 16px', background: 'white', border: '1px solid #E8E0D0', borderRadius: 10, fontSize: 14, fontWeight: 'bold', color: '#1A1410', cursor: loadingGoogle ? 'not-allowed' : 'pointer', marginBottom: 10, opacity: loadingGoogle ? 0.7 : 1, boxShadow: '0 1px 3px rgba(0,0,0,0.08)' }}>
-          {loadingGoogle ? <span style={{ color: '#8C5A40' }}>Redirection vers Google...</span> : (
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, width: '100%', padding: '12px 16px', background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-texte, #1A1410)', cursor: loadingGoogle ? 'not-allowed' : 'pointer', marginBottom: 10, opacity: loadingGoogle ? 0.7 : 1, boxShadow: '0 1px 3px rgba(0,0,0,0.08)' }}>
+          {loadingGoogle ? <span style={{ color: 'var(--lb-doux, #8C5A40)' }}>Redirection vers Google...</span> : (
             <>
               <svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
                 <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z" fill="#4285F4"/>
@@ -505,7 +505,7 @@ export default function Login() {
 
         {/* ── Bouton Facebook ── */}
         <button type="button" onClick={handleFacebook} disabled={loadingGoogle || loadingFacebook || loadingApple}
-          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, width: '100%', padding: '12px 16px', background: '#1877F2', border: 'none', borderRadius: 10, fontSize: 14, fontWeight: 'bold', color: 'white', cursor: loadingFacebook ? 'not-allowed' : 'pointer', marginBottom: 10, opacity: loadingFacebook ? 0.7 : 1 }}>
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, width: '100%', padding: '12px 16px', background: '#1877F2', border: 'none', borderRadius: 'calc(10px * var(--lb-rayon, 1))', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'white', cursor: loadingFacebook ? 'not-allowed' : 'pointer', marginBottom: 10, opacity: loadingFacebook ? 0.7 : 1 }}>
           {loadingFacebook ? <span>Redirection vers Facebook...</span> : (
             <>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
@@ -518,7 +518,7 @@ export default function Login() {
 
         {/* ── Bouton Apple ── */}
         <button type="button" onClick={handleApple} disabled={loadingGoogle || loadingFacebook || loadingApple}
-          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, width: '100%', padding: '12px 16px', background: 'black', border: 'none', borderRadius: 10, fontSize: 14, fontWeight: 'bold', color: 'white', cursor: loadingApple ? 'not-allowed' : 'pointer', marginBottom: 16, opacity: loadingApple ? 0.7 : 1 }}>
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, width: '100%', padding: '12px 16px', background: 'black', border: 'none', borderRadius: 'calc(10px * var(--lb-rayon, 1))', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'white', cursor: loadingApple ? 'not-allowed' : 'pointer', marginBottom: 16, opacity: loadingApple ? 0.7 : 1 }}>
           {loadingApple ? <span>Redirection vers Apple...</span> : (
             <>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
@@ -532,9 +532,9 @@ export default function Login() {
 
         {/* Séparateur */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-          <div style={{ flex: 1, height: 1, background: '#E8E0D0' }} />
-          <span style={{ color: '#8C5A40', fontSize: 12 }}>ou</span>
-          <div style={{ flex: 1, height: 1, background: '#E8E0D0' }} />
+          <div style={{ flex: 1, height: 1, background: 'var(--lb-puce, #E8E0D0)' }} />
+          <span style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))' }}>ou</span>
+          <div style={{ flex: 1, height: 1, background: 'var(--lb-puce, #E8E0D0)' }} />
         </div>
 
         {/* Formulaire email */}
@@ -556,25 +556,25 @@ export default function Login() {
               required
             />
             <button type="button" onClick={() => setShowPassword(!showPassword)}
-              style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: '#8C5A40', fontSize: 18, lineHeight: 1 }}>
+              style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(18px * var(--lb-echelle, 1))', lineHeight: 1 }}>
               <Icone nom={showPassword ? 'horsLigne' : 'oeil'} taille={18} />
             </button>
           </div>
 
           {mode === 'connexion' && (
             <a href="/mot-de-passe-oublie"
-              style={{ alignSelf: 'flex-end', color: '#8C5A40', fontSize: 13, textDecoration: 'underline', padding: '10px 0', marginTop: -6 }}>
+              style={{ alignSelf: 'flex-end', color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', textDecoration: 'underline', padding: '10px 0', marginTop: -6 }}>
               {tMdp.lienOublie}
             </a>
           )}
 
           {/* ── Bloc consentements — mode inscription uniquement ── */}
           {mode === 'inscription' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 0, background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, overflow: 'hidden', marginTop: 4 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 0, background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', overflow: 'hidden', marginTop: 4 }}>
 
               {/* Section obligatoire */}
-              <div style={{ padding: '14px 16px', borderBottom: '1px solid #F0E8DC' }}>
-                <p style={{ color: '#1A1410', fontSize: 11, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: 12, opacity: 0.5 }}>
+              <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--lb-bord, #F0E8DC)' }}>
+                <p style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: 12, opacity: 0.5 }}>
                   Requis
                 </p>
 
@@ -588,10 +588,10 @@ export default function Login() {
                   />
                   <span style={checkboxLabelStyle}>
                     J&apos;accepte les{' '}
-                    <a href="/cgu" target="_blank" style={{ color: '#C8431A', textDecoration: 'underline' }}>CGU</a>
+                    <a href="/cgu" target="_blank" style={{ color: 'var(--lb-accent, #C8431A)', textDecoration: 'underline' }}>CGU</a>
                     {' '}et la{' '}
-                    <a href="/politique-confidentialite" target="_blank" style={{ color: '#C8431A', textDecoration: 'underline' }}>Politique de confidentialité</a>
-                    {' '}<span style={{ color: '#C8431A' }}>*</span>
+                    <a href="/politique-confidentialite" target="_blank" style={{ color: 'var(--lb-accent, #C8431A)', textDecoration: 'underline' }}>Politique de confidentialité</a>
+                    {' '}<span style={{ color: 'var(--lb-accent, #C8431A)' }}>*</span>
                   </span>
                 </label>
 
@@ -605,15 +605,15 @@ export default function Login() {
                   />
                   <span style={checkboxLabelStyle}>
                     J&apos;accepte la{' '}
-                    <a href="/charte-membres" target="_blank" style={{ color: '#C8431A', textDecoration: 'underline' }}>Charte des membres</a>
-                    {' '}<span style={{ color: '#C8431A' }}>*</span>
+                    <a href="/charte-membres" target="_blank" style={{ color: 'var(--lb-accent, #C8431A)', textDecoration: 'underline' }}>Charte des membres</a>
+                    {' '}<span style={{ color: 'var(--lb-accent, #C8431A)' }}>*</span>
                   </span>
                 </label>
               </div>
 
               {/* Section optionnelle */}
               <div style={{ padding: '14px 16px' }}>
-                <p style={{ color: '#1A1410', fontSize: 11, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: 12, opacity: 0.5 }}>
+                <p style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: 12, opacity: 0.5 }}>
                   Facultatif
                 </p>
 
@@ -658,7 +658,7 @@ export default function Login() {
 
           {/* Message erreur / succès */}
           {message && (
-            <p style={{ color: messageType === 'succes' ? '#2D9E6B' : '#C8431A', fontSize: 13, textAlign: 'center', background: messageType === 'succes' ? 'rgba(45,158,107,0.08)' : 'rgba(200,67,26,0.08)', padding: '10px 14px', borderRadius: 8, lineHeight: 1.5 }}>
+            <p style={{ color: messageType === 'succes' ? '#2D9E6B' : 'var(--lb-accent, #C8431A)', fontSize: 'calc(13px * var(--lb-echelle, 1))', textAlign: 'center', background: messageType === 'succes' ? 'rgba(45,158,107,0.08)' : 'color-mix(in srgb, var(--lb-accent, #C8431A) 8%, transparent)', padding: '10px 14px', borderRadius: 'calc(8px * var(--lb-rayon, 1))', lineHeight: 1.5 }}>
               {message}
             </p>
           )}
@@ -666,7 +666,7 @@ export default function Login() {
           {/* ── Bouton principal ── */}
           {mode === 'connexion' ? (
             <button type="button" onClick={handleLogin} disabled={loading} className="l-btn"
-              style={{ padding: '14px', borderRadius: 12, fontSize: 15, marginTop: 4, width: '100%' }}>
+              style={{ padding: '14px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', fontSize: 'calc(15px * var(--lb-echelle, 1))', marginTop: 4, width: '100%' }}>
               {loading ? 'Connexion...' : 'Se connecter →'}
             </button>
           ) : (
@@ -674,30 +674,30 @@ export default function Login() {
               onClick={handleSignup}
               disabled={loading || !formulaireValide}
               className="l-btn"
-              style={{ padding: '14px', borderRadius: 12, fontSize: 15, marginTop: 4, width: '100%' }}>
+              style={{ padding: '14px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', fontSize: 'calc(15px * var(--lb-echelle, 1))', marginTop: 4, width: '100%' }}>
               {loading ? 'Création du compte...' : 'Créer mon compte →'}
             </button>
           )}
 
-          <p style={{ color: '#8C5A40', fontSize: 13, textAlign: 'center', marginTop: 4 }}>
+          <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', textAlign: 'center', marginTop: 4 }}>
             {mode === 'connexion' ? (
               <>Pas encore de compte ?{' '}
                 <button type="button" onClick={() => { setMode('inscription'); resetForm() }}
-                  style={{ background: 'none', border: 'none', color: '#C8431A', fontWeight: 'bold', cursor: 'pointer', fontSize: 13, padding: 0 }}>
+                  style={{ background: 'none', border: 'none', color: 'var(--lb-accent, #C8431A)', fontWeight: 'bold', cursor: 'pointer', fontSize: 'calc(13px * var(--lb-echelle, 1))', padding: 0 }}>
                   Créer un compte
                 </button>
               </>
             ) : (
               <>Déjà un compte ?{' '}
                 <button type="button" onClick={() => { setMode('connexion'); resetForm() }}
-                  style={{ background: 'none', border: 'none', color: '#C8431A', fontWeight: 'bold', cursor: 'pointer', fontSize: 13, padding: 0 }}>
+                  style={{ background: 'none', border: 'none', color: 'var(--lb-accent, #C8431A)', fontWeight: 'bold', cursor: 'pointer', fontSize: 'calc(13px * var(--lb-echelle, 1))', padding: 0 }}>
                   Se connecter
                 </button>
               </>
             )}
           </p>
 
-          <a href="/" style={{ color: '#8C5A40', fontSize: 13, textAlign: 'center', textDecoration: 'none', marginTop: 4 }}>
+          <a href="/" style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', textAlign: 'center', textDecoration: 'none', marginTop: 4 }}>
             ← Retour à la carte
           </a>
 

@@ -30,10 +30,10 @@ interface Props {
 }
 
 const bouton: React.CSSProperties = {
-  flex: 1, borderRadius: 10, padding: 9, fontSize: 12, fontWeight: 700, display: 'flex', gap: 6, alignItems: 'center',
-  justifyContent: 'center', border: '1px solid #E8E0D0', background: '#fff', color: '#1A1410', cursor: 'pointer', textDecoration: 'none', font: 'inherit',
+  flex: 1, borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: 9, fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, display: 'flex', gap: 6, alignItems: 'center',
+  justifyContent: 'center', border: '1px solid var(--lb-bord, #E8E0D0)', background: 'var(--lb-surface, #fff)', color: 'var(--lb-texte, #1A1410)', cursor: 'pointer', textDecoration: 'none', font: 'inherit',
 }
-const plein: React.CSSProperties = { ...bouton, background: '#C8431A', borderColor: '#C8431A', color: '#fff' }
+const plein: React.CSSProperties = { ...bouton, background: 'var(--lb-accent, #C8431A)', borderColor: 'var(--lb-accent, #C8431A)', color: '#fff' }
 
 export default function CartePartageAnsanm({ partage, langue, t, quand, onRetire, onPublic }: Props) {
   const tp = t.partage
@@ -104,31 +104,31 @@ export default function CartePartageAnsanm({ partage, langue, t, quand, onRetire
   const expression = ev ? (tp.expressions as Record<string, string>)[ev.expression] ?? '' : ''
 
   return (
-    <article className="lb-apparait" style={{ background: '#fff', border: '1px solid #EBE2D4', borderRadius: 18, overflow: 'hidden', boxShadow: '0 2px 10px rgba(26,20,16,.05)', position: 'relative' }}>
+    <article className="lb-apparait" style={{ background: 'var(--lb-surface, #fff)', border: '1px solid var(--lb-bord, #EBE2D4)', borderRadius: 'calc(18px * var(--lb-rayon, 1))', overflow: 'hidden', boxShadow: '0 2px 10px rgba(26,20,16,.05)', position: 'relative' }}>
       {/* En-tête : auteur, type ou public, moment */}
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '12px 12px 8px' }}>
-        <Link href={`/membre/${auteur.id}`} style={{ display: 'flex', gap: 10, alignItems: 'center', minWidth: 0, flex: 1, textDecoration: 'none', color: '#1A1410' }}>
+        <Link href={`/membre/${auteur.id}`} style={{ display: 'flex', gap: 10, alignItems: 'center', minWidth: 0, flex: 1, textDecoration: 'none', color: 'var(--lb-texte, #1A1410)' }}>
           <AvatarMembre nom={auteur.nom} photo={auteur.photo_url} taille={40} userId={auteur.id} />
           <span style={{ minWidth: 0 }}>
-            <b style={{ display: 'block', fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{auteur.nom || '—'}</b>
-            <span style={{ fontSize: 11, color: '#8C5A40', display: 'flex', alignItems: 'center', gap: 4 }}>
+            <b style={{ display: 'block', fontSize: 'calc(13px * var(--lb-echelle, 1))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{auteur.nom || '—'}</b>
+            <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', display: 'flex', alignItems: 'center', gap: 4 }}>
               {partage.type === 'palier'
-                ? <span style={{ fontSize: 10, fontWeight: 800, background: '#F1E6DC', borderRadius: 999, padding: '2px 7px', display: 'inline-flex', gap: 3, alignItems: 'center' }}><Icone nom="palier" taille={10} />{tp.etiquettePalier}</span>
+                ? <span style={{ fontSize: 'calc(10px * var(--lb-echelle, 1))', fontWeight: 800, background: 'var(--lb-puce, #F1E6DC)', borderRadius: 999, padding: '2px 7px', display: 'inline-flex', gap: 3, alignItems: 'center' }}><Icone nom="palier" taille={10} />{tp.etiquettePalier}</span>
                 : <><Icone nom={partage.public === 'tous' ? 'globe' : 'cadenas'} taille={11} />{partage.public === 'tous' ? tp.publicTous : tp.publicAbonnes}</>}
               {quand && <span>· {quand}</span>}
             </span>
           </span>
         </Link>
         <button type="button" aria-label={tp.plus} aria-expanded={menu} onClick={() => setMenu(m => !m)}
-          style={{ background: 'none', border: 'none', color: '#8C7A6A', fontWeight: 900, letterSpacing: 1, fontSize: 16, cursor: 'pointer', padding: '4px 6px' }}>···</button>
+          style={{ background: 'none', border: 'none', color: '#8C7A6A', fontWeight: 900, letterSpacing: 1, fontSize: 'calc(16px * var(--lb-echelle, 1))', cursor: 'pointer', padding: '4px 6px' }}>···</button>
       </div>
       {menu && (
-        <div role="menu" style={{ position: 'absolute', right: 12, top: 50, zIndex: 5, background: '#fff', border: '1px solid #E8E0D0', borderRadius: 12, boxShadow: '0 8px 24px rgba(26,20,16,.15)', fontSize: 13, overflow: 'hidden', minWidth: 200 }}>
+        <div role="menu" style={{ position: 'absolute', right: 12, top: 50, zIndex: 5, background: 'var(--lb-surface, #fff)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', boxShadow: '0 8px 24px rgba(26,20,16,.15)', fontSize: 'calc(13px * var(--lb-echelle, 1))', overflow: 'hidden', minWidth: 200 }}>
           {mien ? (
             <>
               <button type="button" role="menuitem" onClick={() => void changerPublic()} style={{ ...bouton, border: 'none', borderRadius: 0, justifyContent: 'flex-start', width: '100%', padding: '10px 12px', fontWeight: 600 }}>
                 <Icone nom={partage.public === 'tous' ? 'cadenas' : 'globe'} taille={15} />{tp.changerPublic} : {partage.public === 'tous' ? tp.publicAbonnes : tp.publicTous}</button>
-              <button type="button" role="menuitem" onClick={() => void retirer()} style={{ ...bouton, border: 'none', borderTop: '1px solid #F1EBE1', borderRadius: 0, justifyContent: 'flex-start', width: '100%', padding: '10px 12px', fontWeight: 600, color: '#C8431A' }}>
+              <button type="button" role="menuitem" onClick={() => void retirer()} style={{ ...bouton, border: 'none', borderTop: '1px solid var(--lb-bord, #F1EBE1)', borderRadius: 0, justifyContent: 'flex-start', width: '100%', padding: '10px 12px', fontWeight: 600, color: 'var(--lb-accent, #C8431A)' }}>
                 <Icone nom="corbeille" taille={15} />{tp.retirer}</button>
             </>
           ) : (
@@ -140,25 +140,25 @@ export default function CartePartageAnsanm({ partage, langue, t, quand, onRetire
 
       {/* Visuel */}
       {partage.palier && (
-        <div style={{ margin: '0 12px', borderRadius: 14, background: 'linear-gradient(135deg,#1A1410,#3A2418)', color: '#F7F2E8', padding: '22px 16px', textAlign: 'center' }}>
-          <div style={{ fontSize: 40, fontWeight: 900, color: '#E8865F', lineHeight: 1 }}>{libellePalier(partage.palier.palier, langue)}</div>
-          <div style={{ fontSize: 13, marginTop: 4, color: '#D9C9B0' }}>{tp.avecLotbo}</div>
+        <div style={{ margin: '0 12px', borderRadius: 'calc(14px * var(--lb-rayon, 1))', background: 'linear-gradient(135deg,#1A1410,#3A2418)', color: '#F7F2E8', padding: '22px 16px', textAlign: 'center' }}>
+          <div style={{ fontSize: 'calc(40px * var(--lb-echelle, 1))', fontWeight: 900, color: '#E8865F', lineHeight: 1 }}>{libellePalier(partage.palier.palier, langue)}</div>
+          <div style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', marginTop: 4, color: '#D9C9B0' }}>{tp.avecLotbo}</div>
           {chiffres.length > 0 && (
-            <div style={{ display: 'flex', justifyContent: 'center', gap: 16, marginTop: 12, fontSize: 11, color: '#C9B79F' }}>
-              {chiffres.map(c => <span key={c.l}><b style={{ display: 'block', color: '#F7F2E8', fontSize: 16 }}>{nombre(c.v, langue)}</b>{c.l}</span>)}
+            <div style={{ display: 'flex', justifyContent: 'center', gap: 16, marginTop: 12, fontSize: 'calc(11px * var(--lb-echelle, 1))', color: '#C9B79F' }}>
+              {chiffres.map(c => <span key={c.l}><b style={{ display: 'block', color: '#F7F2E8', fontSize: 'calc(16px * var(--lb-echelle, 1))' }}>{nombre(c.v, langue)}</b>{c.l}</span>)}
             </div>
           )}
         </div>
       )}
       {ev && (
-        <Link href={cheminEvenement(ev.id, ev.titre)} style={{ display: 'block', margin: '0 12px', borderRadius: 14, overflow: 'hidden', textDecoration: 'none' }}>
+        <Link href={cheminEvenement(ev.id, ev.titre)} style={{ display: 'block', margin: '0 12px', borderRadius: 'calc(14px * var(--lb-rayon, 1))', overflow: 'hidden', textDecoration: 'none' }}>
           <div style={{ height: 190, color: '#fff', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: 14,
             backgroundImage: `linear-gradient(180deg,rgba(26,20,16,.05),rgba(26,20,16,.85)), ${cssUrl(getEventImage(ev.image_url, ev.categorie ?? 'autre'))}`,
             backgroundSize: 'cover', backgroundPosition: 'center' }}>
-            <span style={{ alignSelf: 'flex-start', background: '#C8431A', borderRadius: 999, padding: '4px 10px', fontSize: 12, fontWeight: 800, display: 'flex', gap: 6, alignItems: 'center', marginBottom: 8 }}>
+            <span style={{ alignSelf: 'flex-start', background: 'var(--lb-accent, #C8431A)', borderRadius: 999, padding: '4px 10px', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 800, display: 'flex', gap: 6, alignItems: 'center', marginBottom: 8 }}>
               <Icone3D nom="serai-la" taille={16} />{expression}</span>
-            <b style={{ fontSize: 17, lineHeight: 1.25 }}>{ev.titre}</b>
-            {(dateEv || ev.ville) && <span style={{ fontSize: 12, color: '#EADCCB', marginTop: 3 }}>{[dateEv, ev.ville].filter(Boolean).join(' · ')}</span>}
+            <b style={{ fontSize: 'calc(17px * var(--lb-echelle, 1))', lineHeight: 1.25 }}>{ev.titre}</b>
+            {(dateEv || ev.ville) && <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: '#EADCCB', marginTop: 3 }}>{[dateEv, ev.ville].filter(Boolean).join(' · ')}</span>}
           </div>
         </Link>
       )}
@@ -185,10 +185,10 @@ export default function CartePartageAnsanm({ partage, langue, t, quand, onRetire
           </>
         )}
       </div>
-      {felicite && <p style={{ margin: '0 12px 12px', fontSize: 12, color: '#8C5A40' }}>{felicite}</p>}
+      {felicite && <p style={{ margin: '0 12px 12px', fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{felicite}</p>}
       {ev && (
-        <div style={{ padding: '0 12px 12px', fontSize: 11, color: '#8C5A40', display: 'flex', flexDirection: 'column', gap: 4 }}>
-          {moiAussi && !mien && <span style={{ fontWeight: 700, color: '#C8431A' }}>{tp.moiAussiFait}</span>}
+        <div style={{ padding: '0 12px 12px', fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', display: 'flex', flexDirection: 'column', gap: 4 }}>
+          {moiAussi && !mien && <span style={{ fontWeight: 700, color: 'var(--lb-accent, #C8431A)' }}>{tp.moiAussiFait}</span>}
           {nbPart > 0 && <span>{remplirTexte(nbPart === 1 ? tp.seront[0] : tp.seront[1], { n: nombre(nbPart, langue) })}</span>}
           <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Icone nom="heure" taille={12} />{tp.disparait}</span>
         </div>

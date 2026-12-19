@@ -31,35 +31,35 @@ type Props = {
 }
 
 const CSS = `
-.tdm{position:relative;display:block;overflow:hidden;border-radius:16px;background:radial-gradient(120% 100% at 85% 0%,#2C1810 0%,#1A1410 65%);color:#F7F2E8;text-decoration:none;container-type:inline-size}
+.tdm{position:relative;display:block;overflow:hidden;border-radius:calc(16px * var(--lb-rayon, 1));background:radial-gradient(120% 100% at 85% 0%,#2C1810 0%,#1A1410 65%);color:#F7F2E8;text-decoration:none;container-type:inline-size}
 .tdm:focus-visible{outline:3px solid #E8620A;outline-offset:2px}
 .tdm-lum{position:absolute;inset:0;pointer-events:none}
 .tdm-lum i{position:absolute;display:block;border-radius:50%;background:#F2B48F;box-shadow:0 0 8px 2px rgba(232,98,10,.75);opacity:.15;animation:tdm-clignote 3.2s ease-in-out infinite}
 @keyframes tdm-clignote{0%,100%{opacity:.12;transform:scale(.7)}50%{opacity:.95;transform:scale(1.15)}}
 .tdm-tete,.tdm-ruban,.tdm-pied{position:relative}
 .tdm-tete{padding:16px 16px 10px}
-.tdm-haut{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#F2B48F;margin:0}
+.tdm-haut{display:flex;align-items:center;gap:8px;font-size:calc(12px * var(--lb-echelle, 1));font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#F2B48F;margin:0}
 .tdm-direct{position:relative;flex:none;width:8px;height:8px;border-radius:50%;background:#E8620A}
 .tdm-direct:after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid #E8620A;animation:tdm-onde 1.8s ease-out infinite}
 @keyframes tdm-onde{from{transform:scale(.5);opacity:.9}to{transform:scale(1.8);opacity:0}}
-.tdm-titre{margin:8px 0 0;font-size:19px;line-height:1.3;font-weight:700;color:#F7F2E8}
+.tdm-titre{margin:8px 0 0;font-size:calc(19px * var(--lb-echelle, 1));line-height:1.3;font-weight:700;color:#F7F2E8}
 .tdm-titre em{font-style:normal;color:#F08A4B}
 .tdm-ruban{display:flex;padding:4px 0 14px;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .tdm-piste{display:flex;gap:10px;padding-right:10px;flex:none;animation:tdm-defile var(--tdm-duree,40s) linear infinite}
 .tdm:hover .tdm-piste{animation-play-state:paused}
 @keyframes tdm-defile{to{transform:translateX(-100%)}}
-.tdm-v{flex:none;width:146px;border-radius:12px;background:rgba(42,31,24,.85);border:1px solid #3A2C22;padding:10px 12px}
-.tdm-h{display:flex;align-items:center;gap:6px;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;color:#fff;line-height:1.2}
-.tdm-h small{font-size:11px;font-weight:700;color:#B9A797;white-space:nowrap}
-.tdm-n{font-size:13px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tdm-e{font-size:12px;color:#F08A4B;margin-top:4px;font-weight:700}
-.tdm-pied{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid #2E231B;font-size:13px;color:#CDBFB2}
+.tdm-v{flex:none;width:146px;border-radius:calc(12px * var(--lb-rayon, 1));background:rgba(42,31,24,.85);border:1px solid #3A2C22;padding:10px 12px}
+.tdm-h{display:flex;align-items:center;gap:6px;font-size:calc(20px * var(--lb-echelle, 1));font-weight:800;font-variant-numeric:tabular-nums;color:#fff;line-height:1.2}
+.tdm-h small{font-size:calc(11px * var(--lb-echelle, 1));font-weight:700;color:#B9A797;white-space:nowrap}
+.tdm-n{font-size:calc(13px * var(--lb-echelle, 1));font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tdm-e{font-size:calc(12px * var(--lb-echelle, 1));color:#F08A4B;margin-top:4px;font-weight:700}
+.tdm-pied{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid #2E231B;font-size:calc(13px * var(--lb-echelle, 1));color:#CDBFB2}
 .tdm-pied b{color:#fff}
 .tdm-lien{color:#F08A4B;font-weight:700;white-space:nowrap}
 .tdm-plus{display:none}
 @container (min-width:560px){
   .tdm-tete{padding:18px 20px 12px}
-  .tdm-titre{font-size:22px}
+  .tdm-titre{font-size:calc(22px * var(--lb-echelle, 1))}
   .tdm-v{width:150px}
   .tdm-pied{padding:12px 20px}
   .tdm-plus{display:inline}

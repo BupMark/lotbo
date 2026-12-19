@@ -69,18 +69,18 @@ export default function BrouillonsGestion() {
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap', marginBottom: 8 }}>
-        <h1 style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 24, margin: 0 }}>{tg.brouillons}</h1>
-        <span style={{ color: '#8C5A40', fontSize: 14, marginRight: 'auto' }}>{brouillons.length}</span>
+        <h1 style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 'calc(24px * var(--lb-echelle, 1))', margin: 0 }}>{tg.brouillons}</h1>
+        <span style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(14px * var(--lb-echelle, 1))', marginRight: 'auto' }}>{brouillons.length}</span>
         <Link href={`/ajouter?organisation_id=${donnees.org.id}&organisateur=${encodeURIComponent(donnees.org.nom)}`}
-          style={{ background: '#C8431A', color: '#fff', borderRadius: 999, padding: '9px 16px', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
+          style={{ background: 'var(--lb-accent, #C8431A)', color: '#fff', borderRadius: 999, padding: '9px 16px', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 700, textDecoration: 'none' }}>
           + {tg.ajouter}
         </Link>
       </div>
-      <p style={{ color: '#8C5A40', fontSize: 13, margin: '0 0 16px' }}>{tg.noteBrouillons}</p>
+      <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', margin: '0 0 16px' }}>{tg.noteBrouillons}</p>
 
-      {chargement && <p style={{ color: '#8C5A40', textAlign: 'center', padding: 20 }}>{tg.chargement}</p>}
+      {chargement && <p style={{ color: 'var(--lb-doux, #8C5A40)', textAlign: 'center', padding: 20 }}>{tg.chargement}</p>}
       {!chargement && brouillons.length === 0 && (
-        <p style={{ color: '#8C5A40', background: '#fff', border: '1px solid #E8E0D0', borderRadius: 12, padding: '20px 16px', textAlign: 'center' }}>{tg.brouillonsVide}</p>
+        <p style={{ color: 'var(--lb-doux, #8C5A40)', background: 'var(--lb-surface, #fff)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '20px 16px', textAlign: 'center' }}>{tg.brouillonsVide}</p>
       )}
 
       {brouillons.length > 0 && (
@@ -99,7 +99,7 @@ export default function BrouillonsGestion() {
                 </div>
                 <span className="og-ev-date">{tg.modifieLe.replace('{date}', formatDate(b.updated_at))}</span>
                 <span className="og-ev-statut">
-                  <span style={{ fontSize: 11, fontWeight: 700, borderRadius: 999, padding: '2px 8px', whiteSpace: 'nowrap', background: proche ? 'rgba(200,67,26,.12)' : '#EFE6D6', color: proche ? '#C8431A' : '#5C4A3E' }}>
+                  <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 700, borderRadius: 999, padding: '2px 8px', whiteSpace: 'nowrap', background: proche ? 'color-mix(in srgb, var(--lb-accent, #C8431A) 12%, transparent)' : 'var(--lb-puce, #EFE6D6)', color: proche ? 'var(--lb-accent, #C8431A)' : 'var(--lb-doux, #5C4A3E)' }}>
                     {expiration(b.expire_le)}
                   </span>
                 </span>
@@ -109,18 +109,18 @@ export default function BrouillonsGestion() {
                   </Link>
                   {aConfirmer !== b.id && (
                     <button type="button" onClick={() => setAConfirmer(b.id)} aria-label={`${tg.supprimer} : ${b.titre ?? tg.sansTitre}`}
-                      style={{ background: 'none', color: '#8C5A40', border: '1px solid #E8E0D0', borderRadius: 999, padding: '7px 12px', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+                      style={{ background: 'none', color: 'var(--lb-doux, #8C5A40)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 999, padding: '7px 12px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 600, cursor: 'pointer' }}>
                       {tg.supprimer}
                     </button>
                   )}
                 </span>
                 {aConfirmer === b.id && (
-                  <div role="alertdialog" aria-label={tg.supprimer} className="og-ev-confirm" style={{ background: 'rgba(200,67,26,.08)', border: '1px solid rgba(200,67,26,.3)', borderRadius: 10, padding: '10px 12px', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 6 }}>
-                    <span style={{ flex: '1 1 220px', fontSize: 13, color: '#1A1410' }}>{tg.avertSuppression}</span>
+                  <div role="alertdialog" aria-label={tg.supprimer} className="og-ev-confirm" style={{ background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--lb-accent, #C8431A) 30%, transparent)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 12px', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 6 }}>
+                    <span style={{ flex: '1 1 220px', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)' }}>{tg.avertSuppression}</span>
                     <button type="button" onClick={() => setAConfirmer(null)}
-                      style={{ background: 'white', color: '#1A1410', border: '1px solid #E8E0D0', borderRadius: 999, padding: '7px 12px', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{tg.annuler}</button>
+                      style={{ background: 'var(--lb-surface, #FFFFFF)', color: 'var(--lb-texte, #1A1410)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 999, padding: '7px 12px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 600, cursor: 'pointer' }}>{tg.annuler}</button>
                     <button type="button" onClick={() => { void supprimer(b.id) }} disabled={enSuppression === b.id}
-                      style={{ background: '#C8431A', color: '#fff', border: 'none', borderRadius: 999, padding: '7px 12px', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{tg.confirmer}</button>
+                      style={{ background: 'var(--lb-accent, #C8431A)', color: '#fff', border: 'none', borderRadius: 999, padding: '7px 12px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 600, cursor: 'pointer' }}>{tg.confirmer}</button>
                   </div>
                 )}
               </li>

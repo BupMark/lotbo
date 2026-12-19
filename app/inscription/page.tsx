@@ -18,19 +18,19 @@ const CATEGORIES: { id: string; icone: NomIcone }[] = [
 ]
 
 const inputStyle = {
-  background: 'rgba(255,255,255,0.06)',
+  background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 6%, transparent)',
   border: '1px solid #333',
-  borderRadius: 10,
+  borderRadius: 'calc(10px * var(--lb-rayon, 1))',
   padding: '12px 16px',
   color: '#F7F2E8',
-  fontSize: 14,
+  fontSize: 'calc(14px * var(--lb-echelle, 1))',
   outline: 'none',
   width: '100%',
 }
 
 const labelStyle = {
-  color: '#8C5A40',
-  fontSize: 12,
+  color: 'var(--lb-doux, #8C5A40)',
+  fontSize: 'calc(12px * var(--lb-echelle, 1))',
   marginBottom: 6,
   display: 'block' as const,
 }
@@ -102,15 +102,15 @@ export default function Inscription() {
     return (
       <main style={{ minHeight: '100dvh', background: '#1A1410', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 16px' }}>
         <div style={{ textAlign: 'center', maxWidth: 400 }}>
-          <div style={{ fontSize: 48, marginBottom: 16 }}><Icone nom="etincelle" taille={48} /></div>
-          <h2 style={{ color: '#F7F2E8', fontSize: 22, fontWeight: 'bold', marginBottom: 8 }}>Tu es inscrit !</h2>
-          <p style={{ color: '#8C5A40', fontSize: 14, marginBottom: 8, lineHeight: 1.6 }}>
+          <div style={{ fontSize: 'calc(48px * var(--lb-echelle, 1))', marginBottom: 16 }}><Icone nom="etincelle" taille={48} /></div>
+          <h2 style={{ color: '#F7F2E8', fontSize: 'calc(22px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 8 }}>Tu es inscrit !</h2>
+          <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(14px * var(--lb-echelle, 1))', marginBottom: 8, lineHeight: 1.6 }}>
             Tu recevras un email dès qu'un événement près de <strong style={{ color: '#F7F2E8' }}>{ville}</strong> est disponible.
           </p>
-          <p style={{ color: '#8C5A40', fontSize: 13, marginBottom: 24, lineHeight: 1.6 }}>
+          <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', marginBottom: 24, lineHeight: 1.6 }}>
             Catégories suivies : {categories.length > 0 ? categories.join(', ') : 'Toutes'}
           </p>
-          <a href="/" style={{ background: '#C8431A', color: '#F7F2E8', padding: '12px 24px', borderRadius: 10, fontSize: 14, fontWeight: 'bold', textDecoration: 'none', display: 'inline-block' }}>
+          <a href="/" style={{ background: 'var(--lb-accent, #C8431A)', color: '#F7F2E8', padding: '12px 24px', borderRadius: 'calc(10px * var(--lb-rayon, 1))', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none', display: 'inline-block' }}>
             Voir la carte →
           </a>
         </div>
@@ -124,22 +124,22 @@ export default function Inscription() {
 
         {/* Bandeau invitation */}
         {invitationToken && (
-          <div style={{ background: 'rgba(200,67,26,0.12)', border: '1px solid rgba(200,67,26,0.3)', borderRadius: 10, padding: '12px 16px', marginBottom: 20 }}>
-            <p style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', marginBottom: 2 }}><Icone nom="immeuble" taille={15} />{' '}Tu as été invité à rejoindre une organisation</p>
-            <p style={{ color: '#8C5A40', fontSize: 12 }}>Crée ton compte pour accepter</p>
+          <div style={{ background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 12%, transparent)', border: '1px solid color-mix(in srgb, var(--lb-accent, #C8431A) 30%, transparent)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '12px 16px', marginBottom: 20 }}>
+            <p style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 2 }}><Icone nom="immeuble" taille={15} />{' '}Tu as été invité à rejoindre une organisation</p>
+            <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))' }}>Crée ton compte pour accepter</p>
           </div>
         )}
 
         <div style={{ marginBottom: 32 }}>
-          <a href="/" style={{ color: '#8C5A40', fontSize: 13, textDecoration: 'none' }}>← Retour à la carte</a>
-          <div style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 24, fontWeight: 'bold', marginTop: 16, marginBottom: 4 }}>
+          <a href="/" style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', textDecoration: 'none' }}>← Retour à la carte</a>
+          <div style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 'calc(24px * var(--lb-echelle, 1))', fontWeight: 'bold', marginTop: 16, marginBottom: 4 }}>
             <span style={{ color: '#F7F2E8' }}>lot</span>
-            <span style={{ color: '#C8431A' }}>bo</span>
+            <span style={{ color: 'var(--lb-accent, #C8431A)' }}>bo</span>
           </div>
-          <h1 style={{ color: '#F7F2E8', fontSize: 22, fontWeight: 'bold', marginBottom: 8 }}>
+          <h1 style={{ color: '#F7F2E8', fontSize: 'calc(22px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 8 }}>
             Recevoir les événements près de toi
           </h1>
-          <p style={{ color: '#8C5A40', fontSize: 13, lineHeight: 1.6 }}>
+          <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', lineHeight: 1.6 }}>
             Inscris-toi pour recevoir un email dès qu'un nouvel événement dans ta ville est disponible sur Lotbo.
           </p>
         </div>
@@ -159,7 +159,7 @@ export default function Inscription() {
           <div>
             <label style={labelStyle}>
               Catégories qui t&apos;intéressent
-              <span style={{ color: '#555', marginLeft: 6 }}>(optionnel — toutes par défaut)</span>
+              <span style={{ color: 'var(--lb-doux, #555)', marginLeft: 6 }}>(optionnel — toutes par défaut)</span>
             </label>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
               {CATEGORIES.map(cat => (
@@ -169,31 +169,31 @@ export default function Inscription() {
                   onClick={() => toggleCategorie(cat.id)}
                   style={{
                     display: 'flex', alignItems: 'center', gap: 6,
-                    padding: '8px 14px', borderRadius: 999, fontSize: 13,
+                    padding: '8px 14px', borderRadius: 999, fontSize: 'calc(13px * var(--lb-echelle, 1))',
                     cursor: 'pointer', transition: 'all 0.15s',
-                    background: categories.includes(cat.id) ? 'rgba(200,67,26,0.15)' : 'rgba(255,255,255,0.04)',
-                    border: categories.includes(cat.id) ? '1px solid #C8431A' : '1px solid #2a2a2a',
-                    color: categories.includes(cat.id) ? '#F7F2E8' : '#8C5A40',
+                    background: categories.includes(cat.id) ? 'color-mix(in srgb, var(--lb-accent, #C8431A) 15%, transparent)' : 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 4%, transparent)',
+                    border: categories.includes(cat.id) ? '1px solid var(--lb-accent, #C8431A)' : '1px solid #2a2a2a',
+                    color: categories.includes(cat.id) ? '#F7F2E8' : 'var(--lb-doux, #8C5A40)',
                   }}
                 >
-                  <span style={{ display: 'inline-flex', color: categories.includes(cat.id) ? '#C8431A' : '#8C5A40' }}><Icone nom={cat.icone} taille={18} /></span>
+                  <span style={{ display: 'inline-flex', color: categories.includes(cat.id) ? 'var(--lb-accent, #C8431A)' : 'var(--lb-doux, #8C5A40)' }}><Icone nom={cat.icone} taille={18} /></span>
                   <span>{cat.id}</span>
                 </button>
               ))}
             </div>
           </div>
 
-          {erreur && <p style={{ color: '#e57373', fontSize: 13 }}>{erreur}</p>}
+          {erreur && <p style={{ color: '#e57373', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{erreur}</p>}
 
           <button
             type="submit"
             disabled={loading}
-            style={{ background: loading ? '#8C5A40' : '#C8431A', color: '#F7F2E8', fontWeight: 'bold', padding: '14px', borderRadius: 10, border: 'none', fontSize: 15, cursor: loading ? 'not-allowed' : 'pointer', marginTop: 8 }}
+            style={{ background: loading ? '#8C5A40' : 'var(--lb-accent, #C8431A)', color: '#F7F2E8', fontWeight: 'bold', padding: '14px', borderRadius: 'calc(10px * var(--lb-rayon, 1))', border: 'none', fontSize: 'calc(15px * var(--lb-echelle, 1))', cursor: loading ? 'not-allowed' : 'pointer', marginTop: 8 }}
           >
             {loading ? 'Inscription...' : "M'inscrire aux notifications →"}
           </button>
 
-          <p style={{ color: '#555', fontSize: 12, textAlign: 'center' }}>
+          <p style={{ color: 'var(--lb-doux, #555)', fontSize: 'calc(12px * var(--lb-echelle, 1))', textAlign: 'center' }}>
             Aucun spam. Tu peux te désinscrire à tout moment.
           </p>
 

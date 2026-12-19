@@ -24,7 +24,7 @@ function pastilleEtat(etat: string | undefined, ts: TextesAdmin['scrapers']) {
   const texte = ok ? ts.ok : enCours ? ts.enCours : etat === 'cancelled' ? ts.annule : etat === 'skipped' ? ts.saute : etat ? ts.echec : ts.jamais
   const rouge = !ok && !enCours && etat !== 'skipped' && etat !== 'cancelled' && !!etat
   return (
-    <span style={{ fontSize: 11, fontWeight: 700, borderRadius: 999, padding: '2px 8px', whiteSpace: 'nowrap', background: rouge ? 'rgba(200,67,26,0.12)' : '#F2EBDD', color: rouge ? '#C8431A' : '#8C5A40' }}>
+    <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 700, borderRadius: 999, padding: '2px 8px', whiteSpace: 'nowrap', background: rouge ? 'color-mix(in srgb, var(--lb-accent, #C8431A) 12%, transparent)' : 'var(--lb-puce, #F2EBDD)', color: rouge ? 'var(--lb-accent, #C8431A)' : 'var(--lb-doux, #8C5A40)' }}>
       {texte}
     </span>
   )
@@ -69,8 +69,8 @@ export default function ScrapersAdmin({ jeton, ta, onEchecs }: { jeton: string; 
     if (res.ok) setTimeout(() => setRechargement(n => n + 1), 6000)
   }
 
-  if (erreur && !wfs) return <p style={{ color: '#C8431A', fontSize: 14 }}>{erreur}</p>
-  if (!wfs) return <p style={{ color: '#8C5A40', fontSize: 14 }}>{ts.lecture}</p>
+  if (erreur && !wfs) return <p style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>{erreur}</p>
+  if (!wfs) return <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>{ts.lecture}</p>
 
   const categories: LigneWf['categorie'][] = ['scraper', 'correction', 'tache']
 
@@ -78,7 +78,7 @@ export default function ScrapersAdmin({ jeton, ta, onEchecs }: { jeton: string; 
     <div>
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 10 }}>
         <button type="button" onClick={() => setRechargement(n => n + 1)}
-          style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: '#8C5A40', background: 'white', border: '1px solid #E8E0D0', borderRadius: 999, padding: '6px 12px', cursor: 'pointer' }}>
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-doux, #8C5A40)', background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 999, padding: '6px 12px', cursor: 'pointer' }}>
           <Icone nom="heure" taille={14} />{ts.actualiser}
         </button>
       </div>
@@ -88,32 +88,32 @@ export default function ScrapersAdmin({ jeton, ta, onEchecs }: { jeton: string; 
         if (liste.length === 0) return null
         return (
           <section key={cat} style={{ marginBottom: 18 }}>
-            <h2 style={{ fontSize: 14, fontWeight: 800, margin: '0 0 8px' }}>{TITRES[cat]}</h2>
-            <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 14 }}>
+            <h2 style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 800, margin: '0 0 8px' }}>{TITRES[cat]}</h2>
+            <div style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(14px * var(--lb-rayon, 1))' }}>
               {liste.map((w, i) => (
-                <div key={w.fichier} style={{ borderTop: i ? '1px solid #F0E8DA' : 'none', padding: '10px 14px' }}>
+                <div key={w.fichier} style={{ borderTop: i ? '1px solid var(--lb-bord, #F0E8DA)' : 'none', padding: '10px 14px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                     <span style={{ flex: '1 1 220px', minWidth: 0 }}>
-                      <span style={{ fontWeight: 700, fontSize: 13 }}>{w.nom}</span>
-                      {!w.actif && <span style={{ fontSize: 11, color: '#8C5A40', marginLeft: 6 }}>{ts.desactive}</span>}
-                      <span style={{ display: 'block', fontSize: 11, color: '#8C5A40' }}>{w.fichier}</span>
+                      <span style={{ fontWeight: 700, fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{w.nom}</span>
+                      {!w.actif && <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', marginLeft: 6 }}>{ts.desactive}</span>}
+                      <span style={{ display: 'block', fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{w.fichier}</span>
                     </span>
-                    <span style={{ fontSize: 12, color: '#5C4A3E', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #5C4A3E)', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                       {w.dernier ? <>{ilYa(w.dernier.le, ta)} {pastilleEtat(w.dernier.etat, ts)}</> : pastilleEtat(undefined, ts)}
                       {w.dernier && w.dernier.duree_s > 0 && <span>{w.dernier.duree_s < 120 ? remplir(ts.duree, { n: w.dernier.duree_s }) : remplir(ts.dureeMin, { n: Math.round(w.dernier.duree_s / 60) })}</span>}
                     </span>
                     <span style={{ display: 'flex', gap: 6 }}>
                       {w.dernier && (
                         <a href={w.dernier.lien} target="_blank" rel="noreferrer"
-                          style={{ fontSize: 12, fontWeight: 700, color: '#8C5A40', border: '1px solid #E8E0D0', borderRadius: 999, padding: '4px 11px', textDecoration: 'none', whiteSpace: 'nowrap' }}>{ts.journal}</a>
+                          style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-doux, #8C5A40)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 999, padding: '4px 11px', textDecoration: 'none', whiteSpace: 'nowrap' }}>{ts.journal}</a>
                       )}
                       {cat === 'scraper' && w.actif && (
                         <button type="button" onClick={() => lancer(w)}
-                          style={{ fontSize: 12, fontWeight: 700, color: '#C8431A', background: 'white', border: '1px solid #C8431A', borderRadius: 999, padding: '4px 11px', cursor: 'pointer' }}>{ts.lancer}</button>
+                          style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-accent, #C8431A)', background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-accent, #C8431A)', borderRadius: 999, padding: '4px 11px', cursor: 'pointer' }}>{ts.lancer}</button>
                       )}
                     </span>
                   </div>
-                  {messages[w.fichier] && <p style={{ margin: '6px 0 0', fontSize: 12, color: '#8C5A40' }}>{messages[w.fichier]}</p>}
+                  {messages[w.fichier] && <p style={{ margin: '6px 0 0', fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{messages[w.fichier]}</p>}
                 </div>
               ))}
             </div>
@@ -122,12 +122,12 @@ export default function ScrapersAdmin({ jeton, ta, onEchecs }: { jeton: string; 
       })}
 
       <section>
-        <h2 style={{ fontSize: 14, fontWeight: 800, margin: '0 0 8px' }}>{ts.ajouts}</h2>
-        <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 14, padding: '6px 14px' }}>
+        <h2 style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 800, margin: '0 0 8px' }}>{ts.ajouts}</h2>
+        <div style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(14px * var(--lb-rayon, 1))', padding: '6px 14px' }}>
           {ajouts.length === 0
-            ? <p style={{ fontSize: 13, color: '#8C5A40', margin: '8px 0' }}>{ts.aucunAjout}</p>
+            ? <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: '8px 0' }}>{ts.aucunAjout}</p>
             : ajouts.map((a, i) => (
-              <div key={a.source} style={{ display: 'flex', justifyContent: 'space-between', padding: '7px 0', borderTop: i ? '1px solid #F0E8DA' : 'none', fontSize: 13 }}>
+              <div key={a.source} style={{ display: 'flex', justifyContent: 'space-between', padding: '7px 0', borderTop: i ? '1px solid var(--lb-bord, #F0E8DA)' : 'none', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>
                 <span>{a.source === 'scan_publie' ? 'Scan & Publie' : a.source}</span>
                 <strong>+ {a.nb.toLocaleString('fr-FR')}</strong>
               </div>

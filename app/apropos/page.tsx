@@ -9,8 +9,8 @@ const VALEURS = [
     icon: 'globe' as NomIcone,
     titre: 'Local d\'abord',
     texte: 'Chaque événement a une histoire ancrée dans un lieu. Nous mettons en valeur ce qui se passe près de toi, pas ce qui est populaire en général.',
-    color: '#C8431A',
-    bg: 'rgba(200,67,26,0.06)',
+    color: 'var(--lb-accent, #C8431A)',
+    bg: 'color-mix(in srgb, var(--lb-accent, #C8431A) 6%, transparent)',
   },
   {
     icon: 'cadenas' as NomIcone,
@@ -30,8 +30,8 @@ const VALEURS = [
     icon: '🇭🇹' as NomIcone | '🇭🇹',
     titre: 'Fierté haïtienne',
     texte: 'Né à Petit-Goâve le 5 mai 2026. L\'Haïti nous a appris que la culture et la vie communautaire sont les vraies richesses d\'un peuple.',
-    color: '#C8431A',
-    bg: 'rgba(200,67,26,0.06)',
+    color: 'var(--lb-accent, #C8431A)',
+    bg: 'color-mix(in srgb, var(--lb-accent, #C8431A) 6%, transparent)',
   },
 ]
 
@@ -56,25 +56,25 @@ export default function Apropos() {
   ]
 
   return (
-    <main style={{ minHeight: '100dvh', background: '#F7F2E8', color: '#1A1410', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
+    <main style={{ minHeight: '100dvh', background: 'var(--lb-fond, #F7F2E8)', color: 'var(--lb-texte, #1A1410)', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
 
       {/* ── Header ───────────────────────────────────────────────────────── */}
       <div style={{
         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-        padding: '18px 32px', borderBottom: '1px solid #E8E0D0',
-        background: '#F7F2E8', position: 'sticky', top: 0, zIndex: 10,
+        padding: '18px 32px', borderBottom: '1px solid var(--lb-bord, #E8E0D0)',
+        background: 'var(--lb-fond, #F7F2E8)', position: 'sticky', top: 0, zIndex: 10,
       }}>
         <button onClick={() => router.push('/')} style={{
-          background: 'none', border: 'none', color: '#8C5A40',
-          fontSize: 13, cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', gap: 6
+          background: 'none', border: 'none', color: 'var(--lb-doux, #8C5A40)',
+          fontSize: 'calc(13px * var(--lb-echelle, 1))', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', gap: 6
         }}>← Retour</button>
-        <div style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: 22, fontWeight: 'bold' }}>
-          <span style={{ color: '#1A1410' }}>lot</span>
-          <span style={{ color: '#C8431A' }}>bo</span>
+        <div style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: 'calc(22px * var(--lb-echelle, 1))', fontWeight: 'bold' }}>
+          <span style={{ color: 'var(--lb-texte, #1A1410)' }}>lot</span>
+          <span style={{ color: 'var(--lb-accent, #C8431A)' }}>bo</span>
         </div>
         <a href="/ajouter" style={{
-          background: '#C8431A', color: 'white', padding: '8px 18px',
-          borderRadius: 8, fontSize: 13, fontWeight: 'bold', textDecoration: 'none'
+          background: 'var(--lb-accent, #C8431A)', color: 'white', padding: '8px 18px',
+          borderRadius: 'calc(8px * var(--lb-rayon, 1))', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none'
         }}>+ Ajouter</a>
       </div>
 
@@ -92,7 +92,7 @@ export default function Apropos() {
             {/* Texte */}
             <div>
               <p style={{
-                color: '#C8431A', fontSize: 11, fontWeight: 700,
+                color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 700,
                 textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 16
               }}>Notre histoire</p>
               <h1 style={{
@@ -101,24 +101,24 @@ export default function Apropos() {
                 color: '#F7F2E8', lineHeight: 1.15, marginBottom: 24
               }}>
                 Né en Haïti,<br />
-                <span style={{ color: '#C8431A' }}>pour le monde entier.</span>
+                <span style={{ color: 'var(--lb-accent, #C8431A)' }}>pour le monde entier.</span>
               </h1>
-              <p style={{ color: 'rgba(247,242,232,0.7)', fontSize: 16, lineHeight: 1.8, marginBottom: 16, maxWidth: 520 }}>
+              <p style={{ color: 'rgba(247,242,232,0.7)', fontSize: 'calc(16px * var(--lb-echelle, 1))', lineHeight: 1.8, marginBottom: 16, maxWidth: 520 }}>
                 Les événements existent. La vie locale existe. Mais elle reste invisible.
                 Lotbo est né de cette frustration — une plateforme unique où tout ce qui
                 se passe près de toi est visible, accessible, en un seul endroit.
               </p>
               <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 32 }}>
                 <a href="/" style={{
-                  background: '#C8431A', color: 'white',
-                  padding: '12px 24px', borderRadius: 10,
-                  fontSize: 14, fontWeight: 'bold', textDecoration: 'none'
+                  background: 'var(--lb-accent, #C8431A)', color: 'white',
+                  padding: '12px 24px', borderRadius: 'calc(10px * var(--lb-rayon, 1))',
+                  fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none'
                 }}>Voir les événements →</a>
                 <a href="/ajouter" style={{
-                  background: 'rgba(255,255,255,0.08)', color: '#F7F2E8',
+                  background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 8%, transparent)', color: '#F7F2E8',
                   border: '1px solid rgba(247,242,232,0.2)',
-                  padding: '12px 24px', borderRadius: 10,
-                  fontSize: 14, fontWeight: 'bold', textDecoration: 'none'
+                  padding: '12px 24px', borderRadius: 'calc(10px * var(--lb-rayon, 1))',
+                  fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none'
                 }}>Soumettre un événement</a>
               </div>
             </div>
@@ -129,16 +129,16 @@ export default function Apropos() {
             }}>
               {STATS.map((s, i) => (
                 <div key={i} style={{
-                  background: 'rgba(255,255,255,0.06)',
+                  background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 6%, transparent)',
                   border: '1px solid rgba(247,242,232,0.1)',
-                  borderRadius: 16, padding: '28px 20px', textAlign: 'center'
+                  borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: '28px 20px', textAlign: 'center'
                 }}>
                   <p style={{
                     fontFamily: 'Georgia, serif', fontStyle: 'italic',
                     fontSize: 'clamp(32px, 4vw, 44px)', fontWeight: 700,
-                    color: '#C8431A', marginBottom: 6, lineHeight: 1
+                    color: 'var(--lb-accent, #C8431A)', marginBottom: 6, lineHeight: 1
                   }}>{s.valeur}</p>
-                  <p style={{ color: 'rgba(247,242,232,0.6)', fontSize: 12, lineHeight: 1.4 }}>{s.label}</p>
+                  <p style={{ color: 'rgba(247,242,232,0.6)', fontSize: 'calc(12px * var(--lb-echelle, 1))', lineHeight: 1.4 }}>{s.label}</p>
                 </div>
               ))}
             </div>
@@ -156,24 +156,24 @@ export default function Apropos() {
           }}>
             <div>
               <p style={{
-                color: '#C8431A', fontSize: 11, fontWeight: 700,
+                color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 700,
                 textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 16
               }}>Mission</p>
               <h2 style={{
                 fontFamily: 'Georgia, serif', fontStyle: 'italic',
-                fontSize: 'clamp(24px, 3vw, 36px)', color: '#1A1410',
+                fontSize: 'clamp(24px, 3vw, 36px)', color: 'var(--lb-texte, #1A1410)',
                 lineHeight: 1.3, marginBottom: 20
               }}>
                 Tous les événements,<br />un seul endroit.
               </h2>
             </div>
             <div>
-              <p style={{ color: '#8C5A40', fontSize: 15, lineHeight: 1.85, marginBottom: 16 }}>
+              <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(15px * var(--lb-echelle, 1))', lineHeight: 1.85, marginBottom: 16 }}>
                 LOTBO connecte les organisateurs d'événements avec leur communauté locale,
                 qu'ils soient touristes, voyageurs ou résidents. Notre carte interactive permet
                 à chacun de découvrir ce qui se passe autour de lui, en temps réel, partout dans le monde.
               </p>
-              <p style={{ color: '#8C5A40', fontSize: 15, lineHeight: 1.85 }}>
+              <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(15px * var(--lb-echelle, 1))', lineHeight: 1.85 }}>
                 La plateforme est ouverte. N'importe qui peut soumettre un événement en 2 minutes.
                 Nous croyons que la culture locale mérite d'être visible, et que les communautés
                 savent mieux que quiconque ce qui se passe chez elles.
@@ -185,17 +185,17 @@ export default function Apropos() {
 
       {/* ── Valeurs ──────────────────────────────────────────────────────── */}
       <section style={{
-        background: 'white', padding: 'clamp(48px, 6vw, 80px) clamp(24px, 5vw, 80px)',
-        borderTop: '1px solid #E8E0D0', borderBottom: '1px solid #E8E0D0'
+        background: 'var(--lb-surface, #FFFFFF)', padding: 'clamp(48px, 6vw, 80px) clamp(24px, 5vw, 80px)',
+        borderTop: '1px solid var(--lb-bord, #E8E0D0)', borderBottom: '1px solid var(--lb-bord, #E8E0D0)'
       }}>
         <div style={{ maxWidth: 1100, margin: '0 auto' }}>
           <p style={{
-            color: '#C8431A', fontSize: 11, fontWeight: 700,
+            color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 700,
             textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 12
           }}>Nos valeurs</p>
           <h2 style={{
             fontFamily: 'Georgia, serif', fontStyle: 'italic',
-            fontSize: 'clamp(22px, 3vw, 32px)', color: '#1A1410',
+            fontSize: 'clamp(22px, 3vw, 32px)', color: 'var(--lb-texte, #1A1410)',
             marginBottom: 40
           }}>Ce en quoi nous croyons.</h2>
           <div style={{
@@ -207,12 +207,12 @@ export default function Apropos() {
               <div key={i} style={{
                 background: v.bg,
                 border: `1px solid ${v.color}22`,
-                borderRadius: 16, padding: '28px 24px',
+                borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: '28px 24px',
                 display: 'flex', flexDirection: 'column', gap: 12
               }}>
-                <span style={{ fontSize: 32, color: '#C8431A', display: 'inline-flex' }}>{v.icon === '🇭🇹' ? v.icon : <Icone nom={v.icon} taille={32} />}</span>
-                <p style={{ fontWeight: 700, fontSize: 16, color: '#1A1410' }}>{v.titre}</p>
-                <p style={{ color: '#8C5A40', fontSize: 13, lineHeight: 1.7 }}>{v.texte}</p>
+                <span style={{ fontSize: 'calc(32px * var(--lb-echelle, 1))', color: 'var(--lb-accent, #C8431A)', display: 'inline-flex' }}>{v.icon === '🇭🇹' ? v.icon : <Icone nom={v.icon} taille={32} />}</span>
+                <p style={{ fontWeight: 700, fontSize: 'calc(16px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)' }}>{v.titre}</p>
+                <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', lineHeight: 1.7 }}>{v.texte}</p>
               </div>
             ))}
           </div>
@@ -223,7 +223,7 @@ export default function Apropos() {
       <section style={{ padding: 'clamp(48px, 6vw, 80px) clamp(24px, 5vw, 80px)' }}>
         <div style={{ maxWidth: 1100, margin: '0 auto' }}>
           <p style={{
-            color: '#C8431A', fontSize: 11, fontWeight: 700,
+            color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 700,
             textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 40
           }}>Fondateur</p>
           <div style={{
@@ -233,8 +233,8 @@ export default function Apropos() {
           }}>
             {/* Photo */}
             <div style={{
-              borderRadius: 20, overflow: 'hidden',
-              border: '1px solid #E8E0D0',
+              borderRadius: 'calc(20px * var(--lb-rayon, 1))', overflow: 'hidden',
+              border: '1px solid var(--lb-bord, #E8E0D0)',
               height: 'clamp(300px, 40vw, 480px)',
               boxShadow: '0 8px 40px rgba(26,20,16,0.12)'
             }}>
@@ -250,19 +250,19 @@ export default function Apropos() {
             <div>
               <h3 style={{
                 fontFamily: 'Georgia, serif', fontStyle: 'italic',
-                fontSize: 'clamp(24px, 3vw, 36px)', color: '#1A1410',
+                fontSize: 'clamp(24px, 3vw, 36px)', color: 'var(--lb-texte, #1A1410)',
                 marginBottom: 4, lineHeight: 1.2
               }}>Handgod Abraham</h3>
-              <p style={{ color: '#C8431A', fontSize: 13, fontWeight: 700, marginBottom: 24 }}>
+              <p style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 700, marginBottom: 24 }}>
                 Fondateur · Petit-Goâve, Haïti 🇭🇹
               </p>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                <p style={{ color: '#8C5A40', fontSize: 15, lineHeight: 1.85 }}>
+                <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(15px * var(--lb-echelle, 1))', lineHeight: 1.85 }}>
                   Poète, entrepreneur et citoyen du monde. Handgod a fondé LOTBO avec la
                   conviction que les événements culturels locaux méritent une vitrine mondiale.
                 </p>
-                <p style={{ color: '#8C5A40', fontSize: 15, lineHeight: 1.85 }}>
+                <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(15px * var(--lb-echelle, 1))', lineHeight: 1.85 }}>
                   Directeur de Stratégie Digital chez Bup Mark, agence de marketing digital
                   international. Il préside des événements culturels comme le Marathon du Livre
                   chaque année en Haïti.
@@ -275,18 +275,18 @@ export default function Apropos() {
                   { label: 'Bup Mark', href: 'https://bup-mark.com' },
                 ].map(l => (
                   <a key={l.label} href={l.href} style={{
-                    background: '#F7F2E8', border: '1px solid #E8E0D0',
-                    color: '#1A1410', padding: '8px 16px', borderRadius: 8,
-                    fontSize: 13, fontWeight: 600, textDecoration: 'none'
+                    background: 'var(--lb-fond, #F7F2E8)', border: '1px solid var(--lb-bord, #E8E0D0)',
+                    color: 'var(--lb-texte, #1A1410)', padding: '8px 16px', borderRadius: 'calc(8px * var(--lb-rayon, 1))',
+                    fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 600, textDecoration: 'none'
                   }}>{l.label}</a>
                 ))}
                 <a href="https://www.linkedin.com/in/handgod-abraham-003140153/"
                   target="_blank" rel="noopener noreferrer"
                   style={{
                     display: 'inline-flex', alignItems: 'center', gap: 8,
-                    background: '#F7F2E8', border: '1px solid #E8E0D0',
-                    color: '#0A66C2', padding: '8px 16px', borderRadius: 8,
-                    fontSize: 13, fontWeight: 600, textDecoration: 'none'
+                    background: 'var(--lb-fond, #F7F2E8)', border: '1px solid var(--lb-bord, #E8E0D0)',
+                    color: '#0A66C2', padding: '8px 16px', borderRadius: 'calc(8px * var(--lb-rayon, 1))',
+                    fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 600, textDecoration: 'none'
                   }}>
                   <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="#0A66C2">
                     <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
@@ -306,7 +306,7 @@ export default function Apropos() {
         textAlign: 'center'
       }}>
         <div style={{ maxWidth: 640, margin: '0 auto' }}>
-          <p style={{ color: '#C8431A', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 16 }}>
+          <p style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 16 }}>
             Kisa k'ap pase lotbo?
           </p>
           <h2 style={{
@@ -316,23 +316,23 @@ export default function Apropos() {
           }}>
             Prêt à explorer ?
           </h2>
-          <p style={{ color: 'rgba(247,242,232,0.6)', fontSize: 15, lineHeight: 1.7, marginBottom: 36 }}>
+          <p style={{ color: 'rgba(247,242,232,0.6)', fontSize: 'calc(15px * var(--lb-echelle, 1))', lineHeight: 1.7, marginBottom: 36 }}>
             Découvre les événements près de toi ou partage le tien avec le monde.
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
             <a href="/" style={{
-              background: '#C8431A', color: 'white',
-              padding: '14px 32px', borderRadius: 10,
-              fontSize: 15, fontWeight: 'bold', textDecoration: 'none'
+              background: 'var(--lb-accent, #C8431A)', color: 'white',
+              padding: '14px 32px', borderRadius: 'calc(10px * var(--lb-rayon, 1))',
+              fontSize: 'calc(15px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none'
             }}>Voir la carte →</a>
             <a href="/ajouter" style={{
-              background: 'rgba(255,255,255,0.08)', color: '#F7F2E8',
+              background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 8%, transparent)', color: '#F7F2E8',
               border: '1px solid rgba(247,242,232,0.2)',
-              padding: '14px 32px', borderRadius: 10,
-              fontSize: 15, fontWeight: 'bold', textDecoration: 'none'
+              padding: '14px 32px', borderRadius: 'calc(10px * var(--lb-rayon, 1))',
+              fontSize: 'calc(15px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none'
             }}>Soumettre un événement</a>
           </div>
-          <p style={{ color: 'rgba(247,242,232,0.3)', fontSize: 12, marginTop: 40 }}>
+          <p style={{ color: 'rgba(247,242,232,0.3)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginTop: 40 }}>
             Un produit de <strong style={{ color: 'rgba(247,242,232,0.5)' }}>Bup Mark Ltd</strong> · Manchester, UK · Né en Haïti 🇭🇹
           </p>
         </div>

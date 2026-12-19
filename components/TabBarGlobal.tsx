@@ -117,7 +117,7 @@ export default function TabBarGlobal() {
             <span style={{
               position: 'absolute', top: -2, right: -2,
               width: 8, height: 8, borderRadius: '50%',
-              background: '#C8431A', border: '1.5px solid #1A1410',
+              background: 'var(--lb-accent, #C8431A)', border: '1.5px solid #1A1410',
             }} />
           )}
         </div>
@@ -134,8 +134,8 @@ export default function TabBarGlobal() {
           {nonLues > 0 && (
             <span style={{
               position: 'absolute', top: -3, right: -5,
-              background: '#C8431A', color: 'white',
-              fontSize: 8, fontWeight: 'bold', borderRadius: 999,
+              background: 'var(--lb-accent, #C8431A)', color: 'white',
+              fontSize: 'calc(8px * var(--lb-echelle, 1))', fontWeight: 'bold', borderRadius: 999,
               minWidth: 14, height: 14,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               padding: '0 3px', lineHeight: 1,

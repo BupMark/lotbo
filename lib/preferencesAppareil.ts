@@ -44,6 +44,14 @@ export function enregistrerPreferenceAppareil<K extends keyof PreferencesApparei
   return suivantes
 }
 
+/** Enregistre toutes les préférences d'un coup (bouton « Enregistrer » de l'écran Réglages). */
+export function enregistrerPreferencesAppareil(p: PreferencesAppareil): PreferencesAppareil {
+  try { localStorage.setItem(CLE_PREFERENCES_APPAREIL, JSON.stringify(p)) } catch { /* stockage indisponible */ }
+  appliquerAnimations(p)
+  window.dispatchEvent(new CustomEvent(EVT_PREFERENCES_APPAREIL, { detail: p }))
+  return p
+}
+
 /** L'appareil demande lui-même moins de mouvement. */
 export function appareilDemandeCalme(): boolean {
   if (typeof window === 'undefined') return false

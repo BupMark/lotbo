@@ -21,13 +21,13 @@ interface OrgForm {
 }
 
 const inputStyle: React.CSSProperties = {
-  width: '100%', background: '#F7F2E8', border: '1px solid #E8E0D0',
-  borderRadius: 10, padding: '10px 14px', fontSize: 14, color: '#1A1410',
+  width: '100%', background: 'var(--lb-fond, #F7F2E8)', border: '1px solid var(--lb-bord, #E8E0D0)',
+  borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 14px', fontSize: 'calc(14px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)',
   outline: 'none', boxSizing: 'border-box',
 }
 
 const labelStyle: React.CSSProperties = {
-  fontSize: 12, color: '#8C5A40', display: 'block', marginBottom: 4,
+  fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', display: 'block', marginBottom: 4,
 }
 
 export default function PageParametresOrg() {
@@ -131,22 +131,22 @@ export default function PageParametresOrg() {
       setForm(f => ({ ...f, [key]: e.target.value }))
 
   if (loading) return (
-    <main style={integre ? { display: 'flex', justifyContent: 'center', padding: 40 } : { minHeight: '100dvh', background: '#F7F2E8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <p style={{ color: '#8C5A40' }}>Chargement…</p>
+    <main style={integre ? { display: 'flex', justifyContent: 'center', padding: 40 } : { minHeight: '100dvh', background: 'var(--lb-fond, #F7F2E8)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <p style={{ color: 'var(--lb-doux, #8C5A40)' }}>Chargement…</p>
     </main>
   )
 
   return (
-    <main style={integre ? { padding: '8px 0 40px' } : { minHeight: '100dvh', background: '#F7F2E8', padding: '24px 16px 80px' }}>
+    <main style={integre ? { padding: '8px 0 40px' } : { minHeight: '100dvh', background: 'var(--lb-fond, #F7F2E8)', padding: '24px 16px 80px' }}>
       <div style={{ maxWidth: integre ? 760 : 600, margin: integre ? 0 : '0 auto' }}>
 
         {/* Header */}
         {!integre && (
-        <a href={`/organisation/${slug}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#8C5A40', fontSize: 13, textDecoration: 'none', marginBottom: 20 }}>
+        <a href={`/organisation/${slug}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', textDecoration: 'none', marginBottom: 20 }}>
           ← Retour à l&apos;organisation
         </a>
         )}
-        {!integre && <h1 style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1410', marginBottom: 24 }}>
+        {!integre && <h1 style={{ fontSize: 'calc(20px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-texte, #1A1410)', marginBottom: 24 }}>
           <Icone nom="gerer" taille={15} />{' '}Paramètres — {orgNom}
         </h1>}
 
@@ -154,27 +154,27 @@ export default function PageParametresOrg() {
         {!integre && <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 24 }}>
           <a href={`/organisation/${slug}/modifier`} style={{
             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8,
-            background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: '20px 12px',
-            textDecoration: 'none', color: '#1A1410',
+            background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: '20px 12px',
+            textDecoration: 'none', color: 'var(--lb-texte, #1A1410)',
           }}>
-            <span style={{ fontSize: 28 }}><Icone nom="modifier" taille={28} /></span>
-            <span style={{ fontSize: 13, fontWeight: 'bold', color: '#C8431A' }}>Modifier la page</span>
-            <span style={{ fontSize: 11, color: '#8C5A40', textAlign: 'center' }}>Logo, cover, visuels</span>
+            <span style={{ fontSize: 'calc(28px * var(--lb-echelle, 1))' }}><Icone nom="modifier" taille={28} /></span>
+            <span style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-accent, #C8431A)' }}>Modifier la page</span>
+            <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', textAlign: 'center' }}>Logo, cover, visuels</span>
           </a>
           <a href={`/organisation/${slug}/membres`} style={{
             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8,
-            background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: '20px 12px',
-            textDecoration: 'none', color: '#1A1410',
+            background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: '20px 12px',
+            textDecoration: 'none', color: 'var(--lb-texte, #1A1410)',
           }}>
-            <span style={{ fontSize: 28 }}><Icone nom="equipe" taille={28} /></span>
-            <span style={{ fontSize: 13, fontWeight: 'bold', color: '#C8431A' }}>Gérer les membres</span>
-            <span style={{ fontSize: 11, color: '#8C5A40', textAlign: 'center' }}>Rôles et invitations</span>
+            <span style={{ fontSize: 'calc(28px * var(--lb-echelle, 1))' }}><Icone nom="equipe" taille={28} /></span>
+            <span style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-accent, #C8431A)' }}>Gérer les membres</span>
+            <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', textAlign: 'center' }}>Rôles et invitations</span>
           </a>
         </div>}
 
         {/* ── Informations (dans l'espace Gérer, elles sont dans le profil au-dessus) ── */}
-        {!integre && <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid #E8E0D0', marginBottom: 16 }}>
-          <h2 style={{ fontSize: 14, fontWeight: 'bold', color: '#1A1410', marginBottom: 16 }}><Icone nom="formulaire" taille={15} />{' '}Informations</h2>
+        {!integre && <div style={{ background: 'var(--lb-surface, #FFFFFF)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 20, border: '1px solid var(--lb-bord, #E8E0D0)', marginBottom: 16 }}>
+          <h2 style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-texte, #1A1410)', marginBottom: 16 }}><Icone nom="formulaire" taille={15} />{' '}Informations</h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div>
               <label style={labelStyle}>Nom de l&apos;organisation *</label>
@@ -215,50 +215,50 @@ export default function PageParametresOrg() {
         </div>}
 
         {/* ── Visibilité ── */}
-        <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid #E8E0D0', marginBottom: 16 }}>
-          <h2 style={{ fontSize: 14, fontWeight: 'bold', color: '#1A1410', marginBottom: 12 }}><Icone nom="oeil" taille={15} />{' '}Visibilité</h2>
+        <div style={{ background: 'var(--lb-surface, #FFFFFF)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 20, border: '1px solid var(--lb-bord, #E8E0D0)', marginBottom: 16 }}>
+          <h2 style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-texte, #1A1410)', marginBottom: 12 }}><Icone nom="oeil" taille={15} />{' '}Visibilité</h2>
           <label style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}>
             <input type="checkbox" checked={form.visible}
               onChange={e => setForm(f => ({ ...f, visible: e.target.checked }))}
               style={{ accentColor: '#C8431A', width: 18, height: 18, flexShrink: 0 }} />
-            <span style={{ fontSize: 14, color: '#1A1410' }}>Organisation publique</span>
+            <span style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)' }}>Organisation publique</span>
           </label>
-          <p style={{ fontSize: 12, color: '#8C5A40', marginTop: 8 }}>
+          <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', marginTop: 8 }}>
             Si activé, votre organisation apparaît dans /organisations et est découvrable par tous.
           </p>
         </div>
 
         {/* ── Bouton sauvegarder ── */}
         <button onClick={handleSave} disabled={saving}
-          style={{ width: '100%', background: saving ? 'rgba(200,67,26,0.6)' : '#C8431A', color: 'white', border: 'none', borderRadius: 12, padding: '14px', fontSize: 15, fontWeight: 'bold', cursor: saving ? 'not-allowed' : 'pointer', marginBottom: 8 }}>
+          style={{ width: '100%', background: saving ? 'color-mix(in srgb, var(--lb-accent, #C8431A) 60%, transparent)' : 'var(--lb-accent, #C8431A)', color: 'white', border: 'none', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '14px', fontSize: 'calc(15px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: saving ? 'not-allowed' : 'pointer', marginBottom: 8 }}>
           {saving ? 'Enregistrement…' : 'Enregistrer les paramètres'}
         </button>
         {saved && (
-          <p style={{ color: '#2D9E6B', fontSize: 13, fontWeight: 'bold', textAlign: 'center', marginBottom: 20 }}>
+          <p style={{ color: '#2D9E6B', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', textAlign: 'center', marginBottom: 20 }}>
             ✓ Paramètres enregistrés
           </p>
         )}
 
         {/* ── Zone dangereuse (dans l'espace Gérer, la suppression est dans le profil) ── */}
-        {!integre && <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid rgba(200,67,26,0.3)', marginTop: 20 }}>
-          <h2 style={{ fontSize: 14, fontWeight: 'bold', color: '#C8431A', marginBottom: 12 }}><Icone nom="alerte" taille={15} />{' '}Zone dangereuse</h2>
+        {!integre && <div style={{ background: 'var(--lb-surface, #FFFFFF)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 20, border: '1px solid color-mix(in srgb, var(--lb-accent, #C8431A) 30%, transparent)', marginTop: 20 }}>
+          <h2 style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-accent, #C8431A)', marginBottom: 12 }}><Icone nom="alerte" taille={15} />{' '}Zone dangereuse</h2>
           {!confirmerSuppr ? (
             <button onClick={() => setConfirmerSuppr(true)}
-              style={{ background: 'rgba(200,67,26,0.1)', color: '#C8431A', border: '1px solid rgba(200,67,26,0.4)', borderRadius: 10, padding: '10px 16px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer' }}>
+              style={{ background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 10%, transparent)', color: 'var(--lb-accent, #C8431A)', border: '1px solid color-mix(in srgb, var(--lb-accent, #C8431A) 40%, transparent)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 16px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer' }}>
               <Icone nom="corbeille" taille={15} />{' '}Supprimer l&apos;organisation
             </button>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <p style={{ fontSize: 13, color: '#1A1410', fontWeight: 'bold' }}>
+              <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', fontWeight: 'bold' }}>
                 Confirmer la suppression ? Cette action est irréversible.
               </p>
               <div style={{ display: 'flex', gap: 10 }}>
                 <button onClick={handleDelete} disabled={suppression}
-                  style={{ flex: 1, background: '#C8431A', color: 'white', border: 'none', borderRadius: 10, padding: '10px', fontSize: 13, fontWeight: 'bold', cursor: suppression ? 'not-allowed' : 'pointer' }}>
+                  style={{ flex: 1, background: 'var(--lb-accent, #C8431A)', color: 'white', border: 'none', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: suppression ? 'not-allowed' : 'pointer' }}>
                   {suppression ? 'Suppression…' : 'Oui, supprimer'}
                 </button>
                 <button onClick={() => setConfirmerSuppr(false)}
-                  style={{ flex: 1, background: '#F0EBE3', color: '#8C5A40', border: 'none', borderRadius: 10, padding: '10px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer' }}>
+                  style={{ flex: 1, background: 'var(--lb-puce, #F0EBE3)', color: 'var(--lb-doux, #8C5A40)', border: 'none', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer' }}>
                   Annuler
                 </button>
               </div>

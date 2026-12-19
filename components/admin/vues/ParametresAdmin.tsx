@@ -45,20 +45,20 @@ export default function ParametresAdmin({ userId, preferences, rubriques, ta, on
     if (ok) onEnregistre(p)
   }
 
-  const carte: React.CSSProperties = { background: 'white', border: '1px solid #E8E0D0', borderRadius: 14, padding: '12px 16px', marginBottom: 14 }
-  const ligne: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 0', borderTop: '1px solid #F0E8DA', flexWrap: 'wrap' }
-  const sel: React.CSSProperties = { appearance: 'none', background: 'white', border: '1px solid #E8E0D0', borderRadius: 999, padding: '6px 14px', fontSize: 13, color: '#1A1410' }
+  const carte: React.CSSProperties = { background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(14px * var(--lb-rayon, 1))', padding: '12px 16px', marginBottom: 14 }
+  const ligne: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 0', borderTop: '1px solid var(--lb-bord, #F0E8DA)', flexWrap: 'wrap' }
+  const sel: React.CSSProperties = { appearance: 'none', background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 999, padding: '6px 14px', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)' }
   const titre = (icone: Parameters<typeof Icone>[0]['nom'], texte: string, bientot = false) => (
-    <h2 style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 800, margin: '0 0 2px' }}>
-      <span style={{ color: '#C8431A', display: 'inline-flex' }}><Icone nom={icone} taille={18} /></span>{texte}
-      {bientot && <span style={{ fontSize: 11, fontWeight: 700, background: '#F2EBDD', color: '#8C5A40', borderRadius: 999, padding: '2px 8px' }}>bientôt</span>}
+    <h2 style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'calc(15px * var(--lb-echelle, 1))', fontWeight: 800, margin: '0 0 2px' }}>
+      <span style={{ color: 'var(--lb-accent, #C8431A)', display: 'inline-flex' }}><Icone nom={icone} taille={18} /></span>{texte}
+      {bientot && <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 700, background: 'var(--lb-puce, #F2EBDD)', color: 'var(--lb-doux, #8C5A40)', borderRadius: 999, padding: '2px 8px' }}>bientôt</span>}
     </h2>
   )
-  const aide = (t: string) => <span style={{ display: 'block', fontSize: 11.5, color: '#8C5A40' }}>{t}</span>
+  const aide = (t: string) => <span style={{ display: 'block', fontSize: 'calc(11.5px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{t}</span>
   const interrupteur = (actif: boolean, onClick?: () => void, desactive = false) => (
     <button type="button" role="switch" aria-checked={actif} disabled={desactive} onClick={onClick}
-      style={{ width: 40, height: 22, borderRadius: 999, border: 'none', position: 'relative', cursor: desactive ? 'not-allowed' : 'pointer', background: actif ? '#C8431A' : '#D9CDB8', flex: 'none' }}>
-      <span style={{ position: 'absolute', top: 3, left: actif ? 21 : 3, width: 16, height: 16, borderRadius: '50%', background: 'white', transition: 'left .15s' }} />
+      style={{ width: 40, height: 22, borderRadius: 999, border: 'none', position: 'relative', cursor: desactive ? 'not-allowed' : 'pointer', background: actif ? 'var(--lb-accent, #C8431A)' : '#D9CDB8', flex: 'none' }}>
+      <span style={{ position: 'absolute', top: 3, left: actif ? 21 : 3, width: 16, height: 16, borderRadius: '50%', background: 'var(--lb-surface, #FFFFFF)', transition: 'left .15s' }} />
     </button>
   )
   const pastilles = (liste: { valeur: string; nom: string }[], actuelle: string, choisir: (v: string) => void) => (
@@ -72,8 +72,8 @@ export default function ParametresAdmin({ userId, preferences, rubriques, ta, on
 
   return (
     <div style={{ maxWidth: 980 }}>
-      <h1 style={{ fontSize: 24, fontWeight: 800, margin: '0 0 2px' }}>{tp.titre}</h1>
-      <p style={{ fontSize: 13, color: '#8C5A40', margin: '0 0 16px' }}>{tp.intro}</p>
+      <h1 style={{ fontSize: 'calc(24px * var(--lb-echelle, 1))', fontWeight: 800, margin: '0 0 2px' }}>{tp.titre}</h1>
+      <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: '0 0 16px' }}>{tp.intro}</p>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: 14, alignItems: 'start' }}>
         <div>
@@ -100,7 +100,7 @@ export default function ParametresAdmin({ userId, preferences, rubriques, ta, on
                   const on = p.langueAdmin === l
                   return (
                     <button key={l || 'site'} type="button" aria-pressed={on} onClick={() => maj('langueAdmin', l)}
-                      style={{ fontSize: 12, fontWeight: 700, borderRadius: 999, padding: '5px 11px', cursor: 'pointer', border: `1px solid ${on ? '#C8431A' : '#E8E0D0'}`, background: on ? '#C8431A' : 'white', color: on ? 'white' : '#1A1410' }}>
+                      style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, borderRadius: 999, padding: '5px 11px', cursor: 'pointer', border: `1px solid ${on ? 'var(--lb-accent, #C8431A)' : 'var(--lb-bord, #E8E0D0)'}`, background: on ? 'var(--lb-accent, #C8431A)' : 'var(--lb-surface, #FFFFFF)', color: on ? 'white' : 'var(--lb-texte, #1A1410)' }}>
                       {l ? langues[l].nom : tp.langueSite}
                     </button>
                   )
@@ -138,7 +138,7 @@ export default function ParametresAdmin({ userId, preferences, rubriques, ta, on
                   const on = p.rubriquesBas.includes(r.id)
                   return (
                     <button key={r.id || 'accueil'} type="button" aria-pressed={on} onClick={() => basculerBas(r.id)}
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, borderRadius: 999, padding: '5px 11px', cursor: 'pointer', border: `1px solid ${on ? '#C8431A' : '#E8E0D0'}`, background: on ? '#C8431A' : 'white', color: on ? 'white' : '#1A1410' }}>
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, borderRadius: 999, padding: '5px 11px', cursor: 'pointer', border: `1px solid ${on ? 'var(--lb-accent, #C8431A)' : 'var(--lb-bord, #E8E0D0)'}`, background: on ? 'var(--lb-accent, #C8431A)' : 'var(--lb-surface, #FFFFFF)', color: on ? 'white' : 'var(--lb-texte, #1A1410)' }}>
                       <Icone nom={r.icone} taille={14} />{libelleRubrique(r, ta)}
                     </button>
                   )
@@ -157,12 +157,12 @@ export default function ParametresAdmin({ userId, preferences, rubriques, ta, on
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-        {etat === 'ok' && <span style={{ fontSize: 13, color: '#8C5A40' }}>{tp.enregistre}</span>}
-        {etat === 'erreur' && <span style={{ fontSize: 13, color: '#C8431A' }}>{p.rubriquesBas.length !== 4 ? tp.erreurBarre : tp.erreurEnregistrement}</span>}
+        {etat === 'ok' && <span style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{tp.enregistre}</span>}
+        {etat === 'erreur' && <span style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-accent, #C8431A)' }}>{p.rubriquesBas.length !== 4 ? tp.erreurBarre : tp.erreurEnregistrement}</span>}
         <button type="button" onClick={() => { setP(PREFERENCES_DEFAUT); setEtat('') }}
-          style={{ fontSize: 13, fontWeight: 700, borderRadius: 999, padding: '8px 16px', border: '1px solid #E8E0D0', background: 'white', color: '#1A1410', cursor: 'pointer' }}>{tp.reinitialiser}</button>
+          style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 700, borderRadius: 999, padding: '8px 16px', border: '1px solid var(--lb-bord, #E8E0D0)', background: 'var(--lb-surface, #FFFFFF)', color: 'var(--lb-texte, #1A1410)', cursor: 'pointer' }}>{tp.reinitialiser}</button>
         <button type="button" onClick={enregistrer} disabled={etat === 'enregistrement'}
-          style={{ fontSize: 13, fontWeight: 700, borderRadius: 999, padding: '8px 18px', border: 'none', background: '#C8431A', color: 'white', cursor: 'pointer' }}>
+          style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 700, borderRadius: 999, padding: '8px 18px', border: 'none', background: 'var(--lb-accent, #C8431A)', color: 'white', cursor: 'pointer' }}>
           {etat === 'enregistrement' ? tp.enregistrement : tp.enregistrer}
         </button>
       </div>

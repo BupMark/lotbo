@@ -36,49 +36,49 @@ const MAX_PASTILLES = 3
 const DEGRADE = 'linear-gradient(135deg, #1A1410 0%, #5A2410 55%, #C8431A 100%)'
 
 const CSS = `
-.ep{background:#fff;border:1px solid #E8E0D0;border-radius:18px;overflow:hidden;margin-bottom:16px}
+.ep{background:var(--lb-surface, #fff);border:1px solid var(--lb-bord, #E8E0D0);border-radius:calc(18px * var(--lb-rayon, 1));overflow:hidden;margin-bottom:16px}
 .ep-couv{height:128px}
-.ep-couv-btn{position:absolute;right:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;background:rgba(26,20,16,.72);color:#F7F2E8;border:none;border-radius:999px;padding:7px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;backdrop-filter:blur(4px)}
+.ep-couv-btn{position:absolute;right:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;background:rgba(26,20,16,.72);color:#F7F2E8;border:none;border-radius:999px;padding:7px 12px;font:inherit;font-size:calc(12px * var(--lb-echelle, 1));font-weight:700;cursor:pointer;backdrop-filter:blur(4px)}
 .ep-couv-btn:hover{background:rgba(26,20,16,.88)}
 .ep-corps{padding:0 16px 18px}
 .ep-haut{display:flex;flex-direction:column;gap:12px}
 .ep-av-zone{position:relative;width:92px;margin-top:-46px}
-.ep-av{width:92px;height:92px;border-radius:50%;padding:4px;box-sizing:border-box;background:linear-gradient(140deg,#E9C85A,#D4A820 45%,#C8431A);box-shadow:0 6px 16px rgba(26,20,16,.25)}
-.ep-av > *{width:100% !important;height:100% !important;border:3px solid #fff;box-sizing:border-box}
-.ep-av-btn{position:absolute;right:-2px;bottom:0;width:34px;height:34px;border-radius:50%;background:#C8431A;color:#fff;border:3px solid #fff;box-shadow:0 3px 8px rgba(26,20,16,.25);transition:transform .15s;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ep-av{width:92px;height:92px;border-radius:50%;padding:4px;box-sizing:border-box;background:linear-gradient(140deg,#E9C85A,#D4A820 45%,var(--lb-accent, #C8431A));box-shadow:0 6px 16px rgba(26,20,16,.25)}
+.ep-av > *{width:100% !important;height:100% !important;border:3px solid var(--lb-bord, #fff);box-sizing:border-box}
+.ep-av-btn{position:absolute;right:-2px;bottom:0;width:34px;height:34px;border-radius:50%;background:var(--lb-accent, #C8431A);color:#fff;border:3px solid var(--lb-bord, #fff);box-shadow:0 3px 8px rgba(26,20,16,.25);transition:transform .15s;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .ep-av-btn:hover{transform:scale(1.08)}
 .ep-nom-l{display:flex;align-items:center;gap:8px;min-width:0}
-.ep-nom{font-size:22px;font-weight:800;margin:0;line-height:1.15;color:#1A1410;overflow-wrap:anywhere}
-.ep-rond{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid #E8E0D0;background:#F7F2E8;color:#8C5A40;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-.ep-rond:hover{color:#C8431A;border-color:#C8431A}
-.ep-meta{display:flex;align-items:center;gap:5px;color:#8C5A40;font-size:13px;margin:4px 0 0;flex-wrap:wrap}
+.ep-nom{font-size:calc(22px * var(--lb-echelle, 1));font-weight:800;margin:0;line-height:1.15;color:var(--lb-texte, #1A1410);overflow-wrap:anywhere}
+.ep-rond{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--lb-bord, #E8E0D0);background:var(--lb-fond, #F7F2E8);color:var(--lb-doux, #8C5A40);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.ep-rond:hover{color:var(--lb-accent, #C8431A);border-color:var(--lb-accent, #C8431A)}
+.ep-meta{display:flex;align-items:center;gap:5px;color:var(--lb-doux, #8C5A40);font-size:calc(13px * var(--lb-echelle, 1));margin:4px 0 0;flex-wrap:wrap}
 .ep-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.ep-pill{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;border:none;font-family:inherit}
-.ep-plus{background:#F3ECE2;color:#5C4A3E;cursor:pointer}
+.ep-pill{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;font-size:calc(11px * var(--lb-echelle, 1));font-weight:700;border:none;font-family:inherit}
+.ep-plus{background:var(--lb-puce, #F3ECE2);color:var(--lb-doux, #5C4A3E);cursor:pointer}
 .ep-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.ep-bouton{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px 12px;border-radius:12px;font:inherit;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer;text-align:left;line-height:1.2}
+.ep-bouton{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px 12px;border-radius:calc(12px * var(--lb-rayon, 1));font:inherit;font-size:calc(13px * var(--lb-echelle, 1));font-weight:700;text-decoration:none;cursor:pointer;text-align:left;line-height:1.2}
 .ep-plein{background:#1A1410;color:#F7F2E8;border:1px solid #1A1410}
 .ep-plein:hover{background:#2E241D}
-.ep-clair{background:#fff;color:#1A1410;border:1px solid #E8E0D0}
-.ep-clair:hover{border-color:#C8431A;color:#C8431A}
+.ep-clair{background:var(--lb-surface, #fff);color:var(--lb-texte, #1A1410);border:1px solid var(--lb-bord, #E8E0D0)}
+.ep-clair:hover{border-color:var(--lb-accent, #C8431A);color:var(--lb-accent, #C8431A)}
 .ep-chiffres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
-.ep-chiffre{display:flex;flex-direction:column;align-items:center;gap:2px;background:#F7F2E8;border:1px solid #EFE6D8;border-radius:14px;padding:10px 4px;font:inherit;color:#1A1410;cursor:pointer;min-width:0;transition:transform var(--mvt-rapide,.15s) ease,border-color var(--mvt-rapide,.15s) ease}
-.ep-chiffre:hover{border-color:#C8431A;transform:translateY(-2px)}
-.ep-chiffre:disabled{cursor:default;transform:none;border-color:#EFE6D8}
-.ep-chiffre b{font-size:20px;line-height:1.1}
-.ep-chiffre small{font-size:11px;color:#8C5A40;text-align:center;line-height:1.25;overflow-wrap:anywhere}
-.ep-complet{margin-top:14px;background:#FBF7F0;border:1px solid #EFE6D8;border-radius:14px;padding:12px 14px}
-.ep-barre{height:6px;border-radius:999px;background:#EADCCB;overflow:hidden;margin:8px 0 10px}
-.ep-barre i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#E8865F,#C8431A);transition:width var(--mvt-lente,.5s) var(--mvt-courbe,ease)}
+.ep-chiffre{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--lb-fond, #F7F2E8);border:1px solid var(--lb-bord, #EFE6D8);border-radius:calc(14px * var(--lb-rayon, 1));padding:10px 4px;font:inherit;color:var(--lb-texte, #1A1410);cursor:pointer;min-width:0;transition:transform var(--mvt-rapide,.15s) ease,border-color var(--mvt-rapide,.15s) ease}
+.ep-chiffre:hover{border-color:var(--lb-accent, #C8431A);transform:translateY(-2px)}
+.ep-chiffre:disabled{cursor:default;transform:none;border-color:var(--lb-bord, #EFE6D8)}
+.ep-chiffre b{font-size:calc(20px * var(--lb-echelle, 1));line-height:1.1}
+.ep-chiffre small{font-size:calc(11px * var(--lb-echelle, 1));color:var(--lb-doux, #8C5A40);text-align:center;line-height:1.25;overflow-wrap:anywhere}
+.ep-complet{margin-top:14px;background:var(--lb-puce, #FBF7F0);border:1px solid var(--lb-bord, #EFE6D8);border-radius:calc(14px * var(--lb-rayon, 1));padding:12px 14px}
+.ep-barre{height:6px;border-radius:999px;background:var(--lb-puce, #EADCCB);overflow:hidden;margin:8px 0 10px}
+.ep-barre i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#E8865F,var(--lb-accent, #C8431A));transition:width var(--mvt-lente,.5s) var(--mvt-courbe,ease)}
 .ep-etapes{display:flex;flex-wrap:wrap;gap:6px}
-.ep-etape{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid #E8E0D0;color:#8C5A40;background:#fff}
+.ep-etape{display:inline-flex;align-items:center;gap:4px;font-size:calc(11px * var(--lb-echelle, 1));padding:3px 9px;border-radius:999px;border:1px solid var(--lb-bord, #E8E0D0);color:var(--lb-doux, #8C5A40);background:var(--lb-surface, #fff)}
 .ep-etape.ok{background:rgba(212,168,32,.14);border-color:rgba(212,168,32,.35);color:#8A6A10}
 .ep-voile{position:fixed;inset:0;z-index:10000;background:rgba(26,20,16,.5);display:flex;align-items:flex-end;justify-content:center;animation:lb-fondu var(--mvt-rapide,.15s) ease}
-.ep-feuille{width:100%;max-width:440px;background:#fff;border-radius:20px 20px 0 0;padding:18px 18px calc(28px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.2);animation:lb-apparait var(--mvt-moyenne,.25s) var(--mvt-courbe,ease)}
-.ep-ligne{display:flex;align-items:center;gap:12px;width:100%;padding:12px 2px;background:none;border:none;border-bottom:1px solid #F0E8DC;font:inherit;font-size:14px;font-weight:600;color:#1A1410;cursor:pointer;text-align:left;text-decoration:none}
+.ep-feuille{width:100%;max-width:440px;background:var(--lb-surface, #fff);border-radius:20px 20px 0 0;padding:18px 18px calc(28px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.2);animation:lb-apparait var(--mvt-moyenne,.25s) var(--mvt-courbe,ease)}
+.ep-ligne{display:flex;align-items:center;gap:12px;width:100%;padding:12px 2px;background:none;border:none;border-bottom:1px solid var(--lb-bord, #F0E8DC);font:inherit;font-size:calc(14px * var(--lb-echelle, 1));font-weight:600;color:var(--lb-texte, #1A1410);cursor:pointer;text-align:left;text-decoration:none}
 .ep-ligne:last-child{border-bottom:none}
-.ep-ligne-ic{flex:none;width:36px;height:36px;border-radius:50%;background:#F7F2E8;color:#C8431A;display:flex;align-items:center;justify-content:center}
-.ep-ligne small{display:block;font-weight:400;font-size:12px;color:#8C5A40;overflow-wrap:anywhere}
+.ep-ligne-ic{flex:none;width:36px;height:36px;border-radius:50%;background:var(--lb-fond, #F7F2E8);color:var(--lb-accent, #C8431A);display:flex;align-items:center;justify-content:center}
+.ep-ligne small{display:block;font-weight:400;font-size:calc(12px * var(--lb-echelle, 1));color:var(--lb-doux, #8C5A40);overflow-wrap:anywhere}
 @media (min-width:900px){
   .ep-couv{height:220px}
   .ep-corps{padding:0 24px 22px}
@@ -87,12 +87,12 @@ const CSS = `
   .ep-av{width:128px;height:128px}
   .ep-av-btn{width:38px;height:38px;right:2px;bottom:4px}
   .ep-info{flex:1;min-width:0}
-  .ep-nom{font-size:26px}
+  .ep-nom{font-size:calc(26px * var(--lb-echelle, 1))}
   .ep-actions{display:flex;flex:none;width:auto}
   .ep-bouton{min-width:170px}
   .ep-chiffres{max-width:560px}
   .ep-voile{align-items:center}
-  .ep-feuille{border-radius:20px;padding:20px 22px 22px}
+  .ep-feuille{border-radius:calc(20px * var(--lb-rayon, 1));padding:20px 22px 22px}
 }
 @keyframes ep-tourne{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.ep-chiffre,.ep-barre i,.ep-voile,.ep-feuille{transition:none;animation:none}}
@@ -187,7 +187,7 @@ export default function EnteteProfil(props: {
     setTimeout(() => setCopie(false), 2000)
   }
   const afficherQr = async () => {
-    const image = await QRCode.toDataURL(lien, { width: 480, margin: 1, color: { dark: '#1A1410', light: '#FFFFFF' } }).catch(() => null)
+    const image = await QRCode.toDataURL(lien, { width: 480, margin: 1, color: { dark: 'var(--lb-texte, #1A1410)', light: '#FFFFFF' } }).catch(() => null)
     setQr(image)
   }
   const partagerAilleurs = async () => {
@@ -258,8 +258,8 @@ export default function EnteteProfil(props: {
               <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                 <input value={saisie} onChange={e => setSaisie(e.target.value)} maxLength={40} autoFocus aria-label={t.modifierNom}
                   onKeyDown={e => { if (e.key === 'Enter') void enregistrerNom(); if (e.key === 'Escape') setEdition(false) }}
-                  style={{ flex: 1, minWidth: 0, background: '#fff', border: '1px solid #C8431A', borderRadius: 10, padding: '8px 12px', color: '#1A1410', fontSize: 16, outline: 'none' }} />
-                <button type="button" className="ep-rond" onClick={() => void enregistrerNom()} disabled={enregistre} aria-label={t.modifierNom} style={{ background: '#C8431A', color: '#fff', borderColor: '#C8431A' }}>
+                  style={{ flex: 1, minWidth: 0, background: 'var(--lb-surface, #fff)', border: '1px solid var(--lb-accent, #C8431A)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '8px 12px', color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(16px * var(--lb-echelle, 1))', outline: 'none' }} />
+                <button type="button" className="ep-rond" onClick={() => void enregistrerNom()} disabled={enregistre} aria-label={t.modifierNom} style={{ background: 'var(--lb-accent, #C8431A)', color: '#fff', borderColor: 'var(--lb-accent, #C8431A)' }}>
                   <IconeSociale nom="coche" taille={16} />
                 </button>
                 <button type="button" className="ep-rond" onClick={() => { setEdition(false); setSaisie(props.nomEnregistre) }} aria-label={t.fermer}>
@@ -276,7 +276,7 @@ export default function EnteteProfil(props: {
             )}
             {(props.ville || depuis) && (
               <p className="ep-meta">
-                <IconeSociale nom="lieu" taille={14} style={{ color: '#C8431A' }} />
+                <IconeSociale nom="lieu" taille={14} style={{ color: 'var(--lb-accent, #C8431A)' }} />
                 {[props.ville, depuis].filter(Boolean).join(' · ')}
               </p>
             )}
@@ -303,7 +303,7 @@ export default function EnteteProfil(props: {
         <div className="ep-chiffres">
           {chiffres.map(c => (
             <button key={c.cle} type="button" className="ep-chiffre" onClick={c.aller} disabled={!c.aller}>
-              <IconeSociale nom={c.icone} taille={18} style={{ color: '#C8431A' }} />
+              <IconeSociale nom={c.icone} taille={18} style={{ color: 'var(--lb-accent, #C8431A)' }} />
               <b><CompteurAnime valeur={c.val} /></b>
               <small>{c.label}</small>
             </button>
@@ -314,8 +314,8 @@ export default function EnteteProfil(props: {
 
         {faites < etapes.length && (
           <div className="ep-complet">
-            <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: '#1A1410' }}>{t.completeTitre.replace('{n}', String(faites)).replace('{total}', String(etapes.length))}</p>
-            <p style={{ margin: '2px 0 0', fontSize: 12, color: '#8C5A40' }}>{t.completeAide}</p>
+            <p style={{ margin: 0, fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-texte, #1A1410)' }}>{t.completeTitre.replace('{n}', String(faites)).replace('{total}', String(etapes.length))}</p>
+            <p style={{ margin: '2px 0 0', fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{t.completeAide}</p>
             <div className="ep-barre"><i style={{ width: `${(faites / etapes.length) * 100}%` }} /></div>
             <div className="ep-etapes">
               {etapes.map(e => (
@@ -333,15 +333,15 @@ export default function EnteteProfil(props: {
         <div className="ep-voile" onClick={fermerPartage} role="presentation">
           <div className="ep-feuille" role="dialog" aria-modal="true" aria-label={t.partagerTitre} onClick={e => e.stopPropagation()}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: 6 }}>
-              <p style={{ margin: 0, flex: 1, fontSize: 16, fontWeight: 800, color: '#1A1410' }}>{t.partagerTitre}</p>
+              <p style={{ margin: 0, flex: 1, fontSize: 'calc(16px * var(--lb-echelle, 1))', fontWeight: 800, color: 'var(--lb-texte, #1A1410)' }}>{t.partagerTitre}</p>
               <button type="button" className="ep-rond" onClick={fermerPartage} aria-label={t.fermer}><IconeSociale nom="fermer" taille={14} /></button>
             </div>
             {qr ? (
               <div style={{ textAlign: 'center', padding: '10px 0 0' }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={qr} alt={t.qr} width={240} height={240} style={{ display: 'block', margin: '0 auto', borderRadius: 12, border: '1px solid #E8E0D0' }} />
-                <p style={{ fontSize: 12, color: '#8C5A40', margin: '10px 0 4px' }}>{t.qrAide}</p>
-                <p style={{ fontSize: 13, fontWeight: 700, color: '#1A1410', margin: 0 }}>lotbo.app/membre/{pseudo}</p>
+                <img src={qr} alt={t.qr} width={240} height={240} style={{ display: 'block', margin: '0 auto', borderRadius: 'calc(12px * var(--lb-rayon, 1))', border: '1px solid var(--lb-bord, #E8E0D0)' }} />
+                <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: '10px 0 4px' }}>{t.qrAide}</p>
+                <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-texte, #1A1410)', margin: 0 }}>lotbo.app/membre/{pseudo}</p>
                 <a href={qr} download={`lotbo-${pseudo}.png`} className="ep-bouton ep-clair" style={{ marginTop: 12, minHeight: 40 }}>{t.telecharger}</a>
               </div>
             ) : (

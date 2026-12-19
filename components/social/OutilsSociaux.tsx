@@ -29,7 +29,7 @@ export function AvatarMembre({ nom, photo, taille = 40, userId }: { nom: string;
     // eslint-disable-next-line @next/next/no-img-element
     ? <img src={photo} alt="" style={style} />
     : (
-      <span aria-hidden="true" style={{ ...style, background: '#EFE6D8', color: '#8C5A40', display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: Math.round(taille * 0.36) }}>
+      <span aria-hidden="true" style={{ ...style, background: 'var(--lb-puce, #EFE6D8)', color: 'var(--lb-doux, #8C5A40)', display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: Math.round(taille * 0.36) }}>
         {initiales(nom)}
       </span>
     )
@@ -37,19 +37,19 @@ export function AvatarMembre({ nom, photo, taille = 40, userId }: { nom: string;
 }
 
 const panneau: React.CSSProperties = {
-  position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 61, background: '#F7F2E8', borderTop: '1px solid #E8E0D0',
+  position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 61, background: 'var(--lb-fond, #F7F2E8)', borderTop: '1px solid var(--lb-bord, #E8E0D0)',
   borderRadius: '20px 20px 0 0', padding: '24px 20px 32px', maxWidth: 560, margin: '0 auto',
 }
 const voile: React.CSSProperties = { position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(0,0,0,0.6)' }
-export const boutonPlein: React.CSSProperties = { flex: 1, background: '#C8431A', color: '#fff', border: 'none', borderRadius: 12, padding: '12px 16px', fontWeight: 700, fontSize: 14, cursor: 'pointer' }
-export const boutonClair: React.CSSProperties = { background: 'white', color: '#1A1410', border: '1px solid #E8E0D0', borderRadius: 12, padding: '12px 16px', fontWeight: 700, fontSize: 14, cursor: 'pointer' }
+export const boutonPlein: React.CSSProperties = { flex: 1, background: 'var(--lb-accent, #C8431A)', color: '#fff', border: 'none', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '12px 16px', fontWeight: 700, fontSize: 'calc(14px * var(--lb-echelle, 1))', cursor: 'pointer' }
+export const boutonClair: React.CSSProperties = { background: 'var(--lb-surface, #FFFFFF)', color: 'var(--lb-texte, #1A1410)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '12px 16px', fontWeight: 700, fontSize: 'calc(14px * var(--lb-echelle, 1))', cursor: 'pointer' }
 
 export function FenetreSociale({ titre, onFermer, children }: { titre: string; onFermer: () => void; children: React.ReactNode }) {
   return (
     <>
       <div onClick={onFermer} style={voile} />
       <div role="dialog" aria-modal="true" aria-label={titre} style={panneau}>
-        <h3 style={{ color: '#1A1410', fontSize: 16, fontWeight: 'bold', margin: '0 0 12px' }}>{titre}</h3>
+        <h3 style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(16px * var(--lb-echelle, 1))', fontWeight: 'bold', margin: '0 0 12px' }}>{titre}</h3>
         {children}
       </div>
     </>
@@ -76,23 +76,23 @@ export function SignalerSocial({ cibleType, cibleId, titre, t, onFermer }: {
     <FenetreSociale titre={titre} onFermer={onFermer}>
       {etat === 'fait' ? (
         <>
-          <p style={{ color: '#3D2F25', fontSize: 14, lineHeight: 1.5 }}>{t.signaler.merci}</p>
+          <p style={{ color: 'var(--lb-doux, #3D2F25)', fontSize: 'calc(14px * var(--lb-echelle, 1))', lineHeight: 1.5 }}>{t.signaler.merci}</p>
           <button type="button" onClick={onFermer} style={{ ...boutonClair, width: '100%', marginTop: 12 }}>OK</button>
         </>
       ) : (
         <>
           <div role="radiogroup" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {MOTIFS_SIGNALEMENT_SOCIAL.map(m => (
-              <label key={m} style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 14, color: '#1A1410', cursor: 'pointer' }}>
+              <label key={m} style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 'calc(14px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', cursor: 'pointer' }}>
                 <input type="radio" name="motif-social" checked={motif === m} onChange={() => setMotif(m)} style={{ accentColor: '#C8431A' }} />
                 {(t.signaler.motifs as Record<string, string>)[m]}
               </label>
             ))}
           </div>
           <textarea value={detail} onChange={e => setDetail(e.target.value)} maxLength={500} rows={2} placeholder={t.signaler.detail}
-            style={{ width: '100%', boxSizing: 'border-box', marginTop: 12, background: 'white', border: '1px solid #E8E0D0', borderRadius: 10, padding: '10px 12px', font: 'inherit', fontSize: 14 }} />
-          <p style={{ color: '#8C5A40', fontSize: 12, margin: '8px 0 0' }}>{t.signaler.discretion}</p>
-          {etat === 'erreur' && <p style={{ color: '#b42828', fontSize: 13, margin: '8px 0 0' }}>{t.membre.erreur}</p>}
+            style={{ width: '100%', boxSizing: 'border-box', marginTop: 12, background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 12px', font: 'inherit', fontSize: 'calc(14px * var(--lb-echelle, 1))' }} />
+          <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', margin: '8px 0 0' }}>{t.signaler.discretion}</p>
+          {etat === 'erreur' && <p style={{ color: '#b42828', fontSize: 'calc(13px * var(--lb-echelle, 1))', margin: '8px 0 0' }}>{t.membre.erreur}</p>}
           <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
             <button type="button" onClick={envoyer} disabled={!motif || etat === 'envoi'} style={{ ...boutonPlein, opacity: motif ? 1 : 0.5 }}>{t.signaler.envoyer}</button>
             <button type="button" onClick={onFermer} style={boutonClair}>{t.signaler.annuler}</button>

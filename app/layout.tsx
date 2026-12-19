@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { DM_Sans, Playfair_Display } from "next/font/google";
 import Script from "next/script";
 import { SCRIPT_PREFERENCES_APPAREIL } from "@/lib/preferencesAppareil";
+import { SCRIPT_APPARENCE } from "@/lib/apparence";
 import "./globals.css";
 import BandeauCookies from "../components/BandeauCookies";
 import StoreBanner from "../components/StoreBanner";
@@ -63,6 +64,8 @@ export default function RootLayout({
       <head>
         {/* N° 18 : « Réduire les animations » posé avant le premier rendu */}
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_PREFERENCES_APPAREIL }} />
+        {/* Écran Réglages : mode sombre, couleur, taille du texte et style posés avant le premier rendu */}
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_APPARENCE }} />
         <meta name="google-site-verification" content="8wSKUg7KlocohGadZaoocuZIJiMhGtwWUtf8UNwzais" />
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#C8431A" />

@@ -128,22 +128,22 @@ export default function MeteoVille({ lat, lng, t }: { lat: number, lng: number, 
         .mv{grid-area:meteo;min-width:0}
         .mv-pils{display:flex;gap:8px;flex-wrap:wrap}
         .mv-pil{display:inline-flex;align-items:center;gap:8px;background:rgba(247,242,232,.12);border:1px solid rgba(247,242,232,.22);
-          -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:999px;padding:5px 12px 5px 6px;font-size:12.5px;color:#F7F2E8}
-        .mv-pil b{font-size:15px}
-        .mv-ic{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:15px;background:rgba(247,242,232,.14);flex:none}
-        .mv-sub{color:#E8C9A8;font-size:11.5px}
-        .mv-src{margin:6px 0 0;font-size:10px;color:#BFAF9C}
+          -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:999px;padding:5px 12px 5px 6px;font-size:calc(12.5px * var(--lb-echelle, 1));color:#F7F2E8}
+        .mv-pil b{font-size:calc(15px * var(--lb-echelle, 1))}
+        .mv-ic{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:calc(15px * var(--lb-echelle, 1));background:rgba(247,242,232,.14);flex:none}
+        .mv-sub{color:#E8C9A8;font-size:calc(11.5px * var(--lb-echelle, 1))}
+        .mv-src{margin:6px 0 0;font-size:calc(10px * var(--lb-echelle, 1));color:#BFAF9C}
         .mv-carte{display:none}
         @media (min-width:900px){
           .mv-pils{display:none}
           .mv-carte{display:block;background:rgba(247,242,232,.1);border:1px solid rgba(247,242,232,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-            border-radius:16px;padding:12px 14px;min-width:220px;color:#F7F2E8}
+            border-radius:calc(16px * var(--lb-rayon, 1));padding:12px 14px;min-width:220px;color:#F7F2E8}
           .mv-l{display:flex;align-items:center;gap:10px}
-          .mv-t{font-size:30px;font-weight:700;line-height:1}
-          .mv-s{font-size:12px;color:#E8DCCB}
-          .mv-h{font-size:20px;font-weight:700}
-          .mv-h small{font-size:12px;font-weight:400;color:#E8DCCB;margin-left:4px}
-          .mv-prev{display:flex;gap:10px;margin-top:8px;font-size:11px;color:#E8DCCB;text-align:center}
+          .mv-t{font-size:calc(30px * var(--lb-echelle, 1));font-weight:700;line-height:1}
+          .mv-s{font-size:calc(12px * var(--lb-echelle, 1));color:#E8DCCB}
+          .mv-h{font-size:calc(20px * var(--lb-echelle, 1));font-weight:700}
+          .mv-h small{font-size:calc(12px * var(--lb-echelle, 1));font-weight:400;color:#E8DCCB;margin-left:4px}
+          .mv-prev{display:flex;gap:10px;margin-top:8px;font-size:calc(11px * var(--lb-echelle, 1));color:#E8DCCB;text-align:center}
           .mv-prev div{flex:1}
           .mv-sep{border:0;border-top:1px solid rgba(247,242,232,.18);margin:10px 0}
         }
@@ -164,7 +164,7 @@ export default function MeteoVille({ lat, lng, t }: { lat: number, lng: number, 
         {aMeteo && (
           <>
             <div className="mv-l">
-              <span className="mv-ic" style={{ width: 40, height: 40, fontSize: 24 }} aria-hidden="true"><Icone nom={ciel?.icone ?? 'thermometre'} taille={22} /></span>
+              <span className="mv-ic" style={{ width: 40, height: 40, fontSize: 'calc(24px * var(--lb-echelle, 1))' }} aria-hidden="true"><Icone nom={ciel?.icone ?? 'thermometre'} taille={22} /></span>
               <div>
                 <div className="mv-t">{meteo.temperature}°</div>
                 <div className="mv-s">

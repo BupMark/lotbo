@@ -22,16 +22,16 @@ const TERRE = '#8C5A40'
 const BORD = '#E2D6C4'
 
 const styles = {
-  corps: { color: NUIT, fontSize: 15, lineHeight: 1.7, margin: 0 } as CSSProperties,
-  carte: { background: '#fff', border: `1px solid ${BORD}`, borderRadius: 12 } as CSSProperties,
+  corps: { color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(15px * var(--lb-echelle, 1))', lineHeight: 1.7, margin: 0 } as CSSProperties,
+  carte: { background: 'var(--lb-surface, #fff)', border: `1px solid ${'var(--lb-bord, #E2D6C4)'}`, borderRadius: 'calc(12px * var(--lb-rayon, 1))' } as CSSProperties,
   titreSection: {
     fontFamily: 'Georgia, serif', fontStyle: 'italic', fontWeight: 700,
-    fontSize: 'clamp(18px, 3vw, 22px)', color: NUIT, lineHeight: 1.3, margin: 0,
+    fontSize: 'clamp(18px, 3vw, 22px)', color: 'var(--lb-texte, #1A1410)', lineHeight: 1.3, margin: 0,
   } as CSSProperties,
   pastilleNum: {
     width: 30, height: 30, borderRadius: '50%', flexShrink: 0,
-    background: 'rgba(200,67,26,0.12)', color: BRIQUE,
-    display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700,
+    background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 12%, transparent)', color: 'var(--lb-accent, #C8431A)',
+    display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 700,
   } as CSSProperties,
 }
 
@@ -40,7 +40,7 @@ function avecLienEmail(texte: string): ReactNode {
   const morceaux = texte.split(EMAIL_CONFIDENTIALITE)
   if (morceaux.length === 1) return texte
   return morceaux.flatMap((m, i) => i === 0 ? [m] : [
-    <a key={i} href={`mailto:${EMAIL_CONFIDENTIALITE}`} style={{ color: BRIQUE }}>{EMAIL_CONFIDENTIALITE}</a>, m,
+    <a key={i} href={`mailto:${EMAIL_CONFIDENTIALITE}`} style={{ color: 'var(--lb-accent, #C8431A)' }}>{EMAIL_CONFIDENTIALITE}</a>, m,
   ])
 }
 
@@ -58,22 +58,22 @@ function Bloc({ bloc }: { bloc: BlocConfidentialite }) {
   return (
     <div style={{ ...styles.carte, overflow: 'hidden' }}>
       {bloc.items.map((it, i) => (
-        <div key={i} style={{ padding: '12px 14px', borderTop: i === 0 ? 'none' : `1px solid #EFE6D8` }}>
+        <div key={i} style={{ padding: '12px 14px', borderTop: i === 0 ? 'none' : `1px solid var(--lb-bord, #EFE6D8)` }}>
           {it.texte.length > SEUIL_REPLI ? (
             <details>
               <summary style={{ cursor: 'pointer', listStyle: 'none', minHeight: 24 }}>
-                <span style={{ fontWeight: 600, fontSize: 15, color: NUIT }}>{it.titre}</span>
-                <span style={{ display: 'block', color: TERRE, fontSize: 13, marginTop: 2 }}>
+                <span style={{ fontWeight: 600, fontSize: 'calc(15px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)' }}>{it.titre}</span>
+                <span style={{ display: 'block', color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', marginTop: 2 }}>
                   {it.texte.slice(0, 90).replace(/\s+\S*$/, '')}…{' '}
-                  <span style={{ color: BRIQUE }}>▾</span>
+                  <span style={{ color: 'var(--lb-accent, #C8431A)' }}>▾</span>
                 </span>
               </summary>
-              <p style={{ ...styles.corps, fontSize: 14, marginTop: 8 }}>{avecLienEmail(it.texte)}</p>
+              <p style={{ ...styles.corps, fontSize: 'calc(14px * var(--lb-echelle, 1))', marginTop: 8 }}>{avecLienEmail(it.texte)}</p>
             </details>
           ) : (
             <>
-              <p style={{ fontWeight: 600, fontSize: 15, color: NUIT, margin: 0 }}>{it.titre}</p>
-              <p style={{ color: TERRE, fontSize: 14, lineHeight: 1.6, margin: '2px 0 0' }}>{avecLienEmail(it.texte)}</p>
+              <p style={{ fontWeight: 600, fontSize: 'calc(15px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', margin: 0 }}>{it.titre}</p>
+              <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(14px * var(--lb-echelle, 1))', lineHeight: 1.6, margin: '2px 0 0' }}>{avecLienEmail(it.texte)}</p>
             </>
           )}
         </div>
@@ -90,14 +90,14 @@ export default function PolitiqueConfidentialite() {
   const t = TEXTES_CONFIDENTIALITE[langue]
 
   return (
-    <main lang={langue} style={{ minHeight: '100dvh', background: CREME, color: NUIT, fontFamily: 'system-ui, -apple-system, sans-serif' }}>
+    <main lang={langue} style={{ minHeight: '100dvh', background: 'var(--lb-fond, #F7F2E8)', color: 'var(--lb-texte, #1A1410)', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
       <header style={{
         background: NUIT, padding: '14px 20px', display: 'flex', alignItems: 'center',
         justifyContent: 'space-between', position: 'sticky', top: 0, zIndex: 10,
       }}>
-        <Link href="/" style={{ color: '#E8E0D0', fontSize: 14, textDecoration: 'none', minHeight: 44, display: 'flex', alignItems: 'center' }}>‹ {t.retour}</Link>
-        <span style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: 20, fontWeight: 700 }}>
-          <span style={{ color: CREME }}>lot</span><span style={{ color: BRIQUE }}>bo</span>
+        <Link href="/" style={{ color: '#E8E0D0', fontSize: 'calc(14px * var(--lb-echelle, 1))', textDecoration: 'none', minHeight: 44, display: 'flex', alignItems: 'center' }}>‹ {t.retour}</Link>
+        <span style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: 'calc(20px * var(--lb-echelle, 1))', fontWeight: 700 }}>
+          <span style={{ color: CREME }}>lot</span><span style={{ color: 'var(--lb-accent, #C8431A)' }}>bo</span>
         </span>
         <span style={{ width: 60 }} aria-hidden="true" />
       </header>
@@ -109,9 +109,9 @@ export default function PolitiqueConfidentialite() {
             return (
               <button key={l.code} type="button" onClick={() => setLangue(l.code)} aria-pressed={actif}
                 style={{
-                  minWidth: 44, minHeight: 36, padding: '0 14px', borderRadius: 999, fontSize: 13, fontWeight: 600,
-                  cursor: 'pointer', background: actif ? BRIQUE : 'transparent',
-                  color: actif ? '#fff' : NUIT, border: actif ? `1px solid ${BRIQUE}` : '1px solid #C8B9A6',
+                  minWidth: 44, minHeight: 36, padding: '0 14px', borderRadius: 999, fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 600,
+                  cursor: 'pointer', background: actif ? 'var(--lb-accent, #C8431A)' : 'transparent',
+                  color: actif ? '#fff' : 'var(--lb-texte, #1A1410)', border: actif ? `1px solid ${'var(--lb-accent, #C8431A)'}` : '1px solid #C8B9A6',
                 }}>
                 {l.libelle}
               </button>
@@ -119,18 +119,18 @@ export default function PolitiqueConfidentialite() {
           })}
         </nav>
 
-        <p style={{ color: BRIQUE, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 600, margin: '0 0 8px' }}>{t.surtitre}</p>
+        <p style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(12px * var(--lb-echelle, 1))', letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 600, margin: '0 0 8px' }}>{t.surtitre}</p>
         <h1 style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontWeight: 700, fontSize: 'clamp(28px, 6vw, 40px)', lineHeight: 1.15, margin: '0 0 8px' }}>{t.titre}</h1>
-        <p style={{ color: TERRE, fontSize: 13, margin: '0 0 16px' }}>{t.miseAJour}</p>
+        <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', margin: '0 0 16px' }}>{t.miseAJour}</p>
         <p style={{ ...styles.corps, marginBottom: 20 }}>{t.intro}</p>
 
         <div style={{ ...styles.carte, padding: '14px 16px', marginBottom: 32 }}>
-          <p style={{ color: TERRE, fontSize: 13, margin: '0 0 8px' }}>{t.sommaire}</p>
+          <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', margin: '0 0 8px' }}>{t.sommaire}</p>
           <ol style={{ margin: 0, paddingLeft: 0, listStyle: 'none', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '6px 16px' }}>
             {t.sections.map((s, i) => (
               <li key={i}>
-                <a href={`#section-${i + 1}`} style={{ color: NUIT, fontSize: 14, textDecoration: 'none' }}>
-                  <span style={{ color: BRIQUE, fontWeight: 700, marginRight: 6 }}>{i + 1}</span>{s.titre}
+                <a href={`#section-${i + 1}`} style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', textDecoration: 'none' }}>
+                  <span style={{ color: 'var(--lb-accent, #C8431A)', fontWeight: 700, marginRight: 6 }}>{i + 1}</span>{s.titre}
                 </a>
               </li>
             ))}
@@ -149,14 +149,14 @@ export default function PolitiqueConfidentialite() {
           </section>
         ))}
 
-        <div style={{ background: NUIT, color: CREME, borderRadius: 16, padding: '24px 20px', textAlign: 'center' }}>
-          <p style={{ fontSize: 16, fontWeight: 600, margin: '0 0 6px' }}>{t.contactTitre}</p>
-          <p style={{ color: '#E8E0D0', fontSize: 13, margin: '0 0 16px' }}>{t.contactAdresse}</p>
+        <div style={{ background: NUIT, color: CREME, borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: '24px 20px', textAlign: 'center' }}>
+          <p style={{ fontSize: 'calc(16px * var(--lb-echelle, 1))', fontWeight: 600, margin: '0 0 6px' }}>{t.contactTitre}</p>
+          <p style={{ color: '#E8E0D0', fontSize: 'calc(13px * var(--lb-echelle, 1))', margin: '0 0 16px' }}>{t.contactAdresse}</p>
           <a href={`mailto:${EMAIL_CONFIDENTIALITE}`} style={{
-            background: BRIQUE, color: CREME, padding: '12px 24px', borderRadius: 10, minHeight: 44,
-            fontSize: 14, fontWeight: 700, textDecoration: 'none', display: 'inline-flex', alignItems: 'center',
+            background: 'var(--lb-accent, #C8431A)', color: CREME, padding: '12px 24px', borderRadius: 'calc(10px * var(--lb-rayon, 1))', minHeight: 44,
+            fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 700, textDecoration: 'none', display: 'inline-flex', alignItems: 'center',
           }}>{EMAIL_CONFIDENTIALITE}</a>
-          <p style={{ fontSize: 13, margin: '16px 0 0', color: '#E8E0D0' }}><LienGererCookies /></p>
+          <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', margin: '16px 0 0', color: '#E8E0D0' }}><LienGererCookies /></p>
         </div>
       </div>
     </main>

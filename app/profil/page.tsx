@@ -9,7 +9,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import CarteBadge from '../../components/CarteBadge'
 import { calculerNiveau } from '../../lib/points'
 import { identifyUser } from '../../lib/amplitude'
-import { type Langue, getTraductions } from '../../lib/i18n'
+import { getTraductions } from '../../lib/i18n'
 import { useLangue } from '../../lib/useLangue'
 import { usePushPermission } from '../../lib/usePushPermission'
 import PrePermissionModal from '../../components/PrePermissionModal'
@@ -17,7 +17,8 @@ import NotifCloche from '../../components/NotifCloche'
 import CompteurAnime from '../../components/CompteurAnime'
 import { Icone } from '../../components/IconesEvenement'
 import LienGererCookies from '../../components/LienGererCookies'
-import ReglagesAppareil from '../../components/profil/ReglagesAppareil'
+import EcranReglages, { type NotifReglage, type PatchReglages, type TexteReglages } from '../../components/reglages/EcranReglages'
+import { enregistrerApparence, nettoyerApparence, CLE_APPARENCE } from '../../lib/apparence'
 import CarteSoutenir from '../../components/soutien/CarteSoutenir'
 
 // Retire l'émoji de tête d'un libellé (« ⚙️ Admin » → « Admin »)
@@ -37,16 +38,16 @@ const RUBRIQUES_PROFIL: { id: Onglet; icone: NomIconeProfil }[] = [
 ]
 
 const CSS_PROFIL = `
-.pf{min-height:100dvh;background:#F7F2E8;color:#1A1410}
+.pf{min-height:100dvh;background:var(--lb-fond, #F7F2E8);color:var(--lb-texte, #1A1410)}
 .pf-rail{display:none}
 .pf-haut{position:sticky;top:0;z-index:40;height:56px;background:#1A1410;color:#F7F2E8;display:flex;align-items:center;gap:8px;padding:0 12px}
 .pf-menu{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-left:-8px;background:none;border:none;color:#F7F2E8;cursor:pointer}
-.pf-titre{flex:1;min-width:0;font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-titre{flex:1;min-width:0;font-weight:700;font-size:calc(16px * var(--lb-echelle, 1));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pf-deco{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;background:none;border:none;color:#C9B79F;cursor:pointer}
 .pf-contenu{padding:18px 16px 110px;max-width:760px;margin:0 auto}
 .pf-deux{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:18px}
-.pf-av{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;background:#C8431A;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
-.pf-nom{font-weight:700;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-av{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;background:var(--lb-accent, #C8431A);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:calc(13px * var(--lb-echelle, 1))}
+.pf-nom{font-weight:700;font-size:calc(15px * var(--lb-echelle, 1));min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pf-liste{display:grid;grid-template-columns:minmax(0,1fr);column-gap:28px}
 .pf-cartes{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .pf-reglages{display:flex;flex-direction:column;gap:24px}
@@ -55,9 +56,9 @@ const CSS_PROFIL = `
   .pf-rail{display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;z-index:60;width:56px;background:#1A1410;overflow:hidden;transition:width .18s ease,box-shadow .18s ease}
   .pf-rail:hover,.pf-rail:focus-within{width:220px;box-shadow:8px 0 24px rgba(0,0,0,.25)}
   .pf-rail-moi{height:60px;flex:none;display:flex;align-items:center;gap:12px;padding:0 11px;color:#F7F2E8;white-space:nowrap;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:6px}
-  .pf-it{display:flex;align-items:center;gap:14px;height:44px;flex:none;padding:0 18px;color:#C9B79F;font:inherit;font-size:14px;font-weight:600;white-space:nowrap;text-decoration:none;background:none;border:none;cursor:pointer;text-align:left;width:100%}
-  .pf-it:hover{color:#F7F2E8;background:rgba(255,255,255,.05)}
-  .pf-it.on{color:#F7F2E8;background:rgba(200,67,26,.28);box-shadow:inset 3px 0 #C8431A}
+  .pf-it{display:flex;align-items:center;gap:14px;height:44px;flex:none;padding:0 18px;color:#C9B79F;font:inherit;font-size:calc(14px * var(--lb-echelle, 1));font-weight:600;white-space:nowrap;text-decoration:none;background:none;border:none;cursor:pointer;text-align:left;width:100%}
+  .pf-it:hover{color:#F7F2E8;background:color-mix(in srgb, var(--lb-surface, #FFFFFF) 5%, transparent)}
+  .pf-it.on{color:#F7F2E8;background:color-mix(in srgb, var(--lb-accent, #C8431A) 28%, transparent);box-shadow:inset 3px 0 var(--lb-accent, #C8431A)}
   .pf-it svg{flex:none}
   .pf-lb{opacity:0;transition:opacity .12s}
   .pf-rail:hover .pf-lb,.pf-rail:focus-within .pf-lb{opacity:1}
@@ -325,6 +326,11 @@ function ProfilInner() {
       setNotifOrganisation(prof?.notif_organisation ?? true)
       setNotifScanPublie(prof?.notif_scan_publie ?? true)
       setNotifEvenementModifie(prof?.notif_evenement_modifie ?? true)
+      // Écran Réglages : un nouvel appareil reprend l'apparence gardée dans le profil (colonne facultative)
+      if (!localStorage.getItem(CLE_APPARENCE)) {
+        supabase.from('profiles').select('preferences_apparence').eq('id', data.session.user.id).maybeSingle()
+          .then(({ data: pa, error }) => { if (!error && pa?.preferences_apparence) enregistrerApparence(nettoyerApparence(pa.preferences_apparence)) })
+      }
 
       const { data: evs } = await supabase
         .from('evenements')
@@ -464,17 +470,17 @@ function ProfilInner() {
 
   const statutLabel = (statut: string) => {
     switch (statut) {
-      case 'approuve': return { label: t.profil.evenements.statutApprouve, bg: 'rgba(200,67,26,0.15)', color: '#C8431A' }
+      case 'approuve': return { label: t.profil.evenements.statutApprouve, bg: 'color-mix(in srgb, var(--lb-accent, #C8431A) 15%, transparent)', color: 'var(--lb-accent, #C8431A)' }
       case 'hors_ligne': return { label: t.profil.evenements.statutHorsLigne, bg: 'rgba(100,100,100,0.15)', color: '#888' }
       case 'rejete': return { label: t.profil.evenements.statutRejete, bg: 'rgba(180,40,40,0.2)', color: '#e57373' }
       case 'en_attente': return { label: t.profil.evenements.statutEnAttente, bg: 'rgba(212,168,32,0.15)', color: '#D4A820' }
-      default: return { label: statut, bg: 'rgba(26,20,16,0.06)', color: '#8C5A40' }
+      default: return { label: statut, bg: 'rgba(26,20,16,0.06)', color: 'var(--lb-doux, #8C5A40)' }
     }
   }
 
   if (loading) return (
-    <main style={{ minHeight: '100dvh', background: '#F7F2E8' }} className="flex items-center justify-center">
-      <p style={{ color: '#8C5A40' }}>{t.profil.header.chargement}</p>
+    <main style={{ minHeight: '100dvh', background: 'var(--lb-fond, #F7F2E8)' }} className="flex items-center justify-center">
+      <p style={{ color: 'var(--lb-doux, #8C5A40)' }}>{t.profil.header.chargement}</p>
     </main>
   )
 
@@ -531,12 +537,12 @@ function ProfilInner() {
   // En-tête (12 déc. 2026) : pastilles de rôle, 3 affichées puis « +N »
   const pastillesProfil: PastilleProfil[] = [
     ...(isAdmin ? [{ cle: 'admin', label: sansEmoji(t.profil.badgesRoles.admin), icone: 'admin' as const, couleur: '#9A7410', fond: 'rgba(212,168,32,0.15)' }] : []),
-    ...(rolesActifs.includes('organisateur') || nbOrga > 0 ? [{ cle: 'organisateur', label: sansEmoji(t.profil.badgesRoles.organisateur), icone: 'trophee' as const, couleur: '#C8431A', fond: 'rgba(200,67,26,0.12)' }] : []),
+    ...(rolesActifs.includes('organisateur') || nbOrga > 0 ? [{ cle: 'organisateur', label: sansEmoji(t.profil.badgesRoles.organisateur), icone: 'trophee' as const, couleur: '#C8431A', fond: 'color-mix(in srgb, var(--lb-accent, #C8431A) 12%, transparent)' }] : []),
     ...(badgeContribActuel ? [{ cle: 'palier', label: t.profil.badges.contributeur[badgeContribActuel.id as keyof typeof t.profil.badges.contributeur]?.label ?? badgeContribActuel.id, icone: 'badge' as const, couleur: '#9A7410', fond: 'rgba(212,168,32,0.15)' }] : []),
     ...(rolesActifs.includes('contributeur_terrain') ? [{ cle: 'terrain', label: sansEmoji(t.profil.badgesRoles.contributeurTerrain), icone: 'lieu' as const, couleur: '#9A7410', fond: 'rgba(200,160,32,0.15)' }] : []),
     ...(rolesActifs.includes('contributeur') && !rolesActifs.includes('contributeur_terrain') && profile?.charte_acceptee ? [{ cle: 'engage', label: sansEmoji(t.profil.badgesRoles.engage), icone: 'palier' as const, couleur: '#9A7410', fond: 'rgba(212,168,32,0.15)' }] : []),
     ...(rolesActifs.includes('ambassadeur') ? [{ cle: 'ambassadeur', label: sansEmoji(t.profil.badgesRoles.ambassadeur), icone: 'nouveauMembre' as const, couleur: '#5C4A3E', fond: 'rgba(140,90,64,0.15)' }] : []),
-    ...(palierSupporteur ? [{ cle: 'supporteur', label: `${t.profil.badgesRoles.supporteurFondateur} · ${NOM_PALIER[palierSupporteur]}`, icone: 'jaime' as const, couleur: '#C8431A', fond: 'rgba(200,67,26,0.12)' }] : []),
+    ...(palierSupporteur ? [{ cle: 'supporteur', label: `${t.profil.badgesRoles.supporteurFondateur} · ${NOM_PALIER[palierSupporteur]}`, icone: 'jaime' as const, couleur: '#C8431A', fond: 'color-mix(in srgb, var(--lb-accent, #C8431A) 12%, transparent)' }] : []),
     ...(enqueteurData ? [{ cle: 'enqueteur', label: sansEmoji(t.profil.badgesRoles.enqueteurTerrain), icone: 'cible' as const, couleur: '#8B4513', fond: 'rgba(139,69,19,0.15)' }] : []),
   ]
   const recadrageTextes = {
@@ -550,15 +556,59 @@ function ProfilInner() {
     if (ancre) setTimeout(() => document.getElementById(ancre)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350)
   }
   const fournisseur = (user?.app_metadata?.provider as string | undefined) ?? 'email'
-  const titreReglage = (icone: NomIconeSociale, texte: string, couleur = '#1A1410') => (
+  // ── Écran Réglages (19 déc. 2026) : notifications et langue passent par la barre « Vérifier » ──
+  const pn = t.profil.notifications
+  const notifsReglages: NotifReglage[] = [
+    { cle: 'newsletter', libelle: pn.newsletter, desc: pn.newsletterDesc },
+    { cle: 'alertes', libelle: pn.alertes, desc: pn.alertesDesc },
+    { cle: 'nouveaux_evenements', libelle: pn.nouveauxEvenements, desc: pn.nouveauxEvenementsDesc },
+    { cle: 'commentaires', libelle: pn.commentaires, desc: pn.commentairesDesc },
+    { cle: 'corrections', libelle: pn.corrections, desc: pn.correctionsDesc },
+    { cle: 'organisation', libelle: pn.organisation, desc: pn.organisationDesc },
+    { cle: 'scan_publie', libelle: pn.scanPublie, desc: pn.scanPublieDesc },
+    { cle: 'evenement_modifie', libelle: pn.evenementModifie, desc: pn.evenementModifieDesc },
+  ]
+  const notifsBase: Record<string, boolean> = {
+    newsletter: consentNewsletter, alertes: consentAlertes, nouveaux_evenements: notifNouveauxEvenements,
+    commentaires: notifCommentaires, corrections: notifCorrections, organisation: notifOrganisation,
+    scan_publie: notifScanPublie, evenement_modifie: notifEvenementModifie,
+  }
+  const colonnesNotifs: Record<string, { colonne: string; set: (v: boolean) => void }> = {
+    newsletter: { colonne: 'consent_newsletter', set: setConsentNewsletter },
+    alertes: { colonne: 'consent_alertes', set: setConsentAlertes },
+    nouveaux_evenements: { colonne: 'notif_nouveaux_evenements', set: setNotifNouveauxEvenements },
+    commentaires: { colonne: 'notif_commentaires', set: setNotifCommentaires },
+    corrections: { colonne: 'notif_corrections', set: setNotifCorrections },
+    organisation: { colonne: 'notif_organisation', set: setNotifOrganisation },
+    scan_publie: { colonne: 'notif_scan_publie', set: setNotifScanPublie },
+    evenement_modifie: { colonne: 'notif_evenement_modifie', set: setNotifEvenementModifie },
+  }
+  const enregistrerReglages = async (patch: PatchReglages): Promise<boolean> => {
+    let ok = true
+    if (patch.langue) await setLangue(patch.langue)
+    if (user?.id && (patch.notifs || patch.apparence)) {
+      const maj: Record<string, unknown> = { updated_at: new Date().toISOString() }
+      Object.entries(patch.notifs ?? {}).forEach(([cle, v]) => { const c = colonnesNotifs[cle]; if (c) maj[c.colonne] = v })
+      if (patch.notifs) {
+        const { error } = await supabase.from('profiles').update(maj).eq('id', user.id)
+        if (error) ok = false
+      }
+      // Apparence gardée aussi dans le profil (colonne facultative : sans elle, l'appareil la garde seul)
+      if (patch.apparence) await supabase.from('profiles').update({ preferences_apparence: patch.apparence }).eq('id', user.id)
+    }
+    if (ok) Object.entries(patch.notifs ?? {}).forEach(([cle, v]) => colonnesNotifs[cle]?.set(v))
+    return ok
+  }
+
+  const titreReglage = (icone: NomIconeSociale, texte: string, couleur = 'var(--lb-texte, #1A1410)') => (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: couleur }}>
-      <IconeSociale nom={icone} taille={18} style={{ color: couleur === '#1A1410' ? '#C8431A' : couleur }} />{texte}
+      <IconeSociale nom={icone} taille={18} style={{ color: couleur === 'var(--lb-texte, #1A1410)' ? 'var(--lb-accent, #C8431A)' : couleur }} />{texte}
     </span>
   )
   const initiales = nomAffiche.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2)
 
   return (
-    <main style={{ minHeight: '100dvh', background: '#F7F2E8', color: '#1A1410' }}>
+    <main style={{ minHeight: '100dvh', background: 'var(--lb-fond, #F7F2E8)', color: 'var(--lb-texte, #1A1410)' }}>
       {/* Même largeur que la vue liste des événements : pleine largeur, marges 32 px puis 48 px dès 1280 px */}
       <style>{CSS_PROFIL}</style>
       <div className="pf">
@@ -642,8 +692,8 @@ function ProfilInner() {
               {(enqueteurData || candidatureStatut === 'en_attente' || candidatureStatut === 'valide') && (
                 <div>
                   {enqueteurData && (
-                    <div style={{ marginTop: 16, background: 'rgba(139,69,19,0.06)', borderRadius: 10, padding: '12px 14px' }}>
-                      <p style={{ color: '#8B4513', fontSize: 12, marginBottom: 6 }}>
+                    <div style={{ marginTop: 16, background: 'rgba(139,69,19,0.06)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '12px 14px' }}>
+                      <p style={{ color: '#8B4513', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 6 }}>
                         {t.profil.enqueteur?.progressionCycle ?? 'Progression du cycle'} — {enqueteurData.ficheTotal} {t.profil.enqueteur?.fichesTotalLabel ?? 'fiches au total'}
                       </p>
                       <div style={{ background: 'rgba(26,20,16,0.06)', borderRadius: 999, height: 6, overflow: 'hidden' }}>
@@ -653,7 +703,7 @@ function ProfilInner() {
                           transition: 'width 0.5s ease'
                         }} />
                       </div>
-                      <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 6 }}>
+                      <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', marginTop: 6 }}>
                         {enqueteurData.ficheCycle} / {enqueteurData.objectifFiches}
                       </p>
                     </div>
@@ -661,7 +711,7 @@ function ProfilInner() {
                   {enqueteurData && !editingObjectif && (
                     <button
                       onClick={() => { setNouvelObjectif(String(enqueteurData.objectifFiches)); setEditingObjectif(true) }}
-                      style={{ marginTop: 8, background: 'none', border: 'none', color: '#8B4513', fontSize: 11, textDecoration: 'underline', cursor: 'pointer', padding: 0 }}
+                      style={{ marginTop: 8, background: 'none', border: 'none', color: '#8B4513', fontSize: 'calc(11px * var(--lb-echelle, 1))', textDecoration: 'underline', cursor: 'pointer', padding: 0 }}
                     >
                       Modifier mon objectif
                     </button>
@@ -673,12 +723,12 @@ function ProfilInner() {
                         min={1}
                         value={nouvelObjectif}
                         onChange={e => setNouvelObjectif(e.target.value)}
-                        style={{ width: 80, padding: '6px 10px', borderRadius: 6, border: '1px solid #E8E0D0', fontSize: 13 }}
+                        style={{ width: 80, padding: '6px 10px', borderRadius: 'calc(6px * var(--lb-rayon, 1))', border: '1px solid var(--lb-bord, #E8E0D0)', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}
                       />
-                      <button onClick={sauvegarderObjectif} disabled={savingObjectif} style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 6, padding: '6px 12px', fontSize: 12, fontWeight: 'bold', cursor: savingObjectif ? 'not-allowed' : 'pointer' }}>
+                      <button onClick={sauvegarderObjectif} disabled={savingObjectif} style={{ background: 'var(--lb-accent, #C8431A)', color: 'white', border: 'none', borderRadius: 'calc(6px * var(--lb-rayon, 1))', padding: '6px 12px', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: savingObjectif ? 'not-allowed' : 'pointer' }}>
                         {savingObjectif ? '...' : 'Sauvegarder'}
                       </button>
-                      <button onClick={() => setEditingObjectif(false)} style={{ background: 'none', border: 'none', color: '#8C5A40', fontSize: 12, cursor: 'pointer' }}>
+                      <button onClick={() => setEditingObjectif(false)} style={{ background: 'none', border: 'none', color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', cursor: 'pointer' }}>
                         Annuler
                       </button>
                     </div>
@@ -689,7 +739,7 @@ function ProfilInner() {
                         href="https://lotbo.app/terrain"
                         target="_blank"
                         rel="noopener noreferrer"
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(139,69,19,0.1)', color: '#8B4513', border: '1px solid rgba(139,69,19,0.3)', borderRadius: 8, padding: '8px 16px', fontSize: 13, fontWeight: 'bold', textDecoration: 'none' }}
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(139,69,19,0.1)', color: '#8B4513', border: '1px solid rgba(139,69,19,0.3)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '8px 16px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none' }}
                       >
                         Remplir une fiche terrain →
                       </a>
@@ -697,7 +747,7 @@ function ProfilInner() {
                         href="https://cwshefnimydmycttzish.supabase.co/storage/v1/object/public/guides-enqueteurs/guides/fr.pdf"
                         target="_blank"
                         rel="noopener noreferrer"
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(139,69,19,0.1)', color: '#8B4513', border: '1px solid rgba(139,69,19,0.3)', borderRadius: 8, padding: '8px 16px', fontSize: 13, fontWeight: 'bold', textDecoration: 'none' }}
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(139,69,19,0.1)', color: '#8B4513', border: '1px solid rgba(139,69,19,0.3)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '8px 16px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none' }}
                       >
                         Guide complet (PDF) →
                       </a>
@@ -705,15 +755,15 @@ function ProfilInner() {
                   )}
                   {/* FEAT-ENQUETEUR-LIAISON-COMPTE-1 — message candidature, uniquement si pas encore actif */}
                   {!enqueteurData && candidatureStatut === 'en_attente' && (
-                    <div style={{ marginTop: 16, background: 'rgba(139,69,19,0.06)', borderRadius: 10, padding: '12px 14px' }}>
-                      <p style={{ color: '#8B4513', fontSize: 12 }}>
+                    <div style={{ marginTop: 16, background: 'rgba(139,69,19,0.06)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '12px 14px' }}>
+                      <p style={{ color: '#8B4513', fontSize: 'calc(12px * var(--lb-echelle, 1))' }}>
                         {t.profil.enqueteur?.candidatureEnAttente ?? "Ta candidature enquêteur est en cours d'examen."}
                       </p>
                     </div>
                   )}
                   {!enqueteurData && candidatureStatut === 'valide' && (
-                    <div style={{ marginTop: 16, background: 'rgba(140,90,64,0.08)', borderRadius: 10, padding: '12px 14px' }}>
-                      <p style={{ color: '#5C4A3E', fontSize: 12 }}>
+                    <div style={{ marginTop: 16, background: 'rgba(140,90,64,0.08)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '12px 14px' }}>
+                      <p style={{ color: 'var(--lb-doux, #5C4A3E)', fontSize: 'calc(12px * var(--lb-echelle, 1))' }}>
                         {t.profil.enqueteur?.candidatureValideeEnLiaison ?? 'Ta candidature est validée ! Reconnecte-toi pour activer ton badge.'}
                       </p>
                     </div>
@@ -733,12 +783,12 @@ function ProfilInner() {
                 <div>
             {/* 🔗 Parrainage */}
             {profile?.referral_code && (
-              <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: 20, marginBottom: 24 }}>
-                <h3 style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold', marginBottom: 12 }}>{titreReglage('lien', t.profil.parrainage.titre)}</h3>
+              <div style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 20, marginBottom: 24 }}>
+                <h3 style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 12 }}>{titreReglage('lien', t.profil.parrainage.titre)}</h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   <div>
-                    <label style={{ color: '#8C5A40', fontSize: 12, display: 'block', marginBottom: 4 }}>{t.profil.parrainage.tonLien}</label>
-                    <div style={{ background: '#F7F2E8', border: '1px solid #E8E0D0', borderRadius: 8, padding: '8px 12px', fontSize: 12, color: '#1A1410', wordBreak: 'break-all' }}>
+                    <label style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', display: 'block', marginBottom: 4 }}>{t.profil.parrainage.tonLien}</label>
+                    <div style={{ background: 'var(--lb-fond, #F7F2E8)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '8px 12px', fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', wordBreak: 'break-all' }}>
                       {`https://app.lotbo.app/login?mode=inscription&ref=${profile.referral_code}`}
                     </div>
                   </div>
@@ -749,7 +799,7 @@ function ProfilInner() {
                         setLienCopie(true)
                         setTimeout(() => setLienCopie(false), 2000)
                       }}
-                      style={{ flex: 1, background: lienCopie ? 'rgba(140,90,64,0.15)' : 'rgba(200,67,26,0.08)', color: lienCopie ? '#5C4A3E' : '#C8431A', border: `1px solid ${lienCopie ? 'rgba(140,90,64,0.3)' : 'rgba(200,67,26,0.25)'}`, borderRadius: 8, padding: '8px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}
+                      style={{ flex: 1, background: lienCopie ? 'rgba(140,90,64,0.15)' : 'color-mix(in srgb, var(--lb-accent, #C8431A) 8%, transparent)', color: lienCopie ? 'var(--lb-doux, #5C4A3E)' : 'var(--lb-accent, #C8431A)', border: `1px solid ${lienCopie ? 'rgba(140,90,64,0.3)' : 'color-mix(in srgb, var(--lb-accent, #C8431A) 25%, transparent)'}`, borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '8px', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer' }}
                     >
                       {lienCopie ? t.profil.parrainage.copie : t.profil.parrainage.copierLien}
                     </button>
@@ -757,19 +807,19 @@ function ProfilInner() {
                       href={`https://wa.me/?text=${encodeURIComponent(t.profil.parrainage.messageWhatsApp + ' https://app.lotbo.app/login?mode=inscription&ref=' + profile.referral_code)}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, background: 'rgba(37,211,102,0.1)', color: '#25D366', border: '1px solid rgba(37,211,102,0.3)', borderRadius: 8, padding: '8px', fontSize: 12, fontWeight: 'bold', textDecoration: 'none' }}
+                      style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, background: 'rgba(37,211,102,0.1)', color: '#25D366', border: '1px solid rgba(37,211,102,0.3)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '8px', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none' }}
                     >
                       {t.profil.parrainage.whatsapp}
                     </a>
                   </div>
                   <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-                    <div style={{ flex: 1, background: 'rgba(200,67,26,0.06)', borderRadius: 8, padding: '10px', textAlign: 'center' }}>
-                      <p style={{ fontSize: 18, fontWeight: 'bold', color: '#C8431A' }}>{nbFilleuls}</p>
-                      <p style={{ fontSize: 11, color: '#8C5A40', marginTop: 2 }}>{nbFilleuls > 1 ? t.profil.parrainage.personnesInscrites : t.profil.parrainage.personneInscrite} {nbFilleuls > 1 ? t.profil.parrainage.inscrites : t.profil.parrainage.inscrite}</p>
+                    <div style={{ flex: 1, background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 6%, transparent)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '10px', textAlign: 'center' }}>
+                      <p style={{ fontSize: 'calc(18px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-accent, #C8431A)' }}>{nbFilleuls}</p>
+                      <p style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', marginTop: 2 }}>{nbFilleuls > 1 ? t.profil.parrainage.personnesInscrites : t.profil.parrainage.personneInscrite} {nbFilleuls > 1 ? t.profil.parrainage.inscrites : t.profil.parrainage.inscrite}</p>
                     </div>
-                    <div style={{ flex: 1, background: 'rgba(212,168,32,0.06)', borderRadius: 8, padding: '10px', textAlign: 'center' }}>
-                      <p style={{ fontSize: 18, fontWeight: 'bold', color: '#D4A820' }}>{pointsReferral}</p>
-                      <p style={{ fontSize: 11, color: '#8C5A40', marginTop: 2 }}>{t.profil.parrainage.ptsParrainage}</p>
+                    <div style={{ flex: 1, background: 'rgba(212,168,32,0.06)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '10px', textAlign: 'center' }}>
+                      <p style={{ fontSize: 'calc(18px * var(--lb-echelle, 1))', fontWeight: 'bold', color: '#D4A820' }}>{pointsReferral}</p>
+                      <p style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', marginTop: 2 }}>{t.profil.parrainage.ptsParrainage}</p>
                     </div>
                   </div>
                 </div>
@@ -788,14 +838,14 @@ function ProfilInner() {
             {onglet === 'evenements' && (
               <>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                  <h2 style={{ fontSize: 16, fontWeight: 'bold', color: '#1A1410' }}>{t.profil.evenements.titre}</h2>
-                  <a href="/ajouter" style={{ background: '#C8431A', color: '#F7F2E8', padding: '8px 16px', borderRadius: 999, fontSize: 13, fontWeight: 'bold', textDecoration: 'none' }}>{t.profil.evenements.ajouter}</a>
+                  <h2 style={{ fontSize: 'calc(16px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-texte, #1A1410)' }}>{t.profil.evenements.titre}</h2>
+                  <a href="/ajouter" style={{ background: 'var(--lb-accent, #C8431A)', color: '#F7F2E8', padding: '8px 16px', borderRadius: 999, fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none' }}>{t.profil.evenements.ajouter}</a>
                 </div>
 
                 {evenements.length === 0 ? (
-                  <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: 48, textAlign: 'center' }}>
-                    <p style={{ color: '#8C5A40', marginBottom: 20, fontSize: 14 }}>{t.profil.evenements.videTitre}</p>
-                    <a href="/ajouter" style={{ background: '#C8431A', color: '#F7F2E8', padding: '12px 24px', borderRadius: 999, fontSize: 14, fontWeight: 'bold', textDecoration: 'none' }}>
+                  <div style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 48, textAlign: 'center' }}>
+                    <p style={{ color: 'var(--lb-doux, #8C5A40)', marginBottom: 20, fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>{t.profil.evenements.videTitre}</p>
+                    <a href="/ajouter" style={{ background: 'var(--lb-accent, #C8431A)', color: '#F7F2E8', padding: '12px 24px', borderRadius: 999, fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none' }}>
                       {t.profil.evenements.videBouton}
                     </a>
                   </div>
@@ -822,12 +872,12 @@ function ProfilInner() {
                       .format(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])))
                   }
                   const fleche = (c: string) => `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='${encodeURIComponent(c)}' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6l6-6'/%3E%3C/svg%3E")`
-                  const selStyle: React.CSSProperties = { appearance: 'none', WebkitAppearance: 'none', background: `white ${fleche('#8C5A40')} no-repeat right 14px center`, border: '1px solid #E0D5C4', borderRadius: 999, padding: '7px 36px 7px 14px', fontSize: 12, color: '#5C4A3E', cursor: 'pointer', maxWidth: '100%' }
-                  const pbStyle = (actif: boolean): React.CSSProperties => ({ background: 'white', border: '1px solid #E0D5C4', borderRadius: 999, padding: '7px 13px', fontSize: 12, color: actif ? '#5C4A3E' : '#C9B79F', cursor: actif ? 'pointer' : 'default' })
+                  const selStyle: React.CSSProperties = { appearance: 'none', WebkitAppearance: 'none', background: `var(--lb-surface, #FFFFFF) ${fleche('#8C5A40')} no-repeat right 14px center`, border: '1px solid var(--lb-bord, #E0D5C4)', borderRadius: 999, padding: '7px 36px 7px 14px', fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #5C4A3E)', cursor: 'pointer', maxWidth: '100%' }
+                  const pbStyle = (actif: boolean): React.CSSProperties => ({ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E0D5C4)', borderRadius: 999, padding: '7px 13px', fontSize: 'calc(12px * var(--lb-echelle, 1))', color: actif ? 'var(--lb-doux, #5C4A3E)' : '#C9B79F', cursor: actif ? 'pointer' : 'default' })
                   return (
                     <>
                       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 6 }}>
-                        <select value={triEv} onChange={e => { setTriEv(e.target.value as typeof triEv); setPageEv(0) }} aria-label={te.tri} style={{ ...selStyle, background: `#1A1410 ${fleche('#F7F2E8')} no-repeat right 14px center`, color: '#F7F2E8', borderColor: '#1A1410' }}>
+                        <select value={triEv} onChange={e => { setTriEv(e.target.value as typeof triEv); setPageEv(0) }} aria-label={te.tri} style={{ ...selStyle, background: `#1A1410 ${fleche('var(--lb-fond, #F7F2E8)')} no-repeat right 14px center`, color: '#F7F2E8', borderColor: '#1A1410' }}>
                           <option value="recents">{te.recents}</option>
                           <option value="anciens">{te.anciens}</option>
                           <option value="aVenir">{te.aVenir}</option>
@@ -841,10 +891,10 @@ function ProfilInner() {
                           <option value="hors_ligne">{t.profil.evenements.statutHorsLigne}</option>
                           <option value="brouillon">{t.organisation.gestion.brouillons}</option>
                         </select>
-                        <label style={{ flex: '1 1 160px', display: 'flex', alignItems: 'center', gap: 6, background: 'white', border: '1px solid #E0D5C4', borderRadius: 999, padding: '6px 12px', color: '#8C5A40' }}>
+                        <label style={{ flex: '1 1 160px', display: 'flex', alignItems: 'center', gap: 6, background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E0D5C4)', borderRadius: 999, padding: '6px 12px', color: 'var(--lb-doux, #8C5A40)' }}>
                           <Icone nom="recherche" taille={15} />
                           <input value={rechercheEv} onChange={e => { setRechercheEv(e.target.value); setPageEv(0) }} placeholder={te.recherche}
-                            style={{ border: 'none', outline: 'none', background: 'transparent', fontSize: 12, color: '#1A1410', minWidth: 0, flex: 1 }} />
+                            style={{ border: 'none', outline: 'none', background: 'transparent', fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', minWidth: 0, flex: 1 }} />
                         </label>
                         <select value={parPage} onChange={e => { setParPage(Number(e.target.value)); setPageEv(0) }} aria-label={te.parPage} style={selStyle}>
                           {[20, 30, 50, 100].map(n => <option key={n} value={n}>{te.nParPage.replace('{n}', String(n))}</option>)}
@@ -854,34 +904,34 @@ function ProfilInner() {
                       {statutEv === 'brouillon' ? (
                         <BrouillonsPersonnels />
                       ) : tranche.length === 0 ? (
-                        <p style={{ color: '#8C5A40', fontSize: 13, padding: '24px 0', textAlign: 'center' }}>{te.aucun}</p>
+                        <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', padding: '24px 0', textAlign: 'center' }}>{te.aucun}</p>
                       ) : (
                         <div className="pf-liste">
                           {tranche.map((ev: EvMien) => {
                             const s = statutLabel(ev.statut)
                             return (
-                              <a key={ev.id} href={'/evenement/' + ev.id} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '10px 0', borderBottom: '1px solid #EFE7DA', textDecoration: 'none' }}>
+                              <a key={ev.id} href={'/evenement/' + ev.id} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '10px 0', borderBottom: '1px solid var(--lb-bord, #EFE7DA)', textDecoration: 'none' }}>
                                 <img src={getEventImage(ev.image_url, ev.categorie)} alt="" loading="lazy"
-                                  style={{ width: isDesktop ? 56 : 52, height: isDesktop ? 56 : 52, objectFit: 'cover', borderRadius: 10, flexShrink: 0,
+                                  style={{ width: isDesktop ? 56 : 52, height: isDesktop ? 56 : 52, objectFit: 'cover', borderRadius: 'calc(10px * var(--lb-rayon, 1))', flexShrink: 0,
                                     objectPosition: ev.image_url ? `${ev.image_focus_x ?? 50}% ${ev.image_focus_y ?? 50}%` : undefined }}
                                   onError={(e) => { if (ev.image_url) { (e.target as HTMLImageElement).src = getEventImage(null, ev.categorie) } }} />
                                 <div style={{ flex: 1, minWidth: 0 }}>
-                                  <p style={{ fontWeight: 'bold', fontSize: 14, color: '#1A1410', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{ev.titre}</p>
-                                  <p style={{ color: '#8C5A40', fontSize: 12, margin: '2px 0 0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                  <p style={{ fontWeight: 'bold', fontSize: 'calc(14px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{ev.titre}</p>
+                                  <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', margin: '2px 0 0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                     {ev.lieu}{dateEv(ev) ? ` · ${dateCourte(dateEv(ev))}` : ''}
                                   </p>
                                   {!isDesktop && (
                                     <div style={{ display: 'flex', gap: 5, marginTop: 4 }}>
-                                      <span style={{ background: s.bg, color: s.color, padding: '1px 7px', borderRadius: 999, fontSize: 10 }}>{s.label}</span>
-                                      {ev.soumis_en_tant_que === 'contributeur' && <span style={{ background: '#FAF0D2', color: '#7A5A0A', padding: '1px 7px', borderRadius: 999, fontSize: 10 }}>{t.profil.evenements.repere.replace(/^[^\p{L}]+/u, '')}</span>}
+                                      <span style={{ background: s.bg, color: s.color, padding: '1px 7px', borderRadius: 999, fontSize: 'calc(10px * var(--lb-echelle, 1))' }}>{s.label}</span>
+                                      {ev.soumis_en_tant_que === 'contributeur' && <span style={{ background: 'var(--lb-puce, #FAF0D2)', color: 'var(--lb-doux, #7A5A0A)', padding: '1px 7px', borderRadius: 999, fontSize: 'calc(10px * var(--lb-echelle, 1))' }}>{t.profil.evenements.repere.replace(/^[^\p{L}]+/u, '')}</span>}
                                     </div>
                                   )}
                                 </div>
                                 {isDesktop && (
                                   <div style={{ display: 'flex', gap: 5, flexShrink: 0 }}>
-                                    {ev.categorie && <span style={{ background: '#FBE7DE', color: '#8C3A18', padding: '2px 8px', borderRadius: 999, fontSize: 11 }}>{ev.categorie}</span>}
-                                    <span style={{ background: s.bg, color: s.color, padding: '2px 8px', borderRadius: 999, fontSize: 11 }}>{s.label}</span>
-                                    {ev.soumis_en_tant_que === 'contributeur' && <span style={{ background: '#FAF0D2', color: '#7A5A0A', padding: '2px 8px', borderRadius: 999, fontSize: 11 }}>{t.profil.evenements.repere.replace(/^[^\p{L}]+/u, '')}</span>}
+                                    {ev.categorie && <span style={{ background: 'var(--lb-puce, #FBE7DE)', color: 'var(--lb-doux, #8C3A18)', padding: '2px 8px', borderRadius: 999, fontSize: 'calc(11px * var(--lb-echelle, 1))' }}>{ev.categorie}</span>}
+                                    <span style={{ background: s.bg, color: s.color, padding: '2px 8px', borderRadius: 999, fontSize: 'calc(11px * var(--lb-echelle, 1))' }}>{s.label}</span>
+                                    {ev.soumis_en_tant_que === 'contributeur' && <span style={{ background: 'var(--lb-puce, #FAF0D2)', color: 'var(--lb-doux, #7A5A0A)', padding: '2px 8px', borderRadius: 999, fontSize: 'calc(11px * var(--lb-echelle, 1))' }}>{t.profil.evenements.repere.replace(/^[^\p{L}]+/u, '')}</span>}
                                   </div>
                                 )}
                               </a>
@@ -891,9 +941,9 @@ function ProfilInner() {
                       )}
 
                       {total > parPage && (
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, fontSize: 12, color: '#8C5A40' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>
                           <button type="button" disabled={page === 0} onClick={() => setPageEv(page - 1)} style={pbStyle(page > 0)}>← {isDesktop ? te.precedents : ''}</button>
-                          <span><b style={{ color: '#1A1410' }}>{page * parPage + 1}–{Math.min(total, page * parPage + parPage)}</b> {te.sur} {total.toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')}</span>
+                          <span><b style={{ color: 'var(--lb-texte, #1A1410)' }}>{page * parPage + 1}–{Math.min(total, page * parPage + parPage)}</b> {te.sur} {total.toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')}</span>
                           <button type="button" disabled={page >= nbPages - 1} onClick={() => setPageEv(page + 1)} style={pbStyle(page < nbPages - 1)}>{isDesktop ? te.suivants : ''} →</button>
                         </div>
                       )}
@@ -923,7 +973,7 @@ function ProfilInner() {
               const suivant = PALIERS_ANCIENNETE[idxAtteint + 1] ?? null
               const precedentMois = idxAtteint >= 0 ? PALIERS_ANCIENNETE[idxAtteint].mois : 0
               const avance = suivant ? (idxAtteint + Math.min(1, (moisAnciennete - precedentMois) / (suivant.mois - precedentMois))) / (PALIERS_ANCIENNETE.length - 1) : 1
-              const titreCarte: React.CSSProperties = { color: '#1A1410', fontSize: 15, fontWeight: 'bold', margin: 0 }
+              const titreCarte: React.CSSProperties = { color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(15px * var(--lb-echelle, 1))', fontWeight: 'bold', margin: 0 }
               return (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <style>{`.pb-haut{display:grid;grid-template-columns:1fr;gap:12px}@media (min-width:900px){.pb-haut{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}.pb-bas{display:grid;grid-template-columns:1fr;gap:16px}@media (min-width:900px){.pb-bas{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}}`}</style>
@@ -933,15 +983,15 @@ function ProfilInner() {
                   <a href="/classement" className="l-carte-celeb" style={{ display: 'flex', gap: 14, alignItems: 'center', padding: 16, textDecoration: 'none' }}>
                     <Icone3D nom="trophee" taille={54} />
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{ margin: 0, fontSize: 11, letterSpacing: '.06em', opacity: 0.85, textTransform: 'uppercase' }}>{tv.monClassement}</p>
-                      <p style={{ margin: '2px 0', fontSize: 26, fontWeight: 'bold', lineHeight: 1.1 }}>
-                        {rangGlobal !== null ? `n° ${nbF(rangGlobal)}` : '—'} <span style={{ fontSize: 14, fontWeight: 400, opacity: 0.85 }}>· {nbF(pointsReel ?? profile?.points_total ?? 0)} pts</span>
+                      <p style={{ margin: 0, fontSize: 'calc(11px * var(--lb-echelle, 1))', letterSpacing: '.06em', opacity: 0.85, textTransform: 'uppercase' }}>{tv.monClassement}</p>
+                      <p style={{ margin: '2px 0', fontSize: 'calc(26px * var(--lb-echelle, 1))', fontWeight: 'bold', lineHeight: 1.1 }}>
+                        {rangGlobal !== null ? `n° ${nbF(rangGlobal)}` : '—'} <span style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 400, opacity: 0.85 }}>· {nbF(pointsReel ?? profile?.points_total ?? 0)} pts</span>
                       </p>
-                      <p style={{ margin: 0, fontSize: 12, opacity: 0.9 }}>
+                      <p style={{ margin: 0, fontSize: 'calc(12px * var(--lb-echelle, 1))', opacity: 0.9 }}>
                         {rangGlobal === 1 ? tv.enTete : ecartRang ? tv.plusQue.replace('{n}', nbF(ecartRang.points)).replace('{r}', nbF(ecartRang.rang)) : ''}
                       </p>
                     </div>
-                    <span style={{ background: '#F7F2E8', color: '#C8431A', borderRadius: 999, padding: '7px 12px', fontSize: 12, fontWeight: 'bold', flex: 'none' }}>{tv.voir} →</span>
+                    <span style={{ background: 'var(--lb-fond, #F7F2E8)', color: 'var(--lb-accent, #C8431A)', borderRadius: 999, padding: '7px 12px', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', flex: 'none' }}>{tv.voir} →</span>
                   </a>
                   {/* Chiffres */}
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
@@ -949,8 +999,8 @@ function ProfilInner() {
                       <div key={c.icone} className="l-carte" style={{ padding: '10px 12px', display: 'flex', gap: 10, alignItems: 'center' }}>
                         <Icone3D nom={c.icone} taille={32} />
                         <div style={{ minWidth: 0 }}>
-                          <p style={{ margin: 0, fontSize: 20, fontWeight: 'bold', color: '#1A1410', lineHeight: 1.1 }}>{nbF(c.val)}</p>
-                          <p style={{ margin: 0, fontSize: 12, color: '#8C5A40' }}>{c.label}</p>
+                          <p style={{ margin: 0, fontSize: 'calc(20px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-texte, #1A1410)', lineHeight: 1.1 }}>{nbF(c.val)}</p>
+                          <p style={{ margin: 0, fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{c.label}</p>
                         </div>
                       </div>
                     ))}
@@ -960,7 +1010,7 @@ function ProfilInner() {
                 {/* Collection */}
                 <div className="l-carte" style={{ padding: 16 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 14 }}>
-                    <p style={titreCarte}>{tv.collection} <span style={{ color: '#8C5A40', fontWeight: 400, fontSize: 13 }}>· {tv.obtenus.replace('{n}', String(nbObtenus)).replace('{total}', String(listeBadges.length))}</span></p>
+                    <p style={titreCarte}>{tv.collection} <span style={{ color: 'var(--lb-doux, #8C5A40)', fontWeight: 400, fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>· {tv.obtenus.replace('{n}', String(nbObtenus)).replace('{total}', String(listeBadges.length))}</span></p>
                     <div role="tablist" style={{ display: 'flex', gap: 6, marginLeft: 'auto' }}>
                       {(['contributeur', 'organisateur'] as const).map(o => (
                         <button key={o} type="button" role="tab" aria-selected={ongletBadges === o} onClick={() => setOngletBadges(o)}
@@ -992,7 +1042,7 @@ function ProfilInner() {
                           <button type="button" onClick={() => setFeuilleVilles(true)} title={t.profil.badges.speciaux.premierVille.desc}
                             style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, width: 96, background: 'none', border: 'none', padding: 0, cursor: 'pointer', font: 'inherit' }}>
                             <MedailleVillesOuvertes nb={villesOuvertes.length} />
-                            <span style={{ fontSize: 12, fontWeight: 'bold', color: '#1A1410', textAlign: 'center', lineHeight: 1.25 }}>
+                            <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-texte, #1A1410)', textAlign: 'center', lineHeight: 1.25 }}>
                               {t.profil.badges.speciaux.premierVille.label} · {villesOuvertes.length > 1
                                 ? t.profil.badges.speciaux.premierVille.villes.replace('{n}', String(villesOuvertes.length))
                                 : t.profil.badges.speciaux.premierVille.ville1}
@@ -1005,8 +1055,8 @@ function ProfilInner() {
                         ].filter((b): b is { id: string; emoji: string; label: string; desc: string; fond: string } => !!b).map(b => (
                           <button key={b.id} type="button" onClick={() => setBadgeSelectionne({ id: b.id, emoji: b.emoji, label: b.label, desc: b.desc })} title={b.desc}
                             style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, width: 96, background: 'none', border: 'none', padding: 0, cursor: 'pointer', font: 'inherit' }}>
-                            <span style={{ width: 62, height: 62, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, background: b.fond, boxShadow: 'inset 0 2px 0 rgba(255,255,255,.5), 0 6px 14px rgba(26,20,16,.2)' }}>{b.emoji}</span>
-                            <span style={{ fontSize: 12, fontWeight: 'bold', color: '#1A1410', textAlign: 'center', lineHeight: 1.25 }}>{b.label}</span>
+                            <span style={{ width: 62, height: 62, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'calc(28px * var(--lb-echelle, 1))', background: b.fond, boxShadow: 'inset 0 2px 0 rgba(255,255,255,.5), 0 6px 14px rgba(26,20,16,.2)' }}>{b.emoji}</span>
+                            <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-texte, #1A1410)', textAlign: 'center', lineHeight: 1.25 }}>{b.label}</span>
                           </button>
                         ))}
                       </div>
@@ -1020,19 +1070,19 @@ function ProfilInner() {
                       <p style={titreCarte}>{tv.ancienneteTitre.replace('{n}', String(moisAnciennete))}</p>
                     </div>
                     <div style={{ position: 'relative', margin: '0 10px', height: 46 }}>
-                      <div style={{ position: 'absolute', left: 0, right: 0, top: 9, height: 4, borderRadius: 4, background: '#EADCCB' }} />
-                      <div style={{ position: 'absolute', left: 0, width: `${Math.max(0, avance) * 100}%`, top: 9, height: 4, borderRadius: 4, background: 'linear-gradient(90deg,#E8865F,#C8431A)' }} />
+                      <div style={{ position: 'absolute', left: 0, right: 0, top: 9, height: 4, borderRadius: 'calc(4px * var(--lb-rayon, 1))', background: 'var(--lb-puce, #EADCCB)' }} />
+                      <div style={{ position: 'absolute', left: 0, width: `${Math.max(0, avance) * 100}%`, top: 9, height: 4, borderRadius: 'calc(4px * var(--lb-rayon, 1))', background: 'linear-gradient(90deg,#E8865F,var(--lb-accent, #C8431A))' }} />
                       {PALIERS_ANCIENNETE.map((pl, i) => {
                         const ok = moisAnciennete >= pl.mois
                         return (
-                          <span key={pl.id} style={{ position: 'absolute', left: `${(i / (PALIERS_ANCIENNETE.length - 1)) * 100}%`, transform: 'translateX(-50%)', top: 0, textAlign: 'center', fontSize: 11, color: ok ? '#1A1410' : '#8C7A6A', fontWeight: ok ? 700 : 400, whiteSpace: 'nowrap' }}>
-                            <i style={{ display: 'block', width: 22, height: 22, borderRadius: '50%', margin: '0 auto 3px', background: ok ? '#C8431A' : '#EADCCB', border: '3px solid #F7F2E8', boxSizing: 'border-box', boxShadow: ok ? '0 2px 6px rgba(200,67,26,.35)' : 'none' }} />
+                          <span key={pl.id} style={{ position: 'absolute', left: `${(i / (PALIERS_ANCIENNETE.length - 1)) * 100}%`, transform: 'translateX(-50%)', top: 0, textAlign: 'center', fontSize: 'calc(11px * var(--lb-echelle, 1))', color: ok ? 'var(--lb-texte, #1A1410)' : '#8C7A6A', fontWeight: ok ? 700 : 400, whiteSpace: 'nowrap' }}>
+                            <i style={{ display: 'block', width: 22, height: 22, borderRadius: '50%', margin: '0 auto 3px', background: ok ? 'var(--lb-accent, #C8431A)' : 'var(--lb-puce, #EADCCB)', border: '3px solid var(--lb-bord, #F7F2E8)', boxSizing: 'border-box', boxShadow: ok ? '0 2px 6px color-mix(in srgb, var(--lb-accent, #C8431A) 35%, transparent)' : 'none' }} />
                             {LIB_PALIERS[pl.mois]}
                           </span>
                         )
                       })}
                     </div>
-                    <p style={{ fontSize: 13, color: '#5C4A3E', margin: '10px 0 0' }}>
+                    <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #5C4A3E)', margin: '10px 0 0' }}>
                       {suivant
                         ? `${(suivant.mois - moisAnciennete <= 1 ? tv.prochainPalier1 : tv.prochainPalier).replace('{palier}', LIB_PALIERS[suivant.mois]).replace('{n}', String(suivant.mois - moisAnciennete))} ${tv.anniv}`
                         : tv.tousPaliers}
@@ -1046,18 +1096,27 @@ function ProfilInner() {
             {/* ── Onglet Favoris ── */}
             {/* ── Onglet Paramètres ── */}
             {onglet === 'parametres' && (
-              <div className="pf-reglages">
+              <EcranReglages
+                t={t.reglages as TexteReglages}
+                tAppareil={t.profil.reglagesAppareil}
+                langue={langue}
+                notifs={notifsReglages}
+                notifsBase={notifsBase}
+                enregistrerServeur={enregistrerReglages}
+                pages={{
+                  compte: (
+                    <div className="pf-reglages">
             {/* 🎂 Anniversaire */}
-            <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: 20, marginBottom: 24 }}>
-              <h3 style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold', marginBottom: 12 }}>{titreReglage('gateau', t.anniversaire.titre)}</h3>
+            <div style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 20, marginBottom: 24 }}>
+              <h3 style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 12 }}>{titreReglage('gateau', t.anniversaire.titre)}</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <div>
-                  <label style={{ color: '#8C5A40', fontSize: 12, display: 'block', marginBottom: 4 }}>{t.anniversaire.date_naissance}</label>
+                  <label style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', display: 'block', marginBottom: 4 }}>{t.anniversaire.date_naissance}</label>
                   <input
                     type="date"
                     value={dateNaissance}
                     onChange={e => setDateNaissance(e.target.value)}
-                    style={{ width: '100%', background: 'white', border: '1px solid #E8E0D0', borderRadius: 8, padding: '8px 12px', color: '#1A1410', fontSize: 14, outline: 'none', boxSizing: 'border-box' }}
+                    style={{ width: '100%', background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '8px 12px', color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', outline: 'none', boxSizing: 'border-box' }}
                   />
                 </div>
                 <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
@@ -1067,65 +1126,48 @@ function ProfilInner() {
                     onChange={e => setAnniversairePublic(e.target.checked)}
                     style={{ accentColor: '#C8431A', width: 16, height: 16, flexShrink: 0 }}
                   />
-                  <span style={{ color: '#8C5A40', fontSize: 12 }}>{t.anniversaire.anniversaire_public}</span>
+                  <span style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))' }}>{t.anniversaire.anniversaire_public}</span>
                 </label>
                 <button
                   onClick={handleSaveBirthday}
                   disabled={savingBirthday}
-                  style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 8, padding: '8px 16px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer', opacity: savingBirthday ? 0.7 : 1 }}
+                  style={{ background: 'var(--lb-accent, #C8431A)', color: 'white', border: 'none', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '8px 16px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer', opacity: savingBirthday ? 0.7 : 1 }}
                 >
                   {savingBirthday ? t.anniversaire.enregistrement : t.anniversaire.enregistrer}
                 </button>
                 {birthdaySaved && (
-                  <p style={{ color: '#5C4A3E', fontSize: 12, fontWeight: 'bold', marginTop: 6 }}>
+                  <p style={{ color: 'var(--lb-doux, #5C4A3E)', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', marginTop: 6 }}>
                     {t.anniversaire.dateEnregistree}
                   </p>
                 )}
               </div>
             </div>
-
-
                 {/* Infos perso */}
-                <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid #E8E0D0' }}>
-                  <h3 style={{ fontSize: 14, fontWeight: 'bold', color: '#1A1410', marginBottom: 16 }}>{titreReglage('utilisateur', t.profil.parametres.compteTitre)}</h3>
+                <div style={{ background: 'var(--lb-surface, #FFFFFF)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 20, border: '1px solid var(--lb-bord, #E8E0D0)' }}>
+                  <h3 style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-texte, #1A1410)', marginBottom: 16 }}>{titreReglage('utilisateur', t.profil.parametres.compteTitre)}</h3>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     <div>
-                      <label style={{ fontSize: 12, color: '#8C5A40', display: 'block', marginBottom: 4 }}>{t.profil.parametres.nomAffiche}</label>
+                      <label style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', display: 'block', marginBottom: 4 }}>{t.profil.parametres.nomAffiche}</label>
                       <input value={nomInput} onChange={e => setNomInput(e.target.value)}
-                        style={{ width: '100%', background: '#F7F2E8', border: '1px solid #E8E0D0', borderRadius: 10, padding: '10px 14px', fontSize: 14, color: '#1A1410', outline: 'none' }} />
+                        style={{ width: '100%', background: 'var(--lb-fond, #F7F2E8)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 14px', fontSize: 'calc(14px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', outline: 'none' }} />
                     </div>
-                    {/* E-mail (retiré de l'en-tête le 12 déc. 2026), mot de passe et mode de connexion */}
-                    <div style={{ border: '1px solid #EFE6D8', borderRadius: 12, overflow: 'hidden' }}>
-                      {[
-                        { cle: 'email', icone: 'mail' as const, label: t.profil.parametres.email, valeur: <span style={{ fontWeight: 700 }}>{user?.email?.replace(/(.{2}).*(@.*)/, '$1•••$2')}</span> },
-                        ...(fournisseur === 'email' ? [{ cle: 'mdp', icone: 'cle' as const, label: t.profil.parametres.motDePasse, valeur: <a href="/mot-de-passe-oublie" style={{ color: '#C8431A', fontWeight: 700, textDecoration: 'none' }}>{t.profil.parametres.modifierMdp}</a> }] : []),
-                        { cle: 'connexion', icone: 'cadenas' as const, label: t.profil.parametres.connexion, valeur: <span style={{ fontWeight: 700 }}>{fournisseur === 'email' ? t.profil.parametres.connexionEmail : fournisseur.charAt(0).toUpperCase() + fournisseur.slice(1)}</span> },
-                      ].map((l, i) => (
-                        <div key={l.cle} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 12px', borderTop: i ? '1px solid #EFE6D8' : 'none', fontSize: 13, color: '#1A1410' }}>
-                          <IconeSociale nom={l.icone} taille={16} style={{ color: '#8C5A40' }} />
-                          <span style={{ color: '#8C5A40', flex: 1 }}>{l.label}</span>
-                          <span style={{ minWidth: 0, overflowWrap: 'anywhere', textAlign: 'right' }}>{l.valeur}</span>
-                        </div>
-                      ))}
-                    </div>
-                    <p style={{ fontSize: 11, color: '#8C5A40', marginTop: -4 }}>{t.profil.parametres.emailNonModifiable}</p>
                     {/* Coche « compte vérifié » (12 déc. 2026) : construite, réservée au futur plan payant. « Bientôt disponible » en attendant. */}
                     {(() => {
                       const pv = t.profil.parametres
                       const obtenu = !!(etatVerifie?.visible && etatVerifie.verifie)
                       return (
-                        <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', border: '1px solid #EFE6D8', borderRadius: 12, padding: '11px 12px', background: obtenu ? '#FBF1E6' : '#fff' }}>
+                        <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', border: '1px solid var(--lb-bord, #EFE6D8)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '11px 12px', background: obtenu ? 'var(--lb-puce, #FBF1E6)' : 'var(--lb-surface, #fff)' }}>
                           <span style={{ filter: obtenu ? 'none' : 'grayscale(1)', opacity: obtenu ? 1 : 0.5, display: 'inline-flex', marginTop: 1 }}>
                             <CocheVerifie libelle={pv.verifieTitre} taille={20} />
                           </span>
                           <div style={{ flex: 1, minWidth: 0 }}>
-                            <p style={{ margin: 0, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', fontSize: 13, fontWeight: 700, color: '#1A1410' }}>
+                            <p style={{ margin: 0, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-texte, #1A1410)' }}>
                               {pv.verifieTitre}
                               {!obtenu && !etatVerifie?.active && (
-                                <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.04em', background: '#EFE6D6', color: '#8C5A40', borderRadius: 999, padding: '2px 8px' }}>{pv.verifieBientot}</span>
+                                <span style={{ fontSize: 'calc(10px * var(--lb-echelle, 1))', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.04em', background: 'var(--lb-puce, #EFE6D6)', color: 'var(--lb-doux, #8C5A40)', borderRadius: 999, padding: '2px 8px' }}>{pv.verifieBientot}</span>
                               )}
                             </p>
-                            <p style={{ margin: '3px 0 0', fontSize: 12, lineHeight: 1.45, color: '#5C4A3E' }}>
+                            <p style={{ margin: '3px 0 0', fontSize: 'calc(12px * var(--lb-echelle, 1))', lineHeight: 1.45, color: 'var(--lb-doux, #5C4A3E)' }}>
                               {obtenu ? pv.verifieObtenu : etatVerifie?.active ? pv.verifieEquipe : pv.verifieTexte}
                             </p>
                           </div>
@@ -1135,20 +1177,19 @@ function ProfilInner() {
                     <button onClick={async () => {
                       if (!user?.id || !nomInput.trim()) return
                       await supabase.from('profiles').update({ nom: nomInput.trim(), updated_at: new Date().toISOString() }).eq('id', user.id)
-                    }} style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 10, padding: '10px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer' }}>
+                    }} style={{ background: 'var(--lb-accent, #C8431A)', color: 'white', border: 'none', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer' }}>
                       {t.profil.parametres.enregistrerNom}
                     </button>
                   </div>
                 </div>
-
                 {/* Préférences */}
-                <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid #E8E0D0' }}>
-                  <h3 style={{ fontSize: 14, fontWeight: 'bold', color: '#1A1410', marginBottom: 16 }}>{titreReglage('reglages', t.profil.parametres.preferencesTitre)}</h3>
+                <div style={{ background: 'var(--lb-surface, #FFFFFF)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 20, border: '1px solid var(--lb-bord, #E8E0D0)' }}>
+                  <h3 style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-texte, #1A1410)', marginBottom: 16 }}>{titreReglage('reglages', t.profil.parametres.preferencesTitre)}</h3>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
 
                     {/* Genre */}
                     <div>
-                      <label style={{ fontSize: 12, color: '#8C5A40', display: 'block', marginBottom: 8 }}>{t.profil.parametres.genre}</label>
+                      <label style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', display: 'block', marginBottom: 8 }}>{t.profil.parametres.genre}</label>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                         {[
                           { val: 'masculin', label: t.profil.parametres.genreMasculin },
@@ -1157,7 +1198,7 @@ function ProfilInner() {
                           { val: 'non_precise', label: t.profil.parametres.genreNonPrecise },
                         ].map(g => (
                           <button key={g.val} onClick={() => setGenre(g.val)}
-                            style={{ padding: '7px 14px', borderRadius: 999, fontSize: 13, border: 'none', cursor: 'pointer', background: genre === g.val ? '#C8431A' : '#F0EBE3', color: genre === g.val ? 'white' : '#8C5A40', fontWeight: genre === g.val ? 'bold' : 'normal' }}>
+                            style={{ padding: '7px 14px', borderRadius: 999, fontSize: 'calc(13px * var(--lb-echelle, 1))', border: 'none', cursor: 'pointer', background: genre === g.val ? 'var(--lb-accent, #C8431A)' : 'var(--lb-puce, #F0EBE3)', color: genre === g.val ? 'white' : 'var(--lb-doux, #8C5A40)', fontWeight: genre === g.val ? 'bold' : 'normal' }}>
                             {g.label}
                           </button>
                         ))}
@@ -1166,7 +1207,7 @@ function ProfilInner() {
 
                     {/* Visibilité anniversaire */}
                     <div>
-                      <label style={{ fontSize: 12, color: '#8C5A40', display: 'block', marginBottom: 8 }}>{t.profil.parametres.afficherAnniversaire}</label>
+                      <label style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', display: 'block', marginBottom: 8 }}>{t.profil.parametres.afficherAnniversaire}</label>
                       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                         {[
                           { val: 'mois', label: 'Mois uniquement (15 mai)' },
@@ -1174,24 +1215,11 @@ function ProfilInner() {
                           { val: 'complet', label: 'Date complète (15 mai 1990)' },
                         ].map(v => (
                           <button key={v.val} onClick={() => setAnniversaireVisibilite(v.val)}
-                            style={{ padding: '7px 14px', borderRadius: 999, fontSize: 12, border: 'none', cursor: 'pointer', background: anniversaireVisibilite === v.val ? '#C8431A' : '#F0EBE3', color: anniversaireVisibilite === v.val ? 'white' : '#8C5A40' }}>
+                            style={{ padding: '7px 14px', borderRadius: 999, fontSize: 'calc(12px * var(--lb-echelle, 1))', border: 'none', cursor: 'pointer', background: anniversaireVisibilite === v.val ? 'var(--lb-accent, #C8431A)' : 'var(--lb-puce, #F0EBE3)', color: anniversaireVisibilite === v.val ? 'white' : 'var(--lb-doux, #8C5A40)' }}>
                             {v.val === 'mois' ? t.profil.parametres.moisUniquement : v.val === 'annee' ? t.profil.parametres.anneeUniquement : t.profil.parametres.dateComplete}
                           </button>
                         ))}
                       </div>
-                    </div>
-
-                    {/* Langue */}
-                    <div>
-                      <label style={{ fontSize: 12, color: '#8C5A40', display: 'block', marginBottom: 8 }}>{t.profil.parametres.languePreferee}</label>
-                      <select value={langue} onChange={e => setLangue(e.target.value as Langue)}
-                        style={{ width: '100%', background: '#F7F2E8', border: '1px solid #E8E0D0', borderRadius: 10, padding: '10px 14px', fontSize: 14, color: '#1A1410', outline: 'none' }}>
-                        <option value="fr">🇫🇷 Français</option>
-                        <option value="en">🇬🇧 English</option>
-                        <option value="es">🇪🇸 Español</option>
-                        <option value="pt">🇵🇹 Português</option>
-                        <option value="ht">🇭🇹 Kreyòl ayisyen</option>
-                      </select>
                     </div>
 
                     {/* Bouton sauvegarder */}
@@ -1201,39 +1229,92 @@ function ProfilInner() {
                       await supabase.from('profiles').update({
                         genre,
                         anniversaire_visibilite: anniversaireVisibilite,
-                        langue_preference: langue,
-                        consent_newsletter: consentNewsletter,
-                        consent_alertes:    consentAlertes,
-                        consent_push:       consentPush,
-                        notif_nouveaux_evenements: notifNouveauxEvenements,
-                        notif_commentaires:        notifCommentaires,
-                        notif_corrections:         notifCorrections,
-                        notif_organisation:        notifOrganisation,
-                        notif_scan_publie:         notifScanPublie,
-                        notif_evenement_modifie:   notifEvenementModifie,
                         updated_at: new Date().toISOString(),
                       }).eq('id', user.id)
                       setSavingParams(false)
                       setParamsSaved(true)
                       setTimeout(() => setParamsSaved(false), 3000)
                     }} disabled={savingParams}
-                      style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 10, padding: '12px', fontSize: 14, fontWeight: 'bold', cursor: 'pointer' }}>
+                      style={{ background: 'var(--lb-accent, #C8431A)', color: 'white', border: 'none', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '12px', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer' }}>
                       {savingParams ? t.anniversaire.enregistrement : t.profil.parametres.enregistrerPreferences}
                     </button>
-                    {paramsSaved && <p style={{ color: '#5C4A3E', fontSize: 12, fontWeight: 'bold', textAlign: 'center' }}>{t.profil.parametres.preferencesEnregistrees}</p>}
+                    {paramsSaved && <p style={{ color: 'var(--lb-doux, #5C4A3E)', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', textAlign: 'center' }}>{t.profil.parametres.preferencesEnregistrees}</p>}
                   </div>
                 </div>
-
-                {/* N° 18 : Assistant IA LOTBO + Accessibilité (réglages de cet appareil) */}
-                <ReglagesAppareil t={t.profil.reglagesAppareil} />
-
                 {/* Soutenir LOTBO (13 déc. 2026) : seulement dans un navigateur, jamais dans les apps des boutiques */}
                 <CarteSoutenir variante="profil" langue={langue} t={t.soutien} />
-
+                    </div>
+                  ),
+                  securite: (
+                    <div className="pf-reglages">
+                      <div style={{ background: 'var(--lb-surface, #FFFFFF)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 20, border: '1px solid var(--lb-bord, #E8E0D0)' }}>
+                        <h3 style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-texte, #1A1410)', marginBottom: 16 }}>{titreReglage('cadenas', t.reglages.connexionTitre)}</h3>
+                    {/* E-mail (retiré de l'en-tête le 12 déc. 2026), mot de passe et mode de connexion */}
+                    <div style={{ border: '1px solid var(--lb-bord, #EFE6D8)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', overflow: 'hidden' }}>
+                      {[
+                        { cle: 'email', icone: 'mail' as const, label: t.profil.parametres.email, valeur: <span style={{ fontWeight: 700 }}>{user?.email?.replace(/(.{2}).*(@.*)/, '$1•••$2')}</span> },
+                        ...(fournisseur === 'email' ? [{ cle: 'mdp', icone: 'cle' as const, label: t.profil.parametres.motDePasse, valeur: <a href="/mot-de-passe-oublie" style={{ color: 'var(--lb-accent, #C8431A)', fontWeight: 700, textDecoration: 'none' }}>{t.profil.parametres.modifierMdp}</a> }] : []),
+                        { cle: 'connexion', icone: 'cadenas' as const, label: t.profil.parametres.connexion, valeur: <span style={{ fontWeight: 700 }}>{fournisseur === 'email' ? t.profil.parametres.connexionEmail : fournisseur.charAt(0).toUpperCase() + fournisseur.slice(1)}</span> },
+                      ].map((l, i) => (
+                        <div key={l.cle} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 12px', borderTop: i ? '1px solid var(--lb-bord, #EFE6D8)' : 'none', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)' }}>
+                          <IconeSociale nom={l.icone} taille={16} style={{ color: 'var(--lb-doux, #8C5A40)' }} />
+                          <span style={{ color: 'var(--lb-doux, #8C5A40)', flex: 1 }}>{l.label}</span>
+                          <span style={{ minWidth: 0, overflowWrap: 'anywhere', textAlign: 'right' }}>{l.valeur}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <p style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', marginTop: -4 }}>{t.profil.parametres.emailNonModifiable}</p>
+                      </div>
+                {suppressionDemandeeAt && (
+                  <div style={{ background: 'rgba(180,40,40,0.08)', border: '1px solid rgba(180,40,40,0.3)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 20 }}>
+                    <h3 style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', color: '#b42828', marginBottom: 8 }}>
+                      {titreReglage('horloge', t.profil.parametres.suppressionEnCours, '#b42828')}
+                    </h3>
+                    <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', lineHeight: 1.6, marginBottom: 16 }}>
+                      Votre demande de suppression a été enregistrée le{' '}
+                      {new Date(suppressionDemandeeAt).toLocaleDateString('fr-FR')}.
+                      Votre compte sera définitivement supprimé le{' '}
+                      {new Date(new Date(suppressionDemandeeAt).getTime() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString('fr-FR')}.
+                    </p>
+                    <button
+                      onClick={async () => {
+                        setAnnulantSuppression(true)
+                        const { data: { session } } = await supabase.auth.getSession()
+                        const res = await fetch('/api/compte/annuler-suppression', {
+                          method: 'POST',
+                          headers: { Authorization: `Bearer ${session?.access_token}` },
+                        })
+                        if (res.ok) setSuppressionDemandeeAt(null)
+                        setAnnulantSuppression(false)
+                      }}
+                      disabled={annulantSuppression}
+                      style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid #b42828', color: '#b42828', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 16px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer' }}
+                    >
+                      {annulantSuppression ? 'Annulation...' : '↩ Annuler la suppression'}
+                    </button>
+                  </div>
+                )}
+                {/* ⚠️ Zone de danger */}
+                <div style={{ background: 'var(--lb-surface, #FFFFFF)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 20, border: '1px solid rgba(180,40,40,0.3)' }}>
+                  <h3 style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', color: '#b42828', marginBottom: 8 }}>{titreReglage('alerte', t.profil.parametres.zoneDanger, '#b42828')}</h3>
+                  <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', marginBottom: 16 }}>
+                    {t.profil.parametres.zoneDangerTexte}
+                  </p>
+                  <button
+                    onClick={() => { setShowDeleteModal(true); setDeleteConfirmText(''); setDeleteError(null) }}
+                    style={{ background: 'rgba(180,40,40,0.1)', color: '#b42828', border: '1px solid rgba(180,40,40,0.3)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 16px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer' }}
+                  >
+                    {t.profil.parametres.supprimerCompte}
+                  </button>
+                </div>
+                    </div>
+                  ),
+                  confidentialite: (
+                    <div className="pf-reglages">
                 {/* Confidentialité */}
-                <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid #E8E0D0' }}>
-                  <h3 style={{ fontSize: 14, fontWeight: 'bold', color: '#1A1410', marginBottom: 4 }}>{titreReglage('cadenas', t.profil.parametres.confidentialiteTitre)}</h3>
-                  <p style={{ fontSize: 12, color: '#8C5A40', marginBottom: 16, lineHeight: 1.5 }}>
+                <div style={{ background: 'var(--lb-surface, #FFFFFF)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 20, border: '1px solid var(--lb-bord, #E8E0D0)' }}>
+                  <h3 style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-texte, #1A1410)', marginBottom: 4 }}>{titreReglage('cadenas', t.profil.parametres.confidentialiteTitre)}</h3>
+                  <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', marginBottom: 16, lineHeight: 1.5 }}>
                     Contrôle ce que les autres membres peuvent voir de ton profil.
                   </p>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -1248,14 +1329,13 @@ function ProfilInner() {
                         }}
                         style={{ marginTop: 2, accentColor: '#C8431A', width: 16, height: 16, flexShrink: 0 }}
                       />
-                      <span style={{ fontSize: 13, color: '#1A1410', lineHeight: 1.5 }}>
+                      <span style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', lineHeight: 1.5 }}>
                         Afficher mon anniversaire sur mon profil public
                       </span>
                     </label>
                     <LienGererCookies variante="carte" />
                   </div>
                 </div>
-
                 {/* N° 16 : abonnés, félicitations et confidentialité sociale (interrupteur « social_leger ») */}
                 <div id="profil-social" style={{ scrollMarginTop: 70 }}>
                 <ProfilSocial t={t.social} locale={langue === 'ht' ? 'fr' : langue} userId={user?.id}
@@ -1263,40 +1343,11 @@ function ProfilInner() {
                     apercu: t.organisation.v_recadrerApercu, telephone: t.organisation.v_recadrerTelephone, ordinateur: t.organisation.v_recadrerOrdinateur,
                     annuler: t.organisation.v_recadrerAnnuler, enregistrer: t.organisation.v_recadrerEnregistrer, erreur: t.organisation.v_recadrerErreur }} />
                 </div>
-
-                {/* Notifications */}
-                <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid #E8E0D0' }}>
-                  <h3 style={{ fontSize: 14, fontWeight: 'bold', color: '#1A1410', marginBottom: 4 }}>{titreReglage('cloche', t.profil.parametres.notificationsTitre)}</h3>
-                  <p style={{ fontSize: 12, color: '#8C5A40', marginBottom: 16, lineHeight: 1.5 }}>
-                    Choisis ce que LOTBO peut t&apos;envoyer.
-                    Les modifications sont sauvegardées avec tes préférences.
-                  </p>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-
-                    {[
-                      { key: 'newsletter',           label: t.profil.notifications.newsletter,         desc: t.profil.notifications.newsletterDesc,         checked: consentNewsletter,       set: setConsentNewsletter },
-                      { key: 'alertes',              label: t.profil.notifications.alertes,            desc: t.profil.notifications.alertesDesc,            checked: consentAlertes,          set: setConsentAlertes },
-                      { key: 'nouveaux_evenements',  label: t.profil.notifications.nouveauxEvenements, desc: t.profil.notifications.nouveauxEvenementsDesc, checked: notifNouveauxEvenements, set: setNotifNouveauxEvenements },
-                      { key: 'commentaires',         label: t.profil.notifications.commentaires,       desc: t.profil.notifications.commentairesDesc,       checked: notifCommentaires,       set: setNotifCommentaires },
-                      { key: 'corrections',          label: t.profil.notifications.corrections,        desc: t.profil.notifications.correctionsDesc,        checked: notifCorrections,        set: setNotifCorrections },
-                      { key: 'organisation',         label: t.profil.notifications.organisation,       desc: t.profil.notifications.organisationDesc,       checked: notifOrganisation,       set: setNotifOrganisation },
-                      { key: 'scan_publie',          label: t.profil.notifications.scanPublie,         desc: t.profil.notifications.scanPublieDesc,         checked: notifScanPublie,         set: setNotifScanPublie },
-                      { key: 'evenement_modifie',    label: t.profil.notifications.evenementModifie,   desc: t.profil.notifications.evenementModifieDesc,   checked: notifEvenementModifie,   set: setNotifEvenementModifie },
-                    ].map(item => (
-                      <label key={item.key} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'pointer' }}>
-                        <input
-                          type="checkbox"
-                          checked={item.checked}
-                          onChange={e => item.set(e.target.checked)}
-                          style={{ marginTop: 2, accentColor: '#C8431A', width: 16, height: 16, flexShrink: 0 }}
-                        />
-                        <div>
-                          <p style={{ fontSize: 13, color: '#1A1410', fontWeight: 'bold', lineHeight: 1.4 }}>{item.label}</p>
-                          <p style={{ fontSize: 11, color: '#8C5A40', lineHeight: 1.4 }}>{item.desc}</p>
-                        </div>
-                      </label>
-                    ))}
-
+                    </div>
+                  ),
+                  notificationsSuite: (
+                    <div style={{ background: 'var(--lb-surface, #FFFFFF)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 20, border: '1px solid var(--lb-bord, #E8E0D0)' }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                     <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'pointer' }}>
                       <input
                         type="checkbox"
@@ -1318,12 +1369,12 @@ function ProfilInner() {
                         style={{ marginTop: 2, accentColor: '#C8431A', width: 16, height: 16, flexShrink: 0 }}
                       />
                       <div>
-                        <p style={{ fontSize: 13, color: '#1A1410', fontWeight: 'bold', lineHeight: 1.4 }}>{t.profil.notifications.push}</p>
-                        <p style={{ fontSize: 11, color: '#8C5A40', lineHeight: 1.4 }}>{t.profil.notifications.pushDesc}</p>
+                        <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', fontWeight: 'bold', lineHeight: 1.4 }}>{t.profil.notifications.push}</p>
+                        <p style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', lineHeight: 1.4 }}>{t.profil.notifications.pushDesc}</p>
                       </div>
                     </label>
 
-                    <div style={{ height: 1, background: '#F0E8DC' }} />
+                    <div style={{ height: 1, background: 'var(--lb-puce, #F0E8DC)' }} />
 
                     <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'pointer' }}>
                       <input
@@ -1341,83 +1392,39 @@ function ProfilInner() {
                         style={{ marginTop: 2, accentColor: '#C8431A', width: 16, height: 16, flexShrink: 0 }}
                       />
                       <div>
-                        <p style={{ fontSize: 13, color: '#1A1410', fontWeight: 'bold', lineHeight: 1.4 }}>{t.profil.notifications.analyticsAnonymises}</p>
-                        <p style={{ fontSize: 11, color: '#8C5A40', lineHeight: 1.4 }}>{t.profil.notifications.analyticsDesc}</p>
+                        <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', fontWeight: 'bold', lineHeight: 1.4 }}>{t.profil.notifications.analyticsAnonymises}</p>
+                        <p style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', lineHeight: 1.4 }}>{t.profil.notifications.analyticsDesc}</p>
                       </div>
                     </label>
-
-                  </div>
-                </div>
-
-                {suppressionDemandeeAt && (
-                  <div style={{ background: 'rgba(180,40,40,0.08)', border: '1px solid rgba(180,40,40,0.3)', borderRadius: 16, padding: 20 }}>
-                    <h3 style={{ fontSize: 14, fontWeight: 'bold', color: '#b42828', marginBottom: 8 }}>
-                      {titreReglage('horloge', t.profil.parametres.suppressionEnCours, '#b42828')}
-                    </h3>
-                    <p style={{ fontSize: 13, color: '#8C5A40', lineHeight: 1.6, marginBottom: 16 }}>
-                      Votre demande de suppression a été enregistrée le{' '}
-                      {new Date(suppressionDemandeeAt).toLocaleDateString('fr-FR')}.
-                      Votre compte sera définitivement supprimé le{' '}
-                      {new Date(new Date(suppressionDemandeeAt).getTime() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString('fr-FR')}.
-                    </p>
-                    <button
-                      onClick={async () => {
-                        setAnnulantSuppression(true)
-                        const { data: { session } } = await supabase.auth.getSession()
-                        const res = await fetch('/api/compte/annuler-suppression', {
-                          method: 'POST',
-                          headers: { Authorization: `Bearer ${session?.access_token}` },
-                        })
-                        if (res.ok) setSuppressionDemandeeAt(null)
-                        setAnnulantSuppression(false)
-                      }}
-                      disabled={annulantSuppression}
-                      style={{ background: 'white', border: '1px solid #b42828', color: '#b42828', borderRadius: 10, padding: '10px 16px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer' }}
-                    >
-                      {annulantSuppression ? 'Annulation...' : '↩ Annuler la suppression'}
-                    </button>
-                  </div>
-                )}
-
-                {/* ⚠️ Zone de danger */}
-                <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid rgba(180,40,40,0.3)' }}>
-                  <h3 style={{ fontSize: 14, fontWeight: 'bold', color: '#b42828', marginBottom: 8 }}>{titreReglage('alerte', t.profil.parametres.zoneDanger, '#b42828')}</h3>
-                  <p style={{ fontSize: 13, color: '#8C5A40', marginBottom: 16 }}>
-                    {t.profil.parametres.zoneDangerTexte}
-                  </p>
-                  <button
-                    onClick={() => { setShowDeleteModal(true); setDeleteConfirmText(''); setDeleteError(null) }}
-                    style={{ background: 'rgba(180,40,40,0.1)', color: '#b42828', border: '1px solid rgba(180,40,40,0.3)', borderRadius: 10, padding: '10px 16px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer' }}
-                  >
-                    {t.profil.parametres.supprimerCompte}
-                  </button>
-                </div>
-
-              </div>
+                      </div>
+                    </div>
+                  ),
+                }}
+              />
             )}
 
             {/* ── Onglet Favoris ── */}
             {onglet === 'favoris' && (
               <div>
-                <h2 style={{ fontSize: 16, fontWeight: 'bold', color: '#1A1410', marginBottom: 16 }}>{t.profil.favoris.titre}</h2>
+                <h2 style={{ fontSize: 'calc(16px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-texte, #1A1410)', marginBottom: 16 }}>{t.profil.favoris.titre}</h2>
                 {favorisEvs.length === 0 ? (
-                  <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: 48, textAlign: 'center' }}>
-                    <p style={{ fontSize: 32, marginBottom: 12 }}><Icone nom="favori" taille={32} /></p>
-                    <p style={{ color: '#8C5A40', fontSize: 14 }}>{t.profil.favoris.vide}</p>
-                    <a href="/" style={{ display: 'inline-block', marginTop: 20, background: '#C8431A', color: 'white', borderRadius: 999, padding: '10px 24px', fontSize: 13, fontWeight: 'bold', textDecoration: 'none' }}>{t.profil.favoris.explorer}</a>
+                  <div style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 48, textAlign: 'center' }}>
+                    <p style={{ fontSize: 'calc(32px * var(--lb-echelle, 1))', marginBottom: 12 }}><Icone nom="favori" taille={32} /></p>
+                    <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>{t.profil.favoris.vide}</p>
+                    <a href="/" style={{ display: 'inline-block', marginTop: 20, background: 'var(--lb-accent, #C8431A)', color: 'white', borderRadius: 999, padding: '10px 24px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none' }}>{t.profil.favoris.explorer}</a>
                   </div>
                 ) : (
                   <div className="pf-cartes">
                     {favorisEvs.map((ev: any) => (
-                      <div key={ev.id} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 14, display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-                        <img src={getEventImage(ev.image_url, ev.categorie)} alt={ev.titre} style={{ width: 60, height: 60, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }} onError={(e) => { if (ev.image_url) { (e.target as HTMLImageElement).style.display = 'none'; return; } const img = e.target as HTMLImageElement; const fb = getEventImage(null, ev.categorie); if (img.src !== fb) img.src = fb; else img.style.display = 'none' }} />
+                      <div key={ev.id} style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: 14, display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+                        <img src={getEventImage(ev.image_url, ev.categorie)} alt={ev.titre} style={{ width: 60, height: 60, objectFit: 'cover', borderRadius: 'calc(8px * var(--lb-rayon, 1))', flexShrink: 0 }} onError={(e) => { if (ev.image_url) { (e.target as HTMLImageElement).style.display = 'none'; return; } const img = e.target as HTMLImageElement; const fb = getEventImage(null, ev.categorie); if (img.src !== fb) img.src = fb; else img.style.display = 'none' }} />
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <p style={{ fontWeight: 'bold', fontSize: 14, color: '#1A1410', marginBottom: 3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{ev.titre}</p>
-                          <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 2 }}><Icone nom="lieu" taille={15} />{' '}{ev.lieu}</p>
-                          <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 8 }}><Icone nom="date" taille={15} />{' '}{ev.date}</p>
-                          <span style={{ background: 'rgba(200,67,26,0.15)', color: '#C8431A', padding: '2px 8px', borderRadius: 999, fontSize: 11 }}>{ev.categorie}</span>
+                          <p style={{ fontWeight: 'bold', fontSize: 'calc(14px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', marginBottom: 3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{ev.titre}</p>
+                          <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 2 }}><Icone nom="lieu" taille={15} />{' '}{ev.lieu}</p>
+                          <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 8 }}><Icone nom="date" taille={15} />{' '}{ev.date}</p>
+                          <span style={{ background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 15%, transparent)', color: 'var(--lb-accent, #C8431A)', padding: '2px 8px', borderRadius: 999, fontSize: 'calc(11px * var(--lb-echelle, 1))' }}>{ev.categorie}</span>
                         </div>
-                        <a href={'/evenement/' + ev.id} style={{ color: '#8C5A40', fontSize: 12, textDecoration: 'none', flexShrink: 0, padding: '4px 8px' }}>{t.profil.evenements.voir}</a>
+                        <a href={'/evenement/' + ev.id} style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', textDecoration: 'none', flexShrink: 0, padding: '4px 8px' }}>{t.profil.evenements.voir}</a>
                       </div>
                     ))}
                   </div>
@@ -1466,30 +1473,30 @@ function ProfilInner() {
       )}
       {showDeleteModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(26,20,16,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 16 }}>
-          <div style={{ background: 'white', borderRadius: 16, padding: 24, maxWidth: 420, width: '100%', boxSizing: 'border-box' }}>
-            <h3 style={{ fontSize: 16, fontWeight: 'bold', color: '#b42828', marginBottom: 12 }}>{t.profil.modalSuppression.titre}</h3>
-            <p style={{ fontSize: 13, color: '#8C5A40', marginBottom: 16 }}>
+          <div style={{ background: 'var(--lb-surface, #FFFFFF)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 24, maxWidth: 420, width: '100%', boxSizing: 'border-box' }}>
+            <h3 style={{ fontSize: 'calc(16px * var(--lb-echelle, 1))', fontWeight: 'bold', color: '#b42828', marginBottom: 12 }}>{t.profil.modalSuppression.titre}</h3>
+            <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', marginBottom: 16 }}>
               {t.profil.modalSuppression.texte}
             </p>
             <input
               value={deleteConfirmText}
               onChange={e => setDeleteConfirmText(e.target.value)}
               placeholder="SUPPRIMER"
-              style={{ width: '100%', boxSizing: 'border-box', border: '1px solid #E8E0D0', borderRadius: 10, padding: '10px 14px', fontSize: 14, marginBottom: 12, outline: 'none' }}
+              style={{ width: '100%', boxSizing: 'border-box', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 14px', fontSize: 'calc(14px * var(--lb-echelle, 1))', marginBottom: 12, outline: 'none' }}
             />
-            {deleteError && <p style={{ color: '#b42828', fontSize: 12, marginBottom: 12 }}>{deleteError}</p>}
+            {deleteError && <p style={{ color: '#b42828', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 12 }}>{deleteError}</p>}
             <div style={{ display: 'flex', gap: 10 }}>
               <button
                 onClick={() => setShowDeleteModal(false)}
                 disabled={deletingAccount}
-                style={{ flex: 1, background: '#F0EBE3', color: '#1A1410', border: 'none', borderRadius: 10, padding: '10px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer' }}
+                style={{ flex: 1, background: 'var(--lb-puce, #F0EBE3)', color: 'var(--lb-texte, #1A1410)', border: 'none', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer' }}
               >
                 {t.profil.modalSuppression.annuler}
               </button>
               <button
                 onClick={handleDeleteAccount}
                 disabled={deleteConfirmText !== 'SUPPRIMER' || deletingAccount}
-                style={{ flex: 1, background: deleteConfirmText === 'SUPPRIMER' ? '#b42828' : '#e0c0c0', color: 'white', border: 'none', borderRadius: 10, padding: '10px', fontSize: 13, fontWeight: 'bold', cursor: deleteConfirmText === 'SUPPRIMER' ? 'pointer' : 'not-allowed' }}
+                style={{ flex: 1, background: deleteConfirmText === 'SUPPRIMER' ? '#b42828' : '#e0c0c0', color: 'white', border: 'none', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: deleteConfirmText === 'SUPPRIMER' ? 'pointer' : 'not-allowed' }}
               >
                 {deletingAccount ? t.profil.modalSuppression.suppression : t.profil.modalSuppression.confirmer}
               </button>

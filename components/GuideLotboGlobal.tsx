@@ -439,7 +439,7 @@ export default function GuideLotboGlobal() {
       {bulleSalut && !panneauOuvert && !enVol && (
         <div style={{
           position: 'fixed', bottom: 'calc(150px + env(safe-area-inset-bottom))', right: 20, zIndex: 998,
-          background: '#1A1410', color: '#F7F2E8', fontSize: 13,
+          background: '#1A1410', color: '#F7F2E8', fontSize: 'calc(13px * var(--lb-echelle, 1))',
           padding: '10px 14px', borderRadius: '14px 14px 2px 14px',
           maxWidth: 200, boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
         }}>
@@ -450,7 +450,7 @@ export default function GuideLotboGlobal() {
       {bulleCelebration && !panneauOuvert && !enVol && (
         <div style={{
           position: 'fixed', bottom: 'calc(150px + env(safe-area-inset-bottom))', right: 20, zIndex: 998,
-          background: '#1A1410', color: '#F7F2E8', fontSize: 13,
+          background: '#1A1410', color: '#F7F2E8', fontSize: 'calc(13px * var(--lb-echelle, 1))',
           padding: '10px 14px', borderRadius: '14px 14px 2px 14px',
           maxWidth: 200, boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
           border: '1px solid #D4A820',
@@ -462,7 +462,7 @@ export default function GuideLotboGlobal() {
       {toastAmbiant && !panneauOuvert && !enVol && (
         <div style={{
           position: 'fixed', bottom: 'calc(150px + env(safe-area-inset-bottom))', right: 20, zIndex: 998,
-          background: '#1A1410', color: '#F7F2E8', fontSize: 13, fontWeight: 'bold',
+          background: '#1A1410', color: '#F7F2E8', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold',
           padding: '10px 14px', borderRadius: '14px 14px 2px 14px', maxWidth: 200,
           boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
           animation: 'lotboGuideBulleApparait 0.2s ease-out',
@@ -482,6 +482,7 @@ export default function GuideLotboGlobal() {
           ref={boutonRef}
           onClick={ouvrirPanneau}
           aria-label="Ouvrir le guide LOTBO"
+          className="lb-guide-flottant"
           style={{
             ...(etatVideActif && positionCible
               ? positionCible.placement === 'dedans'
@@ -528,10 +529,10 @@ export default function GuideLotboGlobal() {
           zIndex: 997,
           background: '#1A1410',
           color: '#F7F2E8',
-          fontSize: 12,
+          fontSize: 'calc(12px * var(--lb-echelle, 1))',
           fontWeight: 'bold',
           padding: '8px 12px',
-          borderRadius: 12,
+          borderRadius: 'calc(12px * var(--lb-rayon, 1))',
           boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
           maxWidth: 220,
           textAlign: 'center',
@@ -544,20 +545,20 @@ export default function GuideLotboGlobal() {
       {panneauOuvert && (
         <div style={{
           position: 'fixed', bottom: 'calc(76px + env(safe-area-inset-bottom))', right: 20, left: 20, maxWidth: 340, marginLeft: 'auto', zIndex: 999,
-          background: 'white', borderRadius: 16, boxShadow: '0 8px 24px rgba(0,0,0,0.2)',
+          background: 'var(--lb-surface, #FFFFFF)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', boxShadow: '0 8px 24px rgba(0,0,0,0.2)',
           display: 'flex', flexDirection: 'column', maxHeight: '60vh',
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 16px 10px' }}>
-            <span style={{ fontSize: 13, fontWeight: 'bold', color: '#1A1410' }}>Guide LOTBO</span>
-            <button onClick={fermerPanneau} aria-label="Fermer" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#8C5A40', fontSize: 16 }}>✕</button>
+            <span style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-texte, #1A1410)' }}>Guide LOTBO</span>
+            <button onClick={fermerPanneau} aria-label="Fermer" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(16px * var(--lb-echelle, 1))' }}>✕</button>
           </div>
 
           <div style={{ overflowY: 'auto', padding: '0 16px', flex: 1 }}>
-            <p style={{ fontSize: 12, color: '#4A3830', lineHeight: 1.5, marginBottom: wikivoyage ? 10 : 12 }}>
+            <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #4A3830)', lineHeight: 1.5, marginBottom: wikivoyage ? 10 : 12 }}>
               {wikivoyage ? wikivoyage.extrait : conseilGenerique}
             </p>
             {wikivoyage?.lien && (
-              <a href={wikivoyage.lien} target="_blank" rel="noopener noreferrer" style={{ display: 'block', background: '#F7F2E8', borderRadius: 8, padding: '8px 10px', fontSize: 11, color: '#8C5A40', textDecoration: 'none', marginBottom: 12 }}>
+              <a href={wikivoyage.lien} target="_blank" rel="noopener noreferrer" style={{ display: 'block', background: 'var(--lb-fond, #F7F2E8)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '8px 10px', fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', textDecoration: 'none', marginBottom: 12 }}>
                 <Icone nom="livre" taille={15} />{' '}Source Wikivoyage
               </a>
             )}
@@ -567,16 +568,16 @@ export default function GuideLotboGlobal() {
                 justifyContent: m.role === 'user' ? 'flex-end' : 'flex-start',
               }}>
                 <div style={{
-                  maxWidth: '85%', padding: '8px 12px', borderRadius: 12, fontSize: 12, lineHeight: 1.5,
-                  background: m.role === 'user' ? '#C8431A' : '#F7F2E8',
-                  color: m.role === 'user' ? 'white' : '#1A1410',
+                  maxWidth: '85%', padding: '8px 12px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', fontSize: 'calc(12px * var(--lb-echelle, 1))', lineHeight: 1.5,
+                  background: m.role === 'user' ? 'var(--lb-accent, #C8431A)' : 'var(--lb-fond, #F7F2E8)',
+                  color: m.role === 'user' ? 'white' : 'var(--lb-texte, #1A1410)',
                 }}>
                   <div style={{ whiteSpace: 'pre-wrap' }}>{m.content}</div>
                   {m.role === 'assistant' && m.sources && m.sources.length > 0 && (
-                    <div style={{ marginTop: 8, fontSize: 11, color: '#8C5A40' }}>
+                    <div style={{ marginTop: 8, fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>
                       {m.sources.map(s => (
                         <a key={s.uri} href={s.uri} target="_blank" rel="noopener noreferrer"
-                          style={{ display: 'block', color: '#8C5A40', textDecoration: 'underline', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          style={{ display: 'block', color: 'var(--lb-doux, #8C5A40)', textDecoration: 'underline', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {s.titre}
                         </a>
                       ))}
@@ -594,11 +595,11 @@ export default function GuideLotboGlobal() {
               </div>
             ))}
             {chatEnCours && (
-              <div style={{ fontSize: 12, color: '#8C5A40', fontStyle: 'italic', marginBottom: 8 }}>...</div>
+              <div style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', fontStyle: 'italic', marginBottom: 8 }}>...</div>
             )}
           </div>
 
-          <div style={{ display: 'flex', gap: 8, padding: 16, borderTop: '1px solid #E8E0D0' }}>
+          <div style={{ display: 'flex', gap: 8, padding: 16, borderTop: '1px solid var(--lb-bord, #E8E0D0)' }}>
             <input
               type="text"
               value={saisie}
@@ -606,12 +607,12 @@ export default function GuideLotboGlobal() {
               onKeyDown={e => { if (e.key === 'Enter') envoyerMessage() }}
               placeholder="Écris ton message..."
               disabled={chatEnCours}
-              style={{ flex: 1, border: '1px solid #E8E0D0', borderRadius: 999, padding: '8px 14px', fontSize: 13, outline: 'none' }}
+              style={{ flex: 1, border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 999, padding: '8px 14px', fontSize: 'calc(13px * var(--lb-echelle, 1))', outline: 'none' }}
             />
             <button
               onClick={() => envoyerMessage()}
               disabled={chatEnCours || !saisie.trim()}
-              style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: '50%', width: 44, height: 44, cursor: 'pointer', flexShrink: 0, opacity: (chatEnCours || !saisie.trim()) ? 0.5 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+              style={{ background: 'var(--lb-accent, #C8431A)', color: 'white', border: 'none', borderRadius: '50%', width: 44, height: 44, cursor: 'pointer', flexShrink: 0, opacity: (chatEnCours || !saisie.trim()) ? 0.5 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
             >
               →
             </button>

@@ -28,13 +28,13 @@ interface OrgRow {
 }
 
 const inputStyle: React.CSSProperties = {
-  width: '100%', background: 'white', border: '1px solid #E8E0D0',
-  borderRadius: 10, padding: '12px 14px', fontSize: 14, color: '#1A1410',
+  width: '100%', background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)',
+  borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '12px 14px', fontSize: 'calc(14px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)',
   outline: 'none', boxSizing: 'border-box',
 }
 
 const labelStyle: React.CSSProperties = {
-  color: '#8C5A40', fontSize: 11, fontWeight: 'bold',
+  color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 'bold',
   textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 6, display: 'block',
 }
 
@@ -223,26 +223,26 @@ export default function ModifierOrganisation() {
   const previewSrc = logoPreview ?? logoUrl ?? null
 
   if (loading) return (
-    <main style={integre ? { display: 'flex', justifyContent: 'center', padding: 40 } : { minHeight: '100dvh', background: '#F7F2E8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <p style={{ color: '#8C5A40' }}>Chargement...</p>
+    <main style={integre ? { display: 'flex', justifyContent: 'center', padding: 40 } : { minHeight: '100dvh', background: 'var(--lb-fond, #F7F2E8)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <p style={{ color: 'var(--lb-doux, #8C5A40)' }}>Chargement...</p>
     </main>
   )
 
   return (
-    <main style={integre ? { color: '#1A1410' } : { minHeight: '100dvh', background: '#F7F2E8', color: '#1A1410' }}>
+    <main style={integre ? { color: 'var(--lb-texte, #1A1410)' } : { minHeight: '100dvh', background: 'var(--lb-fond, #F7F2E8)', color: 'var(--lb-texte, #1A1410)' }}>
       <div style={{ maxWidth: integre ? 1000 : 540, margin: integre ? 0 : '0 auto', padding: integre ? '8px 0 40px' : '24px 16px 80px' }}>
 
         {!integre && (
-        <a href={`/organisation/${slug}`} style={{ color: '#8C5A40', fontSize: 13, textDecoration: 'none', display: 'inline-block', marginBottom: 24 }}>
+        <a href={`/organisation/${slug}`} style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', textDecoration: 'none', display: 'inline-block', marginBottom: 24 }}>
           ← {t.evenement.retour}
         </a>
         )}
 
         <div style={{ marginBottom: 28 }}>
-          <h1 style={{ fontSize: 24, fontWeight: 'bold', fontFamily: 'serif', fontStyle: 'italic', color: '#1A1410', marginBottom: 6 }}>
+          <h1 style={{ fontSize: 'calc(24px * var(--lb-echelle, 1))', fontWeight: 'bold', fontFamily: 'serif', fontStyle: 'italic', color: 'var(--lb-texte, #1A1410)', marginBottom: 6 }}>
             {t.organisation.modifier_titre}
           </h1>
-          <p style={{ color: '#8C5A40', fontSize: 14 }}>{t.organisation.modifier_soustitre}</p>
+          <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>{t.organisation.modifier_soustitre}</p>
         </div>
 
         <form onSubmit={handleSubmit} className={integre ? 'og-form' : undefined} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
@@ -256,16 +256,16 @@ export default function ModifierOrganisation() {
             <label style={labelStyle}>{t.organisation.modifier_logo}</label>
             <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
               {previewSrc ? (
-                <img src={previewSrc} alt="Logo" style={{ width: 80, height: 80, borderRadius: '50%', objectFit: 'cover', border: '2px solid #E8E0D0', flexShrink: 0 }} />
+                <img src={previewSrc} alt="Logo" style={{ width: 80, height: 80, borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--lb-bord, #E8E0D0)', flexShrink: 0 }} />
               ) : (
-                <div style={{ width: 80, height: 80, borderRadius: '50%', background: '#E8E0D0', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: 28 }}><Icone nom="immeuble" taille={28} /></div>
+                <div style={{ width: 80, height: 80, borderRadius: '50%', background: 'var(--lb-puce, #E8E0D0)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: 'calc(28px * var(--lb-echelle, 1))' }}><Icone nom="immeuble" taille={28} /></div>
               )}
               <div style={{ flex: 1 }}>
                 <input ref={fileRef} type="file" accept="image/*" onChange={handleLogoChange} style={{ display: 'none' }} />
-                <button type="button" onClick={() => fileRef.current?.click()} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 999, padding: '8px 16px', fontSize: 13, color: '#8C5A40', cursor: 'pointer', fontWeight: 'bold' }}>
+                <button type="button" onClick={() => fileRef.current?.click()} style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 999, padding: '8px 16px', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', cursor: 'pointer', fontWeight: 'bold' }}>
                   {logoFile ? t.organisation.creer_logo_changer : previewSrc ? t.organisation.modifier_logo_remplacer : t.organisation.creer_logo_choisir}
                 </button>
-                {logoFile && <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 4 }}>{logoFile.name}</p>}
+                {logoFile && <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', marginTop: 4 }}>{logoFile.name}</p>}
               </div>
             </div>
           </div>
@@ -286,11 +286,11 @@ export default function ModifierOrganisation() {
                     type="button"
                     onClick={() => toggleCategorie(cat.id)}
                     style={{
-                      background: selectionne ? '#C8431A' : 'white',
-                      color: selectionne ? 'white' : '#8C5A40',
-                      border: selectionne ? 'none' : '1px solid #E8E0D0',
+                      background: selectionne ? 'var(--lb-accent, #C8431A)' : 'var(--lb-surface, #FFFFFF)',
+                      color: selectionne ? 'white' : 'var(--lb-doux, #8C5A40)',
+                      border: selectionne ? 'none' : '1px solid var(--lb-bord, #E8E0D0)',
                       borderRadius: 999, padding: '7px 14px',
-                      fontSize: 12, fontWeight: 'bold', cursor: 'pointer',
+                      fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer',
                     }}
                   >
                     {cat[`libelle_${langue}` as keyof typeof cat] ?? cat.libelle_fr}
@@ -332,17 +332,17 @@ export default function ModifierOrganisation() {
             {emailContact.trim() && (
               <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 10 }}>
                 {emailContact.trim() !== emailContactOriginal ? (
-                  <span style={{ fontSize: 12, color: '#8C5A40' }}>{t.organisation.modifier_email_attendre_save}</span>
+                  <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{t.organisation.modifier_email_attendre_save}</span>
                 ) : emailVerifie ? (
-                  <span style={{ fontSize: 12, color: '#2D9E6B', fontWeight: 'bold' }}>{t.organisation.modifier_email_verifie}</span>
+                  <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: '#2D9E6B', fontWeight: 'bold' }}>{t.organisation.modifier_email_verifie}</span>
                 ) : (
                   <>
-                    <span style={{ fontSize: 12, color: '#8C5A40' }}>{t.organisation.modifier_email_non_verifie}</span>
+                    <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{t.organisation.modifier_email_non_verifie}</span>
                     <button
                       type="button"
                       onClick={handleEnvoyerVerification}
                       disabled={envoiVerifLoading}
-                      style={{ fontSize: 11, color: '#C8431A', background: 'rgba(200,67,26,0.08)', border: '1px solid rgba(200,67,26,0.25)', borderRadius: 999, padding: '4px 10px', cursor: envoiVerifLoading ? 'default' : 'pointer', fontWeight: 'bold' }}
+                      style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-accent, #C8431A)', background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--lb-accent, #C8431A) 25%, transparent)', borderRadius: 999, padding: '4px 10px', cursor: envoiVerifLoading ? 'default' : 'pointer', fontWeight: 'bold' }}
                     >
                       {envoiVerifLoading ? t.organisation.modifier_email_envoi : t.organisation.modifier_email_valider}
                     </button>
@@ -351,30 +351,30 @@ export default function ModifierOrganisation() {
               </div>
             )}
             {verifMsg && (
-              <p style={{ marginTop: 6, fontSize: 12, color: verifMsg.type === 'ok' ? '#2D9E6B' : '#e57373' }}>
+              <p style={{ marginTop: 6, fontSize: 'calc(12px * var(--lb-echelle, 1))', color: verifMsg.type === 'ok' ? '#2D9E6B' : '#e57373' }}>
                 {verifMsg.texte}
               </p>
             )}
           </div>
 
           {enregistre && (
-            <p role="status" className="og-plein" style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold', background: 'white', border: '1px solid #E8E0D0', borderRadius: 10, padding: '12px 16px' }}>✓ {t.organisation.gestion.enregistre}</p>
+            <p role="status" className="og-plein" style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '12px 16px' }}>✓ {t.organisation.gestion.enregistre}</p>
           )}
 
           {erreur && (
-            <div className="og-plein" style={{ background: 'rgba(180,40,40,0.1)', border: '1px solid rgba(180,40,40,0.3)', borderRadius: 10, padding: '12px 16px' }}>
-              <p style={{ color: '#e57373', fontSize: 13 }}><Icone nom="interdit" taille={15} />{' '}{erreur}</p>
+            <div className="og-plein" style={{ background: 'rgba(180,40,40,0.1)', border: '1px solid rgba(180,40,40,0.3)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '12px 16px' }}>
+              <p style={{ color: '#e57373', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}><Icone nom="interdit" taille={15} />{' '}{erreur}</p>
             </div>
           )}
 
           <div className="og-plein" style={{ display: 'flex', gap: 12 }}>
-            {!integre && <a href={`/organisation/${slug}`} style={{ flex: 1, background: 'white', color: '#8C5A40', border: '1px solid #E8E0D0', borderRadius: 999, padding: '14px', fontSize: 14, fontWeight: 'bold', textDecoration: 'none', textAlign: 'center' }}>
+            {!integre && <a href={`/organisation/${slug}`} style={{ flex: 1, background: 'var(--lb-surface, #FFFFFF)', color: 'var(--lb-doux, #8C5A40)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 999, padding: '14px', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none', textAlign: 'center' }}>
               {t.organisation.modifier_annuler}
             </a>}
             <button
               type="submit"
               disabled={submitting || !nom.trim()}
-              style={{ flex: 2, background: nom.trim() ? '#C8431A' : '#E8E0D0', color: nom.trim() ? 'white' : '#8C5A40', border: 'none', borderRadius: 999, padding: '14px', fontSize: 14, fontWeight: 'bold', cursor: nom.trim() && !submitting ? 'pointer' : 'default' }}
+              style={{ flex: 2, background: nom.trim() ? 'var(--lb-accent, #C8431A)' : 'var(--lb-puce, #E8E0D0)', color: nom.trim() ? 'white' : 'var(--lb-doux, #8C5A40)', border: 'none', borderRadius: 999, padding: '14px', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: nom.trim() && !submitting ? 'pointer' : 'default' }}
             >
               {submitting ? t.organisation.modifier_enregistrement_en_cours : t.organisation.modifier_enregistrer}
             </button>
@@ -386,13 +386,13 @@ export default function ModifierOrganisation() {
         {!integre && <div style={{ marginTop: 32 }}>
           <a
             href={`/organisation/${slug}/membres`}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '14px 18px', textDecoration: 'none', color: '#1A1410' }}
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '14px 18px', textDecoration: 'none', color: 'var(--lb-texte, #1A1410)' }}
           >
             <div>
-              <p style={{ fontWeight: 'bold', fontSize: 14, marginBottom: 2 }}>{t.organisation.modifier_gerer_membres}</p>
-              <p style={{ color: '#8C5A40', fontSize: 12 }}>{t.organisation.modifier_gerer_membres_desc}</p>
+              <p style={{ fontWeight: 'bold', fontSize: 'calc(14px * var(--lb-echelle, 1))', marginBottom: 2 }}>{t.organisation.modifier_gerer_membres}</p>
+              <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))' }}>{t.organisation.modifier_gerer_membres_desc}</p>
             </div>
-            <span style={{ color: '#8C5A40', fontSize: 18 }}>→</span>
+            <span style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(18px * var(--lb-echelle, 1))' }}>→</span>
           </a>
         </div>}
 
@@ -401,7 +401,7 @@ export default function ModifierOrganisation() {
           <div style={{ marginTop: 16 }}>
             <button
               onClick={() => setModalSuppressionOuvert(true)}
-              style={{ display: 'block', width: '100%', background: 'none', border: 'none', textAlign: 'center', color: '#e57373', fontSize: 12, cursor: 'pointer', padding: '8px' }}
+              style={{ display: 'block', width: '100%', background: 'none', border: 'none', textAlign: 'center', color: '#e57373', fontSize: 'calc(12px * var(--lb-echelle, 1))', cursor: 'pointer', padding: '8px' }}
             >
               {t.organisation.modifier_zone_dangereuse}
             </button>

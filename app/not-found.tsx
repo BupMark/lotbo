@@ -26,7 +26,7 @@ export default function NotFound() {
   return (
     <main style={{
       minHeight: '100dvh',
-      background: '#F7F2E8',
+      background: 'var(--lb-fond, #F7F2E8)',
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
@@ -38,8 +38,8 @@ export default function NotFound() {
 
       {/* Logo */}
       <Link href="/" style={{ textDecoration: 'none', marginBottom: 48 }}>
-        <span style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: 26, fontWeight: 700, color: '#1A1410' }}>lot</span>
-        <span style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: 26, fontWeight: 700, color: '#C8431A' }}>bo</span>
+        <span style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: 'calc(26px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-texte, #1A1410)' }}>lot</span>
+        <span style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: 'calc(26px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-accent, #C8431A)' }}>bo</span>
       </Link>
 
       {/* Illustration SVG — pin avec "?" */}
@@ -55,7 +55,7 @@ export default function NotFound() {
         fontStyle: 'italic',
         fontSize: 'clamp(26px, 6vw, 36px)',
         fontWeight: 700,
-        color: '#1A1410',
+        color: 'var(--lb-texte, #1A1410)',
         margin: '0 0 16px',
       }}>
         Oops… lòt bò !
@@ -63,8 +63,8 @@ export default function NotFound() {
 
       {/* Sous-titre localisé */}
       <p style={{
-        fontSize: 15,
-        color: '#8C5A40',
+        fontSize: 'calc(15px * var(--lb-echelle, 1))',
+        color: 'var(--lb-doux, #8C5A40)',
         lineHeight: 1.65,
         maxWidth: 360,
         margin: '0 0 40px',
@@ -78,12 +78,12 @@ export default function NotFound() {
           href="/"
           style={{
             display: 'block',
-            background: '#C8431A',
+            background: 'var(--lb-accent, #C8431A)',
             color: 'white',
             padding: '14px 24px',
-            borderRadius: 12,
+            borderRadius: 'calc(12px * var(--lb-rayon, 1))',
             fontWeight: 700,
-            fontSize: 15,
+            fontSize: 'calc(15px * var(--lb-echelle, 1))',
             textDecoration: 'none',
           }}
         >
@@ -94,13 +94,13 @@ export default function NotFound() {
           style={{
             display: 'block',
             background: 'transparent',
-            color: '#8C5A40',
+            color: 'var(--lb-doux, #8C5A40)',
             padding: '14px 24px',
-            borderRadius: 12,
+            borderRadius: 'calc(12px * var(--lb-rayon, 1))',
             fontWeight: 600,
-            fontSize: 14,
+            fontSize: 'calc(14px * var(--lb-echelle, 1))',
             textDecoration: 'none',
-            border: '1px solid #E8E0D0',
+            border: '1px solid var(--lb-bord, #E8E0D0)',
           }}
         >
           Retour à l'accueil

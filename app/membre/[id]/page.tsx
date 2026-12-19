@@ -33,58 +33,58 @@ type Onglet = 'publies' | 'a_venir' | 'passees'
 const APERCU = 5
 
 const STYLES = `
-.mb-page { min-height: 100dvh; background: #F7F2E8; color: #1A1410; }
+.mb-page { min-height: 100dvh; background: var(--lb-fond, #F7F2E8); color: var(--lb-texte, #1A1410); }
 .mb-barre { background: #1A1410; color: #F7F2E8; display: flex; align-items: center; gap: 8px; padding: 12px 14px; }
-.mb-barre button { background: none; border: none; color: #F7F2E8; cursor: pointer; padding: 4px; display: grid; place-items: center; border-radius: 8px; }
+.mb-barre button { background: none; border: none; color: #F7F2E8; cursor: pointer; padding: 4px; display: grid; place-items: center; border-radius: calc(8px * var(--lb-rayon, 1)); }
 .mb-corps { max-width: 1080px; margin: 0 auto; padding-bottom: 110px; }
 .mb-couv { height: 150px; }
 .mb-plus { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border-radius: 50%; border: none; background: rgba(26,20,16,.72); color: #fff; display: grid; place-items: center; cursor: pointer; }
 .mb-tete { position: relative; z-index: 2; margin-top: -46px; padding: 0 16px 14px; display: flex; flex-direction: column; gap: 12px; }
-.mb-avatar { width: 92px; height: 92px; border-radius: 50%; padding: 4px; background: linear-gradient(140deg, #E9C85A, #D4A820 45%, #C8431A); box-shadow: 0 6px 16px rgba(26,20,16,.25); }
-.mb-couv-btn { position: absolute; right: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px; background: rgba(26,20,16,.72); color: #F7F2E8; border-radius: 999px; padding: 8px 13px; font-size: 12.5px; font-weight: 700; cursor: pointer; backdrop-filter: blur(4px); transition: background .15s; }
+.mb-avatar { width: 92px; height: 92px; border-radius: 50%; padding: 4px; background: linear-gradient(140deg, #E9C85A, #D4A820 45%, var(--lb-accent, #C8431A)); box-shadow: 0 6px 16px rgba(26,20,16,.25); }
+.mb-couv-btn { position: absolute; right: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px; background: rgba(26,20,16,.72); color: #F7F2E8; border-radius: 999px; padding: 8px 13px; font-size: calc(12.5px * var(--lb-echelle, 1)); font-weight: 700; cursor: pointer; backdrop-filter: blur(4px); transition: background .15s; }
 .mb-couv-btn:hover { background: rgba(26,20,16,.88); }
 .mb-av-zone { position: relative; flex: none; width: fit-content; align-self: flex-start; }
-.mb-av-btn { position: absolute; right: -2px; bottom: 0; width: 34px; height: 34px; border-radius: 50%; background: #C8431A; color: #fff; border: 3px solid #F7F2E8; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 3px 8px rgba(26,20,16,.25); transition: transform .15s; }
+.mb-av-btn { position: absolute; right: -2px; bottom: 0; width: 34px; height: 34px; border-radius: 50%; background: var(--lb-accent, #C8431A); color: #fff; border: 3px solid var(--lb-bord, #F7F2E8); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 3px 8px rgba(26,20,16,.25); transition: transform .15s; }
 .mb-av-btn:hover { transform: scale(1.08); }
 .mb-tourne { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; display: inline-block; animation: mb-tourne .8s linear infinite; }
 @keyframes mb-tourne { to { transform: rotate(360deg); } }
-.mb-avatar > * { width: 100% !important; height: 100% !important; border: 3px solid #F7F2E8; box-sizing: border-box; }
-.mb-nom { font-size: 24px; font-weight: 800; margin: 0; line-height: 1.15; }
-.mb-meta { color: #8C5A40; font-size: 13px; margin: 4px 0 0; display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+.mb-avatar > * { width: 100% !important; height: 100% !important; border: 3px solid var(--lb-bord, #F7F2E8); box-sizing: border-box; }
+.mb-nom { font-size: calc(24px * var(--lb-echelle, 1)); font-weight: 800; margin: 0; line-height: 1.15; }
+.mb-meta { color: var(--lb-doux, #8C5A40); font-size: calc(13px * var(--lb-echelle, 1)); margin: 4px 0 0; display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
 .mb-pastilles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .mb-pastilles .mb-badge { margin-top: 0; }
-.mb-badge.mb-supporteur { background: rgba(200,67,26,.12); color: #C8431A; box-shadow: none; }
+.mb-badge.mb-supporteur { background: color-mix(in srgb, var(--lb-accent, #C8431A) 12%, transparent); color: var(--lb-accent, #C8431A); box-shadow: none; }
 .mb-badge.mb-enqueteur { background: rgba(139,69,19,.12); color: #8B4513; box-shadow: none; }
-.mb-badge { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; background: linear-gradient(135deg, #F3D774, #D4A820); color: #3A2A05; font-weight: 800; font-size: 13px; border-radius: 999px; padding: 6px 14px 6px 10px; box-shadow: 0 3px 10px rgba(212,168,32,.35); }
+.mb-badge { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; background: linear-gradient(135deg, #F3D774, #D4A820); color: #3A2A05; font-weight: 800; font-size: calc(13px * var(--lb-echelle, 1)); border-radius: 999px; padding: 6px 14px 6px 10px; box-shadow: 0 3px 10px rgba(212,168,32,.35); }
 .mb-actions { display: flex; gap: 8px; }
 .mb-actions button, .mb-actions a { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .mb-suivi { background: #1A1410 !important; color: #F7F2E8 !important; border-color: #1A1410 !important; }
-.mb-toast { margin: 0 16px 14px; background: #1A1410; color: #F7F2E8; border-radius: 12px; padding: 10px 12px; font-size: 13px; display: flex; gap: 8px; align-items: center; }
+.mb-toast { margin: 0 16px 14px; background: #1A1410; color: #F7F2E8; border-radius: calc(12px * var(--lb-rayon, 1)); padding: 10px 12px; font-size: calc(13px * var(--lb-echelle, 1)); display: flex; gap: 8px; align-items: center; }
 .mb-chiffres { display: grid; grid-template-columns: repeat(var(--mb-col, 3), 1fr); gap: 8px; padding: 0 16px 14px; }
-.mb-chiffre { background: #fff; border: 1px solid #E8E0D0; border-radius: 16px; padding: 12px 8px; text-align: center; color: #C8431A; transition: transform var(--mvt-moyenne) var(--mvt-courbe), box-shadow var(--mvt-moyenne) var(--mvt-courbe); }
+.mb-chiffre { background: var(--lb-surface, #fff); border: 1px solid var(--lb-bord, #E8E0D0); border-radius: calc(16px * var(--lb-rayon, 1)); padding: 12px 8px; text-align: center; color: var(--lb-accent, #C8431A); transition: transform var(--mvt-moyenne) var(--mvt-courbe), box-shadow var(--mvt-moyenne) var(--mvt-courbe); }
 .mb-chiffre:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(26,20,16,.08); }
-.mb-chiffre b { display: block; font-size: 20px; color: #1A1410; margin-top: 4px; }
-.mb-chiffre small { color: #8C5A40; font-size: 11.5px; }
-.mb-chiffre.or { background: linear-gradient(160deg, #FFF7DD, #FAF0D2); border-color: #EBD48A; color: #9A7410; }
-.mb-chiffre.or b { font-size: 13px; color: #9A7410; }
-.mb-section { margin: 0 16px 14px; background: #fff; border: 1px solid #E8E0D0; border-radius: 18px; overflow: hidden; }
-.mb-section h2 { margin: 0; padding: 12px 14px; font-size: 15px; display: flex; gap: 8px; align-items: center; background: #1A1410; color: #F7F2E8; }
-.mb-section h2 button { margin-left: auto; background: none; border: none; color: #F3C3A9; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; }
+.mb-chiffre b { display: block; font-size: calc(20px * var(--lb-echelle, 1)); color: var(--lb-texte, #1A1410); margin-top: 4px; }
+.mb-chiffre small { color: var(--lb-doux, #8C5A40); font-size: calc(11.5px * var(--lb-echelle, 1)); }
+.mb-chiffre.or { background: linear-gradient(160deg, var(--lb-puce, #FFF7DD), var(--lb-puce, #FAF0D2)); border-color: var(--lb-bord, #EBD48A); color: #9A7410; }
+.mb-chiffre.or b { font-size: calc(13px * var(--lb-echelle, 1)); color: #9A7410; }
+.mb-section { margin: 0 16px 14px; background: var(--lb-surface, #fff); border: 1px solid var(--lb-bord, #E8E0D0); border-radius: calc(18px * var(--lb-rayon, 1)); overflow: hidden; }
+.mb-section h2 { margin: 0; padding: 12px 14px; font-size: calc(15px * var(--lb-echelle, 1)); display: flex; gap: 8px; align-items: center; background: #1A1410; color: #F7F2E8; }
+.mb-section h2 button { margin-left: auto; background: none; border: none; color: #F3C3A9; font-size: calc(12px * var(--lb-echelle, 1)); font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; }
 .mb-onglets { display: flex; gap: 6px; padding: 10px 12px 4px; flex-wrap: wrap; }
-.mb-onglets button { font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; border: none; background: #F3ECE0; color: #8C5A40; cursor: pointer; }
-.mb-onglets button[aria-selected="true"] { background: #C8431A; color: #fff; }
-.mb-ev { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-top: 1px solid #F0E8DA; text-decoration: none; color: inherit; transition: background-color var(--mvt-rapide) var(--mvt-courbe); }
+.mb-onglets button { font-size: calc(12px * var(--lb-echelle, 1)); font-weight: 700; padding: 6px 12px; border-radius: 999px; border: none; background: var(--lb-puce, #F3ECE0); color: var(--lb-doux, #8C5A40); cursor: pointer; }
+.mb-onglets button[aria-selected="true"] { background: var(--lb-accent, #C8431A); color: #fff; }
+.mb-ev { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-top: 1px solid var(--lb-bord, #F0E8DA); text-decoration: none; color: inherit; transition: background-color var(--mvt-rapide) var(--mvt-courbe); }
 .mb-ev:first-child { border-top: none; }
-.mb-ev:hover { background: #FBF8F2; }
+.mb-ev:hover { background: var(--lb-puce, #FBF8F2); }
 .mb-ev:hover .mb-chev { transform: translateX(3px); }
-.mb-vign { width: 64px; height: 52px; border-radius: 10px; object-fit: cover; flex: none; background: #FAF0D2; display: grid; place-items: center; color: #9A7410; }
-.mb-tag { display: inline-block; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(200,67,26,.1); color: #C8431A; }
-.mb-tag.badge { background: #FAF0D2; color: #9A7410; }
+.mb-vign { width: 64px; height: 52px; border-radius: calc(10px * var(--lb-rayon, 1)); object-fit: cover; flex: none; background: var(--lb-puce, #FAF0D2); display: grid; place-items: center; color: #9A7410; }
+.mb-tag { display: inline-block; font-size: calc(10.5px * var(--lb-echelle, 1)); font-weight: 800; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--lb-accent, #C8431A) 10%, transparent); color: var(--lb-accent, #C8431A); }
+.mb-tag.badge { background: var(--lb-puce, #FAF0D2); color: #9A7410; }
 .mb-tag.sombre { background: #1A1410; color: #F7F2E8; }
-.mb-ev p { margin: 3px 0 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mb-ev small { color: #8C5A40; font-size: 12px; }
-.mb-chev { color: #C8431A; transition: transform var(--mvt-rapide) var(--mvt-courbe); }
-.mb-vide { font-size: 13px; color: #8C5A40; padding: 12px 14px; margin: 0; }
+.mb-ev p { margin: 3px 0 0; font-size: calc(14px * var(--lb-echelle, 1)); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mb-ev small { color: var(--lb-doux, #8C5A40); font-size: calc(12px * var(--lb-echelle, 1)); }
+.mb-chev { color: var(--lb-accent, #C8431A); transition: transform var(--mvt-rapide) var(--mvt-courbe); }
+.mb-vide { font-size: calc(13px * var(--lb-echelle, 1)); color: var(--lb-doux, #8C5A40); padding: 12px 14px; margin: 0; }
 .mb-grille { display: block; }
 @media (min-width: 900px) {
   .mb-couv { height: 240px; border-radius: 0 0 20px 20px; }
@@ -226,7 +226,7 @@ export default function PageMembrePublique() {
   if (page.introuvable || page.prive || !page.membre) {
     return (
       <div className="mb-page"><style>{STYLES}</style>{barre}
-        <p style={{ textAlign: 'center', color: '#8C5A40', padding: 40 }}>{page.prive ? ts.membre.prive : ts.membre.introuvable}</p>
+        <p style={{ textAlign: 'center', color: 'var(--lb-doux, #8C5A40)', padding: 40 }}>{page.prive ? ts.membre.prive : ts.membre.introuvable}</p>
       </div>
     )
   }
@@ -259,8 +259,8 @@ export default function PageMembrePublique() {
       <style>{STYLES}</style>
       {barre}
       <main className="mb-corps">
-        {!page.active && <p style={{ background: '#FBE7DC', color: '#7A3A18', padding: '8px 16px', fontSize: 12, margin: 0 }}>{ts.membre.apercuAdmin}</p>}
-        {page.moi && <p style={{ background: '#fff', borderBottom: '1px solid #E8E0D0', color: '#8C5A40', padding: '8px 16px', fontSize: 12, margin: 0 }}>{ts.membre.moi}</p>}
+        {!page.active && <p style={{ background: 'var(--lb-puce, #FBE7DC)', color: 'var(--lb-doux, #7A3A18)', padding: '8px 16px', fontSize: 'calc(12px * var(--lb-echelle, 1))', margin: 0 }}>{ts.membre.apercuAdmin}</p>}
+        {page.moi && <p style={{ background: 'var(--lb-surface, #fff)', borderBottom: '1px solid var(--lb-bord, #E8E0D0)', color: 'var(--lb-doux, #8C5A40)', padding: '8px 16px', fontSize: 'calc(12px * var(--lb-echelle, 1))', margin: 0 }}>{ts.membre.moi}</p>}
 
         <Couverture fond={fondCouverture} className="mb-couv">
           {!page.moi && rel?.connecte && (
@@ -292,7 +292,7 @@ export default function PageMembrePublique() {
           <div className="mb-ident">
             <h1 className="mb-nom"><TitreAnime texte={nomAffiche} delai={200} />{m.verifie && <CocheVerifie libelle={ts.verifie.libelle} explication={ts.verifie.explication} taille={22} />}</h1>
             <p className="mb-meta">
-              {m.ville && <><IconeSociale nom="lieu" taille={15} style={{ color: '#C8431A' }} /><span>{m.ville}</span><span aria-hidden="true">·</span></>}
+              {m.ville && <><IconeSociale nom="lieu" taille={15} style={{ color: 'var(--lb-accent, #C8431A)' }} /><span>{m.ville}</span><span aria-hidden="true">·</span></>}
               {m.membre_depuis && <span>{remplirTexte(ts.membre.membreDepuis, { date: new Date(m.membre_depuis).toLocaleDateString(locale, { month: 'long', year: 'numeric' }) })}</span>}
             </p>
             {(badgePrincipal || m.enqueteur || m.supporteur) && (
@@ -306,7 +306,7 @@ export default function PageMembrePublique() {
               <CarteSupporteur palier={m.supporteur} titre={t.profil.badgesRoles.supporteurFondateur}
                 texte={t.profil.badgesRoles.supporteurAsoutenu} lien={t.profil.badgesRoles.supporteurVoirTous} />
             )}
-            {!page.moi && !m.autorise_abonnes && <p style={{ fontSize: 13, color: '#8C5A40', margin: '10px 0 0' }}>{ts.membre.nonSuivable}</p>}
+            {!page.moi && !m.autorise_abonnes && <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: '10px 0 0' }}>{ts.membre.nonSuivable}</p>}
           </div>
 
           {!page.moi && (rel?.connecte ? (
@@ -319,10 +319,10 @@ export default function PageMembrePublique() {
               )}
               <button type="button" onClick={() => setFenetre('feliciter')} disabled={envoi || !!rel.felicite_jusqu_au}
                 style={{ ...boutonClair, flex: 1, opacity: rel.felicite_jusqu_au ? 0.6 : 1, cursor: rel.felicite_jusqu_au ? 'not-allowed' : 'pointer' }}>
-                <IconeSociale nom="bravo" taille={17} style={{ color: '#C8431A' }} />
+                <IconeSociale nom="bravo" taille={17} style={{ color: 'var(--lb-accent, #C8431A)' }} />
                 {rel.felicite_jusqu_au ? (() => {
                   const [haut, bas] = remplirTexte(ts.membre.dejaFelicite, { date: date(rel.felicite_jusqu_au) }).split(' · ')
-                  return <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2, textAlign: 'left' }}><span>{haut}</span>{bas && <small style={{ fontWeight: 500, fontSize: 11.5 }}>{bas}</small>}</span>
+                  return <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2, textAlign: 'left' }}><span>{haut}</span>{bas && <small style={{ fontWeight: 500, fontSize: 'calc(11.5px * var(--lb-echelle, 1))' }}>{bas}</small>}</span>
                 })() : ts.membre.feliciter}
               </button>
             </div>
@@ -334,7 +334,7 @@ export default function PageMembrePublique() {
         </section>
 
         {message && (
-          <p role="status" className="mb-toast lb-apparait" style={message.ok ? undefined : { background: '#FBE7DC', color: '#7A3A18' }}>
+          <p role="status" className="mb-toast lb-apparait" style={message.ok ? undefined : { background: 'var(--lb-puce, #FBE7DC)', color: 'var(--lb-doux, #7A3A18)' }}>
             {message.ok && <IconeSociale nom="coche" taille={16} />}{message.texte}
           </p>
         )}
@@ -399,8 +399,8 @@ export default function PageMembrePublique() {
 
       {fenetre === 'feliciter' && (
         <FenetreSociale titre={remplirTexte(ts.feliciter.titre, { nom: nomAffiche })} onFermer={() => setFenetre(null)}>
-          <div style={{ display: 'grid', placeItems: 'center', color: '#C8431A', margin: '4px 0 8px' }}><IconeSociale nom="bravo" taille={44} epaisseur={1.6} /></div>
-          <p style={{ color: '#3D2F25', fontSize: 14, lineHeight: 1.5, margin: '0 0 16px' }}>{ts.feliciter.texte}</p>
+          <div style={{ display: 'grid', placeItems: 'center', color: 'var(--lb-accent, #C8431A)', margin: '4px 0 8px' }}><IconeSociale nom="bravo" taille={44} epaisseur={1.6} /></div>
+          <p style={{ color: 'var(--lb-doux, #3D2F25)', fontSize: 'calc(14px * var(--lb-echelle, 1))', lineHeight: 1.5, margin: '0 0 16px' }}>{ts.feliciter.texte}</p>
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" onClick={feliciter} disabled={envoi} style={boutonPlein}>{ts.feliciter.envoyer}</button>
             <button type="button" onClick={() => setFenetre(null)} style={boutonClair}>{ts.feliciter.annuler}</button>

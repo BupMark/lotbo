@@ -57,30 +57,30 @@ export default function TransfertProprietaireAdmin({ org, jeton, tt, onFermer, o
     setErreur(r?.error === 'compte_introuvable' ? tt.erreurCompte : r?.error === 'deja_proprietaire' ? tt.erreurDeja : tt.erreur)
   }
 
-  const ligne: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 10, padding: '9px 12px', fontSize: 14, cursor: 'pointer', color: '#1A1410' }
-  const etiquette: React.CSSProperties = { fontSize: 12, color: '#8C5A40', margin: '14px 0 6px' }
-  const champ: React.CSSProperties = { width: '100%', boxSizing: 'border-box', border: '1px solid #E8E0D0', borderRadius: 10, padding: '9px 12px', fontSize: 14, background: '#fff', color: '#1A1410' }
-  const pastille = (actif: boolean): React.CSSProperties => ({ borderRadius: 999, padding: '6px 13px', fontSize: 13, cursor: 'pointer', border: actif ? '1px solid #C8431A' : '1px solid #D9C9B0', background: actif ? '#C8431A' : '#fff', color: actif ? '#fff' : '#1A1410' })
+  const ligne: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 10, padding: '9px 12px', fontSize: 'calc(14px * var(--lb-echelle, 1))', cursor: 'pointer', color: 'var(--lb-texte, #1A1410)' }
+  const etiquette: React.CSSProperties = { fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: '14px 0 6px' }
+  const champ: React.CSSProperties = { width: '100%', boxSizing: 'border-box', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '9px 12px', fontSize: 'calc(14px * var(--lb-echelle, 1))', background: 'var(--lb-surface, #fff)', color: 'var(--lb-texte, #1A1410)' }
+  const pastille = (actif: boolean): React.CSSProperties => ({ borderRadius: 999, padding: '6px 13px', fontSize: 'calc(13px * var(--lb-echelle, 1))', cursor: 'pointer', border: actif ? '1px solid var(--lb-accent, #C8431A)' : '1px solid var(--lb-bord, #D9C9B0)', background: actif ? 'var(--lb-accent, #C8431A)' : 'var(--lb-surface, #fff)', color: actif ? '#fff' : 'var(--lb-texte, #1A1410)' })
 
   return (
     <div role="dialog" aria-modal="true" aria-label={tt.titre} onClick={e => { if (e.target === e.currentTarget && !envoi) onFermer() }}
       style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(26,20,16,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
-      <div style={{ background: '#F7F2E8', borderRadius: 16, padding: 18, width: '100%', maxWidth: 460, maxHeight: '92vh', overflowY: 'auto' }}>
-        <p style={{ margin: '0 0 4px', fontSize: 17, fontWeight: 700, color: '#1A1410' }}>{tt.titre}</p>
-        <p style={{ margin: 0, fontSize: 13, color: '#5C4A3E' }}>
+      <div style={{ background: 'var(--lb-fond, #F7F2E8)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 18, width: '100%', maxWidth: 460, maxHeight: '92vh', overflowY: 'auto' }}>
+        <p style={{ margin: '0 0 4px', fontSize: 'calc(17px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-texte, #1A1410)' }}>{tt.titre}</p>
+        <p style={{ margin: 0, fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #5C4A3E)' }}>
           {nomProprio ? remplir(tt.actuel, { nom: org.nom, proprio: nomProprio + (etat?.proprietaire?.email && etat.proprietaire.nom ? ` (${etat.proprietaire.email})` : '') }) : `${org.nom} · ${tt.sansProprio}`}
         </p>
 
-        {!etat && !erreur && <p style={{ fontSize: 13, color: '#8C5A40' }}>{tt.chargement}</p>}
+        {!etat && !erreur && <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{tt.chargement}</p>}
         {etat && (
           <>
             <p style={etiquette}>{tt.parmiMembres}</p>
-            <div style={{ background: '#fff', border: '1px solid #E8E0D0', borderRadius: 12 }}>
-              {etat.membres.length === 0 && <p style={{ margin: 0, padding: '9px 12px', fontSize: 13, color: '#8C5A40' }}>{tt.aucunMembre}</p>}
+            <div style={{ background: 'var(--lb-surface, #fff)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))' }}>
+              {etat.membres.length === 0 && <p style={{ margin: 0, padding: '9px 12px', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{tt.aucunMembre}</p>}
               {etat.membres.map(m => (
-                <label key={m.user_id} style={{ ...ligne, borderBottom: '1px solid #F0E8DA' }}>
+                <label key={m.user_id} style={{ ...ligne, borderBottom: '1px solid var(--lb-bord, #F0E8DA)' }}>
                   <input type="radio" name="nouveau" checked={choix === m.user_id} onChange={() => { setChoix(m.user_id); setErreur(null) }} />
-                  <span style={{ flex: 1 }}>{m.nom ?? tt.sansNom} <span style={{ color: '#8C5A40' }}>· {m.role === 'editeur' ? tt.roleEditeur : m.role === 'admin' ? tt.roleAdmin : m.role === 'lecteur' ? tt.roleAbonne : m.role}</span></span>
+                  <span style={{ flex: 1 }}>{m.nom ?? tt.sansNom} <span style={{ color: 'var(--lb-doux, #8C5A40)' }}>· {m.role === 'editeur' ? tt.roleEditeur : m.role === 'admin' ? tt.roleAdmin : m.role === 'lecteur' ? tt.roleAbonne : m.role}</span></span>
                 </label>
               ))}
               <label style={ligne}>
@@ -105,20 +105,20 @@ export default function TransfertProprietaireAdmin({ org, jeton, tt, onFermer, o
 
             <p style={etiquette}>{tt.motif}</p>
             <input value={motif} onChange={e => setMotif(e.target.value)} maxLength={300} style={champ} />
-            <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, marginTop: 12, color: '#1A1410' }}>
+            <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 'calc(13px * var(--lb-echelle, 1))', marginTop: 12, color: 'var(--lb-texte, #1A1410)' }}>
               <input type="checkbox" checked={prevenir} onChange={e => setPrevenir(e.target.checked)} /> {tt.prevenir}
             </label>
 
-            <div style={{ background: '#FBF1E6', border: '1px solid #EBD9C3', borderRadius: 10, padding: '10px 12px', fontSize: 12, color: '#5C4A3E', marginTop: 12 }}>
+            <div style={{ background: 'var(--lb-puce, #FBF1E6)', border: '1px solid var(--lb-bord, #EBD9C3)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 12px', fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #5C4A3E)', marginTop: 12 }}>
               {remplir(tt.avertissement, { nom: nomNouveau })}
             </div>
           </>
         )}
-        {erreur && <p style={{ fontSize: 13, color: '#C8431A', margin: '10px 0 0' }}>{erreur}</p>}
+        {erreur && <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-accent, #C8431A)', margin: '10px 0 0' }}>{erreur}</p>}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 14 }}>
-          <button type="button" onClick={onFermer} disabled={envoi} style={{ background: 'transparent', border: '1px solid #D9C9B0', color: '#1A1410', borderRadius: 999, padding: '8px 16px', fontSize: 13, cursor: 'pointer' }}>{tt.annuler}</button>
+          <button type="button" onClick={onFermer} disabled={envoi} style={{ background: 'transparent', border: '1px solid var(--lb-bord, #D9C9B0)', color: 'var(--lb-texte, #1A1410)', borderRadius: 999, padding: '8px 16px', fontSize: 'calc(13px * var(--lb-echelle, 1))', cursor: 'pointer' }}>{tt.annuler}</button>
           <button type="button" onClick={transferer} disabled={envoi || !etat}
-            style={{ background: '#C8431A', color: '#fff', border: 'none', borderRadius: 999, padding: '8px 16px', fontSize: 13, fontWeight: 700, cursor: envoi ? 'wait' : 'pointer' }}>
+            style={{ background: 'var(--lb-accent, #C8431A)', color: '#fff', border: 'none', borderRadius: 999, padding: '8px 16px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 700, cursor: envoi ? 'wait' : 'pointer' }}>
             {envoi ? tt.envoi : membreChoisi ? remplir(tt.transferer, { nom: nomNouveau }) : tt.transfererSans}
           </button>
         </div>

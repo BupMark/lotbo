@@ -125,13 +125,13 @@ export default function VillesAdmin({ filtre, jeton, ta, locale, onCompteurs }: 
 
   const bouton = (texte: string, onClick: () => void, plein = false) => (
     <button type="button" onClick={onClick} disabled={enCours !== null}
-      style={{ fontSize: 12, fontWeight: 700, borderRadius: 999, padding: '4px 11px', cursor: enCours ? 'wait' : 'pointer', whiteSpace: 'nowrap', border: '1px solid #C8431A', background: plein ? '#C8431A' : 'white', color: plein ? 'white' : '#C8431A' }}>
+      style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, borderRadius: 999, padding: '4px 11px', cursor: enCours ? 'wait' : 'pointer', whiteSpace: 'nowrap', border: '1px solid var(--lb-accent, #C8431A)', background: plein ? 'var(--lb-accent, #C8431A)' : 'var(--lb-surface, #FFFFFF)', color: plein ? 'white' : 'var(--lb-accent, #C8431A)' }}>
       {texte}
     </button>
   )
 
-  if (erreur && !villes) return <p style={{ color: '#C8431A', fontSize: 14 }}>{erreur}</p>
-  if (!villes) return <p style={{ color: '#8C5A40', fontSize: 14 }}>{tv.chargement}</p>
+  if (erreur && !villes) return <p style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>{erreur}</p>
+  if (!villes) return <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>{tv.chargement}</p>
 
   return (
     <div>
@@ -140,39 +140,39 @@ export default function VillesAdmin({ filtre, jeton, ta, locale, onCompteurs }: 
       )}
       {modale && <ModalePhoto v={modale} tp={tp} jeton={jeton} onFermer={() => setModale(null)} onFini={() => { setMessages(m => ({ ...m, [cle(modale)]: { texte: tp.ok, ok: true } })); recharger() }} />}
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
-        <label style={{ flex: '1 1 240px', display: 'flex', alignItems: 'center', gap: 8, background: 'white', border: '1px solid #E8E0D0', borderRadius: 999, padding: '8px 14px', color: '#8C5A40' }}>
+        <label style={{ flex: '1 1 240px', display: 'flex', alignItems: 'center', gap: 8, background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 999, padding: '8px 14px', color: 'var(--lb-doux, #8C5A40)' }}>
           <Icone nom="recherche" taille={16} />
           <input value={q} onChange={e => setQ(e.target.value)} placeholder={tv.rechercher} aria-label={tv.rechercherAria}
-            style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'transparent', fontSize: 14, color: '#1A1410' }} />
+            style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'transparent', fontSize: 'calc(14px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)' }} />
         </label>
         {filtre === 'fiches' && (langues || sansLangues > 0) && (
           bouton(langues ? remplir(tv.languesEnCours, langues) : remplir(tv.languesCompleter, { n: sansLangues }), () => { void completerLangues() })
         )}
-        <span style={{ fontSize: 12, color: '#8C5A40' }}>
+        <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>
           {filtre === 'sans-fiche' ? remplir(tv.sansFicheIntro, { n: villes.length }) : pluriel(visibles.length, tv.compte, locale)}
         </span>
       </div>
 
-      <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 14 }}>
-        {visibles.length === 0 && <p style={{ padding: 16, margin: 0, fontSize: 13, color: '#8C5A40' }}>{tv.vide}</p>}
+      <div style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(14px * var(--lb-rayon, 1))' }}>
+        {visibles.length === 0 && <p style={{ padding: 16, margin: 0, fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{tv.vide}</p>}
         {visibles.map((v, i) => {
           const m = messages[cle(v)]
           return (
-            <div key={cle(v)} style={{ borderTop: i ? '1px solid #F0E8DA' : 'none', padding: '10px 14px', opacity: enCours === cle(v) ? 0.6 : 1 }}>
+            <div key={cle(v)} style={{ borderTop: i ? '1px solid var(--lb-bord, #F0E8DA)' : 'none', padding: '10px 14px', opacity: enCours === cle(v) ? 0.6 : 1 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                 {filtre === 'fiches' && (
                   v.image_url
                     // eslint-disable-next-line @next/next/no-img-element
-                    ? <img src={v.image_url} alt="" loading="lazy" style={{ width: 56, height: 40, borderRadius: 8, objectFit: 'cover', flex: 'none', background: '#E9E1D2' }} />
-                    : <span style={{ width: 56, height: 40, borderRadius: 8, flex: 'none', background: '#F2EBDD' }} />
+                    ? <img src={v.image_url} alt="" loading="lazy" style={{ width: 56, height: 40, borderRadius: 'calc(8px * var(--lb-rayon, 1))', objectFit: 'cover', flex: 'none', background: 'var(--lb-puce, #E9E1D2)' }} />
+                    : <span style={{ width: 56, height: 40, borderRadius: 'calc(8px * var(--lb-rayon, 1))', flex: 'none', background: 'var(--lb-puce, #F2EBDD)' }} />
                 )}
                 <span style={{ flex: '1 1 200px', minWidth: 0 }}>
-                  <a href={`/ville/${encodeURIComponent(v.ville)}`} target="_blank" rel="noreferrer" style={{ fontWeight: 700, color: '#1A1410', textDecoration: 'none' }}>{v.ville}</a>
-                  <span style={{ color: '#8C5A40', fontSize: 13 }}> · {v.pays}</span>
-                  {v.statut === 'verifie' && <span style={{ fontSize: 10.5, fontWeight: 700, background: '#F2EBDD', color: '#8C5A40', borderRadius: 999, padding: '2px 8px', marginLeft: 6 }}>{tv.verifiee}</span>}
+                  <a href={`/ville/${encodeURIComponent(v.ville)}`} target="_blank" rel="noreferrer" style={{ fontWeight: 700, color: 'var(--lb-texte, #1A1410)', textDecoration: 'none' }}>{v.ville}</a>
+                  <span style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}> · {v.pays}</span>
+                  {v.statut === 'verifie' && <span style={{ fontSize: 'calc(10.5px * var(--lb-echelle, 1))', fontWeight: 700, background: 'var(--lb-puce, #F2EBDD)', color: 'var(--lb-doux, #8C5A40)', borderRadius: 999, padding: '2px 8px', marginLeft: 6 }}>{tv.verifiee}</span>}
                 </span>
-                <span style={{ fontSize: 12, color: '#5C4A3E', display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-                  {v.wikidata_id && <a href={`https://www.wikidata.org/wiki/${v.wikidata_id}`} target="_blank" rel="noreferrer" style={{ color: '#C8431A' }}>{v.wikidata_id}</a>}
+                <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #5C4A3E)', display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+                  {v.wikidata_id && <a href={`https://www.wikidata.org/wiki/${v.wikidata_id}`} target="_blank" rel="noreferrer" style={{ color: 'var(--lb-accent, #C8431A)' }}>{v.wikidata_id}</a>}
                   {v.evenements !== undefined && <span>{remplir(tv.evenements, { n: Number(v.evenements).toLocaleString(locale) })}</span>}
                   {v.population ? <span>{remplir(tv.habitants, { n: v.population.toLocaleString(locale) })}</span> : null}
                   {filtre === 'fiches' && <BadgePhoto v={v} tp={tp} nouvelle={ensembleChangees.has(cle(v))} />}
@@ -198,13 +198,13 @@ export default function VillesAdmin({ filtre, jeton, ta, locale, onCompteurs }: 
                   {filtre !== 'sans-fiche' && bouton(tv.changer, () => changerQid(v))}
                 </span>
               </div>
-              {m && <p style={{ margin: '6px 0 0', fontSize: 12, color: m.ok ? '#8C5A40' : '#C8431A' }}>{m.texte}</p>}
+              {m && <p style={{ margin: '6px 0 0', fontSize: 'calc(12px * var(--lb-echelle, 1))', color: m.ok ? 'var(--lb-doux, #8C5A40)' : 'var(--lb-accent, #C8431A)' }}>{m.texte}</p>}
             </div>
           )
         })}
       </div>
       {filtre === 'a-verifier' && (
-        <p style={{ fontSize: 12, color: '#8C5A40', marginTop: 10 }}>
+        <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', marginTop: 10 }}>
           {tv.aideAVerifier}
         </p>
       )}

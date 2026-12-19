@@ -49,13 +49,13 @@ export default function ChercherVille({ villeActuelle, textes }: {
     <div ref={zone} className="cv">
       <style>{`
         .cv{position:relative}
-        .cv-champ{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #E8E0D0;border-radius:12px;padding:0 12px}
-        .cv-champ input{flex:1;min-width:0;border:none;outline:none;background:none;font:inherit;font-size:14px;padding:11px 0;color:#1A1410}
-        .cv-liste{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;background:#fff;border:1px solid #E8E0D0;border-radius:12px;box-shadow:0 12px 30px rgba(26,20,16,.18);padding:4px;margin:0;list-style:none;max-height:320px;overflow-y:auto}
-        .cv-liste button{width:100%;display:flex;align-items:center;gap:8px;background:none;border:none;border-radius:8px;padding:9px 10px;font:inherit;font-size:14px;color:#1A1410;cursor:pointer;text-align:left}
-        .cv-liste button:hover,.cv-liste button:focus{background:#F7F2E8;outline:none}
-        .cv-liste small{margin-left:auto;font-size:11.5px;color:#8C5A40;white-space:nowrap}
-        .cv-vide{padding:10px;font-size:13px;color:#8C5A40}
+        .cv-champ{display:flex;align-items:center;gap:8px;background:var(--lb-surface, #fff);border:1px solid var(--lb-bord, #E8E0D0);border-radius:calc(12px * var(--lb-rayon, 1));padding:0 12px}
+        .cv-champ input{flex:1;min-width:0;border:none;outline:none;background:none;font:inherit;font-size:calc(14px * var(--lb-echelle, 1));padding:11px 0;color:var(--lb-texte, #1A1410)}
+        .cv-liste{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;background:var(--lb-surface, #fff);border:1px solid var(--lb-bord, #E8E0D0);border-radius:calc(12px * var(--lb-rayon, 1));box-shadow:0 12px 30px rgba(26,20,16,.18);padding:4px;margin:0;list-style:none;max-height:320px;overflow-y:auto}
+        .cv-liste button{width:100%;display:flex;align-items:center;gap:8px;background:none;border:none;border-radius:calc(8px * var(--lb-rayon, 1));padding:9px 10px;font:inherit;font-size:calc(14px * var(--lb-echelle, 1));color:var(--lb-texte, #1A1410);cursor:pointer;text-align:left}
+        .cv-liste button:hover,.cv-liste button:focus{background:var(--lb-fond, #F7F2E8);outline:none}
+        .cv-liste small{margin-left:auto;font-size:calc(11.5px * var(--lb-echelle, 1));color:var(--lb-doux, #8C5A40);white-space:nowrap}
+        .cv-vide{padding:10px;font-size:calc(13px * var(--lb-echelle, 1));color:var(--lb-doux, #8C5A40)}
       `}</style>
       <label className="cv-champ">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8C5A40" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
@@ -68,7 +68,7 @@ export default function ChercherVille({ villeActuelle, textes }: {
           {liste.length === 0 ? <li className="cv-vide">{textes.aucune}</li> : liste.map(v => (
             <li key={v.ville}>
               <button type="button" onClick={() => aller(v.ville)}>
-                <span>{v.ville}{v.pays ? <span style={{ color: '#8C5A40' }}> · {v.pays}</span> : null}</span>
+                <span>{v.ville}{v.pays ? <span style={{ color: 'var(--lb-doux, #8C5A40)' }}> · {v.pays}</span> : null}</span>
                 <small>{textes.nb.replace('{n}', String(v.n))}</small>
               </button>
             </li>

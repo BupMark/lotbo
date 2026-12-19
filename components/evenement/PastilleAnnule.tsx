@@ -8,7 +8,7 @@ const LIBELLES: Record<Langue, string> = { fr: 'ANNULÉ', en: 'CANCELLED', es: '
 export default function PastilleAnnule({ langue }: { langue: string }) {
   const libelle = LIBELLES[(langue in LIBELLES ? langue : 'fr') as Langue]
   return (
-    <span style={{ position: 'absolute', top: 8, right: 8, zIndex: 2, background: '#B3261E', color: '#fff', fontSize: 10.5, fontWeight: 800, borderRadius: 6, padding: '3px 7px', letterSpacing: '.06em', lineHeight: 1.3 }}>
+    <span style={{ position: 'absolute', top: 8, right: 8, zIndex: 2, background: '#B3261E', color: '#fff', fontSize: 'calc(10.5px * var(--lb-echelle, 1))', fontWeight: 800, borderRadius: 'calc(6px * var(--lb-rayon, 1))', padding: '3px 7px', letterSpacing: '.06em', lineHeight: 1.3 }}>
       {libelle}
     </span>
   )

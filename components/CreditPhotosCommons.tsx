@@ -15,7 +15,7 @@ export default function CreditPhotosCommons({ credits, libelle, couleur = '#8C5A
 }) {
   if (credits.length === 0) return null
   return (
-    <p style={{ margin: 0, fontSize: 11, lineHeight: 1.4, color: couleur, display: 'flex', gap: 5, alignItems: 'baseline', flexWrap: 'wrap', ...style }}>
+    <p style={{ margin: 0, fontSize: 'calc(11px * var(--lb-echelle, 1))', lineHeight: 1.4, color: couleur, display: 'flex', gap: 5, alignItems: 'baseline', flexWrap: 'wrap', ...style }}>
       <span style={{ display: 'inline-flex', alignSelf: 'center' }}><Icone nom="carte" taille={12} /></span>
       <span>{libelle} :</span>
       {credits.map((c, i) => (

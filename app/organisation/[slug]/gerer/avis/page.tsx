@@ -45,8 +45,8 @@ export default function AvisGestion() {
   }, [charger])
 
   if (!donnees) return null
-  if (refuse) return <p style={{ color: '#8C5A40' }}>{tg.nonAutorise}</p>
-  if (!liste) return <p style={{ color: '#8C5A40' }}>{tr.organisation.gestion.chargement}</p>
+  if (refuse) return <p style={{ color: 'var(--lb-doux, #8C5A40)' }}>{tg.nonAutorise}</p>
+  if (!liste) return <p style={{ color: 'var(--lb-doux, #8C5A40)' }}>{tr.organisation.gestion.chargement}</p>
 
   const date = (iso: string) => new Date(iso).toLocaleDateString(LOCALES[langue] ?? 'fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
   const sansReponse = liste.avis.filter(a => !a.reponse_texte).length
@@ -60,48 +60,48 @@ export default function AvisGestion() {
   }
 
   const bouton = (plein: boolean): React.CSSProperties => ({
-    display: 'inline-flex', alignItems: 'center', gap: 6, borderRadius: 999, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer',
-    border: plein ? 'none' : '1px solid #D9C9B0', background: plein ? '#C8431A' : '#fff', color: plein ? '#fff' : '#1A1410',
+    display: 'inline-flex', alignItems: 'center', gap: 6, borderRadius: 999, padding: '8px 14px', fontWeight: 700, fontSize: 'calc(13px * var(--lb-echelle, 1))', cursor: 'pointer',
+    border: plein ? 'none' : '1px solid var(--lb-bord, #D9C9B0)', background: plein ? 'var(--lb-accent, #C8431A)' : 'var(--lb-surface, #fff)', color: plein ? '#fff' : 'var(--lb-texte, #1A1410)',
   })
 
   return (
     <div style={{ maxWidth: 720 }}>
-      <h1 style={{ fontSize: 22, margin: '0 0 6px' }}>{tg.titre}</h1>
-      {!liste.visible ? <p style={{ color: '#8C5A40' }}>{ta.apercuAdmin}</p> : (
+      <h1 style={{ fontSize: 'calc(22px * var(--lb-echelle, 1))', margin: '0 0 6px' }}>{tg.titre}</h1>
+      {!liste.visible ? <p style={{ color: 'var(--lb-doux, #8C5A40)' }}>{ta.apercuAdmin}</p> : (
         <>
-          <p style={{ margin: '0 0 4px', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', fontSize: 14 }}>
+          <p style={{ margin: '0 0 4px', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>
             {liste.resume.moyenne !== null && <><Etoiles note={liste.resume.moyenne} /><b>{liste.resume.moyenne.toLocaleString(LOCALES[langue], { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b></>}
-            <span style={{ color: '#8C5A40' }}>{ta.nb.replace('{n}', String(liste.resume.total))}</span>
-            {sansReponse > 0 && <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: '#F2EBDD', color: '#8C5A40' }}>{tg.sansReponse.replace('{n}', String(sansReponse))}</span>}
+            <span style={{ color: 'var(--lb-doux, #8C5A40)' }}>{ta.nb.replace('{n}', String(liste.resume.total))}</span>
+            {sansReponse > 0 && <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: 'var(--lb-puce, #F2EBDD)', color: 'var(--lb-doux, #8C5A40)' }}>{tg.sansReponse.replace('{n}', String(sansReponse))}</span>}
           </p>
-          <p style={{ fontSize: 12, color: '#8C5A40', margin: '0 0 12px' }}>{tg.aide}</p>
-          {liste.avis.length === 0 && <p style={{ color: '#8C5A40' }}>{tg.aucun}</p>}
+          <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: '0 0 12px' }}>{tg.aide}</p>
+          {liste.avis.length === 0 && <p style={{ color: 'var(--lb-doux, #8C5A40)' }}>{tg.aucun}</p>}
           {liste.avis.map(a => {
             const edition = ouvert === a.id || !a.reponse_texte
             const valeur = brouillons[a.id] ?? a.reponse_texte ?? ''
             return (
-              <article key={a.id} style={{ background: '#fff', border: '1px solid #E8E0D0', borderRadius: 14, padding: 14, marginBottom: 10 }}>
+              <article key={a.id} style={{ background: 'var(--lb-surface, #fff)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(14px * var(--lb-rayon, 1))', padding: 14, marginBottom: 10 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <div>
-                    <div style={{ fontWeight: 700, fontSize: 13 }}>{a.auteur || ta.anonyme}</div>
-                    <div style={{ fontSize: 11.5, color: '#8C5A40' }}>{date(a.created_at)}{a.modifie_le ? ` · ${ta.modifie}` : ''}</div>
+                    <div style={{ fontWeight: 700, fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{a.auteur || ta.anonyme}</div>
+                    <div style={{ fontSize: 'calc(11.5px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{date(a.created_at)}{a.modifie_le ? ` · ${ta.modifie}` : ''}</div>
                   </div>
                   <span style={{ marginLeft: 'auto' }}><Etoiles note={a.note} /></span>
                 </div>
-                {a.texte && <p style={{ margin: '6px 0', fontSize: 13.5, whiteSpace: 'pre-line' }}>{a.texte}</p>}
+                {a.texte && <p style={{ margin: '6px 0', fontSize: 'calc(13.5px * var(--lb-echelle, 1))', whiteSpace: 'pre-line' }}>{a.texte}</p>}
                 {a.reponse_texte && !edition && (
-                  <div style={{ margin: '8px 0', padding: '9px 11px', borderLeft: '3px solid #C8431A', background: '#FBF6EE', borderRadius: '0 10px 10px 0', fontSize: 13, whiteSpace: 'pre-line' }}>{a.reponse_texte}</div>
+                  <div style={{ margin: '8px 0', padding: '9px 11px', borderLeft: '3px solid var(--lb-accent, #C8431A)', background: 'var(--lb-puce, #FBF6EE)', borderRadius: '0 10px 10px 0', fontSize: 'calc(13px * var(--lb-echelle, 1))', whiteSpace: 'pre-line' }}>{a.reponse_texte}</div>
                 )}
                 {edition && (
                   <textarea value={valeur} onChange={e => setBrouillons(b => ({ ...b, [a.id]: e.target.value }))} maxLength={LONGUEUR_MAX_TEXTE} rows={3} placeholder={tg.placeholder}
-                    style={{ width: '100%', boxSizing: 'border-box', border: '1px solid #D9C9B0', borderRadius: 10, padding: 9, font: 'inherit', fontSize: 13, marginTop: 6 }} />
+                    style={{ width: '100%', boxSizing: 'border-box', border: '1px solid var(--lb-bord, #D9C9B0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: 9, font: 'inherit', fontSize: 'calc(13px * var(--lb-echelle, 1))', marginTop: 6 }} />
                 )}
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
                   {edition
                     ? <button type="button" disabled={enCours === a.id || !valeur.trim()} onClick={() => enregistrer(a.id, valeur)} style={{ ...bouton(true), opacity: valeur.trim() ? 1 : .5 }}>{a.reponse_texte ? tg.modifierReponse : tg.publierReponse}</button>
                     : <button type="button" onClick={() => setOuvert(a.id)} style={bouton(false)}>{tg.modifierReponse}</button>}
                   {a.reponse_texte && <button type="button" disabled={enCours === a.id} onClick={() => enregistrer(a.id, '')} style={bouton(false)}>{tg.retirerReponse}</button>}
-                  <button type="button" onClick={() => setSignaler(a.id)} style={{ ...bouton(false), color: '#8C5A40' }}>{tg.signalerAvis}</button>
+                  <button type="button" onClick={() => setSignaler(a.id)} style={{ ...bouton(false), color: 'var(--lb-doux, #8C5A40)' }}>{tg.signalerAvis}</button>
                 </div>
               </article>
             )
