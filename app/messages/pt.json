@@ -1350,6 +1350,21 @@
     "sousTitre": "A comunidade LOTBO, juntos.",
     "aujourdhuiMonde": "🔴 Hoje pelo mundo",
     "voirCarte": "Ver no mapa →",
+    "tourDuMonde": {
+      "enCeMoment": "Hoje pelo mundo",
+      "titre": "Hoje acontecem {n} pelo mundo",
+      "evenementsUn": "{n} evento",
+      "evenementsPlusieurs": "{n} eventos",
+      "villesPays": "{v} cidades · {p} países",
+      "heureLocale": "a hora local de cada cidade",
+      "voirCarte": "Ver o mapa →",
+      "moments": {
+        "nuit": "madrugada",
+        "matin": "manhã",
+        "apresMidi": "tarde",
+        "soir": "noite"
+      }
+    },
     "voirVotreVille": "📍 Ver eventos na sua cidade",
     "activerPosition": "Ativar minha localização →",
     "aideActiverPosition": "Ative sua localização para ver eventos perto de você.",
