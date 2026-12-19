@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { calculerNiveau } from '../../../lib/points'
 import { consommerQuota } from '../../../lib/quota'
+import { accorderPremierEnVille, POINTS_PREMIER_EN_VILLE } from '../../../lib/premierEnVille'
 
 // ── Table des points par action ───────────────────────────────────────────────
 const POINTS: Record<string, number> = {
@@ -162,6 +163,12 @@ export async function POST(request: Request) {
       evenement_id: evenement_id || null,
     }])
 
+    // 1b. Badge « Premier à publier à [ville] » : +5 pts si cet événement a ouvert sa ville
+    const premierEnVille = action === 'evenement_approuve' && evenement_id
+      ? await accorderPremierEnVille(supabase, evenement_id, userId)
+      : null
+    const bonus = premierEnVille ? POINTS_PREMIER_EN_VILLE : 0
+
     // 2. Récupérer le profil actuel
     const { data: profile } = await supabase
       .from('profiles')
@@ -183,9 +190,9 @@ export async function POST(request: Request) {
     }
 
     if (isOrga) {
-      update.points_organisateur = Math.max(0, (profile?.points_organisateur || 0) + pts)
+      update.points_organisateur = Math.max(0, (profile?.points_organisateur || 0) + pts + bonus)
     } else {
-      update.points_utilisateur  = Math.max(0, (profile?.points_utilisateur  || 0) + pts)
+      update.points_utilisateur  = Math.max(0, (profile?.points_utilisateur  || 0) + pts + bonus)
     }
 
     // 5. Calculer le nouveau niveau
@@ -210,7 +217,8 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success:        true,
-      points_ajoutes: pts,
+      points_ajoutes: pts + bonus,
+      premier_en_ville: premierEnVille,
       nouveau_total:  update.points_total,
       niveau:         nouveauNiveau,
       niveau_label:   NIVEAU_LABELS[nouveauNiveau],

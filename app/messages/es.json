@@ -416,7 +416,13 @@
       "plusQueEvenementPlusieurs": "¡Solo faltan {n} eventos!",
       "lienSecret": "Enlace secreto:",
       "codeAcces": "Código de acceso:",
-      "copier": "Copiar"
+      "copier": "Copiar",
+      "premierVille": {
+        "titre": "¡Abres {ville} en LOTBO!",
+        "badge": "Insignia Primero en publicar",
+        "texte1": "Nadie había publicado todavía un evento en {ville}. Es la primera ciudad que abres.",
+        "texteN": "Nadie había publicado todavía un evento en {ville}. Ya has abierto {n} ciudades."
+      }
     },
     "typesItems": {
       "1": "Conferencia / Cumbre",
@@ -1141,6 +1147,16 @@
         "wikiContrib": {
           "label": "Colaborador Wiki",
           "desc": "Evento Wikimedia en LOTBO"
+        },
+        "premierVille": {
+          "label": "Primero en publicar",
+          "desc": "Primer evento publicado en una ciudad en LOTBO",
+          "villes": "{n} ciudades",
+          "ville1": "1 ciudad",
+          "sousTitre": "Publicaste el primerísimo evento de {n} ciudades en LOTBO · {pts} pts",
+          "sousTitre1": "Publicaste el primerísimo evento de una ciudad en LOTBO · {pts} pts",
+          "partager": "Compartir esta insignia",
+          "fermer": "Cerrar"
         }
       },
       "vitrine": {
@@ -1432,7 +1448,9 @@
         "1_an": "1 año",
         "2_ans": "2 años",
         "5_ans": "5 años"
-      }
+      },
+      "premierVille": "Ciudad nueva",
+      "villesOuvertes": "{n} ciudades abiertas"
     },
     "menu": {
       "ouvrir": "Abrir el menú de Ansanm",

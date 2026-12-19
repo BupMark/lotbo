@@ -501,7 +501,7 @@ export default function AnsanmPage() {
     return (
       <CarteFilAnsanm
         entree={entree}
-        href={entree.celebration_ville && entree.ville ? `/ville/${encodeURIComponent(entree.ville)}${entree.actuel ? '?numero1=1' : ''}` : null}
+        href={(entree.celebration_ville || entree.type === 'premier_en_ville') && entree.ville ? `/ville/${encodeURIComponent(entree.ville)}${entree.celebration_ville && entree.actuel ? '?numero1=1' : ''}` : null}
         photoVille={entree.ville ? photosVilles[entree.ville] ?? null : null}
         creditPhoto={entree.ville ? creditsVilles[entree.ville] ?? null : null}
         libellePhoto={t.villePage.creditPhoto}

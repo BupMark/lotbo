@@ -20,7 +20,7 @@ export interface EntreeFilAutre {
   count: number
   libelle: string
   personnes?: PersonneFil[]
-  details?: { palier: string | null, pays: string | null, nb_evenements: number | null }
+  details?: { palier: string | null, pays: string | null, nb_evenements: number | null, nb_villes?: number | null }
   derniere_activite?: string
   actuel?: boolean
 }
@@ -35,6 +35,8 @@ export interface TextesFil {
   villeDepuis: string
   villeLe: string
   villeActuelle: string
+  premierVille: string
+  villesOuvertes: string
   paliers: Record<string, string>
 }
 
@@ -45,6 +47,7 @@ const STYLES: Record<string, { icone: Parameters<typeof Icone>[0]['nom'], fond: 
   anniversaire: { icone: 'gateau', fond: '#F9D9D0', couleur: '#C8431A' },
   objectif_enqueteur: { icone: 'cible', fond: '#E8EEF3', couleur: '#3E5A6A' },
   ville_top_changee: { icone: 'trophee', fond: '#C8431A', couleur: '#FFFFFF' },
+  premier_en_ville: { icone: 'lieu', fond: '#FBE7DE', couleur: '#C8431A' },
 }
 
 function Avatar({ p, taille }: { p: PersonneFil, taille: number }) {
@@ -65,6 +68,7 @@ export default function CarteFilAnsanm({ entree, href, photoVille, creditPhoto, 
   const personnes = entree.personnes ?? []
   const seul = personnes.length === 1 && entree.count === 1
   const sombre = entree.type === 'ville_top_changee'
+  const chaude = entree.type === 'premier_en_ville' || entree.type === 'anniversaire'
 
   let detail: string | null = null
   let etiquette: string | null = null
@@ -73,6 +77,11 @@ export default function CarteFilAnsanm({ entree, href, photoVille, creditPhoto, 
   if (entree.type === 'palier_anciennete' && entree.details?.palier) etiquette = textes.paliers[entree.details.palier] ?? null
   if (entree.type === 'anniversaire') { detail = entree.count > 1 ? textes.souhaiteLeur : textes.souhaiteLui; etiquette = null }
   if (entree.type === 'objectif_enqueteur') detail = textes.objectifAtteint
+  if (entree.type === 'premier_en_ville') {
+    etiquette = textes.premierVille
+    const nbVilles = entree.details?.nb_villes ?? 0
+    if (entree.count === 1 && nbVilles > 1) detail = textes.villesOuvertes.replace('{n}', String(nbVilles))
+  }
   if (sombre && entree.ville) detail = textes.voirVille.replace('{ville}', entree.ville)
   // Ville n° 1 : date pour distinguer l'actuelle des précédentes (7 déc. 2026)
   const passee = sombre && entree.actuel === false
@@ -94,8 +103,10 @@ export default function CarteFilAnsanm({ entree, href, photoVille, creditPhoto, 
   const contenu = (
     <div className="cfa lb-apparait" style={{
       position: 'relative', overflow: 'hidden', display: 'flex', gap: 12, alignItems: 'center',
-      background: sombre ? '#1A1410' : entree.type === 'anniversaire' ? '#FFF6F3' : '#FFFFFF',
-      border: `1px solid ${sombre ? '#1A1410' : entree.type === 'anniversaire' ? '#F3CFC2' : '#EBE2D4'}`,
+      // Cartes plus chaudes (19 déc. 2026) : crème teintée de la couleur du type au lieu du blanc
+      background: sombre ? '#1A1410' : chaude ? 'linear-gradient(135deg,#FFF1E4 0%,#FBD9C4 100%)' : `linear-gradient(135deg,#FFFBF5 0%,${st.fond} 140%)`,
+      border: `1px solid ${sombre ? '#1A1410' : chaude ? '#E8B79A' : '#EBD9C3'}`,
+      boxShadow: sombre ? undefined : '0 2px 8px rgba(200,67,26,0.07)',
       borderRadius: 14, padding: '10px 12px', color: sombre ? '#F7F2E8' : '#1A1410',
       opacity: passee ? 0.72 : 1,
     }}>
@@ -141,7 +152,7 @@ export default function CarteFilAnsanm({ entree, href, photoVille, creditPhoto, 
         )}
       </div>
       {etiquette && (
-        <span style={{ position: 'relative', flex: 'none', fontSize: 11, fontWeight: 'bold', padding: '3px 9px', borderRadius: 10, background: entree.type === 'anniversaire' || sombre ? '#C8431A' : st.fond, color: entree.type === 'anniversaire' || sombre ? '#fff' : st.couleur }}>
+        <span style={{ position: 'relative', flex: 'none', fontSize: 11, fontWeight: 'bold', padding: '3px 9px', borderRadius: 10, background: chaude || sombre ? '#C8431A' : st.fond, color: chaude || sombre ? '#fff' : st.couleur }}>
           {etiquette}
         </span>
       )}

@@ -16,7 +16,7 @@ function makeAdminClient() {
 type Langue = 'fr' | 'en' | 'es' | 'pt' | 'ht'
 const LANGUES_VALIDES: Langue[] = ['fr', 'en', 'es', 'pt', 'ht']
 
-const TYPES_AVEC_PRENOMS = new Set(['badge_debloque', 'palier_anciennete', 'anniversaire'])
+const TYPES_AVEC_PRENOMS = new Set(['badge_debloque', 'palier_anciennete', 'anniversaire', 'premier_en_ville'])
 
 type LibelleFn = (n: number, ville: string | null) => string
 
@@ -48,6 +48,14 @@ const LIBELLES: Record<string, Record<Langue, LibelleFn>> = {
     es: () => 'desbloquearon una insignia',
     pt: () => 'desbloquearam um badge',
     ht: () => 'debloke yon badj',
+  },
+  // Badge « Premier à publier » (19 déc. 2026) : une ville par ligne
+  premier_en_ville: {
+    fr: (n, ville) => `${n > 1 ? 'ont' : 'a'} publié le premier événement de ${ville} sur LOTBO`,
+    en: (n, ville) => `published the first event in ${ville} on LOTBO`,
+    es: (n, ville) => `${n > 1 ? 'publicaron' : 'publicó'} el primer evento de ${ville} en LOTBO`,
+    pt: (n, ville) => `${n > 1 ? 'publicaram' : 'publicou'} o primeiro evento de ${ville} no LOTBO`,
+    ht: (n, ville) => `pibliye premye evènman nan ${ville} sou LOTBO`,
   },
   palier_anciennete: {
     fr: () => 'fêtent un palier d\'ancienneté sur LOTBO',
@@ -198,6 +206,7 @@ export async function GET(request: Request) {
         palier: typeof premier.palier === 'string' ? premier.palier : null,
         pays: typeof premier.pays === 'string' ? premier.pays : null,
         nb_evenements: typeof premier.nb_evenements === 'number' ? premier.nb_evenements : null,
+        nb_villes: typeof premier.nb_villes === 'number' ? premier.nb_villes : null,
       }
 
       return {

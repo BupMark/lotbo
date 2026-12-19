@@ -100,6 +100,9 @@ import { villePrincipale } from '../../lib/social'
 import RechercheVilleSuivre from '../../components/RechercheVilleSuivre'
 import Icone3D, { type NomIcone3D } from '../../components/Icone3D'
 import CollectionBadges from '../../components/CollectionBadges'
+import MedailleVillesOuvertes from '../../components/MedailleVillesOuvertes'
+import FeuilleVillesOuvertes from '../../components/profil/FeuilleVillesOuvertes'
+import { villesOuvertesDe, type VilleOuverte } from '../../lib/villesOuvertes'
 import BrouillonsPersonnels from '../../components/profil/BrouillonsPersonnels'
 import ApercuProfil from '../../components/profil/ApercuProfil'
 import ParrainageFilleuls from '../../components/profil/ParrainageFilleuls'
@@ -154,6 +157,9 @@ function ProfilInner() {
   }, [user?.id])
   const [photoUrl, setPhotoUrl] = useState<string | null>(null)
   const [badgeSelectionne, setBadgeSelectionne] = useState<{ emoji: string; label: string; desc: string; id: string } | null>(null)
+  // Badge « Premier à publier » (19 déc. 2026) : villes dont le membre a publié le premier événement
+  const [villesOuvertes, setVillesOuvertes] = useState<VilleOuverte[]>([])
+  const [feuilleVilles, setFeuilleVilles]   = useState(false)
   const [uploadingPhoto, setUploadingPhoto] = useState(false)
   const [onglet, setOnglet]         = useState<Onglet>(tabParam === 'favoris' || tabParam === 'badges' || tabParam === 'parametres' || tabParam === 'evenements' || tabParam === 'parrainage' ? tabParam : 'apercu')
   const [tiroir, setTiroir]         = useState(false)
@@ -327,6 +333,11 @@ function ProfilInner() {
         .order('created_at', { ascending: false })
         .limit(2000)
       setEvenements(evs || [])
+
+      void villesOuvertesDe(supabase, data.session.user.id).then(v => {
+        setVillesOuvertes(v)
+        if (v.length && new URLSearchParams(window.location.search).get('badge') === 'premier_en_ville') setFeuilleVilles(true)
+      })
 
       const { data: favs } = await supabase
         .from('favoris')
@@ -509,6 +520,7 @@ function ProfilInner() {
   ].sort((a, b) => b.seuil - a.seuil).map(({ seuil: _s, ...b }) => b)
   if (hasPioneerScan) badgesApercu.unshift({ id: 'pioneer_scan', emoji: '📸', label: t.profil.badges.speciaux.pioneerScan.label, or: true })
   if (hasWikiBadge) badgesApercu.unshift({ id: 'contributeur_wikimedia', emoji: '🌐', label: t.profil.badges.speciaux.wikiContrib.label, or: false })
+  if (villesOuvertes.length) badgesApercu.unshift({ id: 'premier_en_ville', emoji: '📍', label: t.profil.badges.speciaux.premierVille.label, or: true })
   // Prochain badge de contributeur pour l'Aperçu (libellé traduit, seuil précédent pour le pourcentage)
   const prochainDef = getProchainBadge(nbContrib, BADGES_CONTRIBUTEUR)
   const prochainBadgeApercu = prochainDef ? {
@@ -972,10 +984,21 @@ function ProfilInner() {
 
                 <div className="pb-bas">
                   {/* Badges spéciaux */}
-                  {(hasPioneerScan || hasWikiBadge) && (
+                  {(hasPioneerScan || hasWikiBadge || villesOuvertes.length > 0) && (
                     <div className="l-carte" style={{ padding: 16 }}>
                       <p style={{ ...titreCarte, marginBottom: 12 }}>{t.profil.badges.titreSpeciaux}</p>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14 }}>
+                        {villesOuvertes.length > 0 && (
+                          <button type="button" onClick={() => setFeuilleVilles(true)} title={t.profil.badges.speciaux.premierVille.desc}
+                            style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, width: 96, background: 'none', border: 'none', padding: 0, cursor: 'pointer', font: 'inherit' }}>
+                            <MedailleVillesOuvertes nb={villesOuvertes.length} />
+                            <span style={{ fontSize: 12, fontWeight: 'bold', color: '#1A1410', textAlign: 'center', lineHeight: 1.25 }}>
+                              {t.profil.badges.speciaux.premierVille.label} · {villesOuvertes.length > 1
+                                ? t.profil.badges.speciaux.premierVille.villes.replace('{n}', String(villesOuvertes.length))
+                                : t.profil.badges.speciaux.premierVille.ville1}
+                            </span>
+                          </button>
+                        )}
                         {[
                           hasPioneerScan && { id: 'pioneer_scan', emoji: '📸', label: t.profil.badges.speciaux.pioneerScan.label, desc: t.profil.badges.speciaux.pioneerScan.desc, fond: 'radial-gradient(circle at 30% 25%,#FFF3C4,#E9C85A 50%,#B8901C)' },
                           hasWikiBadge && { id: 'contributeur_wikimedia', emoji: '🌐', label: t.profil.badges.speciaux.wikiContrib.label, desc: t.profil.badges.speciaux.wikiContrib.desc, fond: 'radial-gradient(circle at 30% 25%,#F3E9DF,#B89A84 50%,#8C5A40)' },
@@ -991,7 +1014,7 @@ function ProfilInner() {
                   )}
 
                   {/* Ancienneté */}
-                  <div className="l-carte" style={{ padding: 16, gridColumn: hasPioneerScan || hasWikiBadge ? undefined : '1 / -1' }}>
+                  <div className="l-carte" style={{ padding: 16, gridColumn: hasPioneerScan || hasWikiBadge || villesOuvertes.length > 0 ? undefined : '1 / -1' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
                       <Icone3D nom="gateau" taille={30} />
                       <p style={titreCarte}>{tv.ancienneteTitre.replace('{n}', String(moisAnciennete))}</p>
@@ -1418,6 +1441,20 @@ function ProfilInner() {
           {isAdmin && <a href="/admin"><Icone nom="admin" taille={20} />{sansEmoji(t.profil.header.admin)}</a>}
         </TiroirMobile>
       </div>
+      {feuilleVilles && villesOuvertes.length > 0 && (
+        <FeuilleVillesOuvertes
+          villes={villesOuvertes}
+          textes={t.profil.badges.speciaux.premierVille}
+          locale={{ fr: 'fr-FR', en: 'en-GB', es: 'es-ES', pt: 'pt-BR', ht: 'fr-HT' }[langue] ?? 'fr-FR'}
+          onFermer={() => setFeuilleVilles(false)}
+          onPartager={() => {
+            const pv = t.profil.badges.speciaux.premierVille
+            setFeuilleVilles(false)
+            setBadgeSelectionne({ id: 'premier_en_ville', emoji: '📍', label: pv.label,
+              desc: villesOuvertes.length > 1 ? pv.villes.replace('{n}', String(villesOuvertes.length)) : pv.ville1 })
+          }}
+        />
+      )}
       {badgeSelectionne && (
         <CarteBadge
           badge={badgeSelectionne}
