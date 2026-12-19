@@ -26,6 +26,8 @@ interface GestionnaireWorker {
 
 const gestionnaire = handler as GestionnaireWorker;
 
+const ENTETE_ORIGINE = "x-lotbo-cache-control";
+
 function cacheEdge(): CacheEdge | null {
   const stockage = (globalThis as { caches?: { default?: CacheEdge } }).caches;
   return stockage?.default ?? null;
@@ -45,12 +47,22 @@ export default {
     // Clé : l'adresse seule (sans cookies ni en-têtes de la requête).
     const cle = new Request(request.url, { method: "GET" });
     const enCache = await cache.match(cle);
-    if (enCache) return enCache;
+    if (enCache) {
+      // Rend au navigateur l'en-tête d'origine (s-maxage) : sinon le réglage
+      // « Browser Cache TTL » de la zone le remplace par max-age=14400 (4 h).
+      const origine = enCache.headers.get(ENTETE_ORIGINE);
+      if (!origine) return enCache;
+      const reponse = new Response(enCache.body, enCache);
+      reponse.headers.set("Cache-Control", origine);
+      reponse.headers.delete(ENTETE_ORIGINE);
+      return reponse;
+    }
 
     const reponse = await gestionnaire.fetch(request, env, ctx);
     const duree = dureeCache(reponse);
     if (duree > 0) {
       const copie = new Response(reponse.clone().body, reponse);
+      copie.headers.set(ENTETE_ORIGINE, reponse.headers.get("Cache-Control") ?? "");
       copie.headers.set("Cache-Control", `public, max-age=${duree}`);
       ctx.waitUntil(cache.put(cle, copie));
     }
