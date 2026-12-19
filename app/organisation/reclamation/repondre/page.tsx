@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { supabase } from '../../../../lib/supabase'
 import { useLangue } from '../../../../lib/useLangue'
 import { getTraductions } from '../../../../lib/i18n'
+import { Icone } from '../../../../components/IconesEvenement'
 
 type Statut = 'loading' | 'pret' | 'traite' | 'erreur'
 
@@ -80,14 +81,14 @@ function RepondreReclamation() {
 
   if (statut === 'erreur') return (
     <main style={containerStyle}>
-      <p style={{ fontSize: 40, marginBottom: 12 }}>❌</p>
+      <p style={{ fontSize: 40, marginBottom: 12 }}><Icone nom="interdit" taille={40} /></p>
       <p style={{ color: '#1A1410', fontWeight: 'bold', fontSize: 16 }}>{erreur}</p>
     </main>
   )
 
   if (statut === 'traite') return (
     <main style={containerStyle}>
-      <p style={{ fontSize: 48, marginBottom: 12 }}>{reponseChoisie === 'accepte' ? '✅' : '⚠️'}</p>
+      <p style={{ fontSize: 48, marginBottom: 12, color: '#C8431A' }}><Icone nom={reponseChoisie === 'accepte' ? 'coche' : 'alerte'} taille={48} /></p>
       <p style={{ color: '#1A1410', fontSize: 16, maxWidth: 400 }}>
         {reponseChoisie === 'accepte' ? t.organisation.transfert_accepte : t.organisation.transfert_conteste}
       </p>

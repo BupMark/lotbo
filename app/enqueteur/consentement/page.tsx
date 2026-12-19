@@ -8,6 +8,7 @@
 import { useState, useRef } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { publiciteAcceptee } from '../../../lib/consentementCookies'
+import { Icone } from '../../../components/IconesEvenement'
 
 type Langue = 'fr' | 'ht'
 type TypeAffichage = 'vrai_nom' | 'prenom_initiale' | 'username'
@@ -297,7 +298,7 @@ export default function PageConsentementEnqueteur() {
 
             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
               <div style={{ width: 96, height: 96, borderRadius: '50%', background: '#F7F2E8', border: '1px solid #E8E0D0', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 32 }}>
-                {data.photoPreview ? <img src={data.photoPreview} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : '👤'}
+                {data.photoPreview ? <img src={data.photoPreview} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <Icone nom="organisateur" taille={28} />}
               </div>
             </div>
 
@@ -381,7 +382,7 @@ export default function PageConsentementEnqueteur() {
 
         {etape === 7 && (
           <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: 40, marginBottom: 16 }}>✅</div>
+            <div style={{ fontSize: 40, marginBottom: 16 }}><Icone nom="coche" taille={40} /></div>
             <h1 style={{ fontSize: 18, fontWeight: 'bold', color: '#1A1410', marginBottom: 12 }}>{t.confirmation.merci[langue]}</h1>
             <p style={{ color: '#8C5A40', fontSize: 14, lineHeight: 1.6 }}>{t.confirmation.corps[langue]}</p>
           </div>

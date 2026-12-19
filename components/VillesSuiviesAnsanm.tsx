@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { Icone } from './IconesEvenement'
 
 interface VilleSuivie {
   id: string
@@ -29,7 +30,7 @@ export default function VillesSuiviesAnsanm({ userId }: { userId: string }) {
 
   return (
     <div id="ansanm-villes-suivies" style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 20, marginTop: 16 }}>
-      <p style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', marginBottom: 14 }}>📍 Tes villes suivies</p>
+      <p style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', marginBottom: 14 }}><Icone nom="lieu" taille={15} />{' '}Tes villes suivies</p>
       {suivies.length === 0 && (
         <p style={{ color: '#8C5A40', fontSize: 13, marginBottom: 4 }}>
           Suis une ville pour recevoir un résumé quotidien de ses nouveaux événements.

@@ -85,7 +85,7 @@ export const FUSEAUX_PAR_REGION: Record<string, { value: string; label: Record<L
     { value: 'Africa/Luanda',       label: { fr: '🇦🇴 Angola', en: '🇦🇴 Angola', es: '🇦🇴 Angola', pt: '🇦🇴 Angola', ht: '🇦🇴 Angola' } },
     { value: 'Africa/Kigali',       label: { fr: '🇷🇼 Rwanda / Burundi', en: '🇷🇼 Rwanda / Burundi', es: '🇷🇼 Ruanda / Burundi', pt: '🇷🇼 Ruanda / Burundi', ht: '🇷🇼 Rwanda / Burundi' } },
     { value: 'Africa/Mogadishu',    label: { fr: '🇸🇴 Somalie / Djibouti / Érythrée', en: '🇸🇴 Somalia / Djibouti / Eritrea', es: '🇸🇴 Somalia / Yibuti / Eritrea', pt: '🇸🇴 Somália / Djibuti / Eritreia', ht: '🇸🇴 Somali / Jibouti / Eritre' } },
-    { value: 'UTC',                 label: { fr: '🌍 UTC — événement international / en ligne', en: '🌍 UTC — international / online event', es: '🌍 UTC — evento internacional / en línea', pt: '🌍 UTC — evento internacional / online', ht: '🌍 UTC — evènman entènasyonal / sou entènèt' } },
+    { value: 'UTC',                 label: { fr: 'UTC — événement international / en ligne', en: 'UTC — international / online event', es: 'UTC — evento internacional / en línea', pt: 'UTC — evento internacional / online', ht: 'UTC — evènman entènasyonal / sou entènèt' } },
   ],
   asie: [
     { value: 'Asia/Beirut',      label: { fr: '🇱🇧 Liban', en: '🇱🇧 Lebanon', es: '🇱🇧 Líbano', pt: '🇱🇧 Líbano', ht: '🇱🇧 Liban' } },

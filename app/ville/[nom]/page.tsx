@@ -16,6 +16,7 @@ import CarteVilleCelebration from '../../../components/CarteVilleCelebration'
 import { Couverture, TitreAnime } from '../../../components/mouvement/Couverture'
 import CompteurAnime from '../../../components/CompteurAnime'
 import ChercherVille from '../../../components/ville/ChercherVille'
+import { Icone as IconeLotbo } from '../../../components/IconesEvenement'
 
 // Page ville — étape 1 (29 nov. 2026) : bandeau, chiffres, à venir en cartes,
 // mini-carte Mapbox, événements passés repliés, dates et textes en 5 langues.
@@ -519,7 +520,7 @@ export default function FicheVillePage() {
         </div>
         {fiche?.image_url && fiche.image_source !== 'manuelle' && (
           <p className="vp-credit">
-            📷 {t.creditPhoto} : {fiche.image_auteur ? `${fiche.image_auteur} · ` : ''}{fiche.image_licence} ·{' '}
+            <IconeLotbo nom="appareil" taille={15} />{' '}{t.creditPhoto} : {fiche.image_auteur ? `${fiche.image_auteur} · ` : ''}{fiche.image_licence} ·{' '}
             <a href={fiche.image_page || 'https://commons.wikimedia.org'} target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>
           </p>
         )}
@@ -532,7 +533,7 @@ export default function FicheVillePage() {
           <>
           {numeroUn?.actuel && (
             <section className="vp-n1">
-              <span className="vp-n1-ic">🏆</span>
+              <span className="vp-n1-ic"><IconeLotbo nom="trophee" taille={26} /></span>
               <div style={{ minWidth: 0, flex: 1 }}>
                 <p className="vp-n1-t">{remplacer(t.numeroUn, nomAffiche)}</p>
                 <p className="vp-n1-s">
@@ -546,7 +547,7 @@ export default function FicheVillePage() {
           )}
           {!numeroUn?.actuel && rang?.rang && rang.rang > 1 && (
             <section className="vp-rang">
-              <span className="vp-rang-ic" aria-hidden="true">🌍</span>
+              <span className="vp-rang-ic" aria-hidden="true"><IconeLotbo nom="globe" taille={18} /></span>
               <p className="vp-rang-t">
                 <b>{t.rangMondial.replace('{rang}', ordinal(rang.rang))}</b>
               </p>
@@ -597,10 +598,10 @@ export default function FicheVillePage() {
               ) : null}
 
               {/* Colonne enrichie (ordinateur seulement) */}
-              {([['📅', remplacer(t.weekendA, nomAffiche), colonne.weekEnd], ['✨', t.nouveautes, colonne.nouveautes]] as const)
+              {([['date', remplacer(t.weekendA, nomAffiche), colonne.weekEnd], ['etincelle', t.nouveautes, colonne.nouveautes]] as const)
                 .filter(([, , liste]) => liste.length > 0).map(([icone, titre, liste]) => (
                   <section key={titre} className="vp-col">
-                    <p className="vp-col-t">{icone} {titre}</p>
+                    <p className="vp-col-t"><IconeLotbo nom={icone} taille={15} />{titre}</p>
                     {liste.map(ev => (
                       <a key={ev.id} href={'/evenement/' + ev.id} className="vp-col-l">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -616,7 +617,7 @@ export default function FicheVillePage() {
                 ))}
               {proches.length > 0 && (
                 <section className="vp-col">
-                  <p className="vp-col-t">📍 {remplacer(t.procheDe, nomAffiche)}</p>
+                  <p className="vp-col-t"><IconeLotbo nom="lieu" taille={15} />{' '}{remplacer(t.procheDe, nomAffiche)}</p>
                   {proches.map(ev => (
                     <a key={ev.id} href={'/evenement/' + ev.id} className="vp-col-l">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -635,7 +636,7 @@ export default function FicheVillePage() {
             <div className="vp-main">
               {numeroUn && !numeroUn.actuel && (
                 <section className="vp-n1-passe">
-                  <span style={{ fontSize: 24 }}>🏆</span>
+                  <span style={{ fontSize: 24 }}><IconeLotbo nom="trophee" taille={24} /></span>
                   <div>
                     <p className="vp-n1p-t">{t.aEteNumeroUn.replace('{n}', String(numeroUn.fois))}</p>
                     {numeroUn.derniere && <p className="vp-n1p-s">{t.derniereFois.replace('{date}', dateLongue(numeroUn.derniere.slice(0, 10), langue, t))}</p>}

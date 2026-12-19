@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { Icone } from './IconesEvenement'
 
 export default function StoreBanner() {
   const [visible, setVisible] = useState(false)
@@ -39,7 +40,7 @@ export default function StoreBanner() {
       fontSize: 13, textAlign: 'center',
       borderBottom: '1px solid rgba(247,242,232,0.08)',
     }}>
-      <span>📱 LOTBO est maintenant sur App Store et Google Play</span>
+      <span><Icone nom="telephone" taille={15} />{' '}LOTBO est maintenant sur App Store et Google Play</span>
       <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
         <a
           href="https://apps.apple.com/us/app/lotbo-local-events/id6779059022"

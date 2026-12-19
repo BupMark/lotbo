@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { getTraductions } from '../../lib/i18n'
 import { useLangue } from '../../lib/useLangue'
+import { Icone } from '../../components/IconesEvenement'
 
 const LONGUEUR_MIN = 8
 
@@ -74,7 +75,7 @@ export default function NouveauMotDePassePage() {
 
         {session === 'ok' && (succes ? (
           <p style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 16, color: '#1A1410', fontSize: 15, marginTop: 16 }}>
-            ✅ {t.succes}
+            <Icone nom="coche" taille={15} />{' '}{t.succes}
           </p>
         ) : (
           <form onSubmit={enregistrer} style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 8 }}>
@@ -89,7 +90,7 @@ export default function NouveauMotDePassePage() {
             />
             <label style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#8C5A40', fontSize: 13, minHeight: 44, cursor: 'pointer' }}>
               <input type="checkbox" checked={afficher} onChange={e => setAfficher(e.target.checked)} style={{ accentColor: '#C8431A', width: 18, height: 18 }} />
-              👁
+              <Icone nom="oeil" taille={15} />
             </label>
             {erreur && <p role="alert" style={{ color: '#C8431A', fontSize: 13, margin: 0 }}>{erreur}</p>}
             <button

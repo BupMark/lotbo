@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '../../lib/supabase'
+import { Icone, type NomIcone } from '../../components/IconesEvenement'
 
 interface Notif {
   id: string
@@ -16,15 +17,15 @@ interface Notif {
   lu_le: string | null
 }
 
-function icone(type: string): string {
+function icone(type: string): NomIcone {
   switch (type) {
-    case 'evenement_approuve':  return '✅'
-    case 'evenement_rejete':    return '❌'
-    case 'badge_debloque':      return '🏅'
-    case 'nouveau_commentaire': return '💬'
-    case 'classement':          return '📈'
-    case 'resume_villes_suivies': return '📍'
-    default:                    return '🔔'
+    case 'evenement_approuve':  return 'coche'
+    case 'evenement_rejete':    return 'interdit'
+    case 'badge_debloque':      return 'badge'
+    case 'nouveau_commentaire': return 'commentaire'
+    case 'classement':          return 'progression'
+    case 'resume_villes_suivies': return 'lieu'
+    default:                    return 'cloche'
   }
 }
 
@@ -146,7 +147,7 @@ export default function NotificationsPage() {
         </div>
       ) : notifs.length === 0 ? (
         <div className="l-vagues" style={{ textAlign: 'center', padding: '56px 24px', margin: '24px 16px', borderRadius: 20, overflow: 'hidden', boxShadow: '0 6px 20px rgba(26,20,16,.08)' }}>
-          <p style={{ fontSize: 40, marginBottom: 16 }}>🔔</p>
+          <p style={{ marginBottom: 16, color: '#C8431A' }}><Icone nom="cloche" taille={40} /></p>
           <p style={{ fontWeight: 'bold', fontSize: 16, color: '#1A1410', marginBottom: 8 }}>Aucune notification</p>
           <p style={{ color: '#8C5A40', fontSize: 13, lineHeight: 1.6 }}>
             Tu recevras ici les réponses à tes commentaires<br />et les mises à jour de tes événements.
@@ -198,8 +199,8 @@ function NotifItem({ n, onClick }: { n: Notif; onClick: () => void }) {
         transition: 'background 0.15s',
       }}
     >
-      <span style={{ fontSize: 22, flexShrink: 0, lineHeight: 1.2, marginTop: 1 }}>
-        {icone(n.type)}
+      <span style={{ width: 34, height: 34, borderRadius: '50%', background: 'rgba(200,67,26,0.1)', color: '#C8431A', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+        <Icone nom={icone(n.type)} taille={18} />
       </span>
       <div style={{ flex: 1, minWidth: 0 }}>
         <p style={{ fontWeight: 'bold', fontSize: 14, color: '#1A1410', marginBottom: 3, lineHeight: 1.3 }}>

@@ -2,31 +2,32 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { Icone, type NomIcone } from '../../components/IconesEvenement'
 
 const VALEURS = [
   {
-    icon: '🌍',
+    icon: 'globe' as NomIcone,
     titre: 'Local d\'abord',
     texte: 'Chaque événement a une histoire ancrée dans un lieu. Nous mettons en valeur ce qui se passe près de toi, pas ce qui est populaire en général.',
     color: '#C8431A',
     bg: 'rgba(200,67,26,0.06)',
   },
   {
-    icon: '🔓',
+    icon: 'cadenas' as NomIcone,
     titre: 'Ouvert à tous',
     texte: 'Organiser ou découvrir un événement ne devrait pas nécessiter de compte, de frais ou de permission. LOTBO est gratuit et ouvert.',
     color: '#2D9E6B',
     bg: 'rgba(45,158,107,0.06)',
   },
   {
-    icon: '🤝',
+    icon: 'coOrganise' as NomIcone,
     titre: 'Confiance communautaire',
     texte: 'Les événements sont soumis par la communauté et vérifiés par notre équipe. Chacun peut signaler une information incorrecte.',
     color: '#D4A820',
     bg: 'rgba(212,168,32,0.06)',
   },
   {
-    icon: '🇭🇹',
+    icon: '🇭🇹' as NomIcone | '🇭🇹',
     titre: 'Fierté haïtienne',
     texte: 'Né à Petit-Goâve le 5 mai 2026. L\'Haïti nous a appris que la culture et la vie communautaire sont les vraies richesses d\'un peuple.',
     color: '#C8431A',
@@ -209,7 +210,7 @@ export default function Apropos() {
                 borderRadius: 16, padding: '28px 24px',
                 display: 'flex', flexDirection: 'column', gap: 12
               }}>
-                <span style={{ fontSize: 32 }}>{v.icon}</span>
+                <span style={{ fontSize: 32, color: '#C8431A', display: 'inline-flex' }}>{v.icon === '🇭🇹' ? v.icon : <Icone nom={v.icon} taille={32} />}</span>
                 <p style={{ fontWeight: 700, fontSize: 16, color: '#1A1410' }}>{v.titre}</p>
                 <p style={{ color: '#8C5A40', fontSize: 13, lineHeight: 1.7 }}>{v.texte}</p>
               </div>
@@ -270,8 +271,8 @@ export default function Apropos() {
 
               <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 32 }}>
                 {[
-                  { label: '🗺️ Lotbo', href: '/' },
-                  { label: '🏢 Bup Mark', href: 'https://bup-mark.com' },
+                  { label: 'Lotbo', href: '/' },
+                  { label: 'Bup Mark', href: 'https://bup-mark.com' },
                 ].map(l => (
                   <a key={l.label} href={l.href} style={{
                     background: '#F7F2E8', border: '1px solid #E8E0D0',

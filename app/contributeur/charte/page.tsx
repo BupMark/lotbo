@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { cheminInterne } from '../../../lib/redirection'
+import { Icone } from '../../../components/IconesEvenement'
 
 function CharteContributeurInner() {
   const router = useRouter()
@@ -88,7 +89,7 @@ function CharteContributeurInner() {
     return (
       <main style={{ minHeight: '100dvh', background: '#F7F2E8', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 16px' }}>
         <div style={{ textAlign: 'center', maxWidth: 480 }}>
-          <div style={{ fontSize: 48, marginBottom: 16 }}>✅</div>
+          <div style={{ fontSize: 48, marginBottom: 16 }}><Icone nom="coche" taille={48} /></div>
           <h1 style={{ color: '#1A1410', fontSize: 22, fontWeight: 'bold', marginBottom: 8 }}>Charte déjà acceptée</h1>
           <p style={{ color: '#8C5A40', fontSize: 14, marginBottom: 24 }}>Tu es déjà Contributeur LOTBO. Tu peux publier des événements directement.</p>
           <a href={redirectTo || '/ajouter'} style={{ background: '#C8431A', color: 'white', padding: '12px 24px', borderRadius: 10, fontSize: 14, fontWeight: 'bold', textDecoration: 'none' }}>
@@ -106,7 +107,7 @@ function CharteContributeurInner() {
         <div style={{ marginBottom: 32 }}>
           <a href="/" style={{ color: '#8C5A40', fontSize: 13, textDecoration: 'none' }}>← Retour</a>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 16, marginBottom: 8 }}>
-            <span style={{ fontSize: 32 }}>⭐</span>
+            <span style={{ fontSize: 32 }}><Icone nom="palier" taille={32} /></span>
             <h1 style={{ color: '#1A1410', fontSize: 24, fontWeight: 'bold' }}>Charte Contributeur LOTBO</h1>
           </div>
           <p style={{ color: '#8C5A40', fontSize: 14, lineHeight: 1.6 }}>
@@ -115,7 +116,7 @@ function CharteContributeurInner() {
         </div>
 
         <div style={{ background: 'rgba(200,67,26,0.08)', border: '1px solid rgba(200,67,26,0.2)', borderRadius: 12, padding: '16px 20px', marginBottom: 24, display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span style={{ fontSize: 28 }}>🏅</span>
+          <span style={{ fontSize: 28 }}><Icone nom="badge" taille={28} /></span>
           <div>
             <p style={{ color: '#C8431A', fontWeight: 'bold', fontSize: 14 }}>Badge Contributeur LOTBO</p>
             <p style={{ color: '#8C5A40', fontSize: 12 }}>Visible sur ton profil public après acceptation</p>
@@ -225,7 +226,7 @@ function CharteContributeurInner() {
             border: 'none', fontSize: 15, fontWeight: 'bold',
             cursor: accepted ? 'pointer' : 'not-allowed'
           }}>
-          {loading ? 'Activation...' : '⭐ Devenir Contributeur LOTBO'}
+          {loading ? 'Activation...' : 'Devenir Contributeur LOTBO'}
         </button>
 
         <p style={{ color: '#8C5A40', fontSize: 11, textAlign: 'center', marginTop: 12 }}>

@@ -10,6 +10,7 @@ import ChoixCategorieThemes from '../../../../components/ChoixCategorieThemes'
 import { EVENT_TYPES, themesAEnregistrer, type EventTheme } from '../../../../lib/typesEvenement'
 import { getTraductions } from '../../../../lib/i18n'
 import { useLangue } from '../../../../lib/useLangue'
+import { Icone } from '../../../../components/IconesEvenement'
 
 interface Suggestion {
   place_name: string
@@ -350,7 +351,7 @@ export default function ModifierEvenement() {
       }
 
       setMessageType('succes')
-      setMessage('✅ Événement mis à jour avec succès !')
+      setMessage('Événement mis à jour avec succès !')
       setTimeout(() => { window.location.href = `/evenement/${id}` }, 1500)
 
     } catch (err: unknown) {
@@ -420,7 +421,7 @@ export default function ModifierEvenement() {
             </div>
           )}
           <label style={{ display: 'inline-block', background: '#F7F2E8', border: '1px dashed #C8431A', borderRadius: 10, padding: '10px 20px', cursor: 'pointer', fontSize: 13, color: '#C8431A', fontWeight: 'bold' }}>
-            📷 {imagePreview ? "Changer l'image" : 'Ajouter une image'}
+            <Icone nom="appareil" taille={15} />{' '}{imagePreview ? "Changer l'image" : 'Ajouter une image'}
             <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageChange} style={{ display: 'none' }} />
           </label>
         </div>
@@ -444,7 +445,7 @@ export default function ModifierEvenement() {
             </div>
           </div>
 
-          <label style={labelStyle}>📍 Localisation sur la carte</label>
+          <label style={labelStyle}><Icone nom="lieu" taille={15} />{' '}Localisation sur la carte</label>
           <p style={{ color: '#8C5A40', fontSize: 11, marginBottom: 8 }}>Recherche le lieu pour repositionner le pin sur la carte</p>
           <div style={{ position: 'relative', marginBottom: 12 }} ref={suggestionsRef}>
             <input
@@ -610,7 +611,7 @@ export default function ModifierEvenement() {
             borderRadius: 12, padding: '14px 24px', fontSize: 15, fontWeight: 'bold',
             cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.7 : 1,
           }}>
-            {saving ? 'Enregistrement…' : '💾 Enregistrer les modifications'}
+            {saving ? 'Enregistrement…' : 'Enregistrer les modifications'}
           </button>
           <a href={`/evenement/${id}`} style={{
             background: 'white', color: '#8C5A40', border: '1px solid #E8E0D0',

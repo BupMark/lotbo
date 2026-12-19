@@ -7,6 +7,7 @@ import { calculerNiveau } from '../lib/points'
 import { getTraductions, type Langue } from '../lib/i18n'
 import { CHAMPS_CREDIT, creditDepuisFiche, type CreditPhoto, type FicheCredit } from '../lib/creditCommons'
 import CreditPhotosCommons from './CreditPhotosCommons'
+import { Icone } from './IconesEvenement'
 
 // Podium du classement (29 nov. 2026) : fond sombre, photo du n° 1 en filigrane,
 // largeur contenue (plus d'étirement sur grand écran), marches proportionnées.
@@ -63,7 +64,7 @@ export default function PodiumTop3({ top3, isDesktop, langue = 'fr', lienMembre 
       {fond && <div className="pod3-fond" style={{ backgroundImage: `${cssUrl(fond)}` }} />}
       <div className="pod3-voile" />
       <div className="pod3-in">
-        <p className="pod3-t">🏆 {t.podium.top3}</p>
+        <p className="pod3-t"><Icone nom="trophee" taille={15} />{' '}{t.podium.top3}</p>
         <div className="pod3-m">
           {[top3[1], top3[0], top3[2]].map((membre, i) => {
             if (!membre) return <div key={i} style={{ flex: 1 }} />
@@ -74,7 +75,7 @@ export default function PodiumTop3({ top3, isDesktop, langue = 'fr', lienMembre 
             const delai = pos === 1 ? '0.5s' : pos === 2 ? '0.25s' : '0.05s'
             return (
               <div key={membre.id} className="pod3-c" style={{ animationDelay: delai }}>
-                {pos === 1 && <span style={{ fontSize: 18, lineHeight: 1, marginBottom: 2 }}>👑</span>}
+                {pos === 1 && <span style={{ fontSize: 18, lineHeight: 1, marginBottom: 2 }}><Icone nom="trophee" taille={15} /></span>}
                 {membre.photo_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={membre.photo_url} alt={membre.nom || ''} className="pod3-av" style={{ width: taille, height: taille }} />

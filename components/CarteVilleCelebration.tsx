@@ -5,6 +5,7 @@ import { chargerImage } from '../lib/carteCanvasUtils'
 import SuivreVilleBouton from './SuivreVilleBouton'
 import Icone3D from './Icone3D'
 import { lancerConfettis } from '../lib/confettis'
+import { Icone } from './IconesEvenement'
 
 interface Props {
   ville: string
@@ -63,7 +64,7 @@ export default function CarteVilleCelebration({
       // Badge "Top ville"
       ctx.font = 'bold 28px system-ui'
       ctx.fillStyle = 'rgba(0,0,0,0.4)'
-      const badgeTexte = '🏆 TOP VILLE'
+      const badgeTexte = 'TOP VILLE'
       const badgeW = ctx.measureText(badgeTexte).width + 48
       ctx.beginPath()
       ctx.roundRect(48, 48, badgeW, 56, 28)
@@ -189,7 +190,7 @@ export default function CarteVilleCelebration({
               cursor: 'pointer',
             }}
           >
-            📤 Partager
+            <Icone nom="partager" taille={15} />{' '}Partager
           </button>
           <SuivreVilleBouton ville={ville} pays={pays} />
           {auteur && licence && (

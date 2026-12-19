@@ -174,12 +174,12 @@ export default function CampagnesAdmin({ filtre, jeton, ta, locale, langue, onCo
                 </>
               ) : (
                 <>
-                  <button type="button" style={bouton} onClick={() => setEdition(c)}><Icone nom="modifier" taille={15} />{tc.modifier}</button>
+                  <button type="button" style={bouton} onClick={() => setEdition(c)}><Icone nom="modifier" taille={15} />{' '}{tc.modifier}</button>
                   <button type="button" style={bouton} onClick={() => agir(c, 'dupliquer')}>{tc.dupliquer}</button>
                   {c.actif
                     ? <button type="button" style={bouton} onClick={() => agir(c, 'desactiver')}>{tc.desactiver}</button>
                     : <button type="button" style={bouton} onClick={() => agir(c, 'activer')}>{tc.activer}</button>}
-                  <button type="button" style={{ ...bouton, color: '#B3261E' }} onClick={() => supprimer(c)}><Icone nom="corbeille" taille={15} />{tc.supprimer}</button>
+                  <button type="button" style={{ ...bouton, color: '#B3261E' }} onClick={() => supprimer(c)}><Icone nom="corbeille" taille={15} />{' '}{tc.supprimer}</button>
                 </>
               )}
             </div>
@@ -354,7 +354,7 @@ function BlocEcrireIA({ tc, demandeBase, sujetInitial, entetes, onAccepter }: {
               <label><span style={petit}>{tc.bouton} {compteur('bouton')}</span>
                 <input value={proposition[ongletIA].bouton} onChange={e => majProposition('bouton', e.target.value)} maxLength={40} style={champ} />
               </label>
-              {ongletIA === 'ht' && <p style={{ fontSize: 12, color: '#7A3A18', margin: '6px 0 0' }}>⚠ {tia.relireHt}</p>}
+              {ongletIA === 'ht' && <p style={{ fontSize: 12, color: '#7A3A18', margin: '6px 0 0' }}><Icone nom="alerte" taille={15} />{' '}{tia.relireHt}</p>}
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
                 <button type="button" onClick={() => { onAccepter(proposition); setProposition(null); setMessage({ ok: true, texte: tia.accepte }) }} style={bouton(true)}>✓ {tia.accepter}</button>
                 <button type="button" onClick={generer} disabled={enCours} style={bouton(false)}>↻ {tia.regenerer}</button>

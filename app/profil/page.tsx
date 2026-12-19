@@ -1379,7 +1379,7 @@ function ProfilInner() {
                 <h2 style={{ fontSize: 16, fontWeight: 'bold', color: '#1A1410', marginBottom: 16 }}>{t.profil.favoris.titre}</h2>
                 {favorisEvs.length === 0 ? (
                   <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: 48, textAlign: 'center' }}>
-                    <p style={{ fontSize: 32, marginBottom: 12 }}>🔖</p>
+                    <p style={{ fontSize: 32, marginBottom: 12 }}><Icone nom="favori" taille={32} /></p>
                     <p style={{ color: '#8C5A40', fontSize: 14 }}>{t.profil.favoris.vide}</p>
                     <a href="/" style={{ display: 'inline-block', marginTop: 20, background: '#C8431A', color: 'white', borderRadius: 999, padding: '10px 24px', fontSize: 13, fontWeight: 'bold', textDecoration: 'none' }}>{t.profil.favoris.explorer}</a>
                   </div>
@@ -1390,8 +1390,8 @@ function ProfilInner() {
                         <img src={getEventImage(ev.image_url, ev.categorie)} alt={ev.titre} style={{ width: 60, height: 60, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }} onError={(e) => { if (ev.image_url) { (e.target as HTMLImageElement).style.display = 'none'; return; } const img = e.target as HTMLImageElement; const fb = getEventImage(null, ev.categorie); if (img.src !== fb) img.src = fb; else img.style.display = 'none' }} />
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <p style={{ fontWeight: 'bold', fontSize: 14, color: '#1A1410', marginBottom: 3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{ev.titre}</p>
-                          <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 2 }}>📍 {ev.lieu}</p>
-                          <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 8 }}>📅 {ev.date}</p>
+                          <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 2 }}><Icone nom="lieu" taille={15} />{' '}{ev.lieu}</p>
+                          <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 8 }}><Icone nom="date" taille={15} />{' '}{ev.date}</p>
                           <span style={{ background: 'rgba(200,67,26,0.15)', color: '#C8431A', padding: '2px 8px', borderRadius: 999, fontSize: 11 }}>{ev.categorie}</span>
                         </div>
                         <a href={'/evenement/' + ev.id} style={{ color: '#8C5A40', fontSize: 12, textDecoration: 'none', flexShrink: 0, padding: '4px 8px' }}>{t.profil.evenements.voir}</a>

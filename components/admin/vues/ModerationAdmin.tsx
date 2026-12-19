@@ -131,7 +131,7 @@ export function ReclamationsAdmin({ reclamations, setReclamations, hiAuth, ta, l
                           body: JSON.stringify({
                             user_id: rec.reclamant_id,
                             type: 'evenement_approuve',
-                            titre: '🔑 Réclamation approuvée !',
+                            titre: 'Réclamation approuvée !',
                             message: `Vous êtes maintenant propriétaire de "${rec.evenements?.titre}".`,
                             lien: `/evenement/${rec.evenement_id}`,
                           }),

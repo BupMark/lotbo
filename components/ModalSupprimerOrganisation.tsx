@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useLangue } from '../lib/useLangue'
 import { getTraductions } from '../lib/i18n'
+import { Icone } from './IconesEvenement'
 
 type Option = 'transferer' | 'supprimer_tout'
 
@@ -50,7 +51,7 @@ export default function ModalSupprimerOrganisation({ organisationId, onClose }: 
 
         {succes ? (
           <div style={{ textAlign: 'center', padding: '24px 0' }}>
-            <p style={{ fontSize: 32, marginBottom: 12 }}>✅</p>
+            <p style={{ fontSize: 32, marginBottom: 12 }}><Icone nom="coche" taille={32} /></p>
             <p style={{ color: '#1A1410', fontSize: 14, marginBottom: 12 }}>{t.organisation.suppression_succes}</p>
             <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 20 }}>{t.organisation.suppression_delai}</p>
             <button onClick={onClose} style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 10, padding: '12px 24px', fontSize: 14, fontWeight: 'bold', cursor: 'pointer' }}>

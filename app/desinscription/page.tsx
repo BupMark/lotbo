@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { supabase } from '../../lib/supabase'
+import { Icone } from '../../components/IconesEvenement'
 
 export default function Desinscription() {
   const [email, setEmail] = useState('')
@@ -49,7 +50,7 @@ export default function Desinscription() {
 
         {statut === 'succes' ? (
           <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: 48, marginBottom: 16 }}>✅</div>
+            <div style={{ fontSize: 48, marginBottom: 16 }}><Icone nom="coche" taille={48} /></div>
             <h2 style={{ color: '#1A1410', fontSize: 20, fontWeight: 'bold', marginBottom: 8 }}>
               Désinscription confirmée
             </h2>

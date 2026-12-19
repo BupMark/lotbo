@@ -25,6 +25,7 @@ import CarteSoutenir from '../../components/soutien/CarteSoutenir'
 import { normaliserVille } from '../../lib/normalisation'
 import { CHAMPS_CREDIT, creditDepuisFiche, type CreditPhoto, type FicheCredit } from '../../lib/creditCommons'
 import { animationsReduites, EVT_PREFERENCES_APPAREIL } from '../../lib/preferencesAppareil'
+import { Icone } from '../../components/IconesEvenement'
 
 interface StatsGlobales {
   total: number
@@ -553,7 +554,7 @@ export default function AnsanmPage() {
                   <img src={contexteActif.illustration} alt='' style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 ) : (
                   <div style={{ background: 'rgba(200,67,26,0.1)', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <span style={{ fontSize: 48 }}>🌍</span>
+                    <span style={{ fontSize: 48 }}><Icone nom="globe" taille={48} /></span>
                   </div>
                 )}
                 <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'linear-gradient(transparent, rgba(26,20,16,0.7))', padding: '24px 16px 12px' }}>
@@ -629,7 +630,7 @@ export default function AnsanmPage() {
                           {e.photo_url ? (
                             <img src={e.photo_url} alt='' style={{ width: 52, height: 52, borderRadius: '50%', objectFit: 'cover', display: 'block', margin: '0 auto 6px', border: '2px solid #F3E3D6' }} />
                           ) : (
-                            <div style={{ width: 52, height: 52, borderRadius: '50%', background: '#F3E3D6', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 6px', fontSize: 20 }}>👤</div>
+                            <div style={{ width: 52, height: 52, borderRadius: '50%', background: '#F3E3D6', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 6px', fontSize: 20 }}><Icone nom="organisateur" taille={20} /></div>
                           )}
                           <p style={{ color: '#1A1410', fontSize: 12, fontWeight: 'bold', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.nom_affichage}</p>
                           <p style={{ color: '#8C5A40', fontSize: 11, margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.ville}</p>
@@ -667,7 +668,7 @@ export default function AnsanmPage() {
 
             {localisation && (
               <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 20, marginBottom: 16 }}>
-                <p style={{ color: '#1A1410', fontSize: 15, fontWeight: 500, marginBottom: 4 }}>📍 À {localisation.ville}</p>
+                <p style={{ color: '#1A1410', fontSize: 15, fontWeight: 500, marginBottom: 4 }}><Icone nom="lieu" taille={15} />{' '}À {localisation.ville}</p>
                 {localisation.evenements_locaux > 0 ? (
                   <>
                     <p style={{ color: '#8C5A40', fontSize: 13, marginBottom: 10 }}>{localisation.evenements_locaux} événement{localisation.evenements_locaux > 1 ? 's' : ''} aujourd'hui</p>

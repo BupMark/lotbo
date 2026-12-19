@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { Icone, type NomIcone } from './IconesEvenement'
 
 interface Notif {
   id: string
@@ -15,17 +16,17 @@ interface Notif {
   lu_le: string | null
 }
 
-function icone(type: string): string {
+function icone(type: string): NomIcone {
   switch (type) {
-    case 'evenement_approuve':   return '✅'
-    case 'evenement_rejete':     return '❌'
-    case 'badge_debloque':       return '🏅'
-    case 'evenement_a_moderer':  return '🆕'
-    case 'evenement_publie':     return '🆕'
-    case 'nouveau_commentaire':  return '💬'
-    case 'classement':           return '📈'
-    case 'resume_villes_suivies': return '📍'
-    default:                     return '🔔'
+    case 'evenement_approuve':   return 'coche'
+    case 'evenement_rejete':     return 'interdit'
+    case 'badge_debloque':       return 'badge'
+    case 'evenement_a_moderer':  return 'etincelle'
+    case 'evenement_publie':     return 'etincelle'
+    case 'nouveau_commentaire':  return 'commentaire'
+    case 'classement':           return 'progression'
+    case 'resume_villes_suivies': return 'lieu'
+    default:                     return 'cloche'
   }
 }
 
@@ -156,7 +157,7 @@ export default function NotifCloche({ userId }: { userId?: string }) {
           <div style={{ maxHeight: 380, overflowY: 'auto' }}>
             {notifs.length === 0 ? (
               <div style={{ padding: '32px 16px', textAlign: 'center' }}>
-                <p style={{ fontSize: 28, marginBottom: 8 }}>🔔</p>
+                <p style={{ marginBottom: 8, color: '#C8431A' }}><Icone nom="cloche" taille={28} /></p>
                 <p style={{ color: '#8C5A40', fontSize: 13 }}>Aucune notification pour l'instant</p>
               </div>
             ) : notifs.map(n => (
@@ -172,7 +173,7 @@ export default function NotifCloche({ userId }: { userId?: string }) {
                   transition: 'background 0.15s',
                 }}
               >
-                <span style={{ fontSize: 20, flexShrink: 0, lineHeight: 1.2 }}>{icone(n.type)}</span>
+                <span style={{ width: 30, height: 30, borderRadius: '50%', background: 'rgba(200,67,26,0.1)', color: '#C8431A', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Icone nom={icone(n.type)} taille={16} /></span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={{ fontWeight: 'bold', fontSize: 13, color: '#1A1410', marginBottom: 2 }}>{n.titre}</p>
                   <p style={{ color: '#8C5A40', fontSize: 12, lineHeight: 1.4, marginBottom: 4, whiteSpace: 'pre-line' }}>{n.message}</p>

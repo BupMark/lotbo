@@ -62,7 +62,7 @@ export default function SuivreVilleBouton({ ville, pays, libelles, variante }: P
     }}>
       {libelles
         ? (suivie ? `✓ ${libelles.suivie}` : `+ ${libelles.suivre}`)
-        : (suivie ? '✓ Ville suivie' : '📍 Suivre cette ville')}
+        : (suivie ? '✓ Ville suivie' : 'Suivre cette ville')}
     </button>
   )
 }

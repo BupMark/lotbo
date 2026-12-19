@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { useEspaceGestion } from '../../../../lib/organisation/contexteGestion'
 import { supabase } from '../../../../lib/supabase'
+import { Icone } from '../../../../components/IconesEvenement'
 
 interface OrgForm {
   nom:            string
@@ -146,7 +147,7 @@ export default function PageParametresOrg() {
         </a>
         )}
         {!integre && <h1 style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1410', marginBottom: 24 }}>
-          ⚙️ Paramètres — {orgNom}
+          <Icone nom="gerer" taille={15} />{' '}Paramètres — {orgNom}
         </h1>}
 
         {/* ── Accès rapide (inutile dans l'espace Gérer) ── */}
@@ -156,7 +157,7 @@ export default function PageParametresOrg() {
             background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: '20px 12px',
             textDecoration: 'none', color: '#1A1410',
           }}>
-            <span style={{ fontSize: 28 }}>✏️</span>
+            <span style={{ fontSize: 28 }}><Icone nom="modifier" taille={28} /></span>
             <span style={{ fontSize: 13, fontWeight: 'bold', color: '#C8431A' }}>Modifier la page</span>
             <span style={{ fontSize: 11, color: '#8C5A40', textAlign: 'center' }}>Logo, cover, visuels</span>
           </a>
@@ -165,7 +166,7 @@ export default function PageParametresOrg() {
             background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: '20px 12px',
             textDecoration: 'none', color: '#1A1410',
           }}>
-            <span style={{ fontSize: 28 }}>👥</span>
+            <span style={{ fontSize: 28 }}><Icone nom="equipe" taille={28} /></span>
             <span style={{ fontSize: 13, fontWeight: 'bold', color: '#C8431A' }}>Gérer les membres</span>
             <span style={{ fontSize: 11, color: '#8C5A40', textAlign: 'center' }}>Rôles et invitations</span>
           </a>
@@ -173,7 +174,7 @@ export default function PageParametresOrg() {
 
         {/* ── Informations (dans l'espace Gérer, elles sont dans le profil au-dessus) ── */}
         {!integre && <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid #E8E0D0', marginBottom: 16 }}>
-          <h2 style={{ fontSize: 14, fontWeight: 'bold', color: '#1A1410', marginBottom: 16 }}>📋 Informations</h2>
+          <h2 style={{ fontSize: 14, fontWeight: 'bold', color: '#1A1410', marginBottom: 16 }}><Icone nom="formulaire" taille={15} />{' '}Informations</h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div>
               <label style={labelStyle}>Nom de l&apos;organisation *</label>
@@ -215,7 +216,7 @@ export default function PageParametresOrg() {
 
         {/* ── Visibilité ── */}
         <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid #E8E0D0', marginBottom: 16 }}>
-          <h2 style={{ fontSize: 14, fontWeight: 'bold', color: '#1A1410', marginBottom: 12 }}>👁️ Visibilité</h2>
+          <h2 style={{ fontSize: 14, fontWeight: 'bold', color: '#1A1410', marginBottom: 12 }}><Icone nom="oeil" taille={15} />{' '}Visibilité</h2>
           <label style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}>
             <input type="checkbox" checked={form.visible}
               onChange={e => setForm(f => ({ ...f, visible: e.target.checked }))}
@@ -240,11 +241,11 @@ export default function PageParametresOrg() {
 
         {/* ── Zone dangereuse (dans l'espace Gérer, la suppression est dans le profil) ── */}
         {!integre && <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid rgba(200,67,26,0.3)', marginTop: 20 }}>
-          <h2 style={{ fontSize: 14, fontWeight: 'bold', color: '#C8431A', marginBottom: 12 }}>⚠️ Zone dangereuse</h2>
+          <h2 style={{ fontSize: 14, fontWeight: 'bold', color: '#C8431A', marginBottom: 12 }}><Icone nom="alerte" taille={15} />{' '}Zone dangereuse</h2>
           {!confirmerSuppr ? (
             <button onClick={() => setConfirmerSuppr(true)}
               style={{ background: 'rgba(200,67,26,0.1)', color: '#C8431A', border: '1px solid rgba(200,67,26,0.4)', borderRadius: 10, padding: '10px 16px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer' }}>
-              🗑️ Supprimer l&apos;organisation
+              <Icone nom="corbeille" taille={15} />{' '}Supprimer l&apos;organisation
             </button>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

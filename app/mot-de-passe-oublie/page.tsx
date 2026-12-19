@@ -10,6 +10,7 @@ import { useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { getTraductions } from '../../lib/i18n'
 import { useLangue } from '../../lib/useLangue'
+import { Icone } from '../../components/IconesEvenement'
 
 const inputStyle: React.CSSProperties = {
   width: '100%', padding: '13px 14px', borderRadius: 10, border: '1px solid #E8E0D0',
@@ -54,7 +55,7 @@ export default function MotDePasseOubliePage() {
 
         {envoye ? (
           <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 16, marginTop: 16 }}>
-            <p style={{ color: '#1A1410', fontSize: 15, lineHeight: 1.6, margin: 0 }}>✉️ {t.envoye}</p>
+            <p style={{ color: '#1A1410', fontSize: 15, lineHeight: 1.6, margin: 0 }}><Icone nom="email" taille={15} />{' '}{t.envoye}</p>
             <p style={{ color: '#8C5A40', fontSize: 13, lineHeight: 1.6, marginTop: 10, marginBottom: 0 }}>{t.memeNavigateur}</p>
           </div>
         ) : (

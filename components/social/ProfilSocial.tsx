@@ -9,6 +9,7 @@ import type { MonSocial } from '../../lib/social'
 import { AvatarMembre, SignalerSocial, boutonClair, boutonPlein, entetesSociaux, remplirTexte, type TextesSocial } from './OutilsSociaux'
 import RecadrageCouverture, { type TextesRecadrage } from '../RecadrageCouverture'
 import { IconeSociale } from './IconesSociales'
+import { Icone } from '../IconesEvenement'
 import { cssUrl } from '../../lib/cssUrl'
 
 type Liste = 'abonnes' | 'abonnements' | 'felicitations'
@@ -153,11 +154,11 @@ export default function ProfilSocial({ t, locale, userId, recadrage }: { t: Text
         <div role="tablist" style={{ display: 'flex', borderBottom: '1px solid #F0E8DA', marginBottom: 4 }}>
           <button type="button" role="tab" aria-selected={liste === 'abonnes'} onClick={() => setListe('abonnes')} style={onglet(liste === 'abonnes')}>{tp.abonnes} {donnees.abonnes.length}</button>
           <button type="button" role="tab" aria-selected={liste === 'abonnements'} onClick={() => setListe('abonnements')} style={onglet(liste === 'abonnements')}>{tp.abonnements} {donnees.abonnements.length}</button>
-          <button type="button" role="tab" aria-selected={liste === 'felicitations'} onClick={() => setListe('felicitations')} style={onglet(liste === 'felicitations')}>{tp.felicitations} {donnees.felicitations.length}</button>
+          <button type="button" role="tab" aria-selected={liste === 'felicitations'} onClick={() => setListe('felicitations')} style={onglet(liste === 'felicitations')} aria-label={`${tp.felicitations} ${donnees.felicitations.length}`}><Icone nom="etincelle" taille={15} /> {donnees.felicitations.length}</button>
         </div>
         {liste === 'abonnes' && (donnees.abonnes.length ? donnees.abonnes.map(a => ligne(a.id, a.id, a.nom, a.photo_url, date(a.depuis))) : <p style={{ fontSize: 13, color: '#8C5A40' }}>{tp.aucun}</p>)}
         {liste === 'abonnements' && (donnees.abonnements.length ? donnees.abonnements.map(a => ligne(a.id, a.id, a.nom, a.photo_url, date(a.depuis))) : <p style={{ fontSize: 13, color: '#8C5A40' }}>{tp.aucun}</p>)}
-        {liste === 'felicitations' && (donnees.felicitations.length ? donnees.felicitations.map(f => ligne(f.felicitation_id, f.id, f.nom, f.photo_url, `👏 ${date(f.le)}`,
+        {liste === 'felicitations' && (donnees.felicitations.length ? donnees.felicitations.map(f => ligne(f.felicitation_id, f.id, f.nom, f.photo_url, `${date(f.le)}`,
           <span style={{ display: 'flex', gap: 10, flex: 'none' }}>
             <button type="button" style={lien} onClick={() => appeler(`/api/social/felicitations/${f.felicitation_id}`, 'DELETE')}>{tp.supprimer}</button>
             <button type="button" style={{ ...lien, color: '#b42828' }} onClick={() => setSignaler({ id: f.felicitation_id, nom: f.nom })}>⚑ {tp.signaler}</button>

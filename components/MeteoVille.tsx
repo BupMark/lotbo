@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import type { ReponseMeteo } from '../app/api/meteo/route'
+import { Icone, type NomIcone } from './IconesEvenement'
 
 // En-tête de la page ville : météo (MET Norway) et heure locale.
 // Mobile : deux pilules. Ordinateur (≥ 900 px) : encadré vitré avec les prévisions.
@@ -22,22 +23,22 @@ export interface TextesMeteo {
 }
 
 // Codes de symbole MET Norway (ex. « partlycloudy_day », « lightrainshowers_night »)
-function lireSymbole(code: string | null): { ciel: Ciel, emoji: string } | null {
+function lireSymbole(code: string | null): { ciel: Ciel, icone: NomIcone } | null {
   if (!code) return null
   const [base, moment] = code.split('_')
   const nuit = moment === 'night' || moment === 'polartwilight'
-  if (base.includes('thunder')) return { ciel: 'orage', emoji: '⛈️' }
-  if (base.includes('sleet')) return { ciel: 'neigeFondue', emoji: '🌨️' }
-  if (base.includes('snow')) return { ciel: 'neige', emoji: '❄️' }
-  if (base.includes('showers')) return { ciel: 'averses', emoji: nuit ? '🌧️' : '🌦️' }
-  if (base === 'lightrain') return { ciel: 'pluieLegere', emoji: '🌦️' }
-  if (base === 'heavyrain') return { ciel: 'pluieForte', emoji: '🌧️' }
-  if (base === 'rain') return { ciel: 'pluie', emoji: '🌧️' }
-  if (base === 'fog') return { ciel: 'brouillard', emoji: '🌫️' }
-  if (base === 'cloudy') return { ciel: 'couvert', emoji: '☁️' }
-  if (base === 'partlycloudy') return { ciel: 'partiel', emoji: nuit ? '☁️' : '⛅' }
-  if (base === 'fair') return { ciel: 'beau', emoji: nuit ? '🌙' : '🌤️' }
-  if (base === 'clearsky') return { ciel: 'degage', emoji: nuit ? '🌙' : '☀️' }
+  if (base.includes('thunder')) return { ciel: 'orage', icone: 'orage' }
+  if (base.includes('sleet')) return { ciel: 'neigeFondue', icone: 'neige' }
+  if (base.includes('snow')) return { ciel: 'neige', icone: 'neige' }
+  if (base.includes('showers')) return { ciel: 'averses', icone: 'pluie' }
+  if (base === 'lightrain') return { ciel: 'pluieLegere', icone: 'pluie' }
+  if (base === 'heavyrain') return { ciel: 'pluieForte', icone: 'pluie' }
+  if (base === 'rain') return { ciel: 'pluie', icone: 'pluie' }
+  if (base === 'fog') return { ciel: 'brouillard', icone: 'brouillard' }
+  if (base === 'cloudy') return { ciel: 'couvert', icone: 'nuage' }
+  if (base === 'partlycloudy') return { ciel: 'partiel', icone: nuit ? 'nuage' : 'soleilNuage' }
+  if (base === 'fair') return { ciel: 'beau', icone: nuit ? 'lune' : 'soleilNuage' }
+  if (base === 'clearsky') return { ciel: 'degage', icone: nuit ? 'lune' : 'soleil' }
   return null
 }
 
@@ -151,10 +152,10 @@ export default function MeteoVille({ lat, lng, t }: { lat: number, lng: number, 
       {/* Mobile : pilules */}
       <div className="mv-pils">
         {aMeteo && (
-          <span className="mv-pil"><span className="mv-ic" aria-hidden="true">{ciel?.emoji ?? '🌡️'}</span><b>{meteo.temperature}°</b>{ciel ? ` ${t.ciel[ciel.ciel]}` : ''}</span>
+          <span className="mv-pil"><span className="mv-ic" aria-hidden="true"><Icone nom={ciel?.icone ?? 'thermometre'} taille={15} /></span><b>{meteo.temperature}°</b>{ciel ? ` ${t.ciel[ciel.ciel]}` : ''}</span>
         )}
         {heure && (
-          <span className="mv-pil" title={`${t.heureLocale} · ${heure.utc}`}><span className="mv-ic" aria-hidden="true">🕐</span><b>{heure.texte}</b> <span className="mv-sub">{heure.ecart}</span></span>
+          <span className="mv-pil" title={`${t.heureLocale} · ${heure.utc}`}><span className="mv-ic" aria-hidden="true"><Icone nom="heure" taille={15} /></span><b>{heure.texte}</b> <span className="mv-sub">{heure.ecart}</span></span>
         )}
       </div>
 
@@ -163,7 +164,7 @@ export default function MeteoVille({ lat, lng, t }: { lat: number, lng: number, 
         {aMeteo && (
           <>
             <div className="mv-l">
-              <span className="mv-ic" style={{ width: 40, height: 40, fontSize: 24 }} aria-hidden="true">{ciel?.emoji ?? '🌡️'}</span>
+              <span className="mv-ic" style={{ width: 40, height: 40, fontSize: 24 }} aria-hidden="true"><Icone nom={ciel?.icone ?? 'thermometre'} taille={22} /></span>
               <div>
                 <div className="mv-t">{meteo.temperature}°</div>
                 <div className="mv-s">
@@ -175,7 +176,7 @@ export default function MeteoVille({ lat, lng, t }: { lat: number, lng: number, 
             {meteo.previsions.length > 0 && (
               <div className="mv-prev">
                 {meteo.previsions.map(p => (
-                  <div key={p.heure}>{heurePrevision(p.heure)}<br /><span aria-hidden="true">{lireSymbole(p.symbole)?.emoji ?? ''}</span> {p.temperature ?? ''}°</div>
+                  <div key={p.heure}>{heurePrevision(p.heure)}<br /><span aria-hidden="true">{(() => { const sy = lireSymbole(p.symbole); return sy ? <Icone nom={sy.icone} taille={16} /> : null })()}</span> {p.temperature ?? ''}°</div>
                 ))}
               </div>
             )}
@@ -184,7 +185,7 @@ export default function MeteoVille({ lat, lng, t }: { lat: number, lng: number, 
         {aMeteo && heure && <hr className="mv-sep" />}
         {heure && (
           <div className="mv-l">
-            <span className="mv-ic" aria-hidden="true">🕐</span>
+            <span className="mv-ic" aria-hidden="true"><Icone nom="heure" taille={15} /></span>
             <div>
               <div className="mv-h">{heure.texte}<small>{heure.jour}</small></div>
               <div className="mv-s">{heure.ecart} · {heure.utc}</div>

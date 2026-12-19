@@ -5,6 +5,7 @@ export const dynamic = 'force-dynamic'
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { supabase } from '../../../../lib/supabase'
+import { Icone } from '../../../../components/IconesEvenement'
 
 type Statut = 'loading' | 'ok' | 'deja' | 'introuvable' | 'erreur'
 
@@ -72,7 +73,7 @@ export default function PageRejoindre() {
 
   if (statut === 'introuvable') return (
     <main style={containerStyle}>
-      <p style={{ fontSize: 40, marginBottom: 12 }}>🏢</p>
+      <p style={{ fontSize: 40, marginBottom: 12 }}><Icone nom="immeuble" taille={40} /></p>
       <p style={{ fontWeight: 'bold', fontSize: 18, color: '#1A1410', marginBottom: 8 }}>Organisation introuvable</p>
       <a href="/" style={{ color: '#C8431A', fontSize: 14, textDecoration: 'none' }}>← Retour à la carte</a>
     </main>
@@ -80,7 +81,7 @@ export default function PageRejoindre() {
 
   if (statut === 'erreur') return (
     <main style={containerStyle}>
-      <p style={{ fontSize: 40, marginBottom: 12 }}>❌</p>
+      <p style={{ fontSize: 40, marginBottom: 12 }}><Icone nom="interdit" taille={40} /></p>
       <p style={{ fontWeight: 'bold', fontSize: 16, color: '#1A1410', marginBottom: 8 }}>Une erreur est survenue</p>
       <a href={`/organisation/${slug}`} style={{ color: '#C8431A', fontSize: 14, textDecoration: 'none' }}>Retour à la page</a>
     </main>
@@ -88,7 +89,7 @@ export default function PageRejoindre() {
 
   if (statut === 'deja') return (
     <main style={containerStyle}>
-      <p style={{ fontSize: 40, marginBottom: 12 }}>✅</p>
+      <p style={{ fontSize: 40, marginBottom: 12 }}><Icone nom="coche" taille={40} /></p>
       <p style={{ fontWeight: 'bold', fontSize: 18, color: '#1A1410', marginBottom: 8 }}>Tu fais déjà partie de {orgNom}</p>
       <a href={`/organisation/${orgSlug}`} style={{ background: '#C8431A', color: 'white', padding: '12px 24px', borderRadius: 10, fontSize: 14, fontWeight: 'bold', textDecoration: 'none', display: 'inline-block', marginTop: 8 }}>
         Voir la page →
@@ -98,7 +99,7 @@ export default function PageRejoindre() {
 
   return (
     <main style={containerStyle}>
-      <p style={{ fontSize: 48, marginBottom: 12 }}>🎉</p>
+      <p style={{ fontSize: 48, marginBottom: 12 }}><Icone nom="etincelle" taille={48} /></p>
       <h1 style={{ fontSize: 22, fontWeight: 'bold', color: '#1A1410', marginBottom: 8 }}>
         Tu as rejoint {orgNom} !
       </h1>
