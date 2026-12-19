@@ -1116,24 +1116,21 @@ export default function Home() {
     return { weekEnd, gratuits, nouveautes }
   }, [evenementsListe, aLaUne, userVille])
 
-  // Top villes — calculé à partir des événements chargés
-  const topVilles = useMemo<TopVille[]>(() => {
-    const map: Record<string, { count: number; pays: string | null }> = {}
-    const EXCLUSIONS = ['haiti', 'haïti', 'france', 'usa', 'canada', 'martinique', 'guadeloupe', 'bresil', 'brésil', 'espagne', 'portugal', 'belgique']
-    for (const ev of evenements) {
-      if (!ev.ville) continue
-      const villeNorm = ev.ville.trim().toLowerCase()
-      if (villeNorm.length < 3) continue
-      if (EXCLUSIONS.includes(villeNorm)) continue
-      const key = ev.ville.trim()
-      if (!map[key]) map[key] = { count: 0, pays: ev.pays ?? null }
-      map[key].count++
-    }
-    return Object.entries(map)
-      .map(([ville, { count, pays }]) => ({ ville, count, pays }))
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 5)
-  }, [evenements])
+  // Top villes — même calcul que la page Classement et le site vitrine (19 déc. 2026) :
+  // événements à venir ou en cours, non annulés, sur toute la base (lib/classementVilles.ts),
+  // et non plus sur les seuls événements chargés pour la carte.
+  const [topVilles, setTopVilles] = useState<TopVille[]>([])
+  useEffect(() => {
+    let actif = true
+    fetch('/api/classement/villes')
+      .then(r => (r.ok ? r.json() : null))
+      .then((j: { villes?: { ville: string; pays: string | null; evenements: number }[] } | null) => {
+        if (!actif || !j?.villes) return
+        setTopVilles(j.villes.slice(0, 5).map(v => ({ ville: v.ville, count: v.evenements, pays: v.pays })))
+      })
+      .catch(() => {})
+    return () => { actif = false }
+  }, [])
 
   // Carousel — démarrage aléatoire + auto-avance 5s
   useEffect(() => {

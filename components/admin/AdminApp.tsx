@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState, useRef } from 'react'
 import { supabase } from '../../lib/supabase'
 import { getEventImage } from '../../lib/fallbackImages'
-import { normaliserVille, normaliserPays, codeVersNomPays } from '../../lib/normalisation'
+import { normaliserPays, codeVersNomPays } from '../../lib/normalisation'
+import { regrouperVilles } from '../../lib/classementVilles'
 import { useRouter } from 'next/navigation'
 import TableauBordAdmin from './TableauBordAdmin'
 import CadreAdmin, { type TypeRecherche } from './CadreAdmin'
@@ -144,12 +145,24 @@ const DRAPEAUX_PAYS: Record<string, string> = {
   'Haïti':                  '🇭🇹',
 }
 
-// ─── Valeurs à exclure du champ "ville" (ce sont des pays ou codes ISO) ───────
-const EXCLU_VILLES = new Set([
-  'haiti', 'ht', 'caribbean', 'martinique', 'guadeloupe',
-  'us', 'fr', 'ca', 'ng', 'do', 'jm', 'ci', 'sn', 'mq', 'gp', 'ph', 'ch', 'bs',
-  'republique dominicaine', 'dominican republic', 'bahamas', 'the bahamas',
-])
+// Les valeurs « ville » qui sont des pays ou codes ISO sont écartées par regrouperVilles.
+
+// Total des villes depuis le début (tous les événements approuvés, passés compris),
+// lu par pages de 1 000 lignes : une seule lecture était plafonnée par la base.
+// Regroupement identique au classement à venir (lib/classementVilles.ts, 19 déc. 2026).
+async function lireVillesDepuisLeDebut(): Promise<{ ville: string; nb: number }[]> {
+  const lignes: { ville: string | null; pays: string | null }[] = []
+  for (let debut = 0; debut < 100000; debut += 1000) {
+    const { data, error } = await supabase.from('evenements').select('ville, pays')
+      .eq('statut', 'approuve').not('ville', 'is', null)
+      .order('id', { ascending: true }).range(debut, debut + 999)
+    if (error) break
+    const lot = (data ?? []) as { ville: string | null; pays: string | null }[]
+    lignes.push(...lot)
+    if (lot.length < 1000) break
+  }
+  return regrouperVilles(lignes).map(v => ({ ville: v.ville, nb: v.evenements }))
+}
 
 // ─── Coordonnées villes (carte bubbles) ──────────────────────────────────────
 
@@ -531,21 +544,7 @@ export default function Admin() {
     setCountHorsLigne(horsLigne || 0)
 
     // ── 2. Villes distinctes (count côté client sur colonne ville) ───────────
-    const { data: villesData } = await supabase
-      .from('evenements')
-      .select('ville')
-      .eq('statut', 'approuve')
-      .not('ville', 'is', null)
-    const mapVilles: Record<string, number> = {}
-    for (const ev of villesData || []) {
-      const v = ev.ville?.trim()
-      if (!v) continue
-      const vStripped = v.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-      if (EXCLU_VILLES.has(vStripped)) continue
-      const vNorm = normaliserVille(v)
-      mapVilles[vNorm] = (mapVilles[vNorm] || 0) + 1
-    }
-    const villesArr = Object.entries(mapVilles).map(([ville, nb]) => ({ ville, nb })).sort((a, b) => b.nb - a.nb)
+    const villesArr = await lireVillesDepuisLeDebut()
     setCountVilles(villesArr.length)
     setRepartitionVilles(villesArr)
 
@@ -695,21 +694,7 @@ export default function Admin() {
     setCountTotal(total_recu || 0)
     setCountApprouves(approuves || 0)
 
-    const { data: villesData } = await supabase
-      .from('evenements')
-      .select('ville')
-      .eq('statut', 'approuve')
-      .not('ville', 'is', null)
-    const mapVilles: Record<string, number> = {}
-    for (const ev of villesData || []) {
-      const v = ev.ville?.trim()
-      if (!v) continue
-      const vStripped = v.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-      if (EXCLU_VILLES.has(vStripped)) continue
-      const vNorm = normaliserVille(v)
-      mapVilles[vNorm] = (mapVilles[vNorm] || 0) + 1
-    }
-    const villesArr = Object.entries(mapVilles).map(([ville, nb]) => ({ ville, nb })).sort((a, b) => b.nb - a.nb)
+    const villesArr = await lireVillesDepuisLeDebut()
     setCountVilles(villesArr.length)
     setRepartitionVilles(villesArr)
 
