@@ -182,7 +182,7 @@ export default function ConsentPage() {
         {/* Titre */}
         <div style={{ marginBottom: 20 }}>
           <h1 style={{ color: '#1A1410', fontSize: 22, fontWeight: 'bold', marginBottom: 8 }}>
-            {userName ? `Bienvenue ${userName} 🌍` : 'Bienvenue sur LOTBO 🌍'}
+            {userName ? `Bienvenue ${userName}` : 'Bienvenue sur LOTBO'}
           </h1>
           <p style={{ color: '#8C5A40', fontSize: 13, lineHeight: 1.6 }}>
             Tu as rejoint LOTBO via {providerLabel[provider]}. Avant de commencer, lis et accepte nos engagements.

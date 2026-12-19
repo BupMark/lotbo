@@ -71,7 +71,7 @@ export default function CarteFilAnsanm({ entree, href, photoVille, creditPhoto, 
   if (entree.type === 'nouveau_membre') etiquette = textes.bienvenue
   if (entree.type === 'badge_debloque') etiquette = textes.badge
   if (entree.type === 'palier_anciennete' && entree.details?.palier) etiquette = textes.paliers[entree.details.palier] ?? null
-  if (entree.type === 'anniversaire') { detail = entree.count > 1 ? textes.souhaiteLeur : textes.souhaiteLui; etiquette = '🎉' }
+  if (entree.type === 'anniversaire') { detail = entree.count > 1 ? textes.souhaiteLeur : textes.souhaiteLui; etiquette = null }
   if (entree.type === 'objectif_enqueteur') detail = textes.objectifAtteint
   if (sombre && entree.ville) detail = textes.voirVille.replace('{ville}', entree.ville)
   // Ville n° 1 : date pour distinguer l'actuelle des précédentes (7 déc. 2026)

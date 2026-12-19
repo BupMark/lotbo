@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useEffect } from 'react'
+import { Icone } from '../../components/IconesEvenement'
 
 export interface Coords {
   longitude: number
@@ -55,7 +56,7 @@ export default function CarteInteractive({ coords, onCoordsChange }: {
     <div style={{ borderRadius: 12, overflow: 'hidden', border: '2px solid #C8431A' }}>
       <div ref={mapContainerRef} style={{ height: 200 }} />
       <div style={{ background: '#1A1410', padding: '10px 14px' }}>
-        <p style={{ color: '#8C5A40', fontSize: 11, marginBottom: 6 }}>📍 Glisse le pin ou clique sur la carte pour ajuster l&apos;emplacement exact</p>
+        <p style={{ color: '#8C5A40', fontSize: 11, marginBottom: 6 }}><Icone nom="lieu" taille={15} />{' '}Glisse le pin ou clique sur la carte pour ajuster l&apos;emplacement exact</p>
         <p style={{ color: '#F7F2E8', fontSize: 11 }}>{coords.longitude.toFixed(5)}, {coords.latitude.toFixed(5)}</p>
       </div>
     </div>

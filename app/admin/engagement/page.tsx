@@ -2,6 +2,7 @@
 
 import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { Icone } from '../../../components/IconesEvenement'
 
 type PieceType = 'ninu' | 'passeport' | 'autre'
 type TypeAffichage = 'vrai_nom' | 'prenom_initiale' | 'username'
@@ -268,9 +269,9 @@ function EngagementContent() {
               <p><strong>Nom :</strong> {preFill.nom_complet}</p>
               <p><strong>Email :</strong> {preFill.email}</p>
               <p><strong>Pièce :</strong> {data.pieceType} — {data.pieceNumero}</p>
-              <p>Partie 1 : case cochée ✅</p>
-              <p>Partie 2 : 6 cases cochées ✅</p>
-              <p>Partie 3 : 4 cases cochées ✅</p>
+              <p>Partie 1 : case cochée <Icone nom="coche" taille={15} /></p>
+              <p>Partie 2 : 6 cases cochées <Icone nom="coche" taille={15} /></p>
+              <p>Partie 3 : 4 cases cochées <Icone nom="coche" taille={15} /></p>
             </div>
             <p style={{ color: '#1A1410', fontSize: 13, lineHeight: 1.6, marginBottom: 8 }}>En soumettant ce formulaire, je confirme avoir lu et accepte l'ensemble des engagements des Parties 1, 2 et 3. Cette soumission a valeur d'engagement formel entre moi et Bup Mark Ltd.</p>
             <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 16 }}>{new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
@@ -282,7 +283,7 @@ function EngagementContent() {
 
         {etape === 7 && preFill && (
           <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: 40, marginBottom: 16 }}>✅</div>
+            <div style={{ fontSize: 40, marginBottom: 16 }}><Icone nom="coche" taille={40} /></div>
             <h1 style={{ fontSize: 18, fontWeight: 'bold', color: '#1A1410', marginBottom: 12 }}>Engagement enregistré</h1>
             <p style={{ color: '#8C5A40', fontSize: 14, lineHeight: 1.6 }}>Votre engagement a été enregistré avec succès. Bienvenue dans l'équipe LOTBO, {preFill.nom_complet.split(' ')[0]}. Un email de confirmation vous a été envoyé à {preFill.email}. Votre accès administrateur sera activé par Handgod dans les prochaines heures.</p>
           </div>

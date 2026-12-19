@@ -6,6 +6,7 @@
 import { useState, type Dispatch, type SetStateAction } from 'react'
 import type { UserAdmin, FiltreRole, FiltreStatutUser } from '../typesAdmin'
 import { type TextesAdmin, remplir, pluriel } from '../../../lib/textesAdmin'
+import { Icone } from '../../IconesEvenement'
 
 export function ImportAdmin({ statsImport, repartitionPays, countApprouves, countEnAttente, loadingImport, setLoadingImport, loadingBelgium, setLoadingBelgium, chargerDonnees, hiAuth, ta, locale }: {
   ta: TextesAdmin
@@ -86,7 +87,7 @@ export function ImportAdmin({ statsImport, repartitionPays, countApprouves, coun
 
       {/* Top 10 pays */}
       <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 20 }}>
-        <h3 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 16 }}>🌍 {ti.topPays}</h3>
+        <h3 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 16 }}><Icone nom="globe" taille={15} />{' '}{ti.topPays}</h3>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {repartitionPays.map((p, i) => {
             const total = repartitionPays.reduce((s, x) => s + x.nb, 0)
@@ -109,7 +110,7 @@ export function ImportAdmin({ statsImport, repartitionPays, countApprouves, coun
 
       {/* Actions scrapers */}
       <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 20 }}>
-        <h3 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 16 }}>⚡ {ti.relancer}</h3>
+        <h3 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 16 }}><Icone nom="progression" taille={15} />{' '}{ti.relancer}</h3>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
           {[
             { label: 'Ticketmaster',    route: '/api/scrape-ticketmaster'   },
@@ -127,7 +128,7 @@ export function ImportAdmin({ statsImport, repartitionPays, countApprouves, coun
                   // M6 — afficher les erreurs au lieu d'un faux succès
                   const nbErreurs = Array.isArray(data.errors) ? data.errors.length : (Number(data.errors) || 0)
                   if (!res.ok) {
-                    alert(`❌ ${s.label} : ${data.error || `erreur ${res.status}`}`)
+                    alert(`${s.label} : ${data.error || `erreur ${res.status}`}`)
                   } else {
                     alert(remplir(ti.resultat, { source: s.label, importes: data.imported || 0, ignores: data.skipped || 0 }) + (nbErreurs > 0 ? remplir(ti.erreurs, { n: nbErreurs }) : ''))
                   }
@@ -485,7 +486,7 @@ export function UtilisateursAdmin({ users, loadingUsers, countMembres, parRole, 
                               </a>
                               {(() => {
                                 const inv = inviteStates[u.id] || 'idle'
-                                const invLabel = inv === 'loading' ? '…' : inv === 'copied' ? tu.copie : inv === 'error' ? tu.erreur : `✉️ ${tu.inviter}`
+                                const invLabel = inv === 'loading' ? '…' : inv === 'copied' ? tu.copie : inv === 'error' ? tu.erreur : `${tu.inviter}`
                                 return (
                                   <button
                                     onClick={() => genererInvitation(u.id, u.email)}

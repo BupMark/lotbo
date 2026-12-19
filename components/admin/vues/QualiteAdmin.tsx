@@ -6,6 +6,7 @@
 import type { Dispatch, SetStateAction } from 'react'
 import type { EnqueteurCandidature, PropositionModification, BadgeEnAttente, EntreeRevisionGeo } from '../typesAdmin'
 import { type TextesAdmin, remplir } from '../../../lib/textesAdmin'
+import { Icone } from '../../IconesEvenement'
 
 export function CandidaturesAdmin({ candidatures, loadingCandidatures, badgesEnAttente, loadingBadges, fichesInitiales, setFichesInitiales, traitementId, validerCandidature, rejeterCandidature, marquerBadgeEnvoye, ta, locale }: {
   ta: TextesAdmin
@@ -45,7 +46,7 @@ export function CandidaturesAdmin({ candidatures, loadingCandidatures, badgesEnA
                   <div style={{ flex: 1, minWidth: 200 }}>
                     <h4 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 4 }}>{c.nom_complet}</h4>
                     <p style={{ color: '#8C5A40', fontSize: 12 }}>{c.ville}</p>
-                    <p style={{ color: '#8C5A40', fontSize: 12 }}>✉️ {c.email}{c.whatsapp ? ` · 📱 ${c.whatsapp}` : ''}</p>
+                    <p style={{ color: '#8C5A40', fontSize: 12 }}><Icone nom="email" taille={15} />{' '}{c.email}{c.whatsapp ? ` · ${c.whatsapp}` : ''}</p>
                     <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 4 }}>
                       {tq.affichage} {c.nom_affichage_type === 'vrai_nom' ? tq.vraiNom : c.nom_affichage_type === 'username' ? `${tq.pseudo} — ${c.nom_affichage_valeur || tq.vide}` : `${tq.prenomInitiale}${c.nom_affichage_valeur ? ` — ${c.nom_affichage_valeur}` : tq.calcule}`}
                     </p>
@@ -251,7 +252,7 @@ export function RevisionGeoAdmin({ entreesRevisionGeo, loadingRevisionGeo, trait
                   )}
                   {entree.lien_source && (
                     <a href={entree.lien_source} target="_blank" rel="noopener noreferrer" style={{ color: '#C8431A', fontSize: 12 }}>
-                      🔗 {tq.voirFiche}
+                      <Icone nom="lien" taille={15} />{' '}{tq.voirFiche}
                     </a>
                   )}
                 </div>

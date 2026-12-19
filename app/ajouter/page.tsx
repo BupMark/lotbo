@@ -237,9 +237,9 @@ const PAYS_VERS_FUSEAU: Record<string, string> = {
 }
 
 const VISIBILITES = [
-  { value: 'public',  label: '🌍 Public',  description: 'Visible sur la carte pour tout le monde',                        color: '#8C5A40', bg: 'rgba(140,90,64,0.12)',  border: 'rgba(140,90,64,0.4)'  },
-  { value: 'discret', label: '🔒 Discret', description: 'Pin visible sur la carte — adresse révélée avec un code',       color: '#D4A820', bg: 'rgba(212,168,32,0.12)', border: 'rgba(212,168,32,0.4)' },
-  { value: 'prive',   label: '🫧 Privé',   description: 'Invisible sur la carte — accessible uniquement via lien secret', color: '#C8431A', bg: 'rgba(200,67,26,0.12)',  border: 'rgba(200,67,26,0.4)'  },
+  { value: 'public',  label: 'Public',  description: 'Visible sur la carte pour tout le monde',                        color: '#8C5A40', bg: 'rgba(140,90,64,0.12)',  border: 'rgba(140,90,64,0.4)'  },
+  { value: 'discret', label: 'Discret', description: 'Pin visible sur la carte — adresse révélée avec un code',       color: '#D4A820', bg: 'rgba(212,168,32,0.12)', border: 'rgba(212,168,32,0.4)' },
+  { value: 'prive',   label: 'Privé',   description: 'Invisible sur la carte — accessible uniquement via lien secret', color: '#C8431A', bg: 'rgba(200,67,26,0.12)',  border: 'rgba(200,67,26,0.4)'  },
 ]
 
 const CATEGORIE_MAP: Record<string, string> = {
@@ -349,7 +349,7 @@ function PopupBadge({ badge, nbContributions, role, onContinuer, onCreerCarte, t
             <Icone3D nom="etoile" taille={96} anime />
             <span style={{ position: 'absolute', right: -6, bottom: -2, width: 40, height: 40, borderRadius: '50%', background: '#F7F2E8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, boxShadow: '0 4px 12px rgba(0,0,0,.3)' }}>{badge.emoji}</span>
           </div>
-          <p style={{ color: '#D4A820', fontSize: 12, fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 8 }}>🏅 {t.ajouter.popupBadge.titre}</p>
+          <p style={{ color: '#D4A820', fontSize: 12, fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 8 }}><Icone nom="badge" taille={15} />{' '}{t.ajouter.popupBadge.titre}</p>
           <h2 style={{ color: '#F7F2E8', fontSize: 26, fontWeight: 'bold', fontFamily: 'serif', fontStyle: 'italic', marginBottom: 8 }}>{t.profil.badges[isContrib ? 'contributeur' : 'organisateur'][badge.id]?.label ?? badge.label}</h2>
           <p style={{ color: '#8C5A40', fontSize: 14, lineHeight: 1.6, marginBottom: 24 }}>
             {(isContrib ? t.ajouter.popupBadge.felicitationsContrib : t.ajouter.popupBadge.felicitationsOrga).replace('{n}', String(nbContributions))}
@@ -361,8 +361,8 @@ function PopupBadge({ badge, nbContributions, role, onContinuer, onCreerCarte, t
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <button onClick={onContinuer} style={{ background: '#C8431A', color: '#F7F2E8', border: 'none', borderRadius: 12, padding: '14px', fontSize: 14, fontWeight: 'bold', cursor: 'pointer', width: '100%' }}>{t.ajouter.popupBadge.voirMesBadges}</button>
-            <button onClick={onCreerCarte} style={{ background: 'rgba(247,242,232,0.1)', color: '#F7F2E8', border: '1px solid rgba(247,242,232,0.2)', borderRadius: 12, padding: '11px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer', width: '100%', marginTop: 8 }}>🎨 {t.ajouter.popupBadge.creerCarteBadge}</button>
-            <button onClick={() => { onContinuer(); ouvrirChatLoyita('Félicite-moi pour mon nouveau badge et donne-moi des idées pour mon prochain événement !') }} style={{ background: 'rgba(200,67,26,0.15)', color: '#C8431A', border: '1px solid rgba(200,67,26,0.3)', borderRadius: 12, padding: '11px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer', width: '100%', marginTop: 8 }}>💬 {t.ajouter.popupBadge.demanderLoyita ?? 'Demander des idées à Loyita'}</button>
+            <button onClick={onCreerCarte} style={{ background: 'rgba(247,242,232,0.1)', color: '#F7F2E8', border: '1px solid rgba(247,242,232,0.2)', borderRadius: 12, padding: '11px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer', width: '100%', marginTop: 8 }}><Icone nom="art" taille={15} />{' '}{t.ajouter.popupBadge.creerCarteBadge}</button>
+            <button onClick={() => { onContinuer(); ouvrirChatLoyita('Félicite-moi pour mon nouveau badge et donne-moi des idées pour mon prochain événement !') }} style={{ background: 'rgba(200,67,26,0.15)', color: '#C8431A', border: '1px solid rgba(200,67,26,0.3)', borderRadius: 12, padding: '11px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer', width: '100%', marginTop: 8 }}><Icone nom="commentaire" taille={15} />{' '}{t.ajouter.popupBadge.demanderLoyita ?? 'Demander des idées à Loyita'}</button>
             <button onClick={onContinuer} style={{ background: 'transparent', color: '#8C5A40', border: 'none', fontSize: 13, cursor: 'pointer', padding: '6px' }}>{t.ajouter.popupBadge.continuer}</button>
           </div>
         </div>
@@ -424,7 +424,7 @@ function BlocIncitatiImage({
       marginTop: 4,
     }}>
       <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginBottom: 14 }}>
-        <span style={{ fontSize: 24, flexShrink: 0 }}>🖼️</span>
+        <span style={{ fontSize: 24, flexShrink: 0 }}><Icone nom="carte" taille={24} /></span>
         <div>
           <p style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', lineHeight: 1.4, marginBottom: 3 }}>
             {t.titre}
@@ -1015,7 +1015,7 @@ function AjouterEvenement() {
     }
     setFilledByScan(true)
     setAlerteRgpd(false)
-    setScanMessage({ type: 'verifier', texte: `📋 ${t.ajouter.scanVerifier}` })
+    setScanMessage({ type: 'verifier', texte: `${t.ajouter.scanVerifier}` })
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -1684,7 +1684,7 @@ function AjouterEvenement() {
       await supabase.from('notifications').insert([{
         user_id: userId,
         type: 'badge_debloque',
-        titre: 'Nouveau badge débloqué 🏅',
+        titre: 'Nouveau badge débloqué',
         message: `Tu as débloqué un nouveau badge sur LOTBO !`,
         lien: '/profil?onglet=badges',
         lu: false,
@@ -1870,7 +1870,7 @@ function AjouterEvenement() {
             {needOrga && (
               <div style={{ padding: '20px 20px 16px' }}>
                 <p style={{ color: '#1A1410', fontSize: 16, fontWeight: 'bold', marginBottom: 8 }}>
-                  🎪 Charte des organisateurs
+                  <Icone nom="festival" taille={15} />{' '}Charte des organisateurs
                 </p>
                 <p style={{ color: '#8C5A40', fontSize: 13, lineHeight: 1.6, marginBottom: 16 }}>
                   En tant qu&apos;organisateur sur LOTBO, tu t&apos;engages à publier des événements réels,
@@ -1898,7 +1898,7 @@ function AjouterEvenement() {
               <div style={{ padding: needOrga ? '0 20px 16px' : '20px 20px 16px', borderTop: needOrga ? '1px solid #F0E8DC' : 'none' }}>
                 {needOrga && <div style={{ height: 12 }} />}
                 <p style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 8 }}>
-                  📸 Confirmation Scan & Publie
+                  <Icone nom="appareil" taille={15} />{' '}Confirmation Scan & Publie
                 </p>
                 <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'pointer' }}>
                   <input
@@ -2081,7 +2081,7 @@ function AjouterEvenement() {
               border: `1px solid ${scanMessage.type === 'verifier' ? '#E8E0D0' : 'rgba(200,67,26,0.3)'}`,
               color: scanMessage.type === 'verifier' ? '#1A1410' : '#C8431A',
             }}>
-              {scanMessage.type === 'verifier' ? '' : '⚠️ '}{scanMessage.texte}
+              {scanMessage.type === 'verifier' ? null : <Icone nom="alerte" taille={15} />}{' '}{scanMessage.texte}
             </div>
           )}
 
@@ -2166,7 +2166,7 @@ function AjouterEvenement() {
           <div style={{ background: 'white', border: '2px solid #C8431A', borderRadius: 16, padding: 20, marginBottom: 24 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
               <h3 style={{ fontSize: 15, fontWeight: 'bold', color: '#1A1410', margin: 0 }}>
-                📋 {scanMultiEvents.length} {t.ajouter.multiScan.evenementsDetectes}
+                <Icone nom="formulaire" taille={15} />{' '}{scanMultiEvents.length} {t.ajouter.multiScan.evenementsDetectes}
               </h3>
               <span style={{ fontSize: 12, color: '#8C5A40' }}>
                 {scanMultiSelected.size} {t.ajouter.multiScan.selectionnes}
@@ -2199,9 +2199,9 @@ function AjouterEvenement() {
                       {ev.titre || 'Sans titre'}
                     </p>
                     <p style={{ fontSize: 11, color: '#8C5A40' }}>
-                      {ev.date_debut && `📅 ${ev.date_debut}`}
+                      {ev.date_debut && `${ev.date_debut}`}
                       {ev.heure_debut && ` · ${ev.heure_debut}`}
-                      {ev.lieu && ` · 📍 ${ev.lieu}`}
+                      {ev.lieu && ` · ${ev.lieu}`}
                       {ev.ville && `, ${ev.ville}`}
                     </p>
                   </div>
@@ -2313,7 +2313,7 @@ function AjouterEvenement() {
           {scanMultiTotal > 1 && (
             <div style={{ background: '#C8431A', color: 'white', borderRadius: 10, padding: '12px 16px', marginBottom: 16 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                <span style={{ fontWeight: 'bold', fontSize: 14 }}>📋 Événement {scanMultiIndex + 1} / {scanMultiTotal}</span>
+                <span style={{ fontWeight: 'bold', fontSize: 14 }}><Icone nom="formulaire" taille={15} />{' '}Événement {scanMultiIndex + 1} / {scanMultiTotal}</span>
                 <div style={{ display: 'flex', gap: 6 }}>
                   {Array.from({ length: scanMultiTotal }, (_, i) => (
                     <div key={i} style={{ width: 8, height: 8, borderRadius: '50%', background: i === scanMultiIndex ? 'white' : 'rgba(255,255,255,0.4)' }} />
@@ -2340,7 +2340,7 @@ function AjouterEvenement() {
                   onClick={() => setSoumisEnTantQue('organisateur')}
                   style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '14px 16px', borderRadius: 12, textAlign: 'left', cursor: 'pointer', background: soumisEnTantQue === 'organisateur' ? 'rgba(200,67,26,0.10)' : 'white', border: soumisEnTantQue === 'organisateur' ? '2px solid #C8431A' : '1px solid #E8E0D0', width: '100%' }}
                 >
-                  <span style={{ fontSize: 28, flexShrink: 0 }}>🎪</span>
+                  <span style={{ fontSize: 28, flexShrink: 0 }}><Icone nom="festival" taille={28} /></span>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <p style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 2 }}>{t.ajouter.roleOrganisateur}</p>
                     <p style={{ color: '#8C5A40', fontSize: 12 }}>{t.ajouter.roleOrganisateurDesc}</p>
@@ -2352,7 +2352,7 @@ function AjouterEvenement() {
                   onClick={() => setSoumisEnTantQue('contributeur')}
                   style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '14px 16px', borderRadius: 12, textAlign: 'left', cursor: 'pointer', background: soumisEnTantQue === 'contributeur' ? 'rgba(212,168,32,0.10)' : 'white', border: soumisEnTantQue === 'contributeur' ? '2px solid #D4A820' : '1px solid #E8E0D0', width: '100%' }}
                 >
-                  <span style={{ fontSize: 28, flexShrink: 0 }}>⭐</span>
+                  <span style={{ fontSize: 28, flexShrink: 0 }}><Icone nom="palier" taille={28} /></span>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <p style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 2 }}>{t.ajouter.roleContributeur}</p>
                     <p style={{ color: '#8C5A40', fontSize: 12 }}>{t.ajouter.roleContributeurDesc}</p>
@@ -2408,7 +2408,7 @@ function AjouterEvenement() {
             libelleRempli={t.ajouter.scanSimple.rempli} libelleAConfirmer={t.ajouter.scanSimple.aConfirmer}>
             <div>
               <button type="button" onClick={() => { setMultiJours(!multiJours); if (multiJours) setForm(f => ({ ...f, date_fin: '' })) }} style={{ display: 'flex', alignItems: 'center', gap: 10, background: multiJours ? 'rgba(200,67,26,0.12)' : 'white', border: multiJours ? '1px solid #C8431A' : '1px solid #E8E0D0', borderRadius: 10, padding: '10px 14px', color: multiJours ? '#1A1410' : '#8C5A40', fontSize: 13, cursor: 'pointer', width: '100%', textAlign: 'left' }}>
-                <span style={{ fontSize: 16 }}>{multiJours ? '✅' : '☐'}</span>
+                <span style={{ display: 'inline-flex', width: 18, height: 18, borderRadius: 5, border: '1.5px solid #C8431A', background: multiJours ? '#C8431A' : 'white', color: '#F7F2E8', alignItems: 'center', justifyContent: 'center' }}>{multiJours && <Icone nom="coche" taille={13} />}</span>
                 <span>{t.ajouter.multiJours}</span>
               </button>
             </div>
@@ -2518,7 +2518,7 @@ function AjouterEvenement() {
             {/* ── F8 — Récurrence ── */}
             <div>
               <button type="button" onClick={() => setEstRecurrent(!estRecurrent)} style={{ display: 'flex', alignItems: 'center', gap: 10, background: estRecurrent ? 'rgba(200,67,26,0.12)' : 'white', border: estRecurrent ? '1px solid #C8431A' : '1px solid #E8E0D0', borderRadius: 10, padding: '10px 14px', color: estRecurrent ? '#1A1410' : '#8C5A40', fontSize: 13, cursor: 'pointer', width: '100%', textAlign: 'left' as const }}>
-                <span style={{ fontSize: 16 }}>{estRecurrent ? '✅' : '☐'}</span>
+                <span style={{ display: 'inline-flex', width: 18, height: 18, borderRadius: 5, border: '1.5px solid #C8431A', background: estRecurrent ? '#C8431A' : 'white', color: '#F7F2E8', alignItems: 'center', justifyContent: 'center' }}>{estRecurrent && <Icone nom="coche" taille={13} />}</span>
                 <span>{t.ajouter.recurrence.seRepete}</span>
               </button>
 
@@ -2646,7 +2646,7 @@ function AjouterEvenement() {
                     const lieu = (form.nom_lieu || rechercheTexte.split(',')[0] || form.ville).trim()
                     return (
                       <div style={{ background: '#FBEDE4', border: '1px solid #E9B79B', borderRadius: 12, padding: '11px 12px', marginTop: 10 }}>
-                        <p style={{ fontSize: 13, fontWeight: 'bold', color: '#8C3A18', margin: '0 0 4px' }}>⚠ {t.ajouter.alertePaysTitre.replace('{paysPoint}', paysPoint)}</p>
+                        <p style={{ fontSize: 13, fontWeight: 'bold', color: '#8C3A18', margin: '0 0 4px' }}><Icone nom="alerte" taille={15} />{' '}{t.ajouter.alertePaysTitre.replace('{paysPoint}', paysPoint)}</p>
                         <p style={{ fontSize: 12, color: '#6B3A22', margin: 0, lineHeight: 1.45 }}>{t.ajouter.alertePaysTexte.replace('{pays}', paysSaisi)}</p>
                         <button type="button" onClick={chercherDansPaysSaisi} disabled={rechercheEnPays === 'encours'}
                           style={{ display: 'block', width: '100%', marginTop: 10, background: '#C8431A', color: 'white', border: 'none', borderRadius: 20, padding: '10px 12px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer' }}>
@@ -2767,7 +2767,7 @@ function AjouterEvenement() {
                   ) : (
                     <button type="button" onClick={() => { setImage(affiche.fichier); setImageUnsplash(null); setShowImageBloc(false) }}
                       style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: '#C8431A', background: 'rgba(200,67,26,0.06)', border: '1px solid rgba(200,67,26,0.35)', borderRadius: 999, padding: '7px 12px', cursor: 'pointer' }}>
-                      🖼 {t.ajouter.scanSimple.utiliserAffiche}
+                      <Icone nom="carte" taille={15} />{' '}{t.ajouter.scanSimple.utiliserAffiche}
                     </button>
                   )}
                 </div>
@@ -2885,7 +2885,7 @@ function AjouterEvenement() {
                 const nextIndex = scanMultiIndex + 1
                 setScanMultiIndex(nextIndex)
                 await chargerEvenementScan(scanMultiEvents, nextIndex, scanMultiTotal)
-                setScanMessage({ type: 'verifier', texte: `📋 ${t.ajouter.scanVerifier}` })
+                setScanMessage({ type: 'verifier', texte: `${t.ajouter.scanVerifier}` })
               }}
               style={{ width: '100%', background: 'white', color: '#8C5A40', border: '1px solid #E8E0D0', borderRadius: 10, padding: '12px', fontSize: 14, fontWeight: 'bold', cursor: 'pointer', marginBottom: 8 }}
             >

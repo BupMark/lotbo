@@ -33,6 +33,7 @@ import { ImportAdmin, UtilisateursAdmin } from './vues/MembresImportAdmin'
 import { CandidaturesAdmin, PropositionsAdmin, RevisionGeoAdmin } from './vues/QualiteAdmin'
 import { type PreferencesAdmin, PREFERENCES_DEFAUT, lirePreferences } from './preferencesAdmin'
 import { useLangue } from '../../lib/useLangue'
+import { Icone } from '../IconesEvenement'
 import { getTextesAdmin, pluriel as plurielTexte, remplir, LOCALE_ADMIN } from '../../lib/textesAdmin'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -88,7 +89,7 @@ const couleurStatut = (s: string): { bg: string; color: string } => {
 const labelStatut = (s: string): string => {
   if (s === 'approuve')   return '✓ Approuvé'
   if (s === 'rejete')     return '✗ Rejeté'
-  if (s === 'en_attente') return '⏳ En attente'
+  if (s === 'en_attente') return 'En attente'
   return s
 }
 
@@ -927,7 +928,7 @@ export default function Admin() {
           body: JSON.stringify({
             user_id: ev.user_id,
             type: 'evenement_approuve',
-            titre: 'Événement approuvé ✅',
+            titre: 'Événement approuvé',
             message: `Votre événement "${ev.titre}" est maintenant en ligne.`,
             lien: `/evenement/${ev.id}`,
           }),
@@ -964,7 +965,7 @@ export default function Admin() {
                 body: JSON.stringify({
                   user_id: ev.user_id,
                   type: 'badge_debloque',
-                  titre: nouveauRole === 'organisateur' ? '🎪 Tu es Organisateur !' : '⭐ Tu es Contributeur !',
+                  titre: nouveauRole === 'organisateur' ? 'Tu es Organisateur !' : 'Tu es Contributeur !',
                   message: nouveauRole === 'organisateur'
                     ? 'Ton premier événement a été approuvé. Bienvenue parmi les organisateurs LOTBO !'
                     : 'Ton premier événement a été approuvé. Tu rejoins les contributeurs LOTBO !',
@@ -982,7 +983,7 @@ export default function Admin() {
             body: JSON.stringify({
               user_id: ev.user_id,
               type: 'badge_debloque',
-              titre: '🌐 Badge Contributeur Wikimedia !',
+              titre: 'Badge Contributeur Wikimedia !',
               message: 'Ton événement Wikimedia a été approuvé. Badge débloqué sur LOTBO !',
               lien: '/profil?onglet=badges',
             }),
@@ -997,7 +998,7 @@ export default function Admin() {
             body: JSON.stringify({
               user_id: ev.user_id,
               type: 'scan_publie',
-              titre: '📸 Ton scan a été publié !',
+              titre: 'Ton scan a été publié !',
               message: `"${ev.titre}" est maintenant en ligne, généré depuis ton scan.`,
               lien: `/evenement/${ev.id}`,
             }),
@@ -1583,7 +1584,7 @@ export default function Admin() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 20px', borderBottom: '1px solid #E8E0D0', flexShrink: 0 }}>
               <div>
                 <h3 style={{ color: '#1A1410', fontSize: 15, fontWeight: 'bold', marginBottom: 2 }}>
-                  {modalGeo === 'villes' ? `🏙️ ${ta.fenetres.villes}` : modalGeo === 'pays' ? `🌍 ${ta.fenetres.pays}` : `🗺️ ${ta.fenetres.regions}`}
+                  {modalGeo === 'villes' ? `${ta.fenetres.villes}` : modalGeo === 'pays' ? `${ta.fenetres.pays}` : `${ta.fenetres.regions}`}
                 </h3>
                 <p style={{ color: '#8C5A40', fontSize: 11 }}>
                   {modalGeo === 'villes'   ? remplir(ta.fenetres.resumeVilles, { n: repartitionVilles.length })
@@ -1615,7 +1616,7 @@ export default function Admin() {
                       fontSize: 11, width: 22, textAlign: 'right', flexShrink: 0,
                       fontWeight: estCelebrationVille ? 'bold' : 'normal',
                     }}>
-                      {estCelebrationVille ? '🏆' : i + 1}
+                      {estCelebrationVille ? <Icone nom="trophee" taille={12} /> : i + 1}
                     </span>
                     <span style={{ color: '#1A1410', fontSize: 13, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{modalGeo === 'villes' ? <a href={`/ville/${encodeURIComponent(nom)}`} target="_blank" rel="noreferrer" style={{ color: '#1A1410', textDecoration: 'none', borderBottom: '1px solid #E8C9BC' }}>{nom}</a> : nom}</span>
                     <div style={{ width: 80, background: '#E8E0D0', borderRadius: 999, height: 5, overflow: 'hidden', flexShrink: 0 }}>

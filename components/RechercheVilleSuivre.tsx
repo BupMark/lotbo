@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { Icone } from './IconesEvenement'
 
 interface VilleSuivie {
   id: string
@@ -51,7 +52,7 @@ export default function RechercheVilleSuivre({ userId }: { userId: string }) {
 
   return (
     <div style={{ background: 'white', borderRadius: 16, padding: 20, border: '1px solid #E8E0D0' }}>
-      <h3 style={{ fontSize: 14, fontWeight: 'bold', color: '#1A1410', marginBottom: 4 }}>📍 Mes villes suivies</h3>
+      <h3 style={{ fontSize: 14, fontWeight: 'bold', color: '#1A1410', marginBottom: 4 }}><Icone nom="lieu" taille={15} />{' '}Mes villes suivies</h3>
       <p style={{ fontSize: 12, color: '#8C5A40', marginBottom: 16, lineHeight: 1.5 }}>
         Reçois un résumé quotidien des nouveaux événements dans les villes que tu suis.
       </p>

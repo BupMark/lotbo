@@ -8,6 +8,7 @@ import { celebrerPremiereFois } from '../../lib/celebrerAction'
 import { cheminInterne } from '../../lib/redirection'
 import { getTraductions } from '../../lib/i18n'
 import { useLangue } from '../../lib/useLangue'
+import { Icone } from '../../components/IconesEvenement'
 
 const CGU_VERSION = 'v2-23juin2026'
 
@@ -380,7 +381,7 @@ export default function Login() {
               <span style={{ color: '#1A1410' }}>lot</span><span style={{ color: '#C8431A' }}>bo</span>
             </div>
           </a>
-          <div style={{ fontSize: 64, marginBottom: 20 }}>📬</div>
+          <div style={{ fontSize: 64, marginBottom: 20 }}><Icone nom="email" taille={64} /></div>
           <h1 style={{ color: '#1A1410', fontSize: 22, fontWeight: 'bold', marginBottom: 12 }}>Vérifie ta boîte mail</h1>
           <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: '24px 20px', marginBottom: 20, textAlign: 'left' }}>
             <p style={{ color: '#1A1410', fontSize: 14, lineHeight: 1.7, marginBottom: 12 }}>Un email de confirmation t&apos;a été envoyé à :</p>
@@ -390,13 +391,13 @@ export default function Login() {
           {invitationToken && (
             <div style={{ background: 'rgba(200,67,26,0.08)', border: '1px solid rgba(200,67,26,0.25)', borderRadius: 12, padding: '12px 16px', marginBottom: 16, textAlign: 'left' }}>
               <p style={{ color: '#C8431A', fontSize: 12, lineHeight: 1.6 }}>
-                🏢 <strong>Ton invitation est enregistrée.</strong> Elle sera acceptée automatiquement à ta première connexion.
+                <Icone nom="immeuble" taille={15} />{' '}<strong>Ton invitation est enregistrée.</strong> Elle sera acceptée automatiquement à ta première connexion.
               </p>
             </div>
           )}
           <div style={{ background: 'rgba(212,168,32,0.08)', border: '1px solid rgba(212,168,32,0.3)', borderRadius: 12, padding: '12px 16px', marginBottom: 24, textAlign: 'left' }}>
             <p style={{ color: '#8C5A40', fontSize: 12, lineHeight: 1.6 }}>
-              💡 <strong>Tu ne vois pas l&apos;email ?</strong> Vérifie ton dossier spam. L&apos;expéditeur est <strong>hello@lotbo.app</strong>.
+              <Icone nom="info" taille={15} />{' '}<strong>Tu ne vois pas l&apos;email ?</strong> Vérifie ton dossier spam. L&apos;expéditeur est <strong>hello@lotbo.app</strong>.
             </p>
           </div>
           {message && (
@@ -405,7 +406,7 @@ export default function Login() {
             </p>
           )}
           <button onClick={handleRenvoyerEmail} disabled={loading} style={{ background: 'white', border: '1px solid #E8E0D0', color: '#1A1410', fontWeight: 'bold', padding: '12px', borderRadius: 10, fontSize: 14, cursor: loading ? 'not-allowed' : 'pointer', width: '100%', marginBottom: 12 }}>
-            {loading ? 'Envoi...' : '🔄 Renvoyer l\'email de confirmation'}
+            {loading ? 'Envoi...' : 'Renvoyer l\'email de confirmation'}
           </button>
           <button onClick={() => { setEmailEnvoye(false); setMode('connexion'); resetForm() }} style={{ background: 'none', border: 'none', color: '#8C5A40', fontSize: 13, cursor: 'pointer', textDecoration: 'underline' }}>
             ← Retour à la connexion
@@ -469,7 +470,7 @@ export default function Login() {
         {/* Bandeau invitation */}
         {invitationToken && mode === 'inscription' && (
           <div style={{ background: 'rgba(200,67,26,0.08)', border: '1px solid rgba(200,67,26,0.25)', borderRadius: 10, padding: '12px 14px', marginBottom: 20 }}>
-            <p style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', marginBottom: 2 }}>🏢 Tu as été invité à rejoindre une organisation</p>
+            <p style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', marginBottom: 2 }}><Icone nom="immeuble" taille={15} />{' '}Tu as été invité à rejoindre une organisation</p>
             <p style={{ color: '#8C5A40', fontSize: 12 }}>Crée ton compte pour accepter.</p>
           </div>
         )}
@@ -477,7 +478,7 @@ export default function Login() {
         {/* Titre */}
         <div style={{ marginBottom: 20 }}>
           <h1 style={{ color: '#1A1410', fontSize: 20, fontWeight: 'bold', marginBottom: 4 }}>
-            {mode === 'connexion' ? 'Bon retour ! 👋' : 'Rejoins LOTBO 🌍'}
+            {mode === 'connexion' ? 'Bon retour !' : 'Rejoins LOTBO'}
           </h1>
           <p style={{ color: '#8C5A40', fontSize: 13, lineHeight: 1.6 }}>
             {mode === 'connexion'
@@ -556,7 +557,7 @@ export default function Login() {
             />
             <button type="button" onClick={() => setShowPassword(!showPassword)}
               style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: '#8C5A40', fontSize: 18, lineHeight: 1 }}>
-              {showPassword ? '🙈' : '👁'}
+              <Icone nom={showPassword ? 'horsLigne' : 'oeil'} taille={18} />
             </button>
           </div>
 

@@ -1,4 +1,5 @@
 'use client'
+import { Icone } from './IconesEvenement'
 
 export interface BadgeDef {
   id: string
@@ -116,8 +117,9 @@ function GrilleBadges({
               <button
                 onClick={() => onCustomize(b)}
                 style={{ background: 'rgba(200,67,26,0.12)', border: 'none', borderRadius: 6, padding: '3px 8px', color: '#C8431A', fontSize: 10, cursor: 'pointer', fontWeight: 'bold', marginTop: 2 }}
+                aria-label="Personnaliser"
               >
-                🎨
+                <Icone nom="art" taille={13} />
               </button>
             )}
           </div>
@@ -212,7 +214,7 @@ export default function BadgeProgression({
             <div>
               <p style={{ fontSize: 14, fontWeight: 500, color: '#1A1410', margin: 0 }}>
                 {badgeContribActuel ? badgeContribActuel.label : PAS_ENCORE_BADGE[lang]}
-                {badgesObtenusContrib.length > 0 && <span className="lotbo-spark" style={{ marginLeft: 6 }}>✨</span>}
+                {badgesObtenusContrib.length > 0 && <span className="lotbo-spark" style={{ marginLeft: 6, color: '#D4A820' }}><Icone nom="etincelle" taille={14} /></span>}
               </p>
               {badgesObtenusContrib.length > 1 && (
                 <p style={{ fontSize: 12, color: '#8C5A40', margin: 0 }}>
@@ -239,7 +241,7 @@ export default function BadgeProgression({
             <div>
               <p style={{ fontSize: 14, fontWeight: 500, color: '#1A1410', margin: 0 }}>
                 {badgeOrgaActuel ? badgeOrgaActuel.label : PAS_ENCORE_BADGE[lang]}
-                {badgesObtenusOrga.length > 0 && <span className="lotbo-spark" style={{ marginLeft: 6 }}>✨</span>}
+                {badgesObtenusOrga.length > 0 && <span className="lotbo-spark" style={{ marginLeft: 6, color: '#D4A820' }}><Icone nom="etincelle" taille={14} /></span>}
               </p>
               {badgesObtenusOrga.length > 1 && (
                 <p style={{ fontSize: 12, color: '#8C5A40', margin: 0 }}>

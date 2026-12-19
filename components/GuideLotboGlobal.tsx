@@ -10,6 +10,7 @@ import { selectionnerContexte } from '../lib/contexteAnsanm'
 import { jouerBipLoyita } from '../lib/sonLoyita'
 import { EVT_PREFERENCES_APPAREIL, messagesSpontanesActifs } from '../lib/preferencesAppareil'
 import { useLoyitaEtatVide } from '../lib/contexteLoyitaEtatVide'
+import { Icone } from './IconesEvenement'
 
 const CLE_SALUT_VU = 'lotbo_guide_salut_vu'
 const CLE_GESTE_AJOUT_VU = 'lotbo_guide_geste_ajout_vu'
@@ -277,7 +278,7 @@ export default function GuideLotboGlobal() {
           padding: '10px 14px', borderRadius: '14px 14px 2px 14px',
           maxWidth: 200, boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
         }}>
-          {messageSalutContextuel ?? "Bonjour ! Je suis là pour t'aider à explorer LOTBO 👋"}
+          {messageSalutContextuel ?? "Bonjour ! Je suis là pour t'aider à explorer LOTBO"}
         </div>
       )}
 
@@ -387,7 +388,7 @@ export default function GuideLotboGlobal() {
             </p>
             {wikivoyage?.lien && (
               <a href={wikivoyage.lien} target="_blank" rel="noopener noreferrer" style={{ display: 'block', background: '#F7F2E8', borderRadius: 8, padding: '8px 10px', fontSize: 11, color: '#8C5A40', textDecoration: 'none', marginBottom: 12 }}>
-                📖 Source Wikivoyage
+                <Icone nom="livre" taille={15} />{' '}Source Wikivoyage
               </a>
             )}
             {messages.map((m, i) => (

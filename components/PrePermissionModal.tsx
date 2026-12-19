@@ -1,4 +1,5 @@
 'use client'
+import { Icone } from './IconesEvenement'
 
 interface Props {
   onActiver: () => void
@@ -18,7 +19,7 @@ export default function PrePermissionModal({ onActiver, onPasMaintenant, context
         padding: '28px 24px 32px', maxWidth: 420, width: '100%',
         boxShadow: '0 -8px 40px rgba(0,0,0,0.3)',
       }}>
-        <div style={{ fontSize: 40, marginBottom: 16, textAlign: 'center' }}>🔔</div>
+        <div style={{ fontSize: 40, marginBottom: 16, textAlign: 'center' }}><Icone nom="cloche" taille={40} /></div>
         <h2 style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: 20, color: '#1A1410', textAlign: 'center', marginBottom: 12 }}>
           Ne rate plus rien près de toi
         </h2>

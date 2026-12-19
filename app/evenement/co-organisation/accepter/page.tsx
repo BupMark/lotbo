@@ -5,6 +5,7 @@ export const dynamic = 'force-dynamic'
 import { Suspense, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { supabase } from '../../../../lib/supabase'
+import { Icone } from '../../../../components/IconesEvenement'
 
 type Statut = 'loading' | 'ok' | 'erreur'
 
@@ -69,7 +70,7 @@ function AccepterCoOrganisation() {
 
   if (statut === 'erreur') return (
     <main style={containerStyle}>
-      <p style={{ fontSize: 40, marginBottom: 12 }}>❌</p>
+      <p style={{ fontSize: 40, marginBottom: 12 }}><Icone nom="interdit" taille={40} /></p>
       <p style={{ fontWeight: 'bold', fontSize: 16, color: '#1A1410', marginBottom: 8 }}>{message}</p>
       <a href="/" style={{ color: '#C8431A', fontSize: 14, textDecoration: 'none' }}>← Retour à la carte</a>
     </main>
@@ -77,7 +78,7 @@ function AccepterCoOrganisation() {
 
   return (
     <main style={containerStyle}>
-      <p style={{ fontSize: 48, marginBottom: 12 }}>🎉</p>
+      <p style={{ fontSize: 48, marginBottom: 12 }}><Icone nom="etincelle" taille={48} /></p>
       <h1 style={{ fontSize: 22, fontWeight: 'bold', color: '#1A1410', marginBottom: 8 }}>
         Tu es maintenant co-organisateur !
       </h1>

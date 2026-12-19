@@ -31,11 +31,11 @@ const s = {
 const VISITEURS = [
   {
     q: "Comment trouver un événement près de moi ?",
-    a: "Ouvre l'app sur app.lotbo.app — la carte s'affiche automatiquement centrée sur ta position (si tu autorises la géolocalisation). Tous les événements approuvés apparaissent sous forme de pins rouges. Clique sur un pin pour voir les détails, ou utilise la vue Liste (bouton 📋 en haut).",
+    a: "Ouvre l'app sur app.lotbo.app — la carte s'affiche automatiquement centrée sur ta position (si tu autorises la géolocalisation). Tous les événements approuvés apparaissent sous forme de pins rouges. Clique sur un pin pour voir les détails, ou utilise la vue Liste (bouton en haut).",
   },
   {
     q: "Comment voir les événements en mode liste ?",
-    a: "Clique sur le bouton 📋 Liste en haut de la carte. La vue liste affiche tous les événements filtrés avec une image, le titre, la date, le lieu et le prix — ainsi qu'un hero avec les chiffres clés de la plateforme. Tu peux switcher entre carte et liste à tout moment.",
+    a: "Clique sur le bouton Liste en haut de la carte. La vue liste affiche tous les événements filtrés avec une image, le titre, la date, le lieu et le prix — ainsi qu'un hero avec les chiffres clés de la plateforme. Tu peux switcher entre carte et liste à tout moment.",
   },
   {
     q: "Comment chercher dans une autre ville ?",
@@ -43,11 +43,11 @@ const VISITEURS = [
   },
   {
     q: "Comment filtrer les événements ?",
-    a: "Clique sur le bouton ⚙️ Filtres pour accéder aux options : catégorie (Festival, Sport, Culture...), accès (public ou privé), prix (gratuit ou payant), et période (date de début et de fin). Des raccourcis rapides sont disponibles : Aujourd'hui, Cette semaine, Ce week-end, Ce mois, et Paris · Juil 2026. Un badge rouge indique le nombre de filtres actifs.",
+    a: "Clique sur le bouton Filtres pour accéder aux options : catégorie (Festival, Sport, Culture...), accès (public ou privé), prix (gratuit ou payant), et période (date de début et de fin). Des raccourcis rapides sont disponibles : Aujourd'hui, Cette semaine, Ce week-end, Ce mois, et Paris · Juil 2026. Un badge rouge indique le nombre de filtres actifs.",
   },
   {
     q: "Comment utiliser le filtre Paris · Juillet 2026 ?",
-    a: "Dans les filtres rapides, clique sur '🗺️ Paris · Juil 2026' pour voir tous les événements autour de la période Wikimania à Paris (18-27 juillet 2026). La carte et la liste se mettent à jour automatiquement avec les concerts, festivals, expositions et fan zones disponibles à Paris.",
+    a: "Dans les filtres rapides, clique sur 'Paris · Juil 2026' pour voir tous les événements autour de la période Wikimania à Paris (18-27 juillet 2026). La carte et la liste se mettent à jour automatiquement avec les concerts, festivals, expositions et fan zones disponibles à Paris.",
   },
   {
     q: "Comment laisser un commentaire sur un événement ?",
@@ -67,7 +67,7 @@ const VISITEURS = [
   },
   {
     q: "Un événement est incorrect ou annulé — que faire ?",
-    a: "Sur la page de l'événement, clique sur le bouton ⚠️ Signaler. Choisis la raison (fausse information, événement annulé, doublon, etc.) et envoie. Notre équipe examine chaque signalement sous 24h.",
+    a: "Sur la page de l'événement, clique sur le bouton Signaler. Choisis la raison (fausse information, événement annulé, doublon, etc.) et envoie. Notre équipe examine chaque signalement sous 24h.",
   },
   {
     q: "Comment voir les événements à la une ?",
@@ -114,11 +114,11 @@ const ORGANISATEURS = [
   },
   {
     q: "Comment créer une organisation sur LOTBO ?",
-    a: "Va dans ton profil (icône 👤) et clique sur 'Créer une organisation'. Remplis le nom, le slogan, la ville, le téléphone et upload un logo. Une fois créée, ta vitrine publique est accessible sur app.lotbo.app/organisation/[ton-slug].",
+    a: "Va dans ton profil (onglet Profil) et clique sur 'Créer une organisation'. Remplis le nom, le slogan, la ville, le téléphone et upload un logo. Une fois créée, ta vitrine publique est accessible sur app.lotbo.app/organisation/[ton-slug].",
   },
   {
     q: "Comment modifier les informations de mon organisation ?",
-    a: "Sur la vitrine de ton organisation, clique sur le bouton ✏️ Modifier (visible uniquement pour le propriétaire). Tu peux mettre à jour le nom, le slogan, la ville, le téléphone et le logo à tout moment.",
+    a: "Sur la vitrine de ton organisation, clique sur le bouton Modifier (visible uniquement pour le propriétaire). Tu peux mettre à jour le nom, le slogan, la ville, le téléphone et le logo à tout moment.",
   },
   {
     q: "Comment inviter des membres dans mon organisation ?",
@@ -157,11 +157,11 @@ const GENERAL = [
   },
   {
     q: "Comment gagner des points sur LOTBO ?",
-    a: "Tu gagnes des points en contribuant à la communauté : ajouter un événement approuvé, laisser des commentaires utiles, recevoir des réactions sur tes contributions. Tes points déterminent ton niveau : Découvreur → Explorateur → Engagé → Ambassadeur. Consulte le classement complet dans l'onglet 🏆 Ansanm.",
+    a: "Tu gagnes des points en contribuant à la communauté : ajouter un événement approuvé, laisser des commentaires utiles, recevoir des réactions sur tes contributions. Tes points déterminent ton niveau : Découvreur → Explorateur → Engagé → Ambassadeur. Consulte le classement complet dans l'onglet Ansanm.",
   },
   {
     q: "Qu'est-ce que le classement LOTBO ?",
-    a: "Le classement affiche les membres les plus actifs de la communauté LOTBO, triés par points. Tu peux voir le podium Top 3, ta position personnelle et la liste complète. Sur desktop, le podium et la liste s'affichent côte à côte. Accessible via l'onglet 🏆 Ansanm.",
+    a: "Le classement affiche les membres les plus actifs de la communauté LOTBO, triés par points. Tu peux voir le podium Top 3, ta position personnelle et la liste complète. Sur desktop, le podium et la liste s'affichent côte à côte. Accessible via l'onglet Ansanm.",
   },
   {
     q: "Puis-je utiliser Lotbo comme une app sur mon téléphone ?",
@@ -282,10 +282,10 @@ export default function Aide() {
           {/* Nav mobile */}
           <div className="aide-nav-mobile">
             {[
-              { href: '#visiteurs', label: '🗺️ Visiteurs' },
-              { href: '#organisateurs', label: '📅 Organisateurs' },
+              { href: '#visiteurs', label: 'Visiteurs' },
+              { href: '#organisateurs', label: 'Organisateurs' },
               { href: '#general', label: 'ℹ️ Général' },
-              { href: '#contact', label: '✉️ Contact' },
+              { href: '#contact', label: 'Contact' },
             ].map(link => (
               <a key={link.href} href={link.href} style={{
                 background: 'rgba(255,255,255,0.06)',
@@ -308,10 +308,10 @@ export default function Aide() {
               Navigation
             </p>
             {[
-              { href: '#visiteurs', label: '🗺️ Visiteurs', count: VISITEURS.length },
-              { href: '#organisateurs', label: '📅 Organisateurs', count: ORGANISATEURS.length },
+              { href: '#visiteurs', label: 'Visiteurs', count: VISITEURS.length },
+              { href: '#organisateurs', label: 'Organisateurs', count: ORGANISATEURS.length },
               { href: '#general', label: 'ℹ️ Général', count: GENERAL.length },
-              { href: '#contact', label: '✉️ Contact', count: null },
+              { href: '#contact', label: 'Contact', count: null },
             ].map(link => (
               <a key={link.href} href={link.href} style={{
                 display: 'flex', justifyContent: 'space-between', alignItems: 'center',

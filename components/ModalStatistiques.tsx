@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { Icone } from './IconesEvenement'
 
 interface Stats {
   nb_vues: number
@@ -45,7 +46,7 @@ export default function ModalStatistiques({ evenementId, onClose }: { evenementI
       <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(0,0,0,0.6)' }} />
       <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 61, background: '#F7F2E8', borderRadius: '20px 20px 0 0', padding: '24px 20px 32px', maxHeight: '80vh', overflowY: 'auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-          <h3 style={{ fontSize: 17, fontWeight: 'bold', color: '#1A1410', margin: 0 }}>📊 Statistiques</h3>
+          <h3 style={{ fontSize: 17, fontWeight: 'bold', color: '#1A1410', margin: 0 }}><Icone nom="stats" taille={15} />{' '}Statistiques</h3>
           <button onClick={onClose} style={{ background: 'none', border: 'none', fontSize: 22, color: '#8C5A40', cursor: 'pointer' }}>✕</button>
         </div>
 
@@ -58,11 +59,11 @@ export default function ModalStatistiques({ evenementId, onClose }: { evenementI
             <div style={{ display: 'flex', gap: 10, marginBottom: 20 }}>
               <div style={{ flex: 1, background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '16px 14px', textAlign: 'center' }}>
                 <p style={{ fontSize: 24, fontWeight: 'bold', color: '#1A1410', marginBottom: 2 }}>{stats.nb_vues}</p>
-                <p style={{ fontSize: 11, color: '#8C5A40' }}>👁️ Vues</p>
+                <p style={{ fontSize: 11, color: '#8C5A40' }}><Icone nom="oeil" taille={15} />{' '}Vues</p>
               </div>
               <div style={{ flex: 1, background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '16px 14px', textAlign: 'center' }}>
                 <p style={{ fontSize: 24, fontWeight: 'bold', color: '#1A1410', marginBottom: 2 }}>{stats.nb_partages_total}</p>
-                <p style={{ fontSize: 11, color: '#8C5A40' }}>🔗 Partages</p>
+                <p style={{ fontSize: 11, color: '#8C5A40' }}><Icone nom="lien" taille={15} />{' '}Partages</p>
               </div>
             </div>
 

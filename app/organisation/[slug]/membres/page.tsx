@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { useEspaceGestion } from '../../../../lib/organisation/contexteGestion'
 import { supabase } from '../../../../lib/supabase'
+import { Icone } from '../../../../components/IconesEvenement'
 
 interface MembreRow {
   user_id: string
@@ -248,7 +249,7 @@ export default function PageMembres() {
 
         <div style={{ marginBottom: 28 }}>
           <h1 style={{ fontSize: 22, fontWeight: 'bold', fontFamily: 'serif', fontStyle: 'italic', color: '#1A1410', marginBottom: 4 }}>
-            👥 Membres
+            <Icone nom="equipe" taille={15} />{' '}Membres
           </h1>
           <p style={{ color: '#8C5A40', fontSize: 14 }}>{orgNom}</p>
         </div>
@@ -299,7 +300,7 @@ export default function PageMembres() {
         {invitations.length > 0 && (
           <div style={{ marginBottom: 24 }}>
             <h2 style={{ fontSize: 12, fontWeight: 'bold', color: '#8C5A40', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>
-              ✉️ Invitations en attente
+              <Icone nom="email" taille={15} />{' '}Invitations en attente
             </h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {invitations.map(inv => {
@@ -341,7 +342,7 @@ export default function PageMembres() {
           rel="noopener noreferrer"
           style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#25D366', color: 'white', borderRadius: 12, padding: '12px 16px', textDecoration: 'none', marginBottom: 24 }}
         >
-          <span style={{ fontSize: 20 }}>📲</span>
+          <span style={{ fontSize: 20 }}><Icone nom="telephone" taille={20} /></span>
           <div>
             <p style={{ fontWeight: 'bold', fontSize: 13 }}>Partager le lien d&apos;invitation</p>
             <p style={{ fontSize: 11, opacity: 0.85 }}>Envoyer via WhatsApp</p>
@@ -403,7 +404,7 @@ export default function PageMembres() {
         {mesEvenements.length > 0 && (
           <div style={{ marginBottom: 32 }}>
             <h2 style={{ fontSize: 11, fontWeight: 'bold', color: '#8C5A40', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 12 }}>
-              📅 Rattacher mes événements à cette organisation
+              <Icone nom="date" taille={15} />{' '}Rattacher mes événements à cette organisation
             </h2>
             <p style={{ fontSize: 12, color: '#8C5A40', marginBottom: 12 }}>
               Ces événements vous appartiennent et ne sont pas encore liés à une organisation.
@@ -413,7 +414,7 @@ export default function PageMembres() {
                 <div key={ev.id} style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '12px 14px' }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <p style={{ fontWeight: 'bold', fontSize: 13, color: '#1A1410', marginBottom: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ev.titre}</p>
-                    <p style={{ fontSize: 11, color: '#8C5A40' }}>📅 {ev.date_debut || ev.date}</p>
+                    <p style={{ fontSize: 11, color: '#8C5A40' }}><Icone nom="date" taille={15} />{' '}{ev.date_debut || ev.date}</p>
                   </div>
                   <button
                     onClick={() => transfererEvenement(ev.id)}

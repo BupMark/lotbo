@@ -102,7 +102,7 @@ export default function Inscription() {
     return (
       <main style={{ minHeight: '100dvh', background: '#1A1410', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 16px' }}>
         <div style={{ textAlign: 'center', maxWidth: 400 }}>
-          <div style={{ fontSize: 48, marginBottom: 16 }}>🎉</div>
+          <div style={{ fontSize: 48, marginBottom: 16 }}><Icone nom="etincelle" taille={48} /></div>
           <h2 style={{ color: '#F7F2E8', fontSize: 22, fontWeight: 'bold', marginBottom: 8 }}>Tu es inscrit !</h2>
           <p style={{ color: '#8C5A40', fontSize: 14, marginBottom: 8, lineHeight: 1.6 }}>
             Tu recevras un email dès qu'un événement près de <strong style={{ color: '#F7F2E8' }}>{ville}</strong> est disponible.
@@ -125,7 +125,7 @@ export default function Inscription() {
         {/* Bandeau invitation */}
         {invitationToken && (
           <div style={{ background: 'rgba(200,67,26,0.12)', border: '1px solid rgba(200,67,26,0.3)', borderRadius: 10, padding: '12px 16px', marginBottom: 20 }}>
-            <p style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', marginBottom: 2 }}>🏢 Tu as été invité à rejoindre une organisation</p>
+            <p style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', marginBottom: 2 }}><Icone nom="immeuble" taille={15} />{' '}Tu as été invité à rejoindre une organisation</p>
             <p style={{ color: '#8C5A40', fontSize: 12 }}>Crée ton compte pour accepter</p>
           </div>
         )}

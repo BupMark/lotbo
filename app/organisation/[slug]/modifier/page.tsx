@@ -10,6 +10,7 @@ import { envoyerLogoOrganisation } from '../../../../lib/logoOrganisation'
 import { useLangue } from '../../../../lib/useLangue'
 import ModalSupprimerOrganisation from '../../../../components/ModalSupprimerOrganisation'
 import { getTraductions } from '../../../../lib/i18n'
+import { Icone } from '../../../../components/IconesEvenement'
 
 interface OrgRow {
   id: string
@@ -257,7 +258,7 @@ export default function ModifierOrganisation() {
               {previewSrc ? (
                 <img src={previewSrc} alt="Logo" style={{ width: 80, height: 80, borderRadius: '50%', objectFit: 'cover', border: '2px solid #E8E0D0', flexShrink: 0 }} />
               ) : (
-                <div style={{ width: 80, height: 80, borderRadius: '50%', background: '#E8E0D0', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: 28 }}>🏢</div>
+                <div style={{ width: 80, height: 80, borderRadius: '50%', background: '#E8E0D0', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: 28 }}><Icone nom="immeuble" taille={28} /></div>
               )}
               <div style={{ flex: 1 }}>
                 <input ref={fileRef} type="file" accept="image/*" onChange={handleLogoChange} style={{ display: 'none' }} />
@@ -362,7 +363,7 @@ export default function ModifierOrganisation() {
 
           {erreur && (
             <div className="og-plein" style={{ background: 'rgba(180,40,40,0.1)', border: '1px solid rgba(180,40,40,0.3)', borderRadius: 10, padding: '12px 16px' }}>
-              <p style={{ color: '#e57373', fontSize: 13 }}>❌ {erreur}</p>
+              <p style={{ color: '#e57373', fontSize: 13 }}><Icone nom="interdit" taille={15} />{' '}{erreur}</p>
             </div>
           )}
 
