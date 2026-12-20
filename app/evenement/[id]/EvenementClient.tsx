@@ -1659,7 +1659,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
             <span style={{ background: 'rgba(26,20,16,0.04)', color: 'var(--lb-doux, #8C5A40)', padding: '4px 12px', borderRadius: 999, fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{ev.prix || 'gratuit'}</span>
             {nbParticipants > 0 && (
               <span style={{ background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 10%, transparent)', color: 'var(--lb-accent, #C8431A)', padding: '4px 12px', borderRadius: 999, fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                <Icone3D nom="serai-la" taille={18} />{nbParticipants} {nbParticipants === 1 ? 'personne' : 'personnes'} seront là
+                <Icone3D nom="serai-la" taille={18} />{nbParticipants} {nbParticipants === 1 ? 'personne sera là' : 'personnes seront là'}
               </span>
             )}
           </div>
