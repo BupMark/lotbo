@@ -26,6 +26,21 @@ const nextConfig: NextConfig = {
       },
     ]
 
+    // En-têtes de sécurité sur toutes les réponses (audit du 20 déc. 2026).
+    // Pas de Content-Security-Policy complète : Mapbox, Supabase, Amplitude, Meta,
+    // YouTube et Stripe demanderaient une liste précise à tester page par page.
+    // frame-ancestors seul empêche d'afficher l'app dans le cadre d'un autre site.
+    rules.push({
+      source: '/:path*',
+      headers: [
+        { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+        { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+        { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      ],
+    })
+
     // Chunks /_next/static/ sont content-hashés uniquement en production ;
     // un cache immutable en dev sert d'anciens bundles JS après chaque changement.
     if (process.env.NODE_ENV === 'production') {

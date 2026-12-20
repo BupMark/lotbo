@@ -1966,7 +1966,18 @@
         "pointMembres": "{n} nouvo manm {periode}.",
         "pointEchec": "Gratè ki echwe : {noms}. Gade nan « Eta gratè yo ».",
         "pointGrattOk": "Tout gratè aktif yo te mache byen dènye fwa a.",
-        "pointVille": "Vil ki pi aktif la : {ville} ({n} evènman)."
+        "pointVille": "Vil ki pi aktif la : {ville} ({n} evènman).",
+        "usageTitre": "Itilizasyon chak mwa",
+        "usageSous": "Vizit, vizitè diferan, pataj ak klik pou achte tikè",
+        "colMois": "Mwa",
+        "colCrees": "Evènman ki kreye",
+        "colMembres": "Manm ki pibliye yo",
+        "colNouveaux": "Nouvo manm",
+        "colVues": "Vizit",
+        "colVisiteurs": "Vizitè",
+        "colPartages": "Pataj",
+        "colClics": "Klik tikè",
+        "usageIndispo": "Itilizasyon chak mwa pa disponib (fonksyon SQL usage_mensuel la manke)."
       }
     },
     "parametres": {
@@ -3372,5 +3383,11 @@
       "NOV",
       "DES"
     ]
+  },
+  "storeBanner": {
+    "titre": "Telechaje aplikasyon LOTBO a",
+    "ligne": "Li disponib sou App Store ak Google Play.",
+    "ouvrir": "Louvri",
+    "fermer": "Fèmen"
   }
 }

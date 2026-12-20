@@ -13,7 +13,6 @@
     "@photostructure/tz-lookup": "^11.8.0",
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "^2.105.3",
-    "@vercel/analytics": "^2.0.1",
     "autoprefixer": "^10.5.0",
     "mapbox-gl": "^3.23.1",
     "next": "16.4.6",

@@ -491,3 +491,30 @@ html.lb-sans-anim :where(button):active:not(:disabled) { transform: none; }
   details[open] > :not(summary) { animation: none; }
   :where(button):active:not(:disabled) { transform: none; }
 }
+
+/* Bandeau « Télécharge l'application » (20 déc. 2026) : au-dessus de la barre d'onglets */
+.lotbo-banniere-stores {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  /* au-dessus de la barre d'onglets et du guide flottant (76 px + 56 px), 10 px d'écart */
+  bottom: calc(142px + env(safe-area-inset-bottom));
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 36px 12px 12px;
+  background: var(--lb-surface, #FFFFFF);
+  border: 1px solid var(--lb-bord, #E8E0D0);
+  border-radius: calc(16px * var(--lb-rayon, 1));
+  box-shadow: 0 8px 24px rgba(26, 20, 16, 0.18);
+}
+@media (min-width: 900px) {
+  /* à gauche : le guide flottant occupe le coin droit */
+  .lotbo-banniere-stores {
+    left: 20px;
+    right: auto;
+    bottom: calc(97px + env(safe-area-inset-bottom));
+    width: 340px;
+  }
+}

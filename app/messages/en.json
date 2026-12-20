@@ -1931,7 +1931,18 @@
         "pointMembres": "{n} new members {periode}.",
         "pointEchec": "Failing scrapers: {noms}. Check \"Scraper status\".",
         "pointGrattOk": "Every active scraper succeeded on its latest run.",
-        "pointVille": "{ville} is the most active city ({n} events)."
+        "pointVille": "{ville} is the most active city ({n} events).",
+        "usageTitre": "Monthly usage",
+        "usageSous": "Views, unique visitors, shares and clicks to ticketing sites",
+        "colMois": "Month",
+        "colCrees": "Events created",
+        "colMembres": "Posted by members",
+        "colNouveaux": "New members",
+        "colVues": "Views",
+        "colVisiteurs": "Visitors",
+        "colPartages": "Shares",
+        "colClics": "Ticket clicks",
+        "usageIndispo": "Monthly usage unavailable (SQL function usage_mensuel missing)."
       }
     },
     "parametres": {
@@ -3337,5 +3348,11 @@
       "NOV",
       "DEC"
     ]
+  },
+  "storeBanner": {
+    "titre": "Get the LOTBO app",
+    "ligne": "Available on the App Store and Google Play.",
+    "ouvrir": "Open",
+    "fermer": "Close"
   }
 }

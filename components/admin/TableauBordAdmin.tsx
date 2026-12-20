@@ -16,6 +16,27 @@ import {
 
 type Granularite = 'jour' | 'semaine' | 'mois'
 
+type LigneUsage = {
+  mois: string
+  evenements_crees: number
+  evenements_membres: number
+  nouveaux_membres: number
+  vues: number
+  visiteurs: number
+  partages: number
+  clics_billetterie: number
+}
+
+const COLONNES_USAGE = [
+  ['evenements_crees', 'colCrees'],
+  ['evenements_membres', 'colMembres'],
+  ['nouveaux_membres', 'colNouveaux'],
+  ['vues', 'colVues'],
+  ['visiteurs', 'colVisiteurs'],
+  ['partages', 'colPartages'],
+  ['clics_billetterie', 'colClics'],
+] as const
+
 export interface TuileAdmin {
   cle: string
   label: string
@@ -111,6 +132,17 @@ export default function TableauBordAdmin({ accessToken, tuiles, villes, ta, loca
   const [ajouts, setAjouts] = useState<{ source: string; nb: number }[]>([])
   // Classement à venir : le même que le site vitrine, l'app et le trophée (19 déc. 2026).
   const [villesAVenir, setVillesAVenir] = useState<{ ville: string; evenements: number }[]>([])
+  // Usage mois par mois (audit action 9, 20 déc. 2026) : null = pas encore chargé, false = indisponible
+  const [usage, setUsage] = useState<LigneUsage[] | null | false>(null)
+
+  useEffect(() => {
+    let actif = true
+    fetch('/api/admin/usage-mensuel?mois=12', { headers: { Authorization: `Bearer ${accessToken}` } })
+      .then(r => r.ok ? r.json() as Promise<{ lignes?: LigneUsage[] }> : null)
+      .then(d => { if (actif) setUsage(d?.lignes ?? false) })
+      .catch(() => { if (actif) setUsage(false) })
+    return () => { actif = false }
+  }, [accessToken])
 
   useEffect(() => {
     let actif = true
@@ -287,6 +319,39 @@ export default function TableauBordAdmin({ accessToken, tuiles, villes, ta, loca
               style={{ marginTop: 10, background: 'none', border: 'none', padding: 0, color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, cursor: 'pointer' }}>
               {tt.toutVoir}
             </button>
+          </Carte>
+        </div>
+      )}
+
+      {usage !== null && (
+        <div style={{ marginBottom: 14 }}>
+          <Carte titre={tt.usageTitre} sousTitre={tt.usageSous}>
+            {usage === false ? (
+              <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: 0 }}>{tt.usageIndispo}</p>
+            ) : (
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                  <thead>
+                    <tr>
+                      <th style={STYLE_TH}>{tt.colMois}</th>
+                      {COLONNES_USAGE.map(([cle, libelle]) => (
+                        <th key={cle} style={{ ...STYLE_TH, textAlign: 'right' }}>{tt[libelle]}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[...usage].reverse().map(l => (
+                      <tr key={l.mois}>
+                        <td style={{ ...STYLE_TD, whiteSpace: 'nowrap' }}>{new Date(`${l.mois}-15T12:00:00Z`).toLocaleDateString(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' })}</td>
+                        {COLONNES_USAGE.map(([cle]) => (
+                          <td key={cle} style={{ ...STYLE_TD, textAlign: 'right' }}>{nf(l[cle])}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </Carte>
         </div>
       )}
