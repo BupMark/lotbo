@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient, SupabaseClient } from '@supabase/supabase-js'
 import { verifierDoublon, estSourceBloquee } from '../../../../lib/deduplication'
+import { chargerSourceIdsExistants } from '../../../../lib/collecte/sourceIdsExistants'
 import { normaliserVille } from '../../../../lib/normalisation'
 
 export const maxDuration = 60
@@ -270,11 +271,7 @@ export async function GET(request: Request) {
   const cacheLieux = new Map<string, { lat: number; lng: number } | null>()
 
   try {
-    const { data: existants } = await admin
-      .from('evenements')
-      .select('source_id')
-      .eq('source', 'sortirdanslaube')
-    const setExistants = new Set((existants || []).map(e => e.source_id).filter(Boolean))
+    const setExistants = await chargerSourceIdsExistants(admin, 'evenements', 'sortirdanslaube')
 
     for (let page = 1; page <= NB_PAGES; page++) {
       const url = page === 1

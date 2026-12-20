@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { verifierDoublon, estSourceBloquee } from '../../../../lib/deduplication'
+import { chargerSourceIdsExistants } from '../../../../lib/collecte/sourceIdsExistants'
 import { normaliserVille } from '../../../../lib/normalisation'
 import { geocode } from '../../../../lib/geocodage'
 
@@ -83,18 +84,10 @@ export async function GET(request: Request) {
 
   try {
     // Préchargement des source_id déjà en base pour cette source
-    const { data: existants } = await admin
-      .from('evenements')
-      .select('source_id')
-      .eq('source', 'tikerama')
-    const setExistants = new Set((existants || []).map(e => e.source_id).filter(Boolean))
+    const setExistants = await chargerSourceIdsExistants(admin, 'evenements', 'tikerama')
 
     // Préchargement des source_id déjà envoyés en révision (éviter les doublons de file)
-    const { data: dejaEnRevision } = await admin
-      .from('revision_geolocalisation')
-      .select('source_id')
-      .eq('source', 'tikerama')
-    const setEnRevision = new Set((dejaEnRevision || []).map(r => r.source_id).filter(Boolean))
+    const setEnRevision = await chargerSourceIdsExistants(admin, 'revision_geolocalisation', 'tikerama')
 
     const tousSlugs = new Set<string>()
     for (let page = 1; page <= NB_PAGES; page++) {
