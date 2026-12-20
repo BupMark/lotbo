@@ -7,8 +7,8 @@ jobs:
   nettoyage:
     runs-on: ubuntu-latest
     steps:
-      # Mode simulation (décision de Handgod, 7 déc. 2026) : retirer ?simulation=1 pour activer les suppressions
+      # Suppressions actives (go du fondateur, 20 déc. 2026). Pour un rapport sans suppression : ajouter ?simulation=1
       - name: Appel route comptes-non-confirmes
         run: |
           curl -f -s -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
-            "https://app.lotbo.app/api/cron/comptes-non-confirmes?simulation=1"
+            "https://app.lotbo.app/api/cron/comptes-non-confirmes"

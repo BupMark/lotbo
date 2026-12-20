@@ -22,6 +22,7 @@ const CGU_VERSION = 'v2-23juin2026'
 export default function ConsentPage() {
   const [accepteCGU, setAccepteCGU]             = useState(false)
   const [accepteCharte, setAccepteCharte]       = useState(false)
+  const [declareAge16, setDeclareAge16]         = useState(false)
   const [newsletter, setNewsletter]             = useState(false)
   const [alertes, setAlertes]                   = useState(false)
   const [analyticsConsent, setAnalyticsConsent] = useState(true)
@@ -31,7 +32,7 @@ export default function ConsentPage() {
   const [userName, setUserName]                 = useState('')
   const [sessionReady, setSessionReady]         = useState(false)
 
-  const formulaireValide = accepteCGU && accepteCharte
+  const formulaireValide = accepteCGU && accepteCharte && declareAge16
 
   const getRedirect = () => {
     if (typeof window === 'undefined') return '/'
@@ -89,6 +90,9 @@ export default function ConsentPage() {
     }
 
     const now = new Date().toISOString()
+
+    // Déclaration d'âge (CGU v3 : 16 ans minimum), gardée dans les métadonnées du compte
+    await supabase.auth.updateUser({ data: { age_16_plus: true, age_16_plus_at: now } })
 
     const { error } = await supabase.from('profiles').update({
       consent_cgu:         true,
@@ -227,6 +231,19 @@ export default function ConsentPage() {
                 J&apos;accepte la{' '}
                 <a href="/charte-membres" target="_blank" style={{ color: 'var(--lb-accent, #C8431A)', textDecoration: 'underline' }}>Charte des membres</a>
                 {' '}<span style={{ color: 'var(--lb-accent, #C8431A)' }}>*</span>
+              </span>
+            </label>
+
+            {/* Âge minimum (CGU v3 : 16 ans) */}
+            <label style={{ ...checkboxRowStyle, marginTop: 10 }}>
+              <input
+                type="checkbox"
+                checked={declareAge16}
+                onChange={e => setDeclareAge16(e.target.checked)}
+                style={{ marginTop: 2, accentColor: '#C8431A', width: 16, height: 16, flexShrink: 0 }}
+              />
+              <span style={checkboxLabelStyle}>
+                J&apos;ai 16 ans ou plus{' '}<span style={{ color: 'var(--lb-accent, #C8431A)' }}>*</span>
               </span>
             </label>
           </div>
