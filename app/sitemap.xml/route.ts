@@ -35,7 +35,6 @@ export async function GET(): Promise<Response> {
     { url: `${BASE}/apropos`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${BASE}/aide`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${BASE}/inscription`, changeFrequency: 'monthly', priority: 0.4 },
-    { url: `${BASE}/contributeur/charte`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${BASE}/charte-organisateurs`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${BASE}/cgu`, changeFrequency: 'yearly', priority: 0.2 },
     { url: `${BASE}/politique-confidentialite`, changeFrequency: 'yearly', priority: 0.2 },

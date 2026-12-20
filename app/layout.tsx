@@ -13,7 +13,6 @@ import CelebrationVilleGlobal from "../components/CelebrationVilleGlobal";
 import AnniversaireLotboGlobal from "../components/AnniversaireLotboGlobal";
 import GuideLotboGlobal from "../components/GuideLotboGlobal";
 import { LoyitaEtatVideProvider } from "../lib/contexteLoyitaEtatVide";
-import { Analytics } from "@vercel/analytics/react";
 import AmplitudeInit from "../components/AmplitudeInit";
 
 const dmSans = DM_Sans({
@@ -92,7 +91,6 @@ export default function RootLayout({
         <TabBarGlobal />
         <StoreBanner />
         <BandeauCookies />
-        <Analytics />
         <AmplitudeInit />
         {/* ── Pixel Meta — chargé uniquement si la case « Publicité » est acceptée ── */}
         <Script id="meta-pixel" strategy="afterInteractive">
