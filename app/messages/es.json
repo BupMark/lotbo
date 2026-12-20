@@ -3348,5 +3348,11 @@
       "NOV",
       "DIC"
     ]
+  },
+  "storeBanner": {
+    "titre": "Descarga la app de LOTBO",
+    "ligne": "Disponible en App Store y Google Play.",
+    "ouvrir": "Abrir",
+    "fermer": "Cerrar"
   }
 }

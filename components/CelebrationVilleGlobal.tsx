@@ -51,6 +51,7 @@ export default function CelebrationVilleGlobal() {
         ? `/api/classement-villes/celebration-a-voir?user_id=${uid}`
         : `/api/classement-villes/celebration-a-voir`
       const res = await fetch(url)
+      if (!res.ok) return
       const etat = await res.json()
 
       if (!etat.ville) return
@@ -78,7 +79,7 @@ export default function CelebrationVilleGlobal() {
       setDonnees({ ville: etat.ville, pays: etat.pays, nbEvenements: etat.nbEvenements })
 
       const resPhoto = await fetch(`/api/wikimedia-ville-photo?ville=${encodeURIComponent(etat.ville)}`)
-      const dataPhoto = await resPhoto.json()
+      const dataPhoto = resPhoto.ok ? await resPhoto.json() : { trouve: false }
       setPhoto({
         image_url: dataPhoto.trouve ? dataPhoto.image_url : null,
         auteur: dataPhoto.auteur || null,
