@@ -22,9 +22,10 @@ export default function Login() {
   const [prenom, setPrenom]                     = useState('')
   const [accepteCGU, setAccepteCGU]             = useState(false)
   const [accepteCharte, setAccepteCharte]       = useState(false)
+  const [declareAge16, setDeclareAge16]         = useState(false)
   const [newsletter, setNewsletter]             = useState(false)
   const [alertes, setAlertes]                   = useState(false)
-  const [analyticsConsent, setAnalyticsConsent] = useState(true)
+  const [analyticsConsent, setAnalyticsConsent] = useState(false)
   const [showPassword, setShowPassword]         = useState(false)
   const [loading, setLoading]                   = useState(false)
   const [loadingGoogle, setLoadingGoogle]       = useState(false)
@@ -38,8 +39,8 @@ export default function Login() {
 
   const resetForm = () => {
     setMessage(''); setEmail(''); setPassword(''); setPrenom('')
-    setAccepteCGU(false); setAccepteCharte(false); setNewsletter(false)
-    setAlertes(false); setAnalyticsConsent(true); setEmailEnvoye(false)
+    setAccepteCGU(false); setAccepteCharte(false); setDeclareAge16(false); setNewsletter(false)
+    setAlertes(false); setAnalyticsConsent(false); setEmailEnvoye(false)
   }
 
   const getRedirect = () => {
@@ -47,8 +48,8 @@ export default function Login() {
     return cheminInterne(params.get('redirect'))
   }
 
-  // Formulaire valide si les deux cases obligatoires sont cochées
-  const formulaireValide = accepteCGU && accepteCharte
+  // Formulaire valide si les trois cases obligatoires sont cochées
+  const formulaireValide = accepteCGU && accepteCharte && declareAge16
 
   // ── Lire les params URL ────────────────────────────────────────────────────
   useEffect(() => {
@@ -251,13 +252,14 @@ export default function Login() {
     if (password.length < 8) { setMessage('Le mot de passe doit contenir au moins 8 caractères.'); setMessageType('erreur'); return }
     if (!accepteCGU)         { setMessage("Tu dois accepter les CGU et la politique de confidentialité pour continuer."); setMessageType('erreur'); return }
     if (!accepteCharte)      { setMessage("Tu dois accepter la charte des membres pour continuer."); setMessageType('erreur'); return }
+    if (!declareAge16)       { setMessage("LOTBO est réservé aux personnes de 16 ans ou plus."); setMessageType('erreur'); return }
     setLoading(true); setMessage('')
 
     const invParam = invitationToken ? `&invitation=${encodeURIComponent(invitationToken)}` : ''
     const { data, error } = await supabase.auth.signUp({
       email, password,
       options: {
-        data: { nom: prenom.trim() },
+        data: { nom: prenom.trim(), age_16_plus: true, age_16_plus_at: new Date().toISOString() },
         emailRedirectTo: `${window.location.origin}/auth/callback?redirect=/${invParam}`,
       },
     })
@@ -609,6 +611,19 @@ export default function Login() {
                     {' '}<span style={{ color: 'var(--lb-accent, #C8431A)' }}>*</span>
                   </span>
                 </label>
+
+                {/* Âge minimum (CGU v3 : 16 ans) */}
+                <label style={{ ...checkboxRowStyle, marginTop: 10 }}>
+                  <input
+                    type="checkbox"
+                    checked={declareAge16}
+                    onChange={e => setDeclareAge16(e.target.checked)}
+                    style={{ marginTop: 2, accentColor: '#C8431A', width: 16, height: 16, flexShrink: 0 }}
+                  />
+                  <span style={checkboxLabelStyle}>
+                    J&apos;ai 16 ans ou plus{' '}<span style={{ color: 'var(--lb-accent, #C8431A)' }}>*</span>
+                  </span>
+                </label>
               </div>
 
               {/* Section optionnelle */}
@@ -639,7 +654,7 @@ export default function Login() {
                   <span style={checkboxLabelStyle}>Recevoir des alertes sur mes favoris</span>
                 </label>
 
-                {/* Analytics — pré-coché, opt-out */}
+                {/* Analytics — décoché par défaut (RGPD : pas de consentement pré-coché) */}
                 <label style={{ ...checkboxRowStyle, marginTop: 10 }}>
                   <input
                     type="checkbox"
@@ -648,8 +663,7 @@ export default function Login() {
                     style={{ marginTop: 2, accentColor: '#C8431A', width: 16, height: 16, flexShrink: 0 }}
                   />
                   <span style={checkboxLabelStyle}>
-                    Analytics anonymisés pour améliorer LOTBO{' '}
-                    <span style={{ opacity: 0.6 }}>(pré-coché, aucun identifiant personnel)</span>
+                    Analytics anonymisés pour améliorer LOTBO
                   </span>
                 </label>
               </div>
