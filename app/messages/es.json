@@ -1931,7 +1931,18 @@
         "pointMembres": "{n} nuevos miembros {periode}.",
         "pointEchec": "Scrapers con fallos: {noms}. Revisa «Estado de los scrapers».",
         "pointGrattOk": "Todos los scrapers activos funcionaron en su última ejecución.",
-        "pointVille": "{ville} es la ciudad más activa ({n} eventos)."
+        "pointVille": "{ville} es la ciudad más activa ({n} eventos).",
+        "usageTitre": "Uso mes a mes",
+        "usageSous": "Vistas, visitantes únicos, compartidos y clics hacia las ticketeras",
+        "colMois": "Mes",
+        "colCrees": "Eventos creados",
+        "colMembres": "Publicados por miembros",
+        "colNouveaux": "Nuevos miembros",
+        "colVues": "Vistas",
+        "colVisiteurs": "Visitantes",
+        "colPartages": "Compartidos",
+        "colClics": "Clics a entradas",
+        "usageIndispo": "Uso mensual no disponible (falta la función SQL usage_mensuel)."
       }
     },
     "parametres": {

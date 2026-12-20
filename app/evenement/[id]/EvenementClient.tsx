@@ -154,6 +154,18 @@ const REACTIONS_DISPONIBLES = ['👍', '❤️', '😂', '😮', '🙏', '🔥']
 
 const COMMENTS_PER_PAGE = 10
 
+// ── Clic vers la billetterie / le lien en ligne (audit action 9, 20 déc. 2026) ──
+function signalerClicSortant(evenementId: string, type: 'billetterie' | 'en_ligne') {
+  try {
+    const corps = JSON.stringify({ type, session_id: getSessionId() })
+    const url = `/api/evenements/${evenementId}/clic`
+    if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([corps], { type: 'application/json' }))) return
+    void fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: corps, keepalive: true }).catch(() => {})
+  } catch {
+    // Le comptage ne doit jamais bloquer le lien.
+  }
+}
+
 // ── Obtenir ou créer session_id ───────────────────────────────────────────────
 
 // ── Composant Réactions ───────────────────────────────────────────────────────
@@ -1774,7 +1786,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
             )}
 
             {enLigne && ev.lien && (
-              <a href={ev.lien} target="_blank" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: 'rgba(45,158,107,0.1)', border: '1px solid rgba(45,158,107,0.3)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '12px 16px', textDecoration: 'none', color: '#2D9E6B', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold' }}>
+              <a href={ev.lien} target="_blank" rel="noopener noreferrer" onClick={() => signalerClicSortant(ev.id, 'en_ligne')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: 'rgba(45,158,107,0.1)', border: '1px solid rgba(45,158,107,0.3)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '12px 16px', textDecoration: 'none', color: '#2D9E6B', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold' }}>
                 <Icone nom="enLigne" taille={20} />{t.evenement.rejoindreEnLigne}
               </a>
             )}
@@ -1788,7 +1800,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
           )}
 
           {ev.lien && !enLigne && (
-            <a href={ev.lien} target="_blank" style={{ display: 'block', width: '100%', textAlign: 'center', background: 'var(--lb-accent, #C8431A)', color: '#F7F2E8', fontWeight: 'bold', padding: '14px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', marginBottom: 12, textDecoration: 'none', fontSize: 'calc(15px * var(--lb-echelle, 1))' }}>
+            <a href={ev.lien} target="_blank" rel="noopener noreferrer" onClick={() => signalerClicSortant(ev.id, 'billetterie')} style={{ display: 'block', width: '100%', textAlign: 'center', background: 'var(--lb-accent, #C8431A)', color: '#F7F2E8', fontWeight: 'bold', padding: '14px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', marginBottom: 12, textDecoration: 'none', fontSize: 'calc(15px * var(--lb-echelle, 1))' }}>
               Plus de détails →
             </a>
           )}
