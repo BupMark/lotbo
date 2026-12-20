@@ -29,8 +29,8 @@ export function ImportAdmin({ statsImport, repartitionPays, countApprouves, coun
       {/* Stats globales */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
         {[
-          { label: ti.sourcesActives, valeur: statsImport.length,      couleur: '#1A1410' },
-          { label: ti.totalApprouves, valeur: countApprouves,          couleur: '#8C5A40' },
+          { label: ti.sourcesActives, valeur: statsImport.length,      couleur: 'var(--lb-texte, #1A1410)' },
+          { label: ti.totalApprouves, valeur: countApprouves,          couleur: 'var(--lb-doux, #8C5A40)' },
           { label: ti.enAttente,      valeur: countEnAttente,           couleur: '#D4A820' },
           { label: ti.paysCouverts,   valeur: repartitionPays.length,  couleur: '#C8431A' },
         ].map((c, i) => (
@@ -221,7 +221,7 @@ export function UtilisateursAdmin({ users, loadingUsers, countMembres, parRole, 
 
     const couleurRole = (r: string): { bg: string; color: string } => {
       if (r === 'admin')                return { bg: 'rgba(229,115,115,0.15)', color: 'var(--lb-accent, #C8431A)' }
-      if (r === 'admin_enqueteur')      return { bg: 'rgba(139,69,19,0.15)',   color: '#8B4513' }
+      if (r === 'admin_enqueteur')      return { bg: 'rgba(139,69,19,0.15)',   color: 'var(--lb-brun, #8B4513)' }
       if (r === 'ambassadeur')          return { bg: 'rgba(140,90,64,0.15)',  color: 'var(--lb-doux, #8C5A40)' }
       if (r === 'organisateur')         return { bg: 'color-mix(in srgb, var(--lb-accent, #C8431A) 15%, transparent)',   color: 'var(--lb-accent, #C8431A)' }
       if (r === 'contributeur_terrain') return { bg: 'rgba(200,160,32,0.18)',  color: '#C8A020' }
@@ -290,13 +290,13 @@ export function UtilisateursAdmin({ users, loadingUsers, countMembres, parRole, 
         {/* Stats */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 10 }}>
           {[
-            { label: tu.membres,         valeur: users.length > 0 ? users.length : countMembres,                                                                                                                              couleur: '#1A1410' },
+            { label: tu.membres,         valeur: users.length > 0 ? users.length : countMembres,                                                                                                                              couleur: 'var(--lb-texte, #1A1410)' },
             { label: tu.contributeurs,   valeur: (statsRoles['contributeur'] || 0) + (statsRoles['contributeur_terrain'] || 0) + (statsRoles['organisateur'] || 0) + (statsRoles['ambassadeur'] || 0) + (statsRoles['admin'] || 0), couleur: '#D4A820' },
             { label: tu.dontTerrain,  valeur: statsRoles['contributeur_terrain'] || 0,                                      couleur: '#C8A020' },
             { label: tu.organisateurs,   valeur: statsRoles['organisateur'] || 0,                                              couleur: '#C8431A' },
-            { label: tu.ambassadeurs,    valeur: statsRoles['ambassadeur']  || 0,                                              couleur: '#8C5A40' },
+            { label: tu.ambassadeurs,    valeur: statsRoles['ambassadeur']  || 0,                                              couleur: 'var(--lb-doux, #8C5A40)' },
             { label: tu.admins,          valeur: statsRoles['admin']        || 0,                                              couleur: '#C8431A' },
-            { label: tu.adminEnq,      valeur: statsRoles['admin_enqueteur'] || 0,                                           couleur: '#8B4513' },
+            { label: tu.adminEnq,      valeur: statsRoles['admin_enqueteur'] || 0,                                           couleur: 'var(--lb-brun, #8B4513)' },
           ].map((c, i) => (
             <div key={i} style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '14px 10px', textAlign: 'center' }}>
               <p style={{ fontSize: 'calc(24px * var(--lb-echelle, 1))', fontWeight: 'bold', color: c.couleur, marginBottom: 3 }}>{c.valeur}</p>

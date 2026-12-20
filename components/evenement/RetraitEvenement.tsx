@@ -73,7 +73,7 @@ export function EntreesRetrait({ evenementId, annule, t, styleElement, onFermerM
           <Icone nom="calendrierBarre" /><span>{t.annuler}<small style={sous}>{t.annulerSous}</small></span>
         </button>
       )}
-      <button style={{ ...ligne, color: '#B3261E' }} onClick={() => { onFermerMenu(); onOuvrir('retirer') }}>
+      <button style={{ ...ligne, color: 'var(--lb-erreur, #B3261E)' }} onClick={() => { onFermerMenu(); onOuvrir('retirer') }}>
         <Icone nom="interdit" /><span>{t.retirer}<small style={{ ...sous, color: '#C0766F' }}>{t.retirerSous}</small></span>
       </button>
       <button style={{ ...ligne, color: etat.peutSupprimer ? 'var(--lb-texte, #1A1410)' : '#B9A994', cursor: etat.peutSupprimer ? 'pointer' : 'not-allowed' }}
@@ -134,7 +134,7 @@ export function FeuilleRetrait({ feuille, evenementId, titre, t, onFermer, onAnn
       <div role="dialog" aria-modal="true" style={{ position: 'fixed', zIndex: 81, left: 0, right: 0, bottom: 0, margin: '0 auto', maxWidth: 480, background: 'var(--lb-fond, #F7F2E8)', borderRadius: '22px 22px 0 0', padding: '18px 18px calc(22px + env(safe-area-inset-bottom))', boxShadow: '0 -8px 28px rgba(0,0,0,0.2)', maxHeight: '90dvh', overflowY: 'auto' }}>
         <div style={{ width: 42, height: 5, borderRadius: 'calc(9px * var(--lb-rayon, 1))', background: '#D9C9B0', margin: '0 auto 14px' }} />
         <h3 style={{ margin: '0 0 6px', fontSize: 'calc(19px * var(--lb-echelle, 1))', display: 'flex', alignItems: 'center', gap: 10, color: 'var(--lb-texte, #1A1410)' }}>
-          <span style={{ width: 38, height: 38, borderRadius: 'calc(12px * var(--lb-rayon, 1))', flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', background: rouge ? 'var(--lb-puce, #FBEAE7)' : 'var(--lb-puce, #F3E3D6)', color: rouge ? '#B3261E' : 'var(--lb-doux, #8C3A18)' }}>
+          <span style={{ width: 38, height: 38, borderRadius: 'calc(12px * var(--lb-rayon, 1))', flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', background: rouge ? 'var(--lb-puce, #FBEAE7)' : 'var(--lb-puce, #F3E3D6)', color: rouge ? 'var(--lb-erreur, #B3261E)' : 'var(--lb-doux, #8C3A18)' }}>
             <Icone nom={feuille === 'annuler' ? 'calendrierBarre' : feuille === 'retirer' ? 'interdit' : 'corbeille'} taille={20} />
           </span>
           {nom(feuille === 'annuler' ? t.annulerTitre : feuille === 'retirer' ? t.retirerTitre : t.supprimerTitre)}
@@ -165,7 +165,7 @@ export function FeuilleRetrait({ feuille, evenementId, titre, t, onFermer, onAnn
 
         {feuille === 'supprimer' && <p style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', lineHeight: 1.5, color: 'var(--lb-doux, #5C4A3E)', margin: '10px 0' }}>{t.supprimerTexte}</p>}
 
-        {erreur && <p role="alert" style={{ color: '#B3261E', fontSize: 'calc(13px * var(--lb-echelle, 1))', margin: '10px 0 0' }}>{t.erreur}</p>}
+        {erreur && <p role="alert" style={{ color: 'var(--lb-erreur, #B3261E)', fontSize: 'calc(13px * var(--lb-echelle, 1))', margin: '10px 0 0' }}>{t.erreur}</p>}
 
         <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
           <button type="button" style={bouton} onClick={onFermer}>{t.garder}</button>

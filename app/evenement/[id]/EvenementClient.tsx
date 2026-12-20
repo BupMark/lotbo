@@ -431,7 +431,7 @@ function CarteCommentaire({
           {new Date(commentaire.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}
         </span>
       </div>
-      <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: '#3D2B1F', lineHeight: 1.6, marginBottom: 8 }}>{commentaire.contenu}</p>
+      <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #3D2B1F)', lineHeight: 1.6, marginBottom: 8 }}>{commentaire.contenu}</p>
       <ReactionBar
         commentaireId={commentaire.id}
         reactionsInitiales={commentaire.reactions || {}}
@@ -1795,7 +1795,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
           {ev.description && (
             <div style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 24, marginBottom: 24 }}>
               <h2 style={{ fontSize: 'calc(16px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 12, color: 'var(--lb-texte, #1A1410)' }}>{t.evenement.aPropos}</h2>
-              <p style={{ color: '#3D2B1F', lineHeight: 1.7, fontSize: 'calc(14px * var(--lb-echelle, 1))', whiteSpace: 'pre-wrap' }}>{ev.description}</p>
+              <p style={{ color: 'var(--lb-texte, #3D2B1F)', lineHeight: 1.7, fontSize: 'calc(14px * var(--lb-echelle, 1))', whiteSpace: 'pre-wrap' }}>{ev.description}</p>
             </div>
           )}
 

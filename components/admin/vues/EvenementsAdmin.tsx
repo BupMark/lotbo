@@ -83,7 +83,7 @@ export default function EvenementsAdmin(props: {
   const pastille = (texte: string, ton: 'neutre' | 'attente' | 'brique' | 'sombre' = 'neutre') => {
     const styles = {
       neutre: { background: 'var(--lb-puce, #F2EBDD)', color: 'var(--lb-doux, #8C5A40)' },
-      attente: { background: 'rgba(212,168,32,0.18)', color: '#8A6A10' },
+      attente: { background: 'rgba(212,168,32,0.18)', color: 'var(--lb-or-fonce, #8A6A10)' },
       brique: { background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 12%, transparent)', color: 'var(--lb-accent, #C8431A)' },
       sombre: { background: '#1A1410', color: '#F7F2E8' },
     }[ton]

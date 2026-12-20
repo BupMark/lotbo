@@ -2699,7 +2699,7 @@ function AjouterEvenement() {
                     )
                   })()}
                   {!paysIncoherent && paysDuPoint && codePaysSaisi && (
-                    <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: '#3A2E26', margin: '8px 0 0' }}>
+                    <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #3A2E26)', margin: '8px 0 0' }}>
                       ✓ {t.ajouter.pointVerifie
                         .replace('{pays}', nomPaysAffiche(paysDuPoint.code, paysDuPoint.nom))
                         .replace('{ville}', paysDuPoint.ville ? `, ${paysDuPoint.ville}` : '')}

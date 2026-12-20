@@ -45,7 +45,7 @@ const ROLE_CONFIG: Record<string, { label: string; couleur: string }> = {
   owner:   { label: 'Owner',   couleur: '#D4A820' },
   admin:   { label: 'Admin',   couleur: '#C8431A' },
   editeur: { label: 'Éditeur', couleur: '#2D9E6B' },
-  lecteur: { label: 'Lecteur', couleur: '#8C5A40' },
+  lecteur: { label: 'Lecteur', couleur: '#A8775C' },
 }
 
 function initiales(nom: string | null, fallback: string): string {
@@ -264,7 +264,7 @@ export default function PageMembres() {
             </p>
           )}
           {membres.map(m => {
-            const cfg = ROLE_CONFIG[m.role] ?? { label: m.role, couleur: '#8C5A40' }
+            const cfg = ROLE_CONFIG[m.role] ?? { label: m.role, couleur: '#A8775C' }
             const ini = initiales(m.nom, m.user_id)
             const isMe = m.user_id === userId
             return (
@@ -304,7 +304,7 @@ export default function PageMembres() {
             </h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {invitations.map(inv => {
-                const cfg = ROLE_CONFIG[inv.role] ?? { label: inv.role, couleur: '#8C5A40' }
+                const cfg = ROLE_CONFIG[inv.role] ?? { label: inv.role, couleur: '#A8775C' }
                 return (
                   <div key={inv.id} style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'rgba(212,168,32,0.06)', border: '1px solid rgba(212,168,32,0.2)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '10px 14px' }}>
                     <div style={{ flex: 1, minWidth: 0 }}>

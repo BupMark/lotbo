@@ -1404,14 +1404,14 @@ export default function Admin() {
         {(() => {
           const verrouEnqueteur = (cle: string) => userRole === 'admin_enqueteur' && ['villes', 'pays', 'regions', 'total', 'approuves'].includes(cle)
           const tuiles = ([
-            { cle: 'total', label: ta.accueil.stats.total,      valeur: countTotal,     couleur: '#1A1410', onClick: () => naviguer('/admin/evenements/tous'), public: true },
+            { cle: 'total', label: ta.accueil.stats.total,      valeur: countTotal,     couleur: 'var(--lb-texte, #1A1410)', onClick: () => naviguer('/admin/evenements/tous'), public: true },
             { cle: 'enAttente', label: ta.accueil.stats.enAttente, valeur: countEnAttente, couleur: '#D4A820', onClick: () => naviguer('/admin/evenements/en-attente'), public: false },
-            { cle: 'approuves', label: ta.accueil.stats.approuves,  valeur: countApprouves, couleur: '#1A1410', onClick: () => naviguer('/admin/evenements/approuves'), public: true },
-            { cle: 'rejetes', label: ta.accueil.stats.rejetes,    valeur: countRejetes,   couleur: '#8C5A40', onClick: () => naviguer('/admin/evenements/rejetes'), public: false },
-            { cle: 'membres', label: ta.accueil.stats.membres,    valeur: countMembres,   couleur: '#1A1410', onClick: () => naviguer('/admin/membres/utilisateurs'), public: false },
+            { cle: 'approuves', label: ta.accueil.stats.approuves,  valeur: countApprouves, couleur: 'var(--lb-texte, #1A1410)', onClick: () => naviguer('/admin/evenements/approuves'), public: true },
+            { cle: 'rejetes', label: ta.accueil.stats.rejetes,    valeur: countRejetes,   couleur: 'var(--lb-doux, #8C5A40)', onClick: () => naviguer('/admin/evenements/rejetes'), public: false },
+            { cle: 'membres', label: ta.accueil.stats.membres,    valeur: countMembres,   couleur: 'var(--lb-texte, #1A1410)', onClick: () => naviguer('/admin/membres/utilisateurs'), public: false },
             { cle: 'villes', label: ta.accueil.stats.villes,     valeur: countVilles,    couleur: '#C8431A', onClick: () => setModalGeo('villes'), public: true },
-            { cle: 'pays', label: ta.accueil.stats.pays,       valeur: countPays,      couleur: '#8C5A40', onClick: () => setModalGeo('pays'), public: true },
-            { cle: 'regions', label: ta.accueil.stats.regions,    valeur: userRole === 'admin_enqueteur' ? nbRegionsPublic : nbRegions, couleur: '#8C5A40', onClick: () => setModalGeo('regions'), public: true },
+            { cle: 'pays', label: ta.accueil.stats.pays,       valeur: countPays,      couleur: 'var(--lb-doux, #8C5A40)', onClick: () => setModalGeo('pays'), public: true },
+            { cle: 'regions', label: ta.accueil.stats.regions,    valeur: userRole === 'admin_enqueteur' ? nbRegionsPublic : nbRegions, couleur: 'var(--lb-doux, #8C5A40)', onClick: () => setModalGeo('regions'), public: true },
           ] as Array<{ cle: string; label: string; valeur: number; couleur: string; onClick: () => void; public: boolean }>)
             .filter(c => userRole !== 'admin_enqueteur' || c.public)
             .map(c => ({ cle: c.cle, label: c.label, valeur: c.valeur, couleur: c.couleur, onClick: verrouEnqueteur(c.cle) ? undefined : c.onClick }))

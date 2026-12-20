@@ -274,7 +274,7 @@ export default function PageOrganisations() {
                           <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{[org.ville, t.aVenir.replace('{n}', org.nbEvenements.toLocaleString(locale))].filter(Boolean).join(' · ')}</span>
                         </span>
                         <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 700, borderRadius: 999, padding: '3px 9px', flex: 'none',
-                          ...(role === 'owner' ? { background: 'var(--lb-accent, #C8431A)', color: '#fff' } : role === 'admin' ? { background: 'var(--lb-puce, #FBE3D6)', color: '#9A3412' } : { background: 'var(--lb-puce, #EFE6D8)', color: 'var(--lb-doux, #5C4A3E)' }) }}>
+                          ...(role === 'owner' ? { background: 'var(--lb-accent, #C8431A)', color: '#fff' } : role === 'admin' ? { background: 'var(--lb-puce, #FBE3D6)', color: 'var(--lb-alerte, #9A3412)' } : { background: 'var(--lb-puce, #EFE6D8)', color: 'var(--lb-doux, #5C4A3E)' }) }}>
                           {t.roles[role]}
                         </span>
                       </Link>

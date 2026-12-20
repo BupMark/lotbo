@@ -118,7 +118,7 @@ export default function BandeauCookies() {
                 <div style={{ flex: 1 }}>
                   <b style={{ fontSize: 'calc(15px * var(--lb-echelle, 1))', display: 'block', marginBottom: 3, color: 'var(--lb-texte, #1A1410)' }}>{c.titre}</b>
                   <span style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #5a4a3e)', lineHeight: 1.45, display: 'block' }}>{c.texte}</span>
-                  {c.fixe && <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: '#8C7B6E', display: 'block', marginTop: 4 }}>{t.toujoursActifs}</span>}
+                  {c.fixe && <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C7B6E)', display: 'block', marginTop: 4 }}>{t.toujoursActifs}</span>}
                 </div>
                 <Interrupteur actif={c.actif} fixe={c.fixe} onChange={c.onChange} label={c.titre} />
               </div>

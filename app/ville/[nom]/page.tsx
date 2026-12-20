@@ -402,7 +402,7 @@ export default function FicheVillePage() {
         .vp-chiffre{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--lb-accent, #C8431A)}
         .vp-chiffre b{font-size:calc(16px * var(--lb-echelle, 1));color:var(--lb-texte, #1A1410)}
         .vp-chiffre span{font-size:calc(11px * var(--lb-echelle, 1));color:var(--lb-doux, #8C5A40)}
-        .vp-region{display:flex;align-items:center;gap:6px;font-size:calc(13px * var(--lb-echelle, 1));color:#3A2E26;margin:10px 0 0}
+        .vp-region{display:flex;align-items:center;gap:6px;font-size:calc(13px * var(--lb-echelle, 1));color:var(--lb-texte, #3A2E26);margin:10px 0 0}
         .vp-region svg{color:var(--lb-accent, #C8431A);flex:none}
         .vp-region-k{display:block;font-size:calc(11px * var(--lb-echelle, 1));color:var(--lb-doux, #8C5A40)}
         .vp-aside .vp-region-k{color:#C9B79F}
@@ -411,7 +411,7 @@ export default function FicheVillePage() {
         .vp-map img{width:100%;height:100%;object-fit:cover;display:block}
         .vp-map span{position:absolute;right:8px;bottom:8px;background:var(--lb-fond, #F7F2E8);color:var(--lb-accent, #C8431A);font-size:calc(12px * var(--lb-echelle, 1));font-weight:bold;padding:4px 10px;border-radius:calc(14px * var(--lb-rayon, 1))}
         .vp-dtitre{font-size:calc(15px * var(--lb-echelle, 1));font-weight:bold;color:var(--lb-texte, #1A1410);margin:0 0 6px}
-        .vp-extrait{font-size:calc(13px * var(--lb-echelle, 1));line-height:1.6;color:#3A2E26;margin:0}
+        .vp-extrait{font-size:calc(13px * var(--lb-echelle, 1));line-height:1.6;color:var(--lb-texte, #3A2E26);margin:0}
         .vp-extrait.replie{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
         .vp-liens{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:8px}
         .vp-lien{background:none;border:none;padding:0;color:var(--lb-accent, #C8431A);font-size:calc(13px * var(--lb-echelle, 1));font-weight:bold;cursor:pointer;text-decoration:none}

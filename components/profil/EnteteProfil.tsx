@@ -72,7 +72,7 @@ const CSS = `
 .ep-barre i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#E8865F,var(--lb-accent, #C8431A));transition:width var(--mvt-lente,.5s) var(--mvt-courbe,ease)}
 .ep-etapes{display:flex;flex-wrap:wrap;gap:6px}
 .ep-etape{display:inline-flex;align-items:center;gap:4px;font-size:calc(11px * var(--lb-echelle, 1));padding:3px 9px;border-radius:999px;border:1px solid var(--lb-bord, #E8E0D0);color:var(--lb-doux, #8C5A40);background:var(--lb-surface, #fff)}
-.ep-etape.ok{background:rgba(212,168,32,.14);border-color:rgba(212,168,32,.35);color:#8A6A10}
+.ep-etape.ok{background:rgba(212,168,32,.14);border-color:rgba(212,168,32,.35);color:var(--lb-or-fonce, #8A6A10)}
 .ep-voile{position:fixed;inset:0;z-index:10000;background:rgba(26,20,16,.5);display:flex;align-items:flex-end;justify-content:center;animation:lb-fondu var(--mvt-rapide,.15s) ease}
 .ep-feuille{width:100%;max-width:440px;background:var(--lb-surface, #fff);border-radius:20px 20px 0 0;padding:18px 18px calc(28px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.2);animation:lb-apparait var(--mvt-moyenne,.25s) var(--mvt-courbe,ease)}
 .ep-ligne{display:flex;align-items:center;gap:12px;width:100%;padding:12px 2px;background:none;border:none;border-bottom:1px solid var(--lb-bord, #F0E8DC);font:inherit;font-size:calc(14px * var(--lb-echelle, 1));font-weight:600;color:var(--lb-texte, #1A1410);cursor:pointer;text-align:left;text-decoration:none}
