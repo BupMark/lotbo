@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { creerLienEnqueteur } from '../../../lib/lienSigneEnqueteur'
 
 function verifierSecret(request: Request): boolean {
   const secret = request.headers.get('x-internal-secret')
@@ -18,7 +19,8 @@ export async function POST(request: Request) {
 
     const langueFinale = langue === 'ht' ? 'ht' : 'fr'
     const nomAffiche = prenom || email.split('@')[0]
-    const lienRenouveler = `https://app.lotbo.app/api/enqueteur/renouveler?id=${enqueteurId}`
+    // Lien signé et daté (voir lib/lienSigneEnqueteur.ts) : l'identifiant seul ne suffit plus
+    const lienRenouveler = await creerLienEnqueteur('renouveler', String(enqueteurId))
     const dateFormatee = new Date(dateLimite).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 
     const contenuFr = `
