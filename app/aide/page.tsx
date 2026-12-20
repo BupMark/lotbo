@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { metaPage } from '../../lib/seo'
-import TutosVideo, { TUTOS_EN_LIGNE } from '../../components/TutosVideo'
+import TutosVideo from '../../components/TutosVideo'
+import { TUTOS_EN_LIGNE } from '../../lib/tutosVideo'
 
 export const metadata: Metadata = metaPage({
   titre: 'Aide',
