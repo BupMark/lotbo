@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { metaPage } from '../../lib/seo'
+import TutosVideo, { TUTOS_EN_LIGNE } from '../../components/TutosVideo'
 
 export const metadata: Metadata = metaPage({
   titre: 'Aide',
@@ -282,6 +283,7 @@ export default function Aide() {
           {/* Nav mobile */}
           <div className="aide-nav-mobile">
             {[
+              ...(TUTOS_EN_LIGNE.length > 0 ? [{ href: '#tutos', label: 'Tutos vidéo' }] : []),
               { href: '#visiteurs', label: 'Visiteurs' },
               { href: '#organisateurs', label: 'Organisateurs' },
               { href: '#general', label: 'ℹ️ Général' },
@@ -308,6 +310,7 @@ export default function Aide() {
               Navigation
             </p>
             {[
+              ...(TUTOS_EN_LIGNE.length > 0 ? [{ href: '#tutos', label: 'Tutos vidéo', count: TUTOS_EN_LIGNE.length }] : []),
               { href: '#visiteurs', label: 'Visiteurs', count: VISITEURS.length },
               { href: '#organisateurs', label: 'Organisateurs', count: ORGANISATEURS.length },
               { href: '#general', label: 'ℹ️ Général', count: GENERAL.length },
@@ -345,6 +348,17 @@ export default function Aide() {
 
           {/* Colonne droite — Contenu */}
           <div>
+
+            {/* Tutos vidéo */}
+            {TUTOS_EN_LIGNE.length > 0 && (
+              <div style={s.section} id="tutos">
+                <span style={{ ...s.badge, background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 15%, transparent)', color: 'var(--lb-accent, #C8431A)' }}>
+                  Tutos vidéo
+                </span>
+                <h2 style={s.h2}>LOTBO en moins d&apos;une minute</h2>
+                <TutosVideo />
+              </div>
+            )}
 
             {/* Visiteurs */}
             <div style={s.section} id="visiteurs">
