@@ -59,6 +59,12 @@
   --lb-texte:   #1A1410;
   --lb-doux:    #8C5A40;
   --lb-bord:    #E8E0D0;
+  /* Couleurs d'état lisibles dans les deux thèmes (20 déc. 2026) */
+  --lb-erreur:   #B3261E;
+  --lb-alerte:   #9A3412;
+  --lb-brun:     #8B4513;
+  --lb-or-fonce: #8A6A10;
+  --lb-succes:   #3B5B23;
   --lb-echelle: 1;
   --lb-rayon:   1;
 }
@@ -91,6 +97,11 @@ html.lb-sombre {
   --lb-texte:   #F7F2E8;
   --lb-doux:    #C9B6A4;
   --lb-bord:    #3A2F27;
+  --lb-erreur:   #F28B82;
+  --lb-alerte:   #F0A07A;
+  --lb-brun:     #E0A878;
+  --lb-or-fonce: #E3C56A;
+  --lb-succes:   #9BC47E;
   --creme: #1A1410;
   --brume: #3A2F27;
   --terre: #C9B6A4;

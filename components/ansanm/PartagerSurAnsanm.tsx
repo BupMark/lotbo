@@ -126,7 +126,7 @@ export default function PartagerSurAnsanm({ type, anniversaireId, evenementId, e
           )}
         </>
       )}
-      {erreur && <p role="alert" style={{ margin: 0, fontSize: 'calc(12px * var(--lb-echelle, 1))', color: '#b42828' }}>{erreur}</p>}
+      {erreur && <p role="alert" style={{ margin: 0, fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-erreur, #b42828)' }}>{erreur}</p>}
     </div>
   )
 }

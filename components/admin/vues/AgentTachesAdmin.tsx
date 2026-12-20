@@ -84,7 +84,7 @@ export default function AgentTachesAdmin({ jeton, ta, locale, vue }: { jeton: st
               <b style={{ fontSize: 'calc(15px * var(--lb-echelle, 1))' }}>{x.domaine}</b>
               <span style={{ background: couleur.fond, color: couleur.texte, borderRadius: 999, padding: '2px 10px', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 600 }}>{libelleCategorie(x.categorie_source)}</span>
               <span style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{pluriel(x.nb_depots, tt.depots, locale)}</span>
-              {x.envoye_le && <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: '#3B5B23' }}>{tt.envoyeBadge}</span>}
+              {x.envoye_le && <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-succes, #3B5B23)' }}>{tt.envoyeBadge}</span>}
             </div>
 
             {x.categorie_source === 'C' ? (

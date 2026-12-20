@@ -132,7 +132,7 @@ export default function AgentDeposerAdmin({ jeton, ta, locale }: { jeton: string
         <button type="button" style={bouton} onClick={() => entreeFichiers.current?.click()}>{t.choisir}</button>
         <input ref={entreeFichiers} type="file" multiple accept={MIMES.join(',')} hidden
           onChange={e => { envoyerFichiers(Array.from(e.target.files ?? [])); e.target.value = '' }} />
-        {envois > 0 && <p style={{ margin: '12px 0 0', color: '#9A3412', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{t.envoi} ({envois})</p>}
+        {envois > 0 && <p style={{ margin: '12px 0 0', color: 'var(--lb-alerte, #9A3412)', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{t.envoi} ({envois})</p>}
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>

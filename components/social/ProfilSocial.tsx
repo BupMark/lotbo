@@ -115,7 +115,7 @@ export default function ProfilSocial({ t, locale, userId, recadrage }: { t: Text
         <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: '6px 0 0', lineHeight: 1.5 }}>
           {tp.adresseAide} {donnees.pseudo_modifiable_le ? remplirTexte(tp.adresseProchain, { date: dateLongue(donnees.pseudo_modifiable_le) }) : tp.adresseMaintenant}
         </p>
-        {erreurAdresse && <p role="alert" style={{ color: '#b42828', fontSize: 'calc(13px * var(--lb-echelle, 1))', margin: '6px 0 0' }}>{erreurAdresse}</p>}
+        {erreurAdresse && <p role="alert" style={{ color: 'var(--lb-erreur, #b42828)', fontSize: 'calc(13px * var(--lb-echelle, 1))', margin: '6px 0 0' }}>{erreurAdresse}</p>}
         <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
           {edition === null ? <>
             <button type="button" onClick={copier} disabled={!adresse} style={{ ...boutonClair, flex: 1, padding: '10px 12px', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{copie ? tp.copie : tp.copier}</button>
@@ -161,7 +161,7 @@ export default function ProfilSocial({ t, locale, userId, recadrage }: { t: Text
         {liste === 'felicitations' && (donnees.felicitations.length ? donnees.felicitations.map(f => ligne(f.felicitation_id, f.id, f.nom, f.photo_url, `${date(f.le)}`,
           <span style={{ display: 'flex', gap: 10, flex: 'none' }}>
             <button type="button" style={lien} onClick={() => appeler(`/api/social/felicitations/${f.felicitation_id}`, 'DELETE')}>{tp.supprimer}</button>
-            <button type="button" style={{ ...lien, color: '#b42828' }} onClick={() => setSignaler({ id: f.felicitation_id, nom: f.nom })}>⚑ {tp.signaler}</button>
+            <button type="button" style={{ ...lien, color: 'var(--lb-erreur, #b42828)' }} onClick={() => setSignaler({ id: f.felicitation_id, nom: f.nom })}>⚑ {tp.signaler}</button>
           </span>)) : <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{tp.aucun}</p>)}
       </div>
 
@@ -176,7 +176,7 @@ export default function ProfilSocial({ t, locale, userId, recadrage }: { t: Text
         <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: '0 0 4px' }}>{tp.bloquesAide}</p>
         {donnees.bloques.map(b => ligne(b.id, b.id, b.nom, b.photo_url, date(b.depuis),
           <button type="button" style={lien} onClick={() => appeler(`/api/membre/${b.id}/bloquer`, 'DELETE')}>{tp.debloquer}</button>))}
-        {erreur && <p style={{ color: '#b42828', fontSize: 'calc(13px * var(--lb-echelle, 1))', margin: '8px 0 0' }}>{t.membre.erreur}</p>}
+        {erreur && <p style={{ color: 'var(--lb-erreur, #b42828)', fontSize: 'calc(13px * var(--lb-echelle, 1))', margin: '8px 0 0' }}>{t.membre.erreur}</p>}
       </div>
 
       {aRecadrer && <RecadrageCouverture source={aRecadrer} t={recadrage} onAnnuler={() => setARecadrer(null)} onEnregistrer={envoyerCouverture} />}

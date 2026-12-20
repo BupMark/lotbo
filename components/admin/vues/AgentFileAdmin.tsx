@@ -241,7 +241,7 @@ export default function AgentFileAdmin({ jeton, ta, locale, vue }: { jeton: stri
                 {[dateCourte(f.date_debut), f.ville, f.depot_nom ?? (t.types as Record<string, string>)[f.depot_type ?? ''] ?? ''].filter(Boolean).join(' · ')}
               </div>
               {vue === 'a_completer' && f.champs_manquants.length > 0 && (
-                <div style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: '#9A3412', marginTop: 2 }}>{remplir(tf.aCompleter, { champs: f.champs_manquants.map(libelleManquant).join(', ') })}</div>
+                <div style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-alerte, #9A3412)', marginTop: 2 }}>{remplir(tf.aCompleter, { champs: f.champs_manquants.map(libelleManquant).join(', ') })}</div>
               )}
             </div>
           </div>
@@ -340,7 +340,7 @@ export default function AgentFileAdmin({ jeton, ta, locale, vue }: { jeton: stri
               ))}
             </div>
             {fiche.champs_manquants.filter(c => c !== 'verification_deces').length > 0 && (
-              <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: '#9A3412', margin: 0 }}>{remplir(tf.aCompleter, { champs: fiche.champs_manquants.filter(c => c !== 'verification_deces').map(libelleManquant).join(', ') })}</p>
+              <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-alerte, #9A3412)', margin: 0 }}>{remplir(tf.aCompleter, { champs: fiche.champs_manquants.filter(c => c !== 'verification_deces').map(libelleManquant).join(', ') })}</p>
             )}
             {message && <p role="status" style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #5C4A3E)', margin: 0 }}>{message}</p>}
 

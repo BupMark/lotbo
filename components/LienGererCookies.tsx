@@ -47,7 +47,7 @@ export default function LienGererCookies({ variante = 'lien', style }: { variant
         <span style={{ display: 'block', fontSize: 'calc(14px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', fontWeight: 600 }}>{t.gerer}</span>
         <span style={{ display: 'block', fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', marginTop: 2 }}>{resume}</span>
       </span>
-      <span aria-hidden="true" style={{ color: '#8C7B6E', fontSize: 'calc(18px * var(--lb-echelle, 1))' }}>›</span>
+      <span aria-hidden="true" style={{ color: 'var(--lb-doux, #8C7B6E)', fontSize: 'calc(18px * var(--lb-echelle, 1))' }}>›</span>
     </button>
   )
 }

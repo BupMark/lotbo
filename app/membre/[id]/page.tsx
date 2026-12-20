@@ -54,7 +54,7 @@ const STYLES = `
 .mb-pastilles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .mb-pastilles .mb-badge { margin-top: 0; }
 .mb-badge.mb-supporteur { background: color-mix(in srgb, var(--lb-accent, #C8431A) 12%, transparent); color: var(--lb-accent, #C8431A); box-shadow: none; }
-.mb-badge.mb-enqueteur { background: rgba(139,69,19,.12); color: #8B4513; box-shadow: none; }
+.mb-badge.mb-enqueteur { background: rgba(139,69,19,.12); color: var(--lb-brun, #8B4513); box-shadow: none; }
 .mb-badge { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; background: linear-gradient(135deg, #F3D774, #D4A820); color: #3A2A05; font-weight: 800; font-size: calc(13px * var(--lb-echelle, 1)); border-radius: 999px; padding: 6px 14px 6px 10px; box-shadow: 0 3px 10px rgba(212,168,32,.35); }
 .mb-actions { display: flex; gap: 8px; }
 .mb-actions button, .mb-actions a { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
@@ -413,7 +413,7 @@ export default function PageMembrePublique() {
             <button type="button" onClick={basculerBlocage} disabled={envoi} style={{ ...boutonClair, display: 'flex', alignItems: 'center', gap: 10, textAlign: 'left' }}>
               <IconeSociale nom="bloquer" taille={18} />{remplirTexte(rel?.bloque_par_moi ? ts.membre.debloquer : ts.membre.bloquer, { nom: nomAffiche })}
             </button>
-            <button type="button" onClick={() => setFenetre('signaler')} style={{ ...boutonClair, display: 'flex', alignItems: 'center', gap: 10, textAlign: 'left', color: '#b42828' }}>
+            <button type="button" onClick={() => setFenetre('signaler')} style={{ ...boutonClair, display: 'flex', alignItems: 'center', gap: 10, textAlign: 'left', color: 'var(--lb-erreur, #b42828)' }}>
               <IconeSociale nom="drapeau" taille={18} />{ts.membre.signaler}
             </button>
           </div>

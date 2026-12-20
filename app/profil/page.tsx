@@ -543,7 +543,7 @@ function ProfilInner() {
     ...(rolesActifs.includes('contributeur') && !rolesActifs.includes('contributeur_terrain') && profile?.charte_acceptee ? [{ cle: 'engage', label: sansEmoji(t.profil.badgesRoles.engage), icone: 'palier' as const, couleur: '#9A7410', fond: 'rgba(212,168,32,0.15)' }] : []),
     ...(rolesActifs.includes('ambassadeur') ? [{ cle: 'ambassadeur', label: sansEmoji(t.profil.badgesRoles.ambassadeur), icone: 'nouveauMembre' as const, couleur: '#5C4A3E', fond: 'rgba(140,90,64,0.15)' }] : []),
     ...(palierSupporteur ? [{ cle: 'supporteur', label: `${t.profil.badgesRoles.supporteurFondateur} · ${NOM_PALIER[palierSupporteur]}`, icone: 'jaime' as const, couleur: '#C8431A', fond: 'color-mix(in srgb, var(--lb-accent, #C8431A) 12%, transparent)' }] : []),
-    ...(enqueteurData ? [{ cle: 'enqueteur', label: sansEmoji(t.profil.badgesRoles.enqueteurTerrain), icone: 'cible' as const, couleur: '#8B4513', fond: 'rgba(139,69,19,0.15)' }] : []),
+    ...(enqueteurData ? [{ cle: 'enqueteur', label: sansEmoji(t.profil.badgesRoles.enqueteurTerrain), icone: 'cible' as const, couleur: 'var(--lb-brun, #8B4513)', fond: 'rgba(139,69,19,0.15)' }] : []),
   ]
   const recadrageTextes = {
     titre: t.organisation.v_recadrerTitre, glisser: t.organisation.v_recadrerGlisser, zoom: t.organisation.v_recadrerZoom,
@@ -693,7 +693,7 @@ function ProfilInner() {
                 <div>
                   {enqueteurData && (
                     <div style={{ marginTop: 16, background: 'rgba(139,69,19,0.06)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '12px 14px' }}>
-                      <p style={{ color: '#8B4513', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 6 }}>
+                      <p style={{ color: 'var(--lb-brun, #8B4513)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 6 }}>
                         {t.profil.enqueteur?.progressionCycle ?? 'Progression du cycle'} — {enqueteurData.ficheTotal} {t.profil.enqueteur?.fichesTotalLabel ?? 'fiches au total'}
                       </p>
                       <div style={{ background: 'rgba(26,20,16,0.06)', borderRadius: 999, height: 6, overflow: 'hidden' }}>
@@ -711,7 +711,7 @@ function ProfilInner() {
                   {enqueteurData && !editingObjectif && (
                     <button
                       onClick={() => { setNouvelObjectif(String(enqueteurData.objectifFiches)); setEditingObjectif(true) }}
-                      style={{ marginTop: 8, background: 'none', border: 'none', color: '#8B4513', fontSize: 'calc(11px * var(--lb-echelle, 1))', textDecoration: 'underline', cursor: 'pointer', padding: 0 }}
+                      style={{ marginTop: 8, background: 'none', border: 'none', color: 'var(--lb-brun, #8B4513)', fontSize: 'calc(11px * var(--lb-echelle, 1))', textDecoration: 'underline', cursor: 'pointer', padding: 0 }}
                     >
                       Modifier mon objectif
                     </button>
@@ -739,7 +739,7 @@ function ProfilInner() {
                         href="https://lotbo.app/terrain"
                         target="_blank"
                         rel="noopener noreferrer"
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(139,69,19,0.1)', color: '#8B4513', border: '1px solid rgba(139,69,19,0.3)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '8px 16px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none' }}
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(139,69,19,0.1)', color: 'var(--lb-brun, #8B4513)', border: '1px solid rgba(139,69,19,0.3)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '8px 16px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none' }}
                       >
                         Remplir une fiche terrain →
                       </a>
@@ -747,7 +747,7 @@ function ProfilInner() {
                         href="https://cwshefnimydmycttzish.supabase.co/storage/v1/object/public/guides-enqueteurs/guides/fr.pdf"
                         target="_blank"
                         rel="noopener noreferrer"
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(139,69,19,0.1)', color: '#8B4513', border: '1px solid rgba(139,69,19,0.3)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '8px 16px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none' }}
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(139,69,19,0.1)', color: 'var(--lb-brun, #8B4513)', border: '1px solid rgba(139,69,19,0.3)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '8px 16px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none' }}
                       >
                         Guide complet (PDF) →
                       </a>
@@ -756,7 +756,7 @@ function ProfilInner() {
                   {/* FEAT-ENQUETEUR-LIAISON-COMPTE-1 — message candidature, uniquement si pas encore actif */}
                   {!enqueteurData && candidatureStatut === 'en_attente' && (
                     <div style={{ marginTop: 16, background: 'rgba(139,69,19,0.06)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '12px 14px' }}>
-                      <p style={{ color: '#8B4513', fontSize: 'calc(12px * var(--lb-echelle, 1))' }}>
+                      <p style={{ color: 'var(--lb-brun, #8B4513)', fontSize: 'calc(12px * var(--lb-echelle, 1))' }}>
                         {t.profil.enqueteur?.candidatureEnAttente ?? "Ta candidature enquêteur est en cours d'examen."}
                       </p>
                     </div>
@@ -1267,7 +1267,7 @@ function ProfilInner() {
                       </div>
                 {suppressionDemandeeAt && (
                   <div style={{ background: 'rgba(180,40,40,0.08)', border: '1px solid rgba(180,40,40,0.3)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 20 }}>
-                    <h3 style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', color: '#b42828', marginBottom: 8 }}>
+                    <h3 style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-erreur, #b42828)', marginBottom: 8 }}>
                       {titreReglage('horloge', t.profil.parametres.suppressionEnCours, '#b42828')}
                     </h3>
                     <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', lineHeight: 1.6, marginBottom: 16 }}>
@@ -1288,7 +1288,7 @@ function ProfilInner() {
                         setAnnulantSuppression(false)
                       }}
                       disabled={annulantSuppression}
-                      style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid #b42828', color: '#b42828', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 16px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer' }}
+                      style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid #b42828', color: 'var(--lb-erreur, #b42828)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 16px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer' }}
                     >
                       {annulantSuppression ? 'Annulation...' : '↩ Annuler la suppression'}
                     </button>
@@ -1296,13 +1296,13 @@ function ProfilInner() {
                 )}
                 {/* ⚠️ Zone de danger */}
                 <div style={{ background: 'var(--lb-surface, #FFFFFF)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 20, border: '1px solid rgba(180,40,40,0.3)' }}>
-                  <h3 style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', color: '#b42828', marginBottom: 8 }}>{titreReglage('alerte', t.profil.parametres.zoneDanger, '#b42828')}</h3>
+                  <h3 style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-erreur, #b42828)', marginBottom: 8 }}>{titreReglage('alerte', t.profil.parametres.zoneDanger, '#b42828')}</h3>
                   <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', marginBottom: 16 }}>
                     {t.profil.parametres.zoneDangerTexte}
                   </p>
                   <button
                     onClick={() => { setShowDeleteModal(true); setDeleteConfirmText(''); setDeleteError(null) }}
-                    style={{ background: 'rgba(180,40,40,0.1)', color: '#b42828', border: '1px solid rgba(180,40,40,0.3)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 16px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer' }}
+                    style={{ background: 'rgba(180,40,40,0.1)', color: 'var(--lb-erreur, #b42828)', border: '1px solid rgba(180,40,40,0.3)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 16px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer' }}
                   >
                     {t.profil.parametres.supprimerCompte}
                   </button>
@@ -1474,7 +1474,7 @@ function ProfilInner() {
       {showDeleteModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(26,20,16,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 16 }}>
           <div style={{ background: 'var(--lb-surface, #FFFFFF)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 24, maxWidth: 420, width: '100%', boxSizing: 'border-box' }}>
-            <h3 style={{ fontSize: 'calc(16px * var(--lb-echelle, 1))', fontWeight: 'bold', color: '#b42828', marginBottom: 12 }}>{t.profil.modalSuppression.titre}</h3>
+            <h3 style={{ fontSize: 'calc(16px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-erreur, #b42828)', marginBottom: 12 }}>{t.profil.modalSuppression.titre}</h3>
             <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', marginBottom: 16 }}>
               {t.profil.modalSuppression.texte}
             </p>
@@ -1484,7 +1484,7 @@ function ProfilInner() {
               placeholder="SUPPRIMER"
               style={{ width: '100%', boxSizing: 'border-box', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 14px', fontSize: 'calc(14px * var(--lb-echelle, 1))', marginBottom: 12, outline: 'none' }}
             />
-            {deleteError && <p style={{ color: '#b42828', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 12 }}>{deleteError}</p>}
+            {deleteError && <p style={{ color: 'var(--lb-erreur, #b42828)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 12 }}>{deleteError}</p>}
             <div style={{ display: 'flex', gap: 10 }}>
               <button
                 onClick={() => setShowDeleteModal(false)}
