@@ -25,7 +25,7 @@ export default function Login() {
   const [declareAge16, setDeclareAge16]         = useState(false)
   const [newsletter, setNewsletter]             = useState(false)
   const [alertes, setAlertes]                   = useState(false)
-  const [analyticsConsent, setAnalyticsConsent] = useState(true)
+  const [analyticsConsent, setAnalyticsConsent] = useState(false)
   const [showPassword, setShowPassword]         = useState(false)
   const [loading, setLoading]                   = useState(false)
   const [loadingGoogle, setLoadingGoogle]       = useState(false)
@@ -40,7 +40,7 @@ export default function Login() {
   const resetForm = () => {
     setMessage(''); setEmail(''); setPassword(''); setPrenom('')
     setAccepteCGU(false); setAccepteCharte(false); setDeclareAge16(false); setNewsletter(false)
-    setAlertes(false); setAnalyticsConsent(true); setEmailEnvoye(false)
+    setAlertes(false); setAnalyticsConsent(false); setEmailEnvoye(false)
   }
 
   const getRedirect = () => {
@@ -654,7 +654,7 @@ export default function Login() {
                   <span style={checkboxLabelStyle}>Recevoir des alertes sur mes favoris</span>
                 </label>
 
-                {/* Analytics — pré-coché, opt-out */}
+                {/* Analytics — décoché par défaut (RGPD : pas de consentement pré-coché) */}
                 <label style={{ ...checkboxRowStyle, marginTop: 10 }}>
                   <input
                     type="checkbox"
@@ -663,8 +663,7 @@ export default function Login() {
                     style={{ marginTop: 2, accentColor: '#C8431A', width: 16, height: 16, flexShrink: 0 }}
                   />
                   <span style={checkboxLabelStyle}>
-                    Analytics anonymisés pour améliorer LOTBO{' '}
-                    <span style={{ opacity: 0.6 }}>(pré-coché, aucun identifiant personnel)</span>
+                    Analytics anonymisés pour améliorer LOTBO
                   </span>
                 </label>
               </div>

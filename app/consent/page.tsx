@@ -25,7 +25,7 @@ export default function ConsentPage() {
   const [declareAge16, setDeclareAge16]         = useState(false)
   const [newsletter, setNewsletter]             = useState(false)
   const [alertes, setAlertes]                   = useState(false)
-  const [analyticsConsent, setAnalyticsConsent] = useState(true)
+  const [analyticsConsent, setAnalyticsConsent] = useState(false)
   const [loading, setLoading]                   = useState(false)
   const [message, setMessage]                   = useState('')
   const [provider, setProvider]                 = useState('oauth')
@@ -282,8 +282,7 @@ export default function ConsentPage() {
                 style={{ marginTop: 2, accentColor: '#C8431A', width: 16, height: 16, flexShrink: 0 }}
               />
               <span style={checkboxLabelStyle}>
-                Analytics anonymisés pour améliorer LOTBO{' '}
-                <span style={{ opacity: 0.6 }}>(pré-coché, aucun identifiant personnel)</span>
+                Analytics anonymisés pour améliorer LOTBO
               </span>
             </label>
           </div>
