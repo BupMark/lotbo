@@ -11,6 +11,7 @@ select p.proname, p.prosecdef as security_definer
 from pg_proc p
 join pg_namespace n on n.oid = p.pronamespace
 where n.nspname = 'public'
+  and p.prokind = 'f'
   and (pg_get_functiondef(p.oid) ilike '%vues_evenements%'
     or pg_get_functiondef(p.oid) ilike '%partages_evenements%');
 
