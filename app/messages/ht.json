@@ -252,7 +252,7 @@
       "onglet": "Istorik",
       "ongletEvenement": "Evènman",
       "titre": "« {titre} » : istorik chanjman yo",
-      "intro": "Chak chanjman ki fèt sou fich sa a rete la a, tout moun ka wè l : kiyès ki chanje kisa, ak ki lè.",
+      "intro": "Chak chanjman ki fèt sou fich sa a rete la a, tout manm ka wè l : kiyès ki chanje kisa, ak ki lè.",
       "creation": "Fich la kreye",
       "importeeDepuis": "Enpòte otomatikman soti nan {source}",
       "importeeAuto": "Enpòte otomatikman",
@@ -299,7 +299,9 @@
         "heure": "Orè",
         "prix_acces": "Pri ak aksè"
       },
-      "lienFiche": "Gade istorik chanjman yo"
+      "lienFiche": "Gade istorik chanjman yo",
+      "voirDetails": "Gade detay yo",
+      "masquerDetails": "Kache detay yo"
     }
   },
   "ajouter": {

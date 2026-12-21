@@ -252,7 +252,7 @@
       "onglet": "Historique",
       "ongletEvenement": "Événement",
       "titre": "« {titre} » : historique des modifications",
-      "intro": "Chaque modification de cette fiche est gardée ici, visible par tous : qui a changé quoi, et quand.",
+      "intro": "Chaque modification de cette fiche est gardée ici, visible par tous les membres : qui a changé quoi, et quand.",
       "creation": "Création de la fiche",
       "importeeDepuis": "Importée automatiquement depuis {source}",
       "importeeAuto": "Importée automatiquement",
@@ -299,7 +299,9 @@
         "heure": "Horaires",
         "prix_acces": "Prix et accès"
       },
-      "lienFiche": "Voir l'historique des modifications"
+      "lienFiche": "Voir l'historique des modifications",
+      "voirDetails": "Voir les détails",
+      "masquerDetails": "Masquer les détails"
     }
   },
   "ajouter": {

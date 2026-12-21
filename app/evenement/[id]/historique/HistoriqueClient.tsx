@@ -2,10 +2,13 @@
 
 // Onglet « Historique » d'un événement (21 déc. 2026) : toutes les modifications de la
 // fiche, de la plus récente à la plus ancienne, avec l'avant et l'après de chaque champ
-// (comme « Voir l'historique » sur Wikipédia). Lecture publique, sans connexion.
+// (comme « Voir l'historique » sur Wikipédia). Réservé aux membres connectés.
+// Jusqu'à 3 modifications : détails ouverts ; au-delà, chacune est repliée et se déplie.
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { supabase } from '../../../../lib/supabase'
 import { useLangue } from '../../../../lib/useLangue'
 import { getTraductions, type Langue } from '../../../../lib/i18n'
 import { segmentEvenement } from '../../../../lib/lienEvenement'
@@ -21,6 +24,7 @@ interface TextesHistorique {
   unChamp: string; plusieursChamps: string; avant: string; apres: string; vide: string
   annule: string; retabli: string; aucune: string; chargement: string; erreur: string; retour: string
   noteDebut: string; voirCarte: string; lireSuite: string; replier: string
+  voirDetails: string; masquerDetails: string
   champs: Record<string, string>
 }
 
@@ -217,7 +221,8 @@ function texteAuteur(e: EntreeHistorique, t: TextesHistorique): string {
   return e.auteur ?? t.membreAnonyme
 }
 
-function CarteEntree({ e, t, langue }: { e: EntreeHistorique; t: TextesHistorique; langue: Langue }) {
+function CarteEntree({ e, t, langue, ouvertAuDepart }: { e: EntreeHistorique; t: TextesHistorique; langue: Langue; ouvertAuDepart: boolean }) {
+  const [ouvert, setOuvert] = useState(ouvertAuDepart)
   const date = new Intl.DateTimeFormat(LOCALES[langue], { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(e.date))
   const changements = preparerChangements(e.changements)
   const creation = e.type === 'creation'
@@ -228,7 +233,7 @@ function CarteEntree({ e, t, langue }: { e: EntreeHistorique; t: TextesHistoriqu
       <span aria-hidden="true" style={{ position: 'absolute', left: 0, top: 4, width: 14, height: 14, borderRadius: 999,
         background: creation ? 'var(--lb-texte, #1A1410)' : 'var(--lb-accent, #C8431A)', border: '3px solid var(--lb-fond, #F7F2E8)' }} />
       <div style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8DFD1)', borderRadius: 14, padding: '12px 14px' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 10, rowGap: 2, marginBottom: changements.length ? 10 : 0 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 10, rowGap: 2, marginBottom: changements.length && ouvert ? 10 : 0 }}>
           <time dateTime={e.date} style={{ fontWeight: 'bold', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>{date}</time>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>
             <Icone nom={e.origine === 'automatique' ? 'repeter' : e.origine === 'equipe' ? 'admin' : 'organisateur'} taille={14} />
@@ -241,12 +246,28 @@ function CarteEntree({ e, t, langue }: { e: EntreeHistorique; t: TextesHistoriqu
           </div>
         ) : (
           <>
-            <div style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: 0.4, color: 'var(--lb-doux, #8C5A40)', marginBottom: 8 }}>
-              {changements.length === 1 ? t.unChamp : t.plusieursChamps.replace('{n}', String(changements.length))}
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>
-              {changements.map(c => <LigneChangement key={c.champ} c={c} t={t} langue={langue} />)}
-            </div>
+            <button onClick={() => setOuvert(o => !o)} aria-expanded={ouvert}
+              style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', background: 'none', border: 'none', padding: 0, marginTop: ouvert ? 0 : 8, marginBottom: ouvert ? 8 : 0, cursor: 'pointer', textAlign: 'left', color: 'var(--lb-doux, #8C5A40)' }}>
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: 0.4 }}>
+                  {changements.length === 1 ? t.unChamp : t.plusieursChamps.replace('{n}', String(changements.length))}
+                </span>
+                {!ouvert && (
+                  <span style={{ display: 'block', marginTop: 2, fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {changements.map(c => t.champs[c.champ] ?? c.champ).join(' · ')}
+                  </span>
+                )}
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-accent, #C8431A)', whiteSpace: 'nowrap' }}>
+                {ouvert ? t.masquerDetails : t.voirDetails}
+                <span style={{ display: 'inline-flex', transform: ouvert ? 'rotate(180deg)' : undefined, transition: 'transform .2s' }}><Icone nom="chevron" taille={14} /></span>
+              </span>
+            </button>
+            {ouvert && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>
+                {changements.map(c => <LigneChangement key={c.champ} c={c} t={t} langue={langue} />)}
+              </div>
+            )}
           </>
         )}
       </div>
@@ -256,21 +277,29 @@ function CarteEntree({ e, t, langue }: { e: EntreeHistorique; t: TextesHistoriqu
 
 export default function HistoriqueClient({ segment }: { segment: string }) {
   const { langue } = useLangue()
+  const router = useRouter()
   const t = getTraductions(langue).evenement.historique as TextesHistorique
   const [donnees, setDonnees] = useState<ReponseHistorique | null>(null)
   const [erreur, setErreur] = useState(false)
 
   useEffect(() => {
     let annule = false
-    fetch(`/api/evenements/${encodeURIComponent(segment)}/historique`)
-      .then(async r => {
-        if (!r.ok) throw new Error(String(r.status))
-        return r.json() as Promise<ReponseHistorique>
+    const versConnexion = () => router.replace(`/login?redirect=${encodeURIComponent(`/evenement/${segment}/historique`)}`)
+    const charger = async () => {
+      // Réservé aux membres connectés
+      const { data: { session } } = await supabase.auth.getSession()
+      if (!session) { versConnexion(); return }
+      const r = await fetch(`/api/evenements/${encodeURIComponent(segment)}/historique`, {
+        headers: { Authorization: `Bearer ${session.access_token}` },
       })
-      .then(d => { if (!annule) setDonnees(d) })
-      .catch(() => { if (!annule) setErreur(true) })
+      if (r.status === 401) { versConnexion(); return }
+      if (!r.ok) throw new Error(String(r.status))
+      const d = await r.json() as ReponseHistorique
+      if (!annule) setDonnees(d)
+    }
+    charger().catch(() => { if (!annule) setErreur(true) })
     return () => { annule = true }
-  }, [segment])
+  }, [segment, router])
 
   const lienEvenement = donnees ? `/evenement/${segmentEvenement(donnees.evenement.id, donnees.evenement.titre)}` : `/evenement/${segment}`
   const modifications = donnees?.entrees.filter(e => e.type === 'modification').length ?? 0
@@ -309,7 +338,7 @@ export default function HistoriqueClient({ segment }: { segment: string }) {
               <p style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px dashed var(--lb-bord, #E8DFD1)', borderRadius: 12, padding: '12px 14px', fontSize: 'calc(13px * var(--lb-echelle, 1))', margin: '0 0 18px' }}>{t.aucune}</p>
             )}
             <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-              {donnees.entrees.map(e => <CarteEntree key={e.id} e={e} t={t} langue={langue} />)}
+              {donnees.entrees.map(e => <CarteEntree key={e.id} e={e} t={t} langue={langue} ouvertAuDepart={modifications <= 3} />)}
             </ol>
             <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', lineHeight: 1.5, marginTop: 8 }}>{t.noteDebut}</p>
           </>

@@ -252,7 +252,7 @@
       "onglet": "Historial",
       "ongletEvenement": "Evento",
       "titre": "«{titre}»: historial de cambios",
-      "intro": "Cada cambio de esta ficha se guarda aquí, visible para todos: quién cambió qué y cuándo.",
+      "intro": "Cada cambio de esta ficha se guarda aquí, visible para todos los miembros: quién cambió qué y cuándo.",
       "creation": "Creación de la ficha",
       "importeeDepuis": "Importada automáticamente desde {source}",
       "importeeAuto": "Importada automáticamente",
@@ -299,7 +299,9 @@
         "heure": "Horario",
         "prix_acces": "Precio y acceso"
       },
-      "lienFiche": "Ver el historial de cambios"
+      "lienFiche": "Ver el historial de cambios",
+      "voirDetails": "Ver detalles",
+      "masquerDetails": "Ocultar detalles"
     }
   },
   "ajouter": {

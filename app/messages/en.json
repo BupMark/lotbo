@@ -252,7 +252,7 @@
       "onglet": "History",
       "ongletEvenement": "Event",
       "titre": "“{titre}”: edit history",
-      "intro": "Every change to this page is kept here, visible to everyone: who changed what, and when.",
+      "intro": "Every change to this page is kept here, visible to all members: who changed what, and when.",
       "creation": "Page created",
       "importeeDepuis": "Imported automatically from {source}",
       "importeeAuto": "Imported automatically",
@@ -299,7 +299,9 @@
         "heure": "Times",
         "prix_acces": "Price and access"
       },
-      "lienFiche": "View edit history"
+      "lienFiche": "View edit history",
+      "voirDetails": "Show details",
+      "masquerDetails": "Hide details"
     }
   },
   "ajouter": {

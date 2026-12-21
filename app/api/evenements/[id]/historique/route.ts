@@ -3,7 +3,8 @@ import { createClient } from '@supabase/supabase-js'
 import type { NextRequest } from 'next/server'
 import { resoudreIdEvenement } from '../../../../../lib/lienEvenement'
 
-// Historique public des modifications d'un événement (onglet « Historique », 21 déc. 2026).
+// Historique des modifications d'un événement (onglet « Historique », 21 déc. 2026).
+// Réservé aux membres connectés (décision du fondateur, 20 déc. au soir) : jeton exigé.
 // Lecture par le serveur (clé service) : la table evenements_historique n'est pas
 // lisible depuis le navigateur. On vérifie ici que l'événement est public et approuvé,
 // et on ajoute le nom des auteurs (profiles n'est pas lisible par les visiteurs).
@@ -53,13 +54,19 @@ interface LigneHistorique {
 interface LigneProfil { id: string; nom: string | null; role: string | null }
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id: segment } = await params
   const admin = makeAdminClient()
 
   try {
+    const authHeader = request.headers.get('authorization')
+    const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null
+    if (!token) return NextResponse.json({ error: 'Connexion requise' }, { status: 401 })
+    const { data: membre } = await admin.auth.getUser(token)
+    if (!membre.user) return NextResponse.json({ error: 'Connexion requise' }, { status: 401 })
+
     const id = await resoudreIdEvenement(admin, segment)
     if (!id) return NextResponse.json({ error: 'Introuvable' }, { status: 404 })
 
@@ -128,7 +135,7 @@ export async function GET(
     }
 
     const corps: ReponseHistorique = { evenement: { id: ev.id as string, titre: (ev.titre as string | null) ?? '' }, entrees }
-    return NextResponse.json(corps, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } })
+    return NextResponse.json(corps, { headers: { 'Cache-Control': 'private, no-store' } })
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Erreur inconnue'
     return NextResponse.json({ error: message }, { status: 500 })

@@ -1160,6 +1160,10 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
     { nom: 'E-mail', url: 'mailto:?subject=' + encodeURIComponent(ev.titre) + '&body=' + encodeURIComponent(textePartage + ' ' + urlPartage), canal: 'email' },
   ]
 
+  // Historique des modifications : réservé aux membres connectés (sinon passage par la connexion)
+  const cheminHistorique = `/evenement/${segmentEvenement(ev.id, ev.titre)}/historique`
+  const lienHistorique = userProfile ? cheminHistorique : `/login?redirect=${encodeURIComponent(cheminHistorique)}`
+
   // Menu « Gérer » : dans la barre du haut, à côté de « Mettre hors ligne » (maquette validée le 7 déc. 2026)
   const boutonGerer = peutGerer ? (
         <div style={{ position: 'relative', zIndex: menuGerer ? 61 : undefined }}>
@@ -1218,7 +1222,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
           <Icone nom="corriger" />{isDesktop && <span>{t.evenement.corrigerCourt}</span>}
         </button>
       )}
-      <Link href={`/evenement/${segmentEvenement(ev.id, ev.titre)}/historique`} style={{ ...boutonSocial(), textDecoration: 'none' }} title={t.evenement.historique.onglet} aria-label={t.evenement.historique.onglet}>
+      <Link href={lienHistorique} style={{ ...boutonSocial(), textDecoration: 'none' }} title={t.evenement.historique.onglet} aria-label={t.evenement.historique.onglet}>
         <Icone nom="historique" />
       </Link>
       {ev.user_id !== userProfile?.id && (
@@ -1802,7 +1806,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
             </div>
           )}
 
-          <Link href={`/evenement/${segmentEvenement(ev.id, ev.titre)}/historique`}
+          <Link href={lienHistorique}
             style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 20, color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'underline', textUnderlineOffset: 3 }}>
             <Icone nom="historique" taille={15} />{t.evenement.historique.lienFiche}
           </Link>
