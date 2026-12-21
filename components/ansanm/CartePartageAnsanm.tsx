@@ -120,7 +120,7 @@ export default function CartePartageAnsanm({ partage, langue, t, quand, onRetire
           </span>
         </Link>
         <button type="button" aria-label={tp.plus} aria-expanded={menu} onClick={() => setMenu(m => !m)}
-          style={{ background: 'none', border: 'none', color: '#8C7A6A', fontWeight: 900, letterSpacing: 1, fontSize: 'calc(16px * var(--lb-echelle, 1))', cursor: 'pointer', padding: '4px 6px' }}>···</button>
+          style={{ background: 'none', border: 'none', color: 'var(--lb-doux, #8C7A6A)', fontWeight: 900, letterSpacing: 1, fontSize: 'calc(16px * var(--lb-echelle, 1))', cursor: 'pointer', padding: '4px 6px' }}>···</button>
       </div>
       {menu && (
         <div role="menu" style={{ position: 'absolute', right: 12, top: 50, zIndex: 5, background: 'var(--lb-surface, #fff)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', boxShadow: '0 8px 24px rgba(26,20,16,.15)', fontSize: 'calc(13px * var(--lb-echelle, 1))', overflow: 'hidden', minWidth: 200 }}>

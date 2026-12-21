@@ -59,6 +59,12 @@
   --lb-texte:   #1A1410;
   --lb-doux:    #8C5A40;
   --lb-bord:    #E8E0D0;
+  /* Couleurs d'état lisibles dans les deux thèmes (20 déc. 2026) */
+  --lb-erreur:   #B3261E;
+  --lb-alerte:   #9A3412;
+  --lb-brun:     #8B4513;
+  --lb-or-fonce: #8A6A10;
+  --lb-succes:   #3B5B23;
   --lb-echelle: 1;
   --lb-rayon:   1;
 }
@@ -91,6 +97,11 @@ html.lb-sombre {
   --lb-texte:   #F7F2E8;
   --lb-doux:    #C9B6A4;
   --lb-bord:    #3A2F27;
+  --lb-erreur:   #F28B82;
+  --lb-alerte:   #F0A07A;
+  --lb-brun:     #E0A878;
+  --lb-or-fonce: #E3C56A;
+  --lb-succes:   #9BC47E;
   --creme: #1A1410;
   --brume: #3A2F27;
   --terre: #C9B6A4;
@@ -490,4 +501,31 @@ html.lb-sans-anim :where(button):active:not(:disabled) { transform: none; }
 @media (prefers-reduced-motion: reduce) {
   details[open] > :not(summary) { animation: none; }
   :where(button):active:not(:disabled) { transform: none; }
+}
+
+/* Bandeau « Télécharge l'application » (20 déc. 2026) : au-dessus de la barre d'onglets */
+.lotbo-banniere-stores {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  /* au-dessus de la barre d'onglets et du guide flottant (76 px + 56 px), 10 px d'écart */
+  bottom: calc(142px + env(safe-area-inset-bottom));
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 36px 12px 12px;
+  background: var(--lb-surface, #FFFFFF);
+  border: 1px solid var(--lb-bord, #E8E0D0);
+  border-radius: calc(16px * var(--lb-rayon, 1));
+  box-shadow: 0 8px 24px rgba(26, 20, 16, 0.18);
+}
+@media (min-width: 900px) {
+  /* à gauche : le guide flottant occupe le coin droit */
+  .lotbo-banniere-stores {
+    left: 20px;
+    right: auto;
+    bottom: calc(97px + env(safe-area-inset-bottom));
+    width: 340px;
+  }
 }

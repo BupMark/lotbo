@@ -112,7 +112,7 @@ export default function CampagnesAdmin({ filtre, jeton, ta, locale, langue, onCo
     a_traiter: tc.etatATraiter, ignoree: tc.etatIgnoree, en_cours: tc.etatEnCours, programmee: tc.etatProgrammee, terminee: tc.etatTerminee, desactivee: tc.etatDesactivee,
   }
   const styleEtat: Record<EtatCampagne, React.CSSProperties> = {
-    a_traiter: { background: 'var(--lb-puce, #FBEAE7)', color: '#B3261E' }, en_cours: { background: 'var(--lb-accent, #C8431A)', color: '#fff' }, programmee: { background: 'var(--lb-puce, #F3E3D6)', color: 'var(--lb-doux, #8C3A18)' },
+    a_traiter: { background: 'var(--lb-puce, #FBEAE7)', color: 'var(--lb-erreur, #B3261E)' }, en_cours: { background: 'var(--lb-accent, #C8431A)', color: '#fff' }, programmee: { background: 'var(--lb-puce, #F3E3D6)', color: 'var(--lb-doux, #8C3A18)' },
     terminee: { background: 'var(--lb-puce, #EFE6D8)', color: 'var(--lb-doux, #8C5A40)' }, desactivee: { background: 'var(--lb-surface, #fff)', color: 'var(--lb-doux, #8C5A40)', border: '1px solid var(--lb-bord, #D9C9B0)' }, ignoree: { background: 'var(--lb-puce, #EFE6D8)', color: 'var(--lb-doux, #8C5A40)' },
   }
   const bouton: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 6, borderRadius: 999, padding: '8px 13px', fontSize: 'calc(12.5px * var(--lb-echelle, 1))', fontWeight: 700, border: '1px solid var(--lb-bord, #D9C9B0)', background: 'var(--lb-surface, #fff)', color: 'var(--lb-texte, #1A1410)', cursor: 'pointer' }
@@ -129,7 +129,7 @@ export default function CampagnesAdmin({ filtre, jeton, ta, locale, langue, onCo
         <button type="button" style={plein} onClick={() => setEdition({ ...VIDE })}>{tc.nouvelle}</button>
       </div>
 
-      {erreur && <p style={{ color: '#B3261E', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{erreur}</p>}
+      {erreur && <p style={{ color: 'var(--lb-erreur, #B3261E)', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{erreur}</p>}
       {!campagnes && !erreur && <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{tc.chargement}</p>}
       {campagnes && visibles.length === 0 && <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{tc.aucune}</p>}
 
@@ -158,8 +158,8 @@ export default function CampagnesAdmin({ filtre, jeton, ta, locale, langue, onCo
                 {etat === 'a_traiter' && (!c.image_url_wikimedia || manquantes.length > 0) && (
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 7, alignItems: 'center' }}>
                     <span style={{ fontSize: 'calc(11.5px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{tc.manque}</span>
-                    {!c.image_url_wikimedia && <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', border: '1px dashed #E8B89A', color: '#9A3412', borderRadius: 999, padding: '2px 8px' }}>{tc.manquePhoto}</span>}
-                    {manquantes.length > 0 && <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', border: '1px dashed #E8B89A', color: '#9A3412', borderRadius: 999, padding: '2px 8px' }}>{remplir(tc.manqueTextes, { langues: manquantes.map(l => l.toUpperCase()).join(' · ') })}</span>}
+                    {!c.image_url_wikimedia && <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', border: '1px dashed #E8B89A', color: 'var(--lb-alerte, #9A3412)', borderRadius: 999, padding: '2px 8px' }}>{tc.manquePhoto}</span>}
+                    {manquantes.length > 0 && <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', border: '1px dashed #E8B89A', color: 'var(--lb-alerte, #9A3412)', borderRadius: 999, padding: '2px 8px' }}>{remplir(tc.manqueTextes, { langues: manquantes.map(l => l.toUpperCase()).join(' · ') })}</span>}
                   </div>
                 )}
               </div>
@@ -179,7 +179,7 @@ export default function CampagnesAdmin({ filtre, jeton, ta, locale, langue, onCo
                   {c.actif
                     ? <button type="button" style={bouton} onClick={() => agir(c, 'desactiver')}>{tc.desactiver}</button>
                     : <button type="button" style={bouton} onClick={() => agir(c, 'activer')}>{tc.activer}</button>}
-                  <button type="button" style={{ ...bouton, color: '#B3261E' }} onClick={() => supprimer(c)}><Icone nom="corbeille" taille={15} />{' '}{tc.supprimer}</button>
+                  <button type="button" style={{ ...bouton, color: 'var(--lb-erreur, #B3261E)' }} onClick={() => supprimer(c)}><Icone nom="corbeille" taille={15} />{' '}{tc.supprimer}</button>
                 </>
               )}
             </div>
@@ -303,7 +303,7 @@ function BlocEcrireIA({ tc, demandeBase, sujetInitial, entetes, onAccepter }: {
 
   const compteur = (k: keyof typeof LIMITES_TEXTE) => {
     const n = proposition?.[ongletIA][k].length ?? 0
-    return <span style={{ float: 'right', fontWeight: 600, color: n > LIMITES_TEXTE[k] ? '#B3261E' : 'var(--lb-doux, #8C5A40)' }}>{n}/{LIMITES_TEXTE[k]}</span>
+    return <span style={{ float: 'right', fontWeight: 600, color: n > LIMITES_TEXTE[k] ? 'var(--lb-erreur, #B3261E)' : 'var(--lb-doux, #8C5A40)' }}>{n}/{LIMITES_TEXTE[k]}</span>
   }
 
   return (
@@ -534,7 +534,7 @@ function FormulaireCampagne({ initiale, tc, tPublic, langue, entetes, onFermer, 
             <input type="checkbox" checked={c.actif} onChange={e => maj('actif', e.target.checked)} style={{ width: 18, height: 18, accentColor: '#C8431A' }} />
             <b>{tc.active}</b> <span style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))' }}>— {tc.activeAide}</span>
           </label>
-          {erreur && <p role="alert" style={{ color: '#B3261E', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{erreur}</p>}
+          {erreur && <p role="alert" style={{ color: 'var(--lb-erreur, #B3261E)', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{erreur}</p>}
           <button type="button" onClick={enregistrer} disabled={envoi}
             style={{ borderRadius: 999, padding: '10px 18px', border: 'none', background: 'var(--lb-accent, #C8431A)', color: '#fff', fontWeight: 700, cursor: envoi ? 'wait' : 'pointer' }}>
             {envoi ? '…' : tc.enregistrer}

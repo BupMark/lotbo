@@ -92,7 +92,7 @@ export function SignalerSocial({ cibleType, cibleId, titre, t, onFermer }: {
           <textarea value={detail} onChange={e => setDetail(e.target.value)} maxLength={500} rows={2} placeholder={t.signaler.detail}
             style={{ width: '100%', boxSizing: 'border-box', marginTop: 12, background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 12px', font: 'inherit', fontSize: 'calc(14px * var(--lb-echelle, 1))' }} />
           <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', margin: '8px 0 0' }}>{t.signaler.discretion}</p>
-          {etat === 'erreur' && <p style={{ color: '#b42828', fontSize: 'calc(13px * var(--lb-echelle, 1))', margin: '8px 0 0' }}>{t.membre.erreur}</p>}
+          {etat === 'erreur' && <p style={{ color: 'var(--lb-erreur, #b42828)', fontSize: 'calc(13px * var(--lb-echelle, 1))', margin: '8px 0 0' }}>{t.membre.erreur}</p>}
           <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
             <button type="button" onClick={envoyer} disabled={!motif || etat === 'envoi'} style={{ ...boutonPlein, opacity: motif ? 1 : 0.5 }}>{t.signaler.envoyer}</button>
             <button type="button" onClick={onFermer} style={boutonClair}>{t.signaler.annuler}</button>

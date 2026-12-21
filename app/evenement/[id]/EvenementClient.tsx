@@ -154,6 +154,18 @@ const REACTIONS_DISPONIBLES = ['👍', '❤️', '😂', '😮', '🙏', '🔥']
 
 const COMMENTS_PER_PAGE = 10
 
+// ── Clic vers la billetterie / le lien en ligne (audit action 9, 20 déc. 2026) ──
+function signalerClicSortant(evenementId: string, type: 'billetterie' | 'en_ligne') {
+  try {
+    const corps = JSON.stringify({ type, session_id: getSessionId() })
+    const url = `/api/evenements/${evenementId}/clic`
+    if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([corps], { type: 'application/json' }))) return
+    void fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: corps, keepalive: true }).catch(() => {})
+  } catch {
+    // Le comptage ne doit jamais bloquer le lien.
+  }
+}
+
 // ── Obtenir ou créer session_id ───────────────────────────────────────────────
 
 // ── Composant Réactions ───────────────────────────────────────────────────────
@@ -419,7 +431,7 @@ function CarteCommentaire({
           {new Date(commentaire.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}
         </span>
       </div>
-      <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: '#3D2B1F', lineHeight: 1.6, marginBottom: 8 }}>{commentaire.contenu}</p>
+      <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #3D2B1F)', lineHeight: 1.6, marginBottom: 8 }}>{commentaire.contenu}</p>
       <ReactionBar
         commentaireId={commentaire.id}
         reactionsInitiales={commentaire.reactions || {}}
@@ -1659,7 +1671,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
             <span style={{ background: 'rgba(26,20,16,0.04)', color: 'var(--lb-doux, #8C5A40)', padding: '4px 12px', borderRadius: 999, fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{ev.prix || 'gratuit'}</span>
             {nbParticipants > 0 && (
               <span style={{ background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 10%, transparent)', color: 'var(--lb-accent, #C8431A)', padding: '4px 12px', borderRadius: 999, fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                <Icone3D nom="serai-la" taille={18} />{nbParticipants} {nbParticipants === 1 ? 'personne' : 'personnes'} seront là
+                <Icone3D nom="serai-la" taille={18} />{nbParticipants} {nbParticipants === 1 ? 'personne sera là' : 'personnes seront là'}
               </span>
             )}
           </div>
@@ -1774,7 +1786,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
             )}
 
             {enLigne && ev.lien && (
-              <a href={ev.lien} target="_blank" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: 'rgba(45,158,107,0.1)', border: '1px solid rgba(45,158,107,0.3)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '12px 16px', textDecoration: 'none', color: '#2D9E6B', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold' }}>
+              <a href={ev.lien} target="_blank" rel="noopener noreferrer" onClick={() => signalerClicSortant(ev.id, 'en_ligne')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: 'rgba(45,158,107,0.1)', border: '1px solid rgba(45,158,107,0.3)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '12px 16px', textDecoration: 'none', color: '#2D9E6B', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold' }}>
                 <Icone nom="enLigne" taille={20} />{t.evenement.rejoindreEnLigne}
               </a>
             )}
@@ -1783,12 +1795,12 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
           {ev.description && (
             <div style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 24, marginBottom: 24 }}>
               <h2 style={{ fontSize: 'calc(16px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 12, color: 'var(--lb-texte, #1A1410)' }}>{t.evenement.aPropos}</h2>
-              <p style={{ color: '#3D2B1F', lineHeight: 1.7, fontSize: 'calc(14px * var(--lb-echelle, 1))', whiteSpace: 'pre-wrap' }}>{ev.description}</p>
+              <p style={{ color: 'var(--lb-texte, #3D2B1F)', lineHeight: 1.7, fontSize: 'calc(14px * var(--lb-echelle, 1))', whiteSpace: 'pre-wrap' }}>{ev.description}</p>
             </div>
           )}
 
           {ev.lien && !enLigne && (
-            <a href={ev.lien} target="_blank" style={{ display: 'block', width: '100%', textAlign: 'center', background: 'var(--lb-accent, #C8431A)', color: '#F7F2E8', fontWeight: 'bold', padding: '14px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', marginBottom: 12, textDecoration: 'none', fontSize: 'calc(15px * var(--lb-echelle, 1))' }}>
+            <a href={ev.lien} target="_blank" rel="noopener noreferrer" onClick={() => signalerClicSortant(ev.id, 'billetterie')} style={{ display: 'block', width: '100%', textAlign: 'center', background: 'var(--lb-accent, #C8431A)', color: '#F7F2E8', fontWeight: 'bold', padding: '14px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', marginBottom: 12, textDecoration: 'none', fontSize: 'calc(15px * var(--lb-echelle, 1))' }}>
               Plus de détails →
             </a>
           )}

@@ -53,7 +53,7 @@ export default function SignalementsSociauxAdmin({ jeton, ta, locale }: { jeton:
         <input type="number" min={1} max={365} value={jours} onChange={e => setJours(Math.max(1, Math.min(365, Number(e.target.value) || 30)))}
           style={{ width: 70, border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '4px 8px', fontSize: 'calc(13px * var(--lb-echelle, 1))' }} />
       </label>
-      {erreur && <p style={{ color: '#b42828', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{t.erreur}</p>}
+      {erreur && <p style={{ color: 'var(--lb-erreur, #b42828)', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{t.erreur}</p>}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         {liste.map(sig => {
           const nouveau = !sig.traite_le

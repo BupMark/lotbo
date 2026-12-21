@@ -78,7 +78,7 @@ export default function ChoisirVille({ userId, textes, onChoisie }: {
           {villes.slice(0, 4).map(v => <button key={v.nom} type="button" onClick={() => void choisir(v.nom)} disabled={envoi}>{v.nom}</button>)}
         </div>
       )}
-      {erreur && <p className="cv-aide" style={{ color: '#b42828', margin: '8px 0 0' }}>{textes.erreur}</p>}
+      {erreur && <p className="cv-aide" style={{ color: 'var(--lb-erreur, #b42828)', margin: '8px 0 0' }}>{textes.erreur}</p>}
     </section>
   )
 }

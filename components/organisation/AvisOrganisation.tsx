@@ -68,7 +68,7 @@ export function SignalerAvis({ avisId, cible, t, onFermer }: { avisId: string; c
             </div>
             <textarea value={detail} onChange={e => setDetail(e.target.value)} maxLength={500} placeholder={t.detail} rows={2}
               style={{ width: '100%', boxSizing: 'border-box', marginTop: 10, border: '1px solid var(--lb-bord, #D9C9B0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: 9, font: 'inherit', fontSize: 'calc(13px * var(--lb-echelle, 1))' }} />
-            {etat === 'erreur' && <p style={{ color: '#B3261E', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{t.erreur}</p>}
+            {etat === 'erreur' && <p style={{ color: 'var(--lb-erreur, #B3261E)', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{t.erreur}</p>}
             <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
               <button type="button" onClick={envoyer} disabled={!motif || etat === 'envoi'} style={{ ...btn(true), opacity: motif ? 1 : .5 }}>{etat === 'envoi' ? t.envoi : t.envoyerSignalement}</button>
               <button type="button" onClick={onFermer} style={btn(false)}>{t.annuler}</button>
@@ -170,7 +170,7 @@ export default function AvisOrganisation({ orgId, orgNom, t, locale, onResume }:
     <section id="avis" style={{ background: 'var(--lb-surface, #fff)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(14px * var(--lb-rayon, 1))', padding: 16, marginTop: 18, scrollMarginTop: 80 }}>
       <h2 style={{ margin: '0 0 10px', fontSize: 'calc(17px * var(--lb-echelle, 1))' }}>{t.titre}</h2>
       {!donnees.active && (
-        <p style={{ margin: '0 0 10px', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, color: '#8A6A10', background: 'rgba(212,168,32,.15)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '6px 9px' }}>{t.apercuAdmin}</p>
+        <p style={{ margin: '0 0 10px', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-or-fonce, #8A6A10)', background: 'rgba(212,168,32,.15)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '6px 9px' }}>{t.apercuAdmin}</p>
       )}
 
       {resume.total > 0 && resume.moyenne !== null && (
@@ -259,7 +259,7 @@ export default function AvisOrganisation({ orgId, orgNom, t, locale, onResume }:
             <p style={{ textAlign: 'right', fontSize: 'calc(11.5px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: '2px 0 0' }}>{texte.length} / {LONGUEUR_MAX_TEXTE}</p>
             <p style={{ fontSize: 'calc(12.5px * var(--lb-echelle, 1))', margin: '8px 0 2px', fontWeight: 700 }}>{remplir(t.publieSous, { nom: nomProfil })}</p>
             <p style={{ fontSize: 'calc(11.5px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: 0 }}>{t.publieSousAide} <Link href="/cgu" target="_blank" style={{ color: 'var(--lb-doux, #8C5A40)' }}>{t.regles}</Link></p>
-            {message && !message.ok && <p style={{ color: '#B3261E', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{message.texte}</p>}
+            {message && !message.ok && <p style={{ color: 'var(--lb-erreur, #B3261E)', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{message.texte}</p>}
             <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
               <button type="button" onClick={publier} disabled={envoi} style={{ ...btn(true), flex: 1, justifyContent: 'center' }}>{envoi ? t.envoi : t.publier}</button>
               <button type="button" onClick={() => setFeuille(false)} style={btn(false)}>{t.annuler}</button>

@@ -58,7 +58,7 @@ export default function FeuilleVillesOuvertes({ villes, textes, locale, onPartag
                 style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 0', borderTop: '1px solid var(--lb-bord, #EADCCB)', fontSize: 'calc(14px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', textDecoration: 'none' }}>
                 <Icone3D nom="lieu" taille={22} />
                 <b style={{ flex: 1, minWidth: 0 }}>{v.ville}</b>
-                <span style={{ color: '#8C7A6A', fontSize: 'calc(12px * var(--lb-echelle, 1))' }}>{date(v.ouverte_le)}</span>
+                <span style={{ color: 'var(--lb-doux, #8C7A6A)', fontSize: 'calc(12px * var(--lb-echelle, 1))' }}>{date(v.ouverte_le)}</span>
               </a>
             </li>
           ))}

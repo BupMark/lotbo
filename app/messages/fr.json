@@ -1931,7 +1931,18 @@
         "pointMembres": "{n} nouveaux membres {periode}.",
         "pointEchec": "Gratteurs en échec : {noms}. À vérifier dans « État des scrapers ».",
         "pointGrattOk": "Tous les gratteurs actifs ont réussi leur dernier passage.",
-        "pointVille": "{ville} est la ville la plus active ({n} événements)."
+        "pointVille": "{ville} est la ville la plus active ({n} événements).",
+        "usageTitre": "Usage mois par mois",
+        "usageSous": "Vues, visiteurs distincts, partages et clics vers les billetteries",
+        "colMois": "Mois",
+        "colCrees": "Événements créés",
+        "colMembres": "Publiés par des membres",
+        "colNouveaux": "Nouveaux membres",
+        "colVues": "Vues",
+        "colVisiteurs": "Visiteurs",
+        "colPartages": "Partages",
+        "colClics": "Clics billetterie",
+        "usageIndispo": "Usage mensuel indisponible (fonction SQL usage_mensuel absente)."
       }
     },
     "parametres": {
@@ -3337,5 +3348,11 @@
       "NOV",
       "DÉC"
     ]
+  },
+  "storeBanner": {
+    "titre": "Télécharge l'application LOTBO",
+    "ligne": "Disponible sur App Store et Google Play.",
+    "ouvrir": "Ouvrir",
+    "fermer": "Fermer"
   }
 }
