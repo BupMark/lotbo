@@ -336,15 +336,15 @@ export default function PageOrganisation() {
   const accorder = (n: number, f: string[]) => `${n.toLocaleString(locale)} ${n > 1 ? f[1] : f[0]}`
 
   if (loading) return (
-    <main style={{ minHeight: '100dvh', background: '#F7F2E8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <p style={{ color: '#8C5A40' }}>{tv.v_chargement}</p>
+    <main style={{ minHeight: '100dvh', background: 'var(--lb-fond, #F7F2E8)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <p style={{ color: 'var(--lb-doux, #8C5A40)' }}>{tv.v_chargement}</p>
     </main>
   )
 
   if (introuvable) return (
-    <main style={{ minHeight: '100dvh', background: '#F7F2E8', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 }}>
-      <p style={{ color: '#1A1410', fontWeight: 'bold', fontSize: 18 }}>{tv.introuvable}</p>
-      <Link href="/organisations" style={{ color: '#C8431A', fontSize: 14, textDecoration: 'none' }}>← {(t.organisations as Record<string, string>).titre}</Link>
+    <main style={{ minHeight: '100dvh', background: 'var(--lb-fond, #F7F2E8)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 }}>
+      <p style={{ color: 'var(--lb-texte, #1A1410)', fontWeight: 'bold', fontSize: 'calc(18px * var(--lb-echelle, 1))' }}>{tv.introuvable}</p>
+      <Link href="/organisations" style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(14px * var(--lb-echelle, 1))', textDecoration: 'none' }}>← {(t.organisations as Record<string, string>).titre}</Link>
     </main>
   )
 
@@ -381,36 +381,36 @@ export default function PageOrganisation() {
     return { jour: f({ weekday: 'short' }), num: d.getUTCDate(), mois: f({ month: 'short' }) }
   }
 
-  const bouton: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 6, borderRadius: 999, padding: '8px 14px', fontSize: 13, fontWeight: 700, textDecoration: 'none', cursor: 'pointer', border: '1px solid #D9C9B0', background: '#fff', color: '#1A1410', whiteSpace: 'nowrap' }
-  const boutonPlein: React.CSSProperties = { ...bouton, border: 'none', background: 'linear-gradient(180deg, #E0602F 0%, #C8431A 60%, #B83B16 100%)', color: '#fff', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.35), 0 2px 0 #8C3A18, 0 6px 14px rgba(200,67,26,.28)' }
-  const lienDiscret: React.CSSProperties = { background: 'none', border: 'none', color: '#C9B79F', fontSize: 12, cursor: 'pointer', padding: 0, textDecoration: 'underline' }
+  const bouton: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 6, borderRadius: 999, padding: '8px 14px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 700, textDecoration: 'none', cursor: 'pointer', border: '1px solid var(--lb-bord, #D9C9B0)', background: 'var(--lb-surface, #fff)', color: 'var(--lb-texte, #1A1410)', whiteSpace: 'nowrap' }
+  const boutonPlein: React.CSSProperties = { ...bouton, border: 'none', background: 'linear-gradient(180deg, #E0602F 0%, var(--lb-accent, #C8431A) 60%, #B83B16 100%)', color: '#fff', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.35), 0 2px 0 #8C3A18, 0 6px 14px color-mix(in srgb, var(--lb-accent, #C8431A) 28%, transparent)' }
+  const lienDiscret: React.CSSProperties = { background: 'none', border: 'none', color: '#C9B79F', fontSize: 'calc(12px * var(--lb-echelle, 1))', cursor: 'pointer', padding: 0, textDecoration: 'underline' }
 
   return (
-    <main style={{ minHeight: '100dvh', background: '#F7F2E8', color: '#1A1410', paddingBottom: 96 }}>
+    <main style={{ minHeight: '100dvh', background: 'var(--lb-fond, #F7F2E8)', color: 'var(--lb-texte, #1A1410)', paddingBottom: 96 }}>
       <style>{`
         .ov-pad{padding-left:12px;padding-right:12px}
         .ov-id{display:flex;gap:6px 14px;align-items:flex-start;flex-wrap:wrap;margin-top:-42px}
         .ov-id-txt{padding-top:48px}
         .ov-id-act{padding-top:0}
         .ov-logo{width:96px;height:96px}
-        .ov-nom{font-size:30px;line-height:1.12;letter-spacing:-0.01em;font-weight:700;margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+        .ov-nom{font-size:calc(30px * var(--lb-echelle, 1));line-height:1.12;letter-spacing:-0.01em;font-weight:700;margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
         .ov-badge{width:28px;height:28px}
-        .ov-slogan{margin:6px 0 0;font-size:15px;color:#5C4A3E}
-        .ov-meta{margin:6px 0 0;font-size:14px;color:#8C5A40;display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center}
+        .ov-slogan{margin:6px 0 0;font-size:calc(15px * var(--lb-echelle, 1));color:var(--lb-doux, #5C4A3E)}
+        .ov-meta{margin:6px 0 0;font-size:calc(14px * var(--lb-echelle, 1));color:var(--lb-doux, #8C5A40);display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center}
         .ov-corps{display:flex;flex-direction:column;gap:16px}
         .ov-grille{display:grid;grid-template-columns:1fr;gap:12px}
-        .ov-carte{background:#fff;border:1px solid #E8E0D0;border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:box-shadow .15s}
+        .ov-carte{background:var(--lb-surface, #fff);border:1px solid var(--lb-bord, #E8E0D0);border-radius:calc(14px * var(--lb-rayon, 1));overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:box-shadow .15s}
         .ov-carte:hover{box-shadow:0 8px 22px rgba(26,20,16,.10)}
         .ov-carte.passe img{filter:saturate(.6)}
         .ov-cover{height:150px}
         @media (min-width:640px){.ov-grille{grid-template-columns:repeat(2,minmax(0,1fr))}}
-        @media (min-width:768px){.ov-pad{padding-left:32px;padding-right:32px}.ov-cover{height:220px}.ov-logo{width:136px;height:136px}.ov-id{margin-top:-52px}.ov-nom{font-size:42px;gap:12px;letter-spacing:-0.015em}.ov-badge{width:38px;height:38px}.ov-slogan{font-size:17px}.ov-meta{font-size:15px}.ov-id-txt,.ov-id-act{padding-top:58px}}
+        @media (min-width:768px){.ov-pad{padding-left:32px;padding-right:32px}.ov-cover{height:220px}.ov-logo{width:136px;height:136px}.ov-id{margin-top:-52px}.ov-nom{font-size:calc(42px * var(--lb-echelle, 1));gap:12px;letter-spacing:-0.015em}.ov-badge{width:38px;height:38px}.ov-slogan{font-size:calc(17px * var(--lb-echelle, 1))}.ov-meta{font-size:calc(15px * var(--lb-echelle, 1))}.ov-id-txt,.ov-id-act{padding-top:58px}}
         @media (min-width:1024px){.ov-corps{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}.ov-aside{position:sticky;top:16px}.ov-grille{grid-template-columns:repeat(3,minmax(0,1fr))}}
         @media (min-width:1280px){.ov-pad{padding-left:48px;padding-right:48px}.ov-grille{grid-template-columns:repeat(4,minmax(0,1fr))}}
       `}</style>
 
       {org.suspendue && (
-        <div style={{ background: '#C8431A', color: 'white', padding: '10px 16px', textAlign: 'center', fontSize: 13, fontWeight: 'bold' }}>
+        <div style={{ background: 'var(--lb-accent, #C8431A)', color: 'white', padding: '10px 16px', textAlign: 'center', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold' }}>
           {t.organisation.litige_en_cours}
         </div>
       )}
@@ -425,18 +425,18 @@ export default function PageOrganisation() {
       {/* Couverture */}
       <Couverture className="ov-cover" fond={coverUrl ? `#7A5C4A ${cssUrl(coverUrl)} center/cover no-repeat` : 'linear-gradient(135deg, #C8431A 0%, #8C3A18 55%, #1A1410 100%)'}>
         <button type="button" onClick={() => { if (window.history.length > 1) router.back(); else router.push('/organisations') }}
-          style={{ position: 'absolute', top: 12, left: 12, display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 36, background: 'rgba(26,20,16,.6)', color: '#F7F2E8', border: '1px solid rgba(247,242,232,.4)', borderRadius: 999, padding: '6px 12px', fontSize: 13, cursor: 'pointer' }}>
+          style={{ position: 'absolute', top: 12, left: 12, display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 36, background: 'rgba(26,20,16,.6)', color: '#F7F2E8', border: '1px solid rgba(247,242,232,.4)', borderRadius: 999, padding: '6px 12px', fontSize: 'calc(13px * var(--lb-echelle, 1))', cursor: 'pointer' }}>
           <Icone nom="retour" taille={15} />{tv.v_retour}
         </button>
         {isOwner && (
           <div style={{ position: 'absolute', top: 12, right: 12, display: 'flex', gap: 6 }}>
             {coverUrl && (
               <button type="button" onClick={() => setARecadrer(coverUrl)}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 36, background: 'rgba(26,20,16,.6)', color: '#F7F2E8', border: '1px solid rgba(247,242,232,.4)', borderRadius: 999, padding: '6px 12px', fontSize: 12, cursor: 'pointer' }}>
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 36, background: 'rgba(26,20,16,.6)', color: '#F7F2E8', border: '1px solid rgba(247,242,232,.4)', borderRadius: 999, padding: '6px 12px', fontSize: 'calc(12px * var(--lb-echelle, 1))', cursor: 'pointer' }}>
                 <Icone nom="scan" taille={14} />{tv.v_recadrerBouton}
               </button>
             )}
-            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(26,20,16,.6)', color: '#F7F2E8', border: '1px solid rgba(247,242,232,.4)', borderRadius: 999, padding: '6px 12px', fontSize: 12, cursor: uploadingCover ? 'wait' : 'pointer' }}>
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(26,20,16,.6)', color: '#F7F2E8', border: '1px solid rgba(247,242,232,.4)', borderRadius: 999, padding: '6px 12px', fontSize: 'calc(12px * var(--lb-echelle, 1))', cursor: uploadingCover ? 'wait' : 'pointer' }}>
               <Icone nom="appareil" taille={14} />{uploadingCover ? '…' : tv.v_couverture}
               <input type="file" accept="image/jpeg,image/png,image/webp" style={{ display: 'none' }} onChange={handleUploadCover} disabled={uploadingCover} />
             </label>
@@ -448,14 +448,14 @@ export default function PageOrganisation() {
         {/* Identité */}
         <div className="ov-id">
           <div className="ov-logo" style={{ position: 'relative', zIndex: 1, flex: 'none' }}>
-            <div style={{ width: '100%', height: '100%', borderRadius: '50%', border: '4px solid #F7F2E8', overflow: 'hidden', background: '#C8431A', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ width: '100%', height: '100%', borderRadius: '50%', border: '4px solid var(--lb-bord, #F7F2E8)', overflow: 'hidden', background: 'var(--lb-accent, #C8431A)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               {logoUrl
                 // eslint-disable-next-line @next/next/no-img-element
-                ? <img src={logoUrl} alt={org.nom} style={{ width: '100%', height: '100%', objectFit: 'cover', background: '#fff' }} />
-                : <span style={{ color: '#fff', fontWeight: 700, fontSize: 34 }}>{getInitiales(org.nom)}</span>}
+                ? <img src={logoUrl} alt={org.nom} style={{ width: '100%', height: '100%', objectFit: 'cover', background: 'var(--lb-surface, #fff)' }} />
+                : <span style={{ color: '#fff', fontWeight: 700, fontSize: 'calc(34px * var(--lb-echelle, 1))' }}>{getInitiales(org.nom)}</span>}
             </div>
             {isOwner && (
-              <label title={tv.v_changerLogo} style={{ position: 'absolute', right: 0, bottom: 2, width: 30, height: 30, borderRadius: '50%', background: '#C8431A', color: '#fff', border: '2px solid #F7F2E8', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: uploadingLogo ? 'wait' : 'pointer' }}>
+              <label title={tv.v_changerLogo} style={{ position: 'absolute', right: 0, bottom: 2, width: 30, height: 30, borderRadius: '50%', background: 'var(--lb-accent, #C8431A)', color: '#fff', border: '2px solid var(--lb-bord, #F7F2E8)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: uploadingLogo ? 'wait' : 'pointer' }}>
                 <Icone nom="appareil" taille={14} />
                 <input type="file" accept="image/jpeg,image/png,image/webp" style={{ display: 'none' }} onChange={handleUploadLogo} disabled={uploadingLogo} />
               </label>
@@ -482,7 +482,7 @@ export default function PageOrganisation() {
               {resumeAvis && resumeAvis.total > 0 && resumeAvis.moyenne !== null && (
                 <a href="#avis" style={{ display: 'inline-flex', gap: 5, alignItems: 'center', color: 'inherit', textDecoration: 'none' }}>
                   <Etoiles note={resumeAvis.moyenne} taille={14} libelle={t.avisOrga.etoilesSur.replace('{n}', String(resumeAvis.moyenne))} />
-                  <b style={{ color: '#1A1410' }}>{resumeAvis.moyenne.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b>
+                  <b style={{ color: 'var(--lb-texte, #1A1410)' }}>{resumeAvis.moyenne.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b>
                   {t.avisOrga.nb.replace('{n}', resumeAvis.total.toLocaleString(locale))}
                 </a>
               )}
@@ -491,7 +491,7 @@ export default function PageOrganisation() {
           <div className="ov-id-act" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', paddingBottom: 6 }}>
             {!peutGerer && (
               <button type="button" onClick={toggleSuivi} disabled={suiviLoading}
-                style={suivi ? { ...bouton, borderColor: '#C8431A', color: '#C8431A' } : boutonPlein}>
+                style={suivi ? { ...bouton, borderColor: 'var(--lb-accent, #C8431A)', color: 'var(--lb-accent, #C8431A)' } : boutonPlein}>
                 {suivi ? tv.suivi : tv.suivre}
               </button>
             )}
@@ -501,15 +501,15 @@ export default function PageOrganisation() {
           </div>
         </div>
         {org.verified && disclaimerOuvert && (
-          <p style={{ color: '#5C4A3E', fontSize: 12, lineHeight: 1.5, margin: '10px 0 0', background: '#FBF1E6', border: '1px solid #EBD9C3', borderRadius: 10, padding: '8px 12px', maxWidth: 640 }}>
+          <p style={{ color: 'var(--lb-doux, #5C4A3E)', fontSize: 'calc(12px * var(--lb-echelle, 1))', lineHeight: 1.5, margin: '10px 0 0', background: 'var(--lb-puce, #FBF1E6)', border: '1px solid var(--lb-bord, #EBD9C3)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '8px 12px', maxWidth: 640 }}>
             {tv.verifie_disclaimer}
           </p>
         )}
 
         {/* Barre de gestion */}
         {peutGerer && (
-          <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', background: '#fff', border: '1px solid #E8E0D0', borderRadius: 14, padding: '10px 12px', marginTop: 16 }}>
-            <span style={{ fontSize: 13, color: '#8C5A40', marginRight: 6 }}>{tv.v_tuGeres}</span>
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', background: 'var(--lb-surface, #fff)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(14px * var(--lb-rayon, 1))', padding: '10px 12px', marginTop: 16 }}>
+            <span style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', marginRight: 6 }}>{tv.v_tuGeres}</span>
             <Link href={`/ajouter?organisation_id=${org.id}&organisateur=${encodeURIComponent(org.nom)}`} style={boutonPlein}>+ {tv.v_ajouter}</Link>
             <Link href={`/organisation/${slug}/gerer`} style={bouton}><Icone nom="gerer" taille={15} />{t.organisation.gestion.gerer}</Link>
           </div>
@@ -520,17 +520,17 @@ export default function PageOrganisation() {
           <aside className="ov-aside l-carte-sombre" style={{ padding: 16 }}>
             {org.description && (
               <>
-                <p style={{ margin: '0 0 6px', color: '#F7F2E8', fontWeight: 700, fontSize: 14 }}>{tv.v_aPropos}</p>
-                <p style={{ margin: '0 0 12px', fontSize: 14, lineHeight: 1.6, whiteSpace: 'pre-line' }}>{org.description}</p>
+                <p style={{ margin: '0 0 6px', color: '#F7F2E8', fontWeight: 700, fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>{tv.v_aPropos}</p>
+                <p style={{ margin: '0 0 12px', fontSize: 'calc(14px * var(--lb-echelle, 1))', lineHeight: 1.6, whiteSpace: 'pre-line' }}>{org.description}</p>
               </>
             )}
             {categoriesOrg.length > 0 && (
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
-                {categoriesOrg.map(c => <span key={c} style={{ background: '#2A211B', color: '#E8865F', borderRadius: 999, padding: '4px 10px', fontSize: 12, fontWeight: 700 }}>{c}</span>)}
+                {categoriesOrg.map(c => <span key={c} style={{ background: '#2A211B', color: '#E8865F', borderRadius: 999, padding: '4px 10px', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700 }}>{c}</span>)}
               </div>
             )}
             {(org.telephone || (org.email_contact && org.email_contact_verifie) || siteWeb) && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12, fontSize: 14 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12, fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>
                 <p style={{ margin: 0, color: '#F7F2E8', fontWeight: 700 }}>{tv.v_contact}</p>
                 {org.telephone && <a href={`tel:${org.telephone}`} style={{ color: '#E8DCCB', textDecoration: 'none', display: 'flex', gap: 8, alignItems: 'center' }}><Icone nom="appareil" taille={15} />{org.telephone}</a>}
                 {org.email_contact && org.email_contact_verifie && <a href={`mailto:${org.email_contact}`} style={{ color: '#E8DCCB', textDecoration: 'none', display: 'flex', gap: 8, alignItems: 'center', wordBreak: 'break-all' }}><Icone nom="email" taille={15} />{org.email_contact}</a>}
@@ -538,8 +538,8 @@ export default function PageOrganisation() {
               </div>
             )}
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
-              <span style={{ fontSize: 12, color: '#C9B79F' }}>{tv.v_partagerSur}</span>
-              <span style={{ display: 'inline-flex', gap: 12, alignItems: 'center', background: '#F7F2E8', borderRadius: 999, padding: '6px 12px' }}>
+              <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: '#C9B79F' }}>{tv.v_partagerSur}</span>
+              <span style={{ display: 'inline-flex', gap: 12, alignItems: 'center', background: 'var(--lb-fond, #F7F2E8)', borderRadius: 999, padding: '6px 12px' }}>
               <a href={urlWhatsappOrg} target="_blank" rel="noopener noreferrer" onClick={() => trackerPartage('whatsapp')} aria-label="WhatsApp" style={{ color: '#E8DCCB', display: 'inline-flex' }}><LogoReseau reseau="whatsapp" taille={18} /></a>
               <a href={urlFacebookOrg} target="_blank" rel="noopener noreferrer" onClick={() => trackerPartage('facebook')} aria-label="Facebook" style={{ color: '#E8DCCB', display: 'inline-flex' }}><LogoReseau reseau="facebook" taille={18} /></a>
               <a href={urlXOrg} target="_blank" rel="noopener noreferrer" onClick={() => trackerPartage('x')} aria-label="X" style={{ color: '#E8DCCB', display: 'inline-flex' }}><LogoReseau reseau="x" taille={18} /></a>
@@ -553,22 +553,22 @@ export default function PageOrganisation() {
 
           {/* Événements */}
           <section style={{ minWidth: 0 }}>
-            <div role="tablist" style={{ display: 'flex', gap: 20, borderBottom: '1px solid #E8E0D0', marginBottom: 14 }}>
+            <div role="tablist" style={{ display: 'flex', gap: 20, borderBottom: '1px solid var(--lb-bord, #E8E0D0)', marginBottom: 14 }}>
               {[false, true].map(passes => {
                 const actif = passesOuvert === passes
                 const n = passes ? nbPasses : nbAVenir
                 return (
                   <button key={String(passes)} type="button" role="tab" aria-selected={actif} onClick={() => choisirOnglet(passes)}
-                    style={{ background: 'none', border: 'none', borderBottom: actif ? '2px solid #C8431A' : '2px solid transparent', padding: '0 0 8px', fontSize: 15, fontWeight: actif ? 700 : 400, color: actif ? '#1A1410' : '#8C5A40', cursor: 'pointer' }}>
+                    style={{ background: 'none', border: 'none', borderBottom: actif ? '2px solid var(--lb-accent, #C8431A)' : '2px solid transparent', padding: '0 0 8px', fontSize: 'calc(15px * var(--lb-echelle, 1))', fontWeight: actif ? 700 : 400, color: actif ? 'var(--lb-texte, #1A1410)' : 'var(--lb-doux, #8C5A40)', cursor: 'pointer' }}>
                     {passes ? tv.v_passes : tv.v_aVenir} ({n.toLocaleString(locale)})
                   </button>
                 )
               })}
             </div>
             {passesOuvert && passesLoading ? (
-              <p style={{ color: '#8C5A40', fontSize: 14 }}>{tv.v_chargement}</p>
+              <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>{tv.v_chargement}</p>
             ) : listeAffichee.length === 0 ? (
-              <div className="l-carte" style={{ padding: '28px 16px', textAlign: 'center', color: '#8C5A40', fontSize: 14 }}>
+              <div className="l-carte" style={{ padding: '28px 16px', textAlign: 'center', color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>
                 <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 8 }}><Icone3D nom="calendrier" taille={56} anime /></div>
                 {passesOuvert ? tv.v_aucunPasse : tv.aucun_evenement}
               </div>
@@ -578,20 +578,20 @@ export default function PageOrganisation() {
                   const p = pastilleDate(ev.date_debut ?? ev.date)
                   return (
                     <Link key={ev.id} href={cheminEvenement(ev.id, ev.titre)} className={passesOuvert ? 'ov-carte passe' : 'ov-carte'}>
-                      <div style={{ position: 'relative', height: 140, background: '#E9E1D2' }}>
+                      <div style={{ position: 'relative', height: 140, background: 'var(--lb-puce, #E9E1D2)' }}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={getEventImage(ev.image_url, ev.categorie || 'Autre')} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', ...(ev.annule_at ? IMAGE_ANNULEE : {}) }} />
                         {ev.annule_at && <PastilleAnnule langue={langue} />}
                         {p && (
-                          <span style={{ position: 'absolute', top: 8, left: 8, background: '#1A1410', color: '#F7F2E8', borderRadius: 8, padding: '4px 8px', textAlign: 'center', fontSize: 10, lineHeight: 1.2 }}>
-                            {p.jour}<b style={{ display: 'block', fontSize: 17 }}>{p.num}</b>{p.mois}
+                          <span style={{ position: 'absolute', top: 8, left: 8, background: '#1A1410', color: '#F7F2E8', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '4px 8px', textAlign: 'center', fontSize: 'calc(10px * var(--lb-echelle, 1))', lineHeight: 1.2 }}>
+                            {p.jour}<b style={{ display: 'block', fontSize: 'calc(17px * var(--lb-echelle, 1))' }}>{p.num}</b>{p.mois}
                           </span>
                         )}
                       </div>
                       <div style={{ padding: '10px 12px 12px' }}>
-                        {ev.categorie && <span style={{ display: 'inline-block', background: '#F3E3D6', color: '#8C3A18', fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 10, marginBottom: 6 }}>{ev.categorie}</span>}
-                        <p style={{ margin: 0, fontSize: 15, fontWeight: 700, lineHeight: 1.3, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', textDecoration: ev.annule_at ? 'line-through' : undefined }}>{ev.titre}</p>
-                        {ev.lieu && <p style={{ margin: '4px 0 0', fontSize: 13, color: '#8C5A40', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{ev.lieu}</p>}
+                        {ev.categorie && <span style={{ display: 'inline-block', background: 'var(--lb-puce, #F3E3D6)', color: 'var(--lb-doux, #8C3A18)', fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 700, padding: '2px 8px', borderRadius: 'calc(10px * var(--lb-rayon, 1))', marginBottom: 6 }}>{ev.categorie}</span>}
+                        <p style={{ margin: 0, fontSize: 'calc(15px * var(--lb-echelle, 1))', fontWeight: 700, lineHeight: 1.3, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', textDecoration: ev.annule_at ? 'line-through' : undefined }}>{ev.titre}</p>
+                        {ev.lieu && <p style={{ margin: '4px 0 0', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{ev.lieu}</p>}
                       </div>
                     </Link>
                   )

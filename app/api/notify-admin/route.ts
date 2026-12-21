@@ -1,64 +1,83 @@
 import { NextResponse } from 'next/server'
-import { verifierUtilisateurConnecte } from '../../../lib/adminAuth'
+import { makeAdminClient, verifierUtilisateurConnecte } from '../../../lib/adminAuth'
+
+/**
+ * Appelée par /ajouter après chaque soumission d'événement.
+ *
+ * 19 déc. 2026 — plus d'e-mail à l'admin à chaque événement : une notification dans
+ * l'app (cloche) pour chaque admin, en plus du push (/api/push-notify-admins).
+ * Le navigateur n'envoie que l'id ; l'événement est relu en base et doit appartenir
+ * à l'appelant et dater de moins de 10 minutes.
+ */
+
+const FENETRE_MS = 10 * 60 * 1000
+
+interface Body {
+  id?: unknown
+}
+
+interface Evenement {
+  id: string
+  titre: string | null
+  user_id: string | null
+  statut: string | null
+  ville: string | null
+  created_at: string | null
+}
 
 export async function POST(request: Request) {
   const acces = await verifierUtilisateurConnecte(request)
-  if (!acces.ok) {
+  if (!acces.ok || !acces.userId) {
     return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
   }
 
   try {
-    const { titre, lieu, date, categorie } = await request.json()
-
-    const contenuEmail = `
-      <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#1A1410;padding:32px;border-radius:12px">
-        <div style="margin-bottom:24px">
-          <span style="font-family:Georgia,serif;font-style:italic;font-size:24px;font-weight:bold">
-            <span style="color:#F7F2E8">lot</span><span style="color:#C8431A">bo</span>
-          </span>
-        </div>
-        <h1 style="color:#F7F2E8;font-size:18px;margin-bottom:8px">
-          🎉 Nouvel événement en attente de validation
-        </h1>
-        <p style="color:#8C5A40;font-size:14px;margin-bottom:24px">
-          Un événement vient d'être soumis sur Lotbo et attend ton approbation.
-        </p>
-        <div style="background:rgba(255,255,255,0.06);border:1px solid #2a2a2a;border-radius:10px;padding:20px;margin-bottom:24px">
-          <p style="color:#F7F2E8;font-size:16px;font-weight:bold;margin-bottom:12px">${titre}</p>
-          <p style="color:#8C5A40;font-size:13px;margin-bottom:6px">📍 ${lieu}</p>
-          <p style="color:#8C5A40;font-size:13px;margin-bottom:6px">📅 ${date}</p>
-          <p style="color:#8C5A40;font-size:13px">🏷️ ${categorie}</p>
-        </div>
-        <a href="https://app.lotbo.app/admin"
-           style="background:#C8431A;color:#F7F2E8;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:14px;display:inline-block">
-          Aller sur le panel admin →
-        </a>
-        <p style="color:#2a2a2a;font-size:11px;margin-top:24px">
-          Lotbo · app.lotbo.app
-        </p>
-      </div>
-    `
-
-    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'api-key': process.env.BREVO_API_KEY!
-      },
-      body: JSON.stringify({
-        sender: { name: 'Lotbo', email: 'hello@lotbo.app' },
-        to: [{ email: 'sambayo23@gmail.com', name: 'Handgod' }],
-        subject: `🎉 Nouvel événement : ${titre}`,
-        htmlContent: contenuEmail
-      })
-    })
-
-    if (!response.ok) {
-      const err = await response.json()
-      return NextResponse.json({ error: err }, { status: 500 })
+    const { id } = await request.json() as Body
+    if (!id || typeof id !== 'string') {
+      return NextResponse.json({ error: 'Données manquantes' }, { status: 400 })
     }
 
-    return NextResponse.json({ success: true })
+    const db = makeAdminClient()
+
+    const { data } = await db.from('evenements')
+      .select('id, titre, user_id, statut, ville, created_at')
+      .eq('id', id).single()
+    const ev = data as Evenement | null
+    if (!ev || ev.user_id !== acces.userId) {
+      return NextResponse.json({ error: 'Introuvable ou non autorisé' }, { status: 403 })
+    }
+    if (!ev.created_at || Date.now() - new Date(ev.created_at).getTime() > FENETRE_MS) {
+      return NextResponse.json({ success: true, ignore: 'ancien' })
+    }
+
+    const { data: admins } = await db.from('profiles').select('id').eq('role', 'admin')
+    const ids = ((admins ?? []) as { id: string }[]).map(a => a.id)
+    if (ids.length === 0) {
+      return NextResponse.json({ success: true, envoyees: 0 })
+    }
+
+    const aValider = ev.statut === 'en_attente'
+    const titreEv  = ev.titre?.trim() || 'Événement'
+    const notif = {
+      type: aValider ? 'evenement_a_moderer' : 'evenement_publie',
+      titre: aValider ? 'Nouvel événement à valider' : 'Nouvel événement publié',
+      message: `« ${titreEv.slice(0, 100)} »${ev.ville ? ` · ${ev.ville}` : ''}`,
+      lien: aValider ? '/admin' : `/evenement/${ev.id}`,
+      lu: false,
+    }
+
+    // Pas de doublon si la page renvoie la même soumission
+    const { count } = await db.from('notifications')
+      .select('id', { count: 'exact', head: true })
+      .in('user_id', ids).eq('type', notif.type).eq('lien', notif.lien).eq('message', notif.message)
+    if ((count ?? 0) > 0) {
+      return NextResponse.json({ success: true, deja_notifie: true })
+    }
+
+    const { error } = await db.from('notifications').insert(ids.map(user_id => ({ user_id, ...notif })))
+    if (error) throw error
+
+    return NextResponse.json({ success: true, envoyees: ids.length })
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Erreur inconnue'
     return NextResponse.json({ error: message }, { status: 500 })

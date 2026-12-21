@@ -19,7 +19,7 @@ export function SignalementsAdmin({ signalements, evenements, traiterSignalement
   return (
     <div>
       {signalements.length === 0 ? (
-        <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40 }}>{tm.aucunSignalement}</p>
+        <p style={{ color: 'var(--lb-doux, #8C5A40)', textAlign: 'center', padding: 40 }}>{tm.aucunSignalement}</p>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {signalements.map(sig => {
@@ -30,24 +30,24 @@ export function SignalementsAdmin({ signalements, evenements, traiterSignalement
               statut === 'retire'   ? { label: tm.retire,   bg: '#8C5A40' } :
                                      { label: tm.nouveau,  bg: '#C8431A' }
             return (
-              <div key={sig.id} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 14, padding: 16 }}>
+              <div key={sig.id} style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(14px * var(--lb-rayon, 1))', padding: 16 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 8, flexWrap: 'wrap' }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <a
                       href={`/evenement/${sig.evenement_id}`}
                       target="_blank"
-                      style={{ color: '#C8431A', fontSize: 14, fontWeight: 'bold', textDecoration: 'none', display: 'block', marginBottom: 4 }}
+                      style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none', display: 'block', marginBottom: 4 }}
                     >
                       {evSig?.titre ?? tm.evenementInconnu} ↗
                     </a>
-                    <p style={{ color: '#C8431A', fontSize: 13 }}>{sig.raison}</p>
-                    <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 4 }}>
+                    <p style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{sig.raison}</p>
+                    <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', marginTop: 4 }}>
                       {new Date(sig.created_at).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' })}
                       {' '}
                       {new Date(sig.created_at).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
                     </p>
                   </div>
-                  <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 6, background: badgeCfg.bg, color: 'white', flexShrink: 0, fontWeight: 'bold' }}>
+                  <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', padding: '2px 8px', borderRadius: 'calc(6px * var(--lb-rayon, 1))', background: badgeCfg.bg, color: 'white', flexShrink: 0, fontWeight: 'bold' }}>
                     {badgeCfg.label}
                   </span>
                 </div>
@@ -55,13 +55,13 @@ export function SignalementsAdmin({ signalements, evenements, traiterSignalement
                   <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
                     <button
                       onClick={() => traiterSignalement(sig, 'maintenu')}
-                      style={{ background: '#8C5A40', color: 'white', border: 'none', borderRadius: 8, padding: '7px 14px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}
+                      style={{ background: '#8C5A40', color: 'white', border: 'none', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '7px 14px', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer' }}
                     >
                       {tm.maintenir}
                     </button>
                     <button
                       onClick={() => traiterSignalement(sig, 'retire')}
-                      style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 8, padding: '7px 14px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}
+                      style={{ background: 'var(--lb-accent, #C8431A)', color: 'white', border: 'none', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '7px 14px', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer' }}
                     >
                       {tm.retirer}
                     </button>
@@ -87,7 +87,7 @@ export function ReclamationsAdmin({ reclamations, setReclamations, hiAuth, ta, l
   return (
     <div>
       {reclamations.length === 0 ? (
-        <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40 }}>{tm.aucuneReclamation}</p>
+        <p style={{ color: 'var(--lb-doux, #8C5A40)', textAlign: 'center', padding: 40 }}>{tm.aucuneReclamation}</p>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {reclamations.map(rec => {
@@ -97,25 +97,25 @@ export function ReclamationsAdmin({ reclamations, setReclamations, hiAuth, ta, l
               statut === 'rejete'   ? { label: tm.rejete,   bg: '#8C5A40' } :
                                      { label: tm.enAttente, bg: '#D4A820' }
             return (
-              <div key={rec.id} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 14, padding: 16 }}>
+              <div key={rec.id} style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(14px * var(--lb-rayon, 1))', padding: 16 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 8, flexWrap: 'wrap' }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <a
                       href={`/evenement/${rec.evenement_id}`}
                       target="_blank"
-                      style={{ color: '#C8431A', fontSize: 14, fontWeight: 'bold', textDecoration: 'none', display: 'block', marginBottom: 4 }}
+                      style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none', display: 'block', marginBottom: 4 }}
                     >
                       {rec.evenements?.titre ?? tm.evenementInconnu} ↗
                     </a>
-                    <p style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold' }}>
+                    <p style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold' }}>
                       {tm.reclamant} {rec.profiles?.nom ?? rec.reclamant_id.slice(0, 8)}
                     </p>
-                    {rec.message && <p style={{ color: '#8C5A40', fontSize: 12, marginTop: 4, fontStyle: 'italic' }}>&laquo;&nbsp;{rec.message}&nbsp;&raquo;</p>}
-                    <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 4 }}>
+                    {rec.message && <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginTop: 4, fontStyle: 'italic' }}>&laquo;&nbsp;{rec.message}&nbsp;&raquo;</p>}
+                    <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', marginTop: 4 }}>
                       {new Date(rec.created_at).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
                     </p>
                   </div>
-                  <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 6, background: badgeCfg.bg, color: 'white', flexShrink: 0, fontWeight: 'bold' }}>
+                  <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', padding: '2px 8px', borderRadius: 'calc(6px * var(--lb-rayon, 1))', background: badgeCfg.bg, color: 'white', flexShrink: 0, fontWeight: 'bold' }}>
                     {badgeCfg.label}
                   </span>
                 </div>
@@ -131,14 +131,14 @@ export function ReclamationsAdmin({ reclamations, setReclamations, hiAuth, ta, l
                           body: JSON.stringify({
                             user_id: rec.reclamant_id,
                             type: 'evenement_approuve',
-                            titre: '🔑 Réclamation approuvée !',
+                            titre: 'Réclamation approuvée !',
                             message: `Vous êtes maintenant propriétaire de "${rec.evenements?.titre}".`,
                             lien: `/evenement/${rec.evenement_id}`,
                           }),
                         }).catch(() => {})
                         setReclamations(prev => prev.map(r => r.id === rec.id ? { ...r, statut: 'approuve' } : r))
                       }}
-                      style={{ background: '#8C5A40', color: 'white', border: 'none', borderRadius: 8, padding: '7px 14px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}
+                      style={{ background: '#8C5A40', color: 'white', border: 'none', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '7px 14px', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer' }}
                     >
                       {tm.approuverTransfert}
                     </button>
@@ -157,7 +157,7 @@ export function ReclamationsAdmin({ reclamations, setReclamations, hiAuth, ta, l
                         }).catch(() => {})
                         setReclamations(prev => prev.map(r => r.id === rec.id ? { ...r, statut: 'rejete' } : r))
                       }}
-                      style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 8, padding: '7px 14px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}
+                      style={{ background: 'var(--lb-accent, #C8431A)', color: 'white', border: 'none', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '7px 14px', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer' }}
                     >
                       {tm.rejeter}
                     </button>
@@ -183,7 +183,7 @@ export function ReclamationsOrgAdmin({ reclamationsOrg, setReclamationsOrg, hiAu
   return (
     <div>
       {reclamationsOrg.length === 0 ? (
-        <p style={{ color: '#8C5A40', textAlign: 'center', padding: 40 }}>{tm.aucuneReclamationOrg}</p>
+        <p style={{ color: 'var(--lb-doux, #8C5A40)', textAlign: 'center', padding: 40 }}>{tm.aucuneReclamationOrg}</p>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {reclamationsOrg.map(rec => {
@@ -199,28 +199,28 @@ export function ReclamationsOrgAdmin({ reclamationsOrg, setReclamationsOrg, hiAu
               rec.type_preuve === 'lien_page_officielle'  ? tm.preuveLien :
               rec.type_preuve === 'document'              ? tm.preuveDocument : rec.type_preuve
             return (
-              <div key={rec.id} style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 14, padding: 16 }}>
+              <div key={rec.id} style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(14px * var(--lb-rayon, 1))', padding: 16 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 8, flexWrap: 'wrap' }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <a
                       href={`/organisation/${rec.organisation_id}`}
                       target="_blank"
-                      style={{ color: '#C8431A', fontSize: 14, fontWeight: 'bold', textDecoration: 'none', display: 'block', marginBottom: 4 }}
+                      style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none', display: 'block', marginBottom: 4 }}
                     >
                       {rec.organisations?.nom ?? tm.organisationInconnue} ↗
                     </a>
-                    <p style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold' }}>
+                    <p style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold' }}>
                       {tm.reclamant} {rec.profiles?.nom ?? rec.reclamant_id.slice(0, 8)}
                     </p>
-                    <p style={{ color: '#8C5A40', fontSize: 12, marginTop: 4 }}>
+                    <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginTop: 4 }}>
                       <strong>{labelPreuve} :</strong> {rec.preuve_texte}
                     </p>
-                    {rec.message && <p style={{ color: '#8C5A40', fontSize: 12, marginTop: 4, fontStyle: 'italic' }}>&laquo;&nbsp;{rec.message}&nbsp;&raquo;</p>}
-                    <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 4 }}>
+                    {rec.message && <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginTop: 4, fontStyle: 'italic' }}>&laquo;&nbsp;{rec.message}&nbsp;&raquo;</p>}
+                    <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', marginTop: 4 }}>
                       {new Date(rec.created_at).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
                     </p>
                   </div>
-                  <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 6, background: badgeCfg.bg, color: 'white', flexShrink: 0, fontWeight: 'bold' }}>
+                  <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', padding: '2px 8px', borderRadius: 'calc(6px * var(--lb-rayon, 1))', background: badgeCfg.bg, color: 'white', flexShrink: 0, fontWeight: 'bold' }}>
                     {badgeCfg.label}
                   </span>
                 </div>
@@ -241,7 +241,7 @@ export function ReclamationsOrgAdmin({ reclamationsOrg, setReclamationsOrg, hiAu
                           alert(tm.erreurNotification)
                         }
                       }}
-                      style={{ background: '#8C5A40', color: 'white', border: 'none', borderRadius: 8, padding: '7px 14px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}
+                      style={{ background: '#8C5A40', color: 'white', border: 'none', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '7px 14px', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer' }}
                     >
                       {tm.validerNotifier}
                     </button>
@@ -260,7 +260,7 @@ export function ReclamationsOrgAdmin({ reclamationsOrg, setReclamationsOrg, hiAu
                         }).catch(() => {})
                         setReclamationsOrg(prev => prev.map(r => r.id === rec.id ? { ...r, statut: 'rejete' } : r))
                       }}
-                      style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 8, padding: '7px 14px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}
+                      style={{ background: 'var(--lb-accent, #C8431A)', color: 'white', border: 'none', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '7px 14px', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer' }}
                     >
                       {tm.rejeter}
                     </button>

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { verifierDoublon, estSourceBloquee } from '../../../../lib/deduplication'
+import { chargerSourceIdsExistants } from '../../../../lib/collecte/sourceIdsExistants'
 import { normaliserVille } from '../../../../lib/normalisation'
 
 export const maxDuration = 60
@@ -188,11 +189,7 @@ export async function GET(request: Request) {
 
     // Préchargement en une seule requête des source_id déjà en base pour
     // cette source — évite un .select().eq().maybeSingle() par événement
-    const { data: existants } = await admin
-      .from('evenements')
-      .select('source_id')
-      .eq('source', 'buzzmag-martinique')
-    const setExistants = new Set((existants || []).map(e => e.source_id).filter(Boolean))
+    const setExistants = await chargerSourceIdsExistants(admin, 'evenements', 'buzzmag-martinique')
 
     for (const ev of events) {
       if (!ev.location) { skipped++; continue }

@@ -13,11 +13,12 @@
 - Admin : https://app.lotbo.app/admin
 
 ## Stack technique
-- Next.js 16.2.5 (App Router) · TypeScript strict
+- Next.js 16 (App Router, version dans package.json) · TypeScript strict
 - Supabase (PostgreSQL + Auth + Storage)
 - Mapbox GL JS · Google Places API
-- next-intl (FR/EN/ES/PT/Kreyòl haïtien)
-- Brevo (emails) · Vercel (déploiement)
+- next-intl (FR/EN/ES/PT/HT Kreyòl haïtien)
+- Brevo (emails) · Cloudflare Workers (déploiement, via OpenNext : worker « lotbo-app », wrangler.jsonc + worker.ts)
+- Vercel n'est plus utilisé depuis la suspension du 17 déc. 2026
 - GitHub Actions (scrapers automatiques)
 
 ## Règles absolues — JAMAIS violer
@@ -41,7 +42,10 @@
 - Images logos orgs : bucket 'logos-organisations'
 - Images covers orgs : bucket 'covers-organisations'
 - Noms de fichiers upload : `${Date.now()}-${random}.${ext}`
-- Déploiement : git add → git commit → git push → npx vercel --prod
+- Déploiement : PR → fusion sur la branche suivie par Cloudflare Workers Builds
+  (build automatique ~2 min, `npx opennextjs-cloudflare build` puis `deploy`)
+- Secrets du Worker : type « Secret » dans le tableau de bord Cloudflare
+  (un build efface les variables « Text » ajoutées à la main)
 
 ## Structure clé du repo /lotbo
 - app/page.tsx — homepage carte + vue liste + clustering
@@ -66,9 +70,10 @@
 - Buckets Storage : evenements · logos-organisations · covers-organisations
 
 ## Multilinguisme
-- 5 langues : FR · EN · ES · PT · KW (Kreyòl haïtien)
+- 5 langues : FR · EN · ES · PT · HT (Kreyòl haïtien, code `ht`)
+- Le kreyòl est validé par le fondateur avant publication
 - Toute nouvelle chaîne → 5 fichiers JSON à synchroniser
-- Dossier : messages/ (fr.json, en.json, es.json, pt.json, kw.json)
+- Dossier : app/messages/ (fr.json, en.json, es.json, pt.json, ht.json)
 
 ## GitHub Actions — scrapers
 - scraping.yml : PredictHQ + Ticketmaster + WorldCup (toutes les 6h)

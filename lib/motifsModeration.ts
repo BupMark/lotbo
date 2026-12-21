@@ -6,7 +6,7 @@ export const MOTIFS_MODERATION = [
 ] as const
 export type MotifModeration = typeof MOTIFS_MODERATION[number]
 
-export type ObjetModeration = 'evenement' | 'organisation' | 'compte' | 'avis' | 'reponse_avis' | 'profil_social' | 'felicitation' | 'suivi'
+export type ObjetModeration = 'evenement' | 'organisation' | 'compte' | 'avis' | 'reponse_avis' | 'profil_social' | 'felicitation' | 'suivi' | 'partage'
 export type DecisionModeration = 'refuse' | 'hors_ligne' | 'suspendu' | 'retire' | 'averti' | 'restreint' | 'supprime' | 'bloque'
 export type DureeModeration = { type: 'definitive' } | { type: 'correction' } | { type: 'jusqua'; date: string }
 
@@ -21,6 +21,7 @@ export const MOTIFS_PAR_OBJET: Record<ObjetModeration, MotifModeration[]> = {
   profil_social: ['insulte', 'usurpation', 'spam', 'contenu_inapproprie', 'autre'],
   felicitation: ['insulte', 'spam', 'contenu_inapproprie', 'autre'],
   suivi: ['insulte', 'spam', 'autre'],
+  partage: ['contenu_inapproprie', 'insulte', 'donnees_personnelles', 'spam', 'autre'],
 }
 
 /** Motif de l'ancienne liste de refus (texte français enregistré dans raison_rejet). */

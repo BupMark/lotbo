@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { useEspaceGestion } from '../../../../lib/organisation/contexteGestion'
 import { supabase } from '../../../../lib/supabase'
+import { Icone } from '../../../../components/IconesEvenement'
 
 interface MembreRow {
   user_id: string
@@ -44,7 +45,7 @@ const ROLE_CONFIG: Record<string, { label: string; couleur: string }> = {
   owner:   { label: 'Owner',   couleur: '#D4A820' },
   admin:   { label: 'Admin',   couleur: '#C8431A' },
   editeur: { label: 'Éditeur', couleur: '#2D9E6B' },
-  lecteur: { label: 'Lecteur', couleur: '#8C5A40' },
+  lecteur: { label: 'Lecteur', couleur: '#A8775C' },
 }
 
 function initiales(nom: string | null, fallback: string): string {
@@ -57,8 +58,8 @@ function formatExpiry(iso: string): string {
 }
 
 const inputStyle: React.CSSProperties = {
-  width: '100%', background: 'white', border: '1px solid #E8E0D0',
-  borderRadius: 10, padding: '10px 12px', fontSize: 14, color: '#1A1410',
+  width: '100%', background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)',
+  borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 12px', fontSize: 'calc(14px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)',
   outline: 'none', boxSizing: 'border-box',
 }
 
@@ -231,26 +232,26 @@ export default function PageMembres() {
   const waText = encodeURIComponent(`Rejoins ${orgNom} sur LOTBO 👉 https://app.lotbo.app/organisation/${slug}/rejoindre`)
 
   if (loading) return (
-    <main style={integre ? { display: 'flex', justifyContent: 'center', padding: 40 } : { minHeight: '100dvh', background: '#F7F2E8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <p style={{ color: '#8C5A40' }}>Chargement...</p>
+    <main style={integre ? { display: 'flex', justifyContent: 'center', padding: 40 } : { minHeight: '100dvh', background: 'var(--lb-fond, #F7F2E8)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <p style={{ color: 'var(--lb-doux, #8C5A40)' }}>Chargement...</p>
     </main>
   )
 
   return (
-    <main style={integre ? { color: '#1A1410' } : { minHeight: '100dvh', background: '#F7F2E8', color: '#1A1410' }}>
+    <main style={integre ? { color: 'var(--lb-texte, #1A1410)' } : { minHeight: '100dvh', background: 'var(--lb-fond, #F7F2E8)', color: 'var(--lb-texte, #1A1410)' }}>
       <div style={{ maxWidth: integre ? 1080 : 540, margin: integre ? 0 : '0 auto', padding: integre ? '8px 0 40px' : '24px 16px 80px' }}>
 
         {!integre && (
-        <a href={`/organisation/${slug}`} style={{ color: '#8C5A40', fontSize: 13, textDecoration: 'none', display: 'inline-block', marginBottom: 24 }}>
+        <a href={`/organisation/${slug}`} style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', textDecoration: 'none', display: 'inline-block', marginBottom: 24 }}>
           ← Retour à l&apos;organisation
         </a>
         )}
 
         <div style={{ marginBottom: 28 }}>
-          <h1 style={{ fontSize: 22, fontWeight: 'bold', fontFamily: 'serif', fontStyle: 'italic', color: '#1A1410', marginBottom: 4 }}>
-            👥 Membres
+          <h1 style={{ fontSize: 'calc(22px * var(--lb-echelle, 1))', fontWeight: 'bold', fontFamily: 'serif', fontStyle: 'italic', color: 'var(--lb-texte, #1A1410)', marginBottom: 4 }}>
+            <Icone nom="equipe" taille={15} />{' '}Membres
           </h1>
-          <p style={{ color: '#8C5A40', fontSize: 14 }}>{orgNom}</p>
+          <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>{orgNom}</p>
         </div>
 
         <div className={integre ? 'og-deux' : undefined}>
@@ -258,33 +259,33 @@ export default function PageMembres() {
         {/* ── Liste membres actuels ─────────────────────────────────────── */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 24 }}>
           {membres.length === 0 && (
-            <p style={{ color: '#8C5A40', fontSize: 13, textAlign: 'center', padding: '16px 0' }}>
+            <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', textAlign: 'center', padding: '16px 0' }}>
               Aucun membre enregistré
             </p>
           )}
           {membres.map(m => {
-            const cfg = ROLE_CONFIG[m.role] ?? { label: m.role, couleur: '#8C5A40' }
+            const cfg = ROLE_CONFIG[m.role] ?? { label: m.role, couleur: '#A8775C' }
             const ini = initiales(m.nom, m.user_id)
             const isMe = m.user_id === userId
             return (
-              <div key={m.user_id} style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '10px 14px' }}>
-                <div style={{ width: 40, height: 40, borderRadius: '50%', background: cfg.couleur + '22', border: `2px solid ${cfg.couleur}44`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: 14, fontWeight: 'bold', color: cfg.couleur }}>
+              <div key={m.user_id} style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '10px 14px' }}>
+                <div style={{ width: 40, height: 40, borderRadius: '50%', background: cfg.couleur + '22', border: `2px solid ${cfg.couleur}44`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', color: cfg.couleur }}>
                   {ini}
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ fontSize: 14, color: '#1A1410', fontWeight: 'bold', marginBottom: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <p style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', fontWeight: 'bold', marginBottom: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {m.nom ?? '—'}{isMe ? ' (toi)' : ''}
                   </p>
-                  <p style={{ fontSize: 11, color: '#8C5A40' }}>{m.email}</p>
+                  <p style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{m.email}</p>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-                  <span style={{ fontSize: 11, fontWeight: 'bold', color: cfg.couleur, background: cfg.couleur + '18', borderRadius: 999, padding: '3px 10px', whiteSpace: 'nowrap' }}>
+                  <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 'bold', color: cfg.couleur, background: cfg.couleur + '18', borderRadius: 999, padding: '3px 10px', whiteSpace: 'nowrap' }}>
                     {cfg.label}
                   </span>
                   {userRole === 'owner' && m.role !== 'owner' && !isMe && (
                     <button
                       onClick={() => handleRetirer(m.user_id, m.role)}
-                      style={{ fontSize: 11, color: '#e57373', background: 'rgba(229,115,115,0.1)', border: '1px solid rgba(229,115,115,0.3)', borderRadius: 999, padding: '3px 8px', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                      style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: '#e57373', background: 'rgba(229,115,115,0.1)', border: '1px solid rgba(229,115,115,0.3)', borderRadius: 999, padding: '3px 8px', cursor: 'pointer', whiteSpace: 'nowrap' }}
                     >
                       Retirer
                     </button>
@@ -298,29 +299,29 @@ export default function PageMembres() {
         {/* ── Invitations en attente ───────────────────────────────────── */}
         {invitations.length > 0 && (
           <div style={{ marginBottom: 24 }}>
-            <h2 style={{ fontSize: 12, fontWeight: 'bold', color: '#8C5A40', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>
-              ✉️ Invitations en attente
+            <h2 style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-doux, #8C5A40)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>
+              <Icone nom="email" taille={15} />{' '}Invitations en attente
             </h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {invitations.map(inv => {
-                const cfg = ROLE_CONFIG[inv.role] ?? { label: inv.role, couleur: '#8C5A40' }
+                const cfg = ROLE_CONFIG[inv.role] ?? { label: inv.role, couleur: '#A8775C' }
                 return (
-                  <div key={inv.id} style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'rgba(212,168,32,0.06)', border: '1px solid rgba(212,168,32,0.2)', borderRadius: 12, padding: '10px 14px' }}>
+                  <div key={inv.id} style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'rgba(212,168,32,0.06)', border: '1px solid rgba(212,168,32,0.2)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '10px 14px' }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{ fontSize: 13, color: '#1A1410', fontWeight: 'bold', marginBottom: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', fontWeight: 'bold', marginBottom: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {inv.email}
                       </p>
-                      <p style={{ fontSize: 11, color: '#8C5A40' }}>
+                      <p style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>
                         Expire le {formatExpiry(inv.expire_le)}
                       </p>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-                      <span style={{ fontSize: 11, fontWeight: 'bold', color: cfg.couleur, background: cfg.couleur + '18', borderRadius: 999, padding: '3px 10px', whiteSpace: 'nowrap' }}>
+                      <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 'bold', color: cfg.couleur, background: cfg.couleur + '18', borderRadius: 999, padding: '3px 10px', whiteSpace: 'nowrap' }}>
                         {cfg.label}
                       </span>
                       <button
                         onClick={() => handleAnnulerInvitation(inv.id)}
-                        style={{ fontSize: 11, color: '#8C5A40', background: 'white', border: '1px solid #E8E0D0', borderRadius: 999, padding: '3px 8px', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                        style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 999, padding: '3px 8px', cursor: 'pointer', whiteSpace: 'nowrap' }}
                       >
                         Annuler
                       </button>
@@ -339,18 +340,18 @@ export default function PageMembres() {
           href={`https://wa.me/?text=${waText}`}
           target="_blank"
           rel="noopener noreferrer"
-          style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#25D366', color: 'white', borderRadius: 12, padding: '12px 16px', textDecoration: 'none', marginBottom: 24 }}
+          style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#25D366', color: 'white', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '12px 16px', textDecoration: 'none', marginBottom: 24 }}
         >
-          <span style={{ fontSize: 20 }}>📲</span>
+          <span style={{ fontSize: 'calc(20px * var(--lb-echelle, 1))' }}><Icone nom="telephone" taille={20} /></span>
           <div>
-            <p style={{ fontWeight: 'bold', fontSize: 13 }}>Partager le lien d&apos;invitation</p>
-            <p style={{ fontSize: 11, opacity: 0.85 }}>Envoyer via WhatsApp</p>
+            <p style={{ fontWeight: 'bold', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>Partager le lien d&apos;invitation</p>
+            <p style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', opacity: 0.85 }}>Envoyer via WhatsApp</p>
           </div>
         </a>
 
         {/* ── Formulaire invitation ────────────────────────────────────── */}
-        <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 16 }}>
-          <p style={{ fontSize: 14, fontWeight: 'bold', color: '#1A1410', marginBottom: 14 }}>Inviter par email</p>
+        <div style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: 16 }}>
+          <p style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-texte, #1A1410)', marginBottom: 14 }}>Inviter par email</p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <input
               type="email"
@@ -372,9 +373,9 @@ export default function PageMembres() {
               onClick={handleInviter}
               disabled={invitLoading || !emailInvit.trim()}
               style={{
-                background: emailInvit.trim() ? '#C8431A' : '#E8E0D0',
-                color: emailInvit.trim() ? 'white' : '#8C5A40',
-                border: 'none', borderRadius: 999, padding: '11px 16px', fontSize: 13, fontWeight: 'bold',
+                background: emailInvit.trim() ? 'var(--lb-accent, #C8431A)' : 'var(--lb-puce, #E8E0D0)',
+                color: emailInvit.trim() ? 'white' : 'var(--lb-doux, #8C5A40)',
+                border: 'none', borderRadius: 999, padding: '11px 16px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold',
                 cursor: emailInvit.trim() && !invitLoading ? 'pointer' : 'default',
               }}
             >
@@ -386,9 +387,9 @@ export default function PageMembres() {
               marginTop: 10,
               background: invitMsg.type === 'ok' ? 'rgba(45,158,107,0.1)' : 'rgba(180,40,40,0.1)',
               border: `1px solid ${invitMsg.type === 'ok' ? 'rgba(45,158,107,0.3)' : 'rgba(180,40,40,0.3)'}`,
-              borderRadius: 8, padding: '8px 12px',
+              borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '8px 12px',
             }}>
-              <p style={{ color: invitMsg.type === 'ok' ? '#2D9E6B' : '#e57373', fontSize: 13 }}>
+              <p style={{ color: invitMsg.type === 'ok' ? '#2D9E6B' : '#e57373', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>
                 {invitMsg.texte}
               </p>
             </div>
@@ -402,23 +403,23 @@ export default function PageMembres() {
         {/* ── Transférer événements existants ──────────────────────────── */}
         {mesEvenements.length > 0 && (
           <div style={{ marginBottom: 32 }}>
-            <h2 style={{ fontSize: 11, fontWeight: 'bold', color: '#8C5A40', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 12 }}>
-              📅 Rattacher mes événements à cette organisation
+            <h2 style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-doux, #8C5A40)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 12 }}>
+              <Icone nom="date" taille={15} />{' '}Rattacher mes événements à cette organisation
             </h2>
-            <p style={{ fontSize: 12, color: '#8C5A40', marginBottom: 12 }}>
+            <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', marginBottom: 12 }}>
               Ces événements vous appartiennent et ne sont pas encore liés à une organisation.
             </p>
             <div style={integre ? { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 8 } : { display: 'flex', flexDirection: 'column', gap: 8 }}>
               {mesEvenements.map(ev => (
-                <div key={ev.id} style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '12px 14px' }}>
+                <div key={ev.id} style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '12px 14px' }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ fontWeight: 'bold', fontSize: 13, color: '#1A1410', marginBottom: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ev.titre}</p>
-                    <p style={{ fontSize: 11, color: '#8C5A40' }}>📅 {ev.date_debut || ev.date}</p>
+                    <p style={{ fontWeight: 'bold', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', marginBottom: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ev.titre}</p>
+                    <p style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}><Icone nom="date" taille={15} />{' '}{ev.date_debut || ev.date}</p>
                   </div>
                   <button
                     onClick={() => transfererEvenement(ev.id)}
                     disabled={transferLoading === ev.id}
-                    style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 999, padding: '7px 14px', fontSize: 12, fontWeight: 'bold', cursor: transferLoading === ev.id ? 'default' : 'pointer', flexShrink: 0, opacity: transferLoading === ev.id ? 0.6 : 1 }}
+                    style={{ background: 'var(--lb-accent, #C8431A)', color: 'white', border: 'none', borderRadius: 999, padding: '7px 14px', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: transferLoading === ev.id ? 'default' : 'pointer', flexShrink: 0, opacity: transferLoading === ev.id ? 0.6 : 1 }}
                   >
                     {transferLoading === ev.id ? '...' : 'Rattacher'}
                   </button>

@@ -9,7 +9,7 @@ export const DELAI_FELICITATION_MS = 7 * 24 * 3600 * 1000
 export const MOTIFS_SIGNALEMENT_SOCIAL = ['insistance', 'usurpation', 'contenu_inapproprie', 'autre'] as const
 export type MotifSignalementSocial = typeof MOTIFS_SIGNALEMENT_SOCIAL[number]
 
-export const CIBLES_SOCIALES = ['profil', 'felicitation', 'suivi'] as const
+export const CIBLES_SOCIALES = ['profil', 'felicitation', 'suivi', 'partage'] as const
 export type CibleSociale = typeof CIBLES_SOCIALES[number]
 
 /** Actions de l'admin selon ce qui est signalé (tableau de modération confirmé le 11 déc. 2026). */
@@ -17,6 +17,8 @@ export const ACTIONS_PAR_CIBLE = {
   profil: ['classer', 'avertir', 'restreindre', 'supprimer_felicitations', 'suspendre'],
   felicitation: ['classer', 'supprimer', 'avertir', 'restreindre'],
   suivi: ['classer', 'supprimer', 'supprimer_deux_sens', 'bloquer'],
+  // Carte partagée sur Ansanm (19 déc. 2026) : « supprimer » la retire du fil
+  partage: ['classer', 'supprimer', 'avertir', 'restreindre'],
 } as const satisfies Record<CibleSociale, readonly string[]>
 export type ActionSociale = typeof ACTIONS_PAR_CIBLE[CibleSociale][number]
 

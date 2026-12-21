@@ -45,6 +45,8 @@
     }
   },
   "carte": {
+    "plusieursJours": "Several days",
+    "voirEvenement": "See the event",
     "recherche": "City, country or event...",
     "toutes": "All",
     "tous": "All",
@@ -77,9 +79,23 @@
     "connecteToiTitre": "Log in to save",
     "connecteToiDesc": "Find your favorite events in your profile.",
     "creerCompte": "Create an account",
-    "sauvegardezFavoris": "Save your favorite events 🎉"
+    "sauvegardezFavoris": "Save your favorite events",
+    "evenementsIci": "{n} events here",
+    "fetes": {
+      "noel": "Christmas",
+      "nouvelAn": "New Year",
+      "surLotbo": "{fete} on LOTBO",
+      "nbEvenements": "{n} events during this period",
+      "unEvenement": "1 event during this period",
+      "effacer": "Clear"
+    }
   },
   "evenement": {
+    "prochainesDates": "Upcoming dates",
+    "voirSerie": "See the full series",
+    "coOrganisePar": "Co-organized by",
+    "plansApple": "Apple Maps",
+    "adresseNonCommuniquee": "Address not shared",
     "voir": "View page →",
     "calendrier": "Calendar",
     "googleCalendar": "Google Calendar",
@@ -92,18 +108,18 @@
     "reponseAjoutee": "Reply added!",
     "commentaireAjoute": "Comment added!",
     "repondreBouton": "Reply →",
-    "repondreOuvrir": "💬 Reply",
+    "repondreOuvrir": "Reply",
     "placeholderRepondreA": "Reply to {nom}...",
     "commenterBouton": "Comment →",
     "aucunCommentaire": "No comments yet. Be the first to comment!",
-    "plusRecents": "🕐 Most recent",
+    "plusRecents": "Most recent",
     "plusLikes": "❤️ Most liked",
     "commentaireSingulier": "comment",
     "commentairePluriel": "comments",
     "voirPlusRestants": "See more ({n} remaining)",
     "jeSeraiLa": "I'll be there · M ap la",
     "jeSeraiLaCourt": "I'll be there",
-    "creerCarteVisuelle": "🎨 Create my visual card",
+    "creerCarteVisuelle": "Create my visual card",
     "jaime": "Like",
     "signalerCourt": "Report",
     "corrigerCourt": "Edit",
@@ -146,7 +162,7 @@
       "description": "Your suggestion will be reviewed before publishing. Thank you for helping improve information quality.",
       "envoyee": "Suggestion sent!",
       "merci": "Our team will review it. Thank you!",
-      "proposerAutre": "✏️ Suggest another correction",
+      "proposerAutre": "Suggest another correction",
       "champAModifier": "Field to edit",
       "champTitre": "Title",
       "champLieu": "Venue",
@@ -154,11 +170,11 @@
       "champDateFin": "End date",
       "champDescription": "Description",
       "champLien": "Official link",
-      "champEmplacementPin": "📍 Pin location on map",
-      "champImage": "🖼️ Event image",
-      "champCategorie": "🏷️ Category",
-      "champHeure": "🕐 Start / end time",
-      "champPrixAcces": "💰 Price / Access",
+      "champEmplacementPin": "Pin location on map",
+      "champImage": "Event image",
+      "champCategorie": "Category",
+      "champHeure": "Start / end time",
+      "champPrixAcces": "Price / Access",
       "valeurActuelle": "Current value",
       "vide": "(empty)",
       "valeurCorrigee": "Corrected value *",
@@ -166,9 +182,9 @@
       "coordonneesActuelles": "Current coordinates:",
       "latitude": "Latitude",
       "longitude": "Longitude",
-      "aideCoordonnees": "💡 Find the place on Google Maps → right-click → \"More info about this place\" for exact coordinates.",
+      "aideCoordonnees": "Find the place on Google Maps → right-click → \"More info about this place\" for exact coordinates.",
       "choisirNouvelleImage": "Choose a new image",
-      "imageSelectionnee": "✅ Image selected:",
+      "imageSelectionnee": "Image selected:",
       "choisirCategorie": "Choose a category...",
       "catFestival": "Festival",
       "catConcert": "Concert / Show",
@@ -180,10 +196,10 @@
       "catAutre": "Other",
       "heureDebut": "Start time",
       "heureFin": "End time",
-      "gratuit": "🎟️ Free",
-      "payant": "💳 Paid",
-      "public": "🌐 Public",
-      "prive": "🔒 Private"
+      "gratuit": "Free",
+      "payant": "Paid",
+      "public": "Public",
+      "prive": "Private"
     },
     "partager": "Share",
     "gerer": "Manage",
@@ -238,7 +254,7 @@
     "titre_h1": "Add an event",
     "scanEnCours": "Analyzing...",
     "scannerOuImporter": "Scan or import a poster",
-    "voirEvenement": "👁️ View event",
+    "voirEvenement": "View event",
     "ajouterAutreEvenement": "+ Add another event",
     "monTableauDeBord": "My dashboard →",
     "titre_page": "Add an event",
@@ -259,7 +275,7 @@
     "adresseOptionnel": "(optional)",
     "placeholderAdresse": "Ex: Republican Street, Carrefour...",
     "aideAdresse": "Number, street, neighborhood — to help attendees",
-    "localisation": "📍 Location on map *",
+    "localisation": "Location on map *",
     "aideLocalisation": "Search for the city or venue to place the pin, then drag it to adjust",
     "placeholderRecherche": "Search: Pétion-Ville, El Rancho...",
     "confirmerEmplacement": "✓ Confirm this location",
@@ -300,8 +316,8 @@
     "codeAcces": "Access code (4-6 digits) *",
     "placeholderCode": "Ex: 1234",
     "aideCode": "Visitors will need this code to reveal the exact address.",
-    "lienSecret": "🫧 A unique secret link will be generated after submission.",
-    "organisation": "🏢 Organization (optional)",
+    "lienSecret": "A unique secret link will be generated after submission.",
+    "organisation": "Organization (optional)",
     "aucuneOrganisation": "— No organization —",
     "aideOrganisation": "This event will appear on the organization's page",
     "roleOrganisateur": "It's my event",
@@ -312,7 +328,7 @@
     "publication": "Submitting...",
     "soumettreSuivant": "Submit and go to next ({a}/{b}) →",
     "soumettreDernier": "Submit last event ✓",
-    "passerEvenement": "⏭ Skip this event ({a}/{b})",
+    "passerEvenement": "Skip this event ({a}/{b})",
     "continuerAvec": "Continue with {n} event{s} →",
     "annuler": "Cancel",
     "scanVerifier": "Check and complete the info, then submit or move to next.",
@@ -343,7 +359,7 @@
       "occurrences": "occurrences"
     },
     "rgpd": {
-      "verifieAvantPublier": "⚠️ Check before publishing",
+      "verifieAvantPublier": "Check before publishing",
       "donneesMasquees": "Contact details were automatically hidden.",
       "aRetirer": "To remove",
       "telephonePersonnel": "Personal phone number",
@@ -388,19 +404,25 @@
       "contributeur": "Congratulations, you've made {n} contributions!",
       "contributeurSuite": "",
       "organisateur": "Event submitted successfully!",
-      "messageContrib": "You just contributed to a global community project born in Haiti. Every event added connects people around moments that matter. Keep it up — the community sees you! 🌍",
-      "messageOrga": "Your event is being reviewed by our team. You'll be notified as soon as it's approved and visible on the map. Thank you for energizing your community! 🎉",
+      "messageContrib": "You just contributed to a global community project born in Haiti. Every event added connects people around moments that matter. Keep it up — the community sees you!",
+      "messageOrga": "Your event is being reviewed by our team. You'll be notified as soon as it's approved and visible on the map. Thank you for energizing your community!",
       "badgeDebloque": "Badge unlocked!",
-      "roleContrib": "⭐ Contributor · {n}",
-      "roleOrga": "🎪 Organizer · {n}",
+      "roleContrib": "Contributor · {n}",
+      "roleOrga": "Organizer · {n}",
       "contribution": "contribution",
       "plusQueContributionUn": "Just 1 more contribution to go!",
       "plusQueContributionPlusieurs": "Just {n} more contributions to go!",
       "plusQueEvenementUn": "Just 1 more event to go!",
       "plusQueEvenementPlusieurs": "Just {n} more events to go!",
-      "lienSecret": "🫧 Secret link:",
-      "codeAcces": "🔒 Access code:",
-      "copier": "Copy"
+      "lienSecret": "Secret link:",
+      "codeAcces": "Access code:",
+      "copier": "Copy",
+      "premierVille": {
+        "titre": "You're opening {ville} on LOTBO!",
+        "badge": "First to publish badge",
+        "texte1": "Nobody had published an event in {ville} yet. It's the first city you've opened.",
+        "texteN": "Nobody had published an event in {ville} yet. You've now opened {n} cities."
+      }
     },
     "typesItems": {
       "1": "Conference / Summit",
@@ -436,11 +458,11 @@
       "17": "Environment"
     },
     "visibilites": {
-      "public_label": "🌍 Public",
+      "public_label": "Public",
       "public_desc": "Visible on the map for everyone",
-      "discret_label": "🔒 Discreet",
+      "discret_label": "Discreet",
       "discret_desc": "Pin visible on map — address revealed with a code",
-      "prive_label": "🫧 Private",
+      "prive_label": "Private",
       "prive_desc": "Hidden from map — accessible only via secret link"
     },
     "popupBadge": {
@@ -519,6 +541,7 @@
     "brouillonsReprendre": "Resume a draft"
   },
   "sidebar": {
+    "epingle": "Pinned",
     "alune": "Featured",
     "topvilles": "Top cities",
     "evenements": "events",
@@ -578,8 +601,8 @@
     "creer_slogan": "Slogan",
     "creer_telephone": "Phone",
     "creer_logo": "Organisation logo (optional)",
-    "creer_logo_choisir": "📷 Choose an image",
-    "creer_logo_changer": "📷 Change",
+    "creer_logo_choisir": "Choose an image",
+    "creer_logo_changer": "Change",
     "creer_nom_placeholder": "E.g.: Festival Kreyòl",
     "creer_description_placeholder": "Describe your organisation in a few lines",
     "creer_categories": "Activity categories",
@@ -589,17 +612,17 @@
     "modifier_titre": "Edit organisation",
     "modifier_soustitre": "Update your page's information",
     "modifier_logo": "Logo (optional)",
-    "modifier_logo_remplacer": "📷 Replace",
+    "modifier_logo_remplacer": "Replace",
     "modifier_annuler": "Cancel",
     "modifier_enregistrer": "Save changes",
     "modifier_enregistrement_en_cours": "Saving...",
-    "modifier_gerer_membres": "👥 Manage members",
+    "modifier_gerer_membres": "Manage members",
     "modifier_gerer_membres_desc": "Invite, remove, manage roles",
     "modifier_zone_dangereuse": "Danger zone — contact support to delete",
     "modifier_email_valider": "Verify my email",
     "modifier_email_envoi": "Sending...",
-    "modifier_email_non_verifie": "⚠️ Not verified",
-    "modifier_email_verifie": "✅ Verified",
+    "modifier_email_non_verifie": "Not verified",
+    "modifier_email_verifie": "Verified",
     "modifier_email_attendre_save": "Save first to be able to verify this new email",
     "modifier_email_confirme": "Contact email confirmed!",
     "modifier_email_lien_expire": "The confirmation link has expired, send a new email.",
@@ -844,26 +867,26 @@
   "profil": {
     "header": {
       "retourCarte": "← Map",
-      "admin": "⚙️ Admin",
+      "admin": "Admin",
       "deconnexion": "Sign out",
       "chargement": "Loading..."
     },
     "roles": {
-      "administrateur": "⚙️ Administrator",
-      "ambassadeur": "🤝 Ambassador",
-      "organisateur": "🎪 Organizer",
-      "contributeurTerrain": "⭐ Field Contributor",
-      "engage": "⭐ Engaged",
-      "membre": "👤 Member",
-      "membreLotbo": "👤 LOTBO Member"
+      "administrateur": "Administrator",
+      "ambassadeur": "Ambassador",
+      "organisateur": "Organizer",
+      "contributeurTerrain": "Field Contributor",
+      "engage": "Engaged",
+      "membre": "Member",
+      "membreLotbo": "LOTBO Member"
     },
     "badgesRoles": {
-      "admin": "⚙️ Admin",
-      "contributeurTerrain": "⭐ Field Contributor",
-      "engage": "⭐ Engaged",
-      "ambassadeur": "🤝 Ambassador",
-      "organisateur": "🎪 Organizer",
-      "enqueteurTerrain": "📍 Field Investigator",
+      "admin": "Admin",
+      "contributeurTerrain": "Field Contributor",
+      "engage": "Engaged",
+      "ambassadeur": "Ambassador",
+      "organisateur": "Organizer",
+      "enqueteurTerrain": "Field Investigator",
       "supporteurFondateur": "Founding Supporter",
       "supporteurAsoutenu": "Supported LOTBO in May 2026, before it launched.",
       "supporteurVoirTous": "See all Founding Supporters"
@@ -875,7 +898,7 @@
       "candidatureValideeEnLiaison": "Your application is approved! Log back in to activate your badge."
     },
     "organisation": {
-      "creer": "🏢 Create an organization",
+      "creer": "Create an organization",
       "mesOrganisations": "My organisations"
     },
     "stats": {
@@ -887,9 +910,9 @@
     "parrainage": {
       "titre": "Referral",
       "tonLien": "Your referral link",
-      "copierLien": "📋 Copy link",
+      "copierLien": "Copy link",
       "copie": "✓ Copied!",
-      "whatsapp": "💬 WhatsApp",
+      "whatsapp": "WhatsApp",
       "personneInscrite": "person",
       "personnesInscrites": "people",
       "inscrite": "signed up",
@@ -898,10 +921,10 @@
       "messageWhatsApp": "Join LOTBO — all events, one place 🌍"
     },
     "onglets": {
-      "evenements": "📅 Events",
-      "badges": "🏅 Badges",
-      "favoris": "🔖 Favorites",
-      "parametres": "⚙️ Settings"
+      "evenements": "Events",
+      "badges": "Badges",
+      "favoris": "Favorites",
+      "parametres": "Settings"
     },
     "evenements": {
       "titre": "My events",
@@ -909,11 +932,11 @@
       "videTitre": "You haven't submitted an event yet.",
       "videBouton": "Submit my first event",
       "voir": "View →",
-      "repere": "⭐ Spotted",
+      "repere": "Spotted",
       "statutApprouve": "✓ Approved",
       "statutHorsLigne": "⊘ Offline",
       "statutRejete": "✗ Rejected",
-      "statutEnAttente": "⏳ Pending"
+      "statutEnAttente": "Pending"
     },
     "favoris": {
       "titre": "My favorites",
@@ -975,7 +998,7 @@
       "push": "Push notifications",
       "pushDesc": "Alerts on your device",
       "nouveauxEvenements": "New events",
-      "nouveauxEvenementsDesc": "New events in your followed cities",
+      "nouveauxEvenementsDesc": "A summary of your followed cities, on Mondays and Thursdays",
       "commentaires": "Comments",
       "commentairesDesc": "Replies to your comments",
       "corrections": "Validated corrections",
@@ -990,9 +1013,9 @@
       "analyticsDesc": "Helps improve LOTBO · no personal identifier"
     },
     "badges": {
-      "titreEngage": "⭐ Contributor Badges",
-      "titreOrganisateur": "🎪 Organizer Badges",
-      "titreSpeciaux": "✨ Special Badges",
+      "titreEngage": "Contributor Badges",
+      "titreOrganisateur": "Organizer Badges",
+      "titreSpeciaux": "Special Badges",
       "prochainBadge": "Next badge",
       "encoreContributions": "{n} more contribution",
       "encoreContributionsPluriel": "{n} more contributions",
@@ -1124,6 +1147,16 @@
         "wikiContrib": {
           "label": "Wiki Contributor",
           "desc": "Wikimedia event on LOTBO"
+        },
+        "premierVille": {
+          "label": "First to publish",
+          "desc": "First event published in a city on LOTBO",
+          "villes": "{n} cities",
+          "ville1": "1 city",
+          "sousTitre": "You published the very first event in {n} cities on LOTBO · {pts} pts",
+          "sousTitre1": "You published the very first event in a city on LOTBO · {pts} pts",
+          "partager": "Share this badge",
+          "fermer": "Close"
         }
       },
       "vitrine": {
@@ -1279,7 +1312,9 @@
       "accessibiliteSousTitre": "For a calmer display.",
       "reduireAnimations": "Reduce animations",
       "reduireAnimationsTexte": "Pages, cards and counters appear straight away, without motion. Nothing is hidden.",
-      "dejaActifAppareil": "Already on: your device asks for it"
+      "dejaActifAppareil": "Already on: your device asks for it",
+      "horloge": "Clock",
+      "horlogeTexte": "On your phone's time"
     }
   },
   "consent": {
@@ -1298,8 +1333,8 @@
     "btn_cest_parti": "Let's go →",
     "btn_loading": "Saving...",
     "preferences_modifiables": "These preferences can be changed at any time in your profile.",
-    "interstitiel_titre": "Welcome {prenom} 🌍",
-    "interstitiel_titre_sans_prenom": "Welcome to LOTBO 🌍",
+    "interstitiel_titre": "Welcome {prenom}",
+    "interstitiel_titre_sans_prenom": "Welcome to LOTBO",
     "interstitiel_sous_titre": "You joined LOTBO via {provider}. Before you start, please read and accept our commitments.",
     "erreur_session": "Session expired. Please log in again.",
     "erreur_generique": "An error occurred. Please try again.",
@@ -1308,7 +1343,7 @@
   },
   "scan": {
     "rgpd": {
-      "warning_title": "⚠️ Check before publishing",
+      "warning_title": "Check before publishing",
       "masked_notice": "Contact data has been automatically masked.",
       "remove_title": "Remove",
       "keep_title": "OK to keep",
@@ -1335,14 +1370,29 @@
     "emailTitre": "🏆 {ville} is on top!",
     "emailTexte": "{ville} just became the #1 city on LOTBO with {count} active events.",
     "emailBouton": "View ranking",
-    "filLibelle": "🏆 {ville} is now #1 on LOTBO"
+    "filLibelle": "{ville} is now #1 on LOTBO"
   },
   "ansanm": {
     "titre": "Ansanm",
     "sousTitre": "The LOTBO community, together.",
-    "aujourdhuiMonde": "🔴 Today around the world",
+    "aujourdhuiMonde": "Today around the world",
     "voirCarte": "View on map →",
-    "voirVotreVille": "📍 See events in your city",
+    "tourDuMonde": {
+      "enCeMoment": "Today around the world",
+      "titre": "{n} happening around the world today",
+      "evenementsUn": "{n} event",
+      "evenementsPlusieurs": "{n} events",
+      "villesPays": "{v} cities · {p} countries",
+      "heureLocale": "local time in each city",
+      "voirCarte": "View the map →",
+      "moments": {
+        "nuit": "night",
+        "matin": "morning",
+        "apresMidi": "afternoon",
+        "soir": "evening"
+      }
+    },
+    "voirVotreVille": "See events in your city",
     "activerPosition": "Enable my location →",
     "aideActiverPosition": "Enable your location to see events near you.",
     "localisationEnCours": "Locating...",
@@ -1356,9 +1406,9 @@
     "apparaitreFil": "Appear in the community feed",
     "resteAnonyme": "You stay anonymous if disabled.",
     "chargementProgression": "Loading your progress…",
-    "top3Classement": "🏆 Top 3 ranking",
+    "top3Classement": "Top 3 ranking",
     "voirClassementComplet": "View full ranking →",
-    "enqueteursActifs": "🌍 Active field surveyors",
+    "enqueteursActifs": "Active field surveyors",
     "voirTousEnqueteurs": "View all surveyors →",
     "devenirEnqueteur": "Become a surveyor →",
     "cePasseMoment": "What's happening right now",
@@ -1366,7 +1416,7 @@
     "rienAAfficher": "Nothing to show yet.",
     "voirPlus": "▼ Show more ({n} more)",
     "voirMoins": "▲ Show less",
-    "evenementDuJour": "🔥 Event of the day",
+    "evenementDuJour": "Event of the day",
     "statsIndisponibles": "Stats unavailable for now.",
     "evenements": "events",
     "villes": "cities",
@@ -1400,7 +1450,9 @@
         "1_an": "1 year",
         "2_ans": "2 years",
         "5_ans": "5 years"
-      }
+      },
+      "premierVille": "New city",
+      "villesOuvertes": "{n} cities opened"
     },
     "menu": {
       "ouvrir": "Open the Ansanm menu",
@@ -1461,7 +1513,7 @@
     }
   },
   "podium": {
-    "top3": "🥇 Top 3",
+    "top3": "Top 3",
     "membreParDefaut": "LOTBO Member",
     "points": "pts"
   },
@@ -1526,7 +1578,7 @@
     "ambiant_ville_2": "You're exploring well!",
     "ambiant_organisation_1": "One more organisation on your list!",
     "ambiant_organisation_2": "You're keeping up with things!",
-    "etat_vide_recherche": "Try a nearby city, or widen your search — there's probably something waiting for you 👋",
+    "etat_vide_recherche": "Try a nearby city, or widen your search — there's probably something waiting for you",
     "formulaire_titre": "A good title makes people want to click!",
     "formulaire_ville": "What city is this happening in? We'll place you on the map.",
     "formulaire_pays": "Don't forget the country — LOTBO covers the whole world!",
@@ -1848,8 +1900,10 @@
         "nouveaux": "New members",
         "connectes": "Signed in",
         "membresSous": "\"Signed in\": last sign-in within the period",
-        "villesTitre": "Most active cities",
-        "villesSous": "Number of events",
+        "villesAVenirTitre": "Top cities (upcoming)",
+        "villesAVenirSous": "Upcoming or ongoing events, the same ranking as the website and the app",
+        "villesTitre": "Cities with the most events published (all time)",
+        "villesSous": "All approved events, past ones included",
         "unite": "events",
         "sourcesTitre": "Where new events come from",
         "sourcesSous": "Events added in the last 24 h",
@@ -1877,7 +1931,18 @@
         "pointMembres": "{n} new members {periode}.",
         "pointEchec": "Failing scrapers: {noms}. Check \"Scraper status\".",
         "pointGrattOk": "Every active scraper succeeded on its latest run.",
-        "pointVille": "{ville} is the most active city ({n} events)."
+        "pointVille": "{ville} is the most active city ({n} events).",
+        "usageTitre": "Monthly usage",
+        "usageSous": "Views, unique visitors, shares and clicks to ticketing sites",
+        "colMois": "Month",
+        "colCrees": "Events created",
+        "colMembres": "Posted by members",
+        "colNouveaux": "New members",
+        "colVues": "Views",
+        "colVisiteurs": "Visitors",
+        "colPartages": "Shares",
+        "colClics": "Ticket clicks",
+        "usageIndispo": "Monthly usage unavailable (SQL function usage_mensuel missing)."
       }
     },
     "parametres": {
@@ -2289,7 +2354,7 @@
       "adminEnqCourt": "inv. admin",
       "adminEnqueteur": "investigator admin",
       "actif": "✓ Active",
-      "suspendu": "⛔ Suspended",
+      "suspendu": "Suspended",
       "rechercher": "Search name or email…",
       "compte": [
         "user",
@@ -2735,7 +2800,8 @@
       "cibles": {
         "profil": "Profile",
         "felicitation": "Congratulation",
-        "suivi": "Follow"
+        "suivi": "Follow",
+        "partage": "Card shared on Ansanm"
       },
       "actions": {
         "classer": "Dismiss",
@@ -2830,7 +2896,10 @@
       "felicitation_averti": "Warning from the LOTBO team",
       "felicitation_restreint": "You can't follow or congratulate for now",
       "suivi_supprime": "One of your follows was removed",
-      "suivi_bloque": "You can no longer follow a member"
+      "suivi_bloque": "You can no longer follow a member",
+      "partage_supprime": "A card you shared on Ansanm was removed",
+      "partage_averti": "Warning from the LOTBO team",
+      "partage_restreint": "You can't follow, congratulate or share for now"
     },
     "libMotif": "Reason",
     "libPrecision": "Details",
@@ -2930,14 +2999,14 @@
       "merci": "Thank you. The LOTBO team will review your report."
     },
     "profil": {
-      "titre": "👥 Followers and congratulations",
+      "titre": "Followers and congratulations",
       "abonnes": "Followers",
       "abonnements": "Following",
       "felicitations": "👏",
       "supprimer": "Delete",
       "signaler": "Report",
       "aucun": "Nothing yet.",
-      "reglagesTitre": "👥 Social privacy",
+      "reglagesTitre": "Social privacy",
       "autoriserAbonnes": "Allow followers",
       "autoriserAbonnesAide": "Turning this off also permanently removes all your current followers.",
       "confirmerRetrait": "{n} follower(s) will be removed. Continue?",
@@ -2982,6 +3051,54 @@
       "libelle": "Verified account",
       "explication": "The LOTBO team has confirmed this member's identity. This badge does not guarantee their events will take place.",
       "apercuAdmin": "Admin preview: the tick is not yet visible to the public."
+    },
+    "partage": {
+      "titre": "Share on Ansanm",
+      "titreSeraiLa": "Also on Ansanm?",
+      "tous": "All of Ansanm",
+      "tousAide": "Everyone sees your card",
+      "abonnes": "My followers",
+      "abonnesAide": "Only people who follow you",
+      "recommande": "Recommended",
+      "aidePalier": "A milestone says nothing about where you will be, so « All of Ansanm » comes first. You can remove your card at any time.",
+      "aideSeraiLa": "Your card leaves Ansanm when the event ends. You can remove it before. People you have blocked can't see it.",
+      "publier": "Post on Ansanm",
+      "publie": "Your card is on Ansanm ({public})",
+      "retirer": "Remove from Ansanm",
+      "changerPublic": "Change audience",
+      "voirFil": "See it in Ansanm",
+      "expressionLibre": "Custom text stays for downloads and social networks. On Ansanm, pick one of the 7 expressions.",
+      "prive": "Your profile is private: sharing on Ansanm isn't available.",
+      "erreur": "Sharing failed. Please try again later.",
+      "etiquettePalier": "Milestone",
+      "avecLotbo": "with LOTBO",
+      "nbEvenements": "events",
+      "nbVilles": "cities",
+      "nbPoints": "points",
+      "moiAussi": "Me too",
+      "moiAussiFait": "You'll be there too",
+      "voirEvenement": "See the event",
+      "creerCarte": "Make my card",
+      "seront": [
+        "{n} person will be there",
+        "{n} people will be there"
+      ],
+      "disparait": "Disappears after the event",
+      "publicAbonnes": "Followers",
+      "publicTous": "All of Ansanm",
+      "signaler": "Report this card",
+      "titreSignaler": "Report {nom}'s card",
+      "plus": "More actions",
+      "expressions": {
+        "sera_la": "I'll be there",
+        "ecoute": "I'm listening",
+        "regarde": "I'm watching",
+        "lis": "I'm reading",
+        "place": "I've got my ticket",
+        "passe": "I'm stopping by",
+        "fete": "I'm celebrating"
+      },
+      "partager": "Share"
     }
   },
   "cookies": {
@@ -3122,5 +3239,120 @@
       "Nov",
       "Dec"
     ]
+  },
+  "reglages": {
+    "titre": "Settings",
+    "sousTitre": "Make LOTBO your own.",
+    "modeSombre": "Dark mode",
+    "modeSombreOff": "Tap to change the mood",
+    "modeSombreOn": "For night outs",
+    "sectionPerso": "Personalization",
+    "apparence": "Appearance",
+    "langue": "Language",
+    "sectionAlertes": "Alerts",
+    "notifications": "Notifications",
+    "notificationsResume": "New events, comments, push",
+    "notificationsAide": "Choose what LOTBO can send you.",
+    "sectionConfSecu": "Privacy and security",
+    "confidentialite": "Privacy",
+    "confidentialiteResume": "Birthday, cookies, followers",
+    "securite": "Security",
+    "securiteResume": "Password, sign-in, account deletion",
+    "connexionTitre": "Sign-in",
+    "sectionAppareil": "On this device",
+    "assistant": "LOTBO AI assistant",
+    "accessibilite": "Accessibility",
+    "messagesSpontanesOn": "Spontaneous messages",
+    "messagesSpontanesOff": "Spontaneous messages off",
+    "sonOn": "Sound on",
+    "sonOff": "Sound off",
+    "animNormales": "Normal animations",
+    "animReduites": "Reduced animations",
+    "sectionCompte": "Account",
+    "compte": "Account",
+    "compteResume": "Name, birthday, gender, support LOTBO",
+    "retour": "Back",
+    "couleurAccent": "Accent color",
+    "tailleTexte": "Text size",
+    "styleInterface": "Interface style",
+    "apercuTitre": "Konpa sou plas la",
+    "apercuInfo": "Sat, Dec 27 · Petit-Goâve",
+    "apercuBouton": "I'll be there",
+    "apparenceAide": "The logo, map pins and emails always keep LOTBO brick red.",
+    "langueAide": "Events keep the language they were published in. The menu, buttons and emails change.",
+    "modification": "{n} change",
+    "modifications": "{n} changes",
+    "annuler": "Discard",
+    "verifier": "Review",
+    "verifierTitre": "Review {n} change",
+    "verifierTitrePluriel": "Review {n} changes",
+    "rienEnregistre": "Nothing is saved yet.",
+    "active": "On",
+    "desactive": "Off",
+    "enregistrer": "Save",
+    "enregistrement": "Saving…",
+    "enregistres": "Settings saved",
+    "erreur": "Couldn't save. Try again.",
+    "accents": {
+      "brique": "Brick",
+      "orange": "Orange",
+      "or": "Gold",
+      "terre": "Earth",
+      "indigo": "Indigo"
+    },
+    "tailles": {
+      "petit": "Small",
+      "normal": "Default",
+      "grand": "Large",
+      "tresGrand": "Extra large"
+    },
+    "styles": {
+      "arrondi": "Rounded",
+      "doux": "Soft",
+      "net": "Crisp"
+    },
+    "nomsLangues": {
+      "fr": "French",
+      "en": "English",
+      "es": "Spanish",
+      "pt": "Portuguese",
+      "ht": "Haitian Creole"
+    }
+  },
+  "horloge": {
+    "libelle": "Local time",
+    "date": "Date",
+    "heure": "Time",
+    "fuseau": "Time zone",
+    "pied": "Set by your phone · can be hidden in Settings",
+    "jours": [
+      "SUN",
+      "MON",
+      "TUE",
+      "WED",
+      "THU",
+      "FRI",
+      "SAT"
+    ],
+    "mois": [
+      "JAN",
+      "FEB",
+      "MAR",
+      "APR",
+      "MAY",
+      "JUN",
+      "JUL",
+      "AUG",
+      "SEP",
+      "OCT",
+      "NOV",
+      "DEC"
+    ]
+  },
+  "storeBanner": {
+    "titre": "Get the LOTBO app",
+    "ligne": "Available on the App Store and Google Play.",
+    "ouvrir": "Open",
+    "fermer": "Close"
   }
 }

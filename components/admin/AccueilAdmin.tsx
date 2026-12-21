@@ -69,20 +69,20 @@ export default function AccueilAdmin({ prenom, aTraiter, fait, activites, retard
 
   const tab = (id: typeof onglet, texte: string) => (
     <button type="button" onClick={() => setOnglet(id)} aria-pressed={onglet === id}
-      style={{ fontSize: 12, fontWeight: 700, padding: '6px 11px', borderRadius: 8, border: 'none', cursor: 'pointer', background: onglet === id ? '#C8431A' : 'transparent', color: onglet === id ? 'white' : '#8C5A40' }}>
+      style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, padding: '6px 11px', borderRadius: 'calc(8px * var(--lb-rayon, 1))', border: 'none', cursor: 'pointer', background: onglet === id ? 'var(--lb-accent, #C8431A)' : 'transparent', color: onglet === id ? 'white' : 'var(--lb-doux, #8C5A40)' }}>
       {texte}
     </button>
   )
 
   return (
     <div>
-      <p style={{ fontSize: 13, color: '#8C5A40', margin: 0, textTransform: 'capitalize' }}>{date}</p>
-      <h1 style={{ fontSize: 28, fontWeight: 800, color: '#1A1410', margin: '2px 0 18px' }}>{prenom ? remplir(ta.accueil.bonjourNom, { prenom }) : ta.accueil.bonjour}</h1>
+      <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: 0, textTransform: 'capitalize' }}>{date}</p>
+      <h1 style={{ fontSize: 'calc(28px * var(--lb-echelle, 1))', fontWeight: 800, color: 'var(--lb-texte, #1A1410)', margin: '2px 0 18px' }}>{prenom ? remplir(ta.accueil.bonjourNom, { prenom }) : ta.accueil.bonjour}</h1>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 16, alignItems: 'start', marginBottom: 20 }}>
-        <section style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 14, padding: '14px 16px' }}>
+        <section style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(14px * var(--lb-rayon, 1))', padding: '14px 16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
-            <h2 style={{ fontSize: 16, fontWeight: 800, margin: 0, flex: 1 }}>{ta.accueil.aTraiter}</h2>
+            <h2 style={{ fontSize: 'calc(16px * var(--lb-echelle, 1))', fontWeight: 800, margin: 0, flex: 1 }}>{ta.accueil.aTraiter}</h2>
             <div style={{ display: 'flex', gap: 2 }}>
               {tab('jour', ta.accueil.aujourdhui)}
               {tab('retard', `${ta.accueil.enRetard}${nbRetard > 0 ? ` (${nbRetard})` : ''}`)}
@@ -90,27 +90,27 @@ export default function AccueilAdmin({ prenom, aTraiter, fait, activites, retard
             </div>
           </div>
           {lignes.length === 0
-            ? <p style={{ fontSize: 13, color: '#8C5A40', padding: '14px 0 6px', margin: 0 }}>{vide}</p>
+            ? <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', padding: '14px 0 6px', margin: 0 }}>{vide}</p>
             : lignes.map(l => (
               <a key={l.cle} href={l.chemin} onClick={e => { e.preventDefault(); onNaviguer(l.chemin) }}
-                style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 2px', borderTop: '1px solid #F0E8DA', fontSize: 14, color: '#1A1410', textDecoration: 'none' }}>
-                <span style={{ color: '#8C5A40', display: 'inline-flex' }}><Icone nom={l.icone} taille={18} /></span>
+                style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 2px', borderTop: '1px solid var(--lb-bord, #F0E8DA)', fontSize: 'calc(14px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', textDecoration: 'none' }}>
+                <span style={{ color: 'var(--lb-doux, #8C5A40)', display: 'inline-flex' }}><Icone nom={l.icone} taille={18} /></span>
                 <span style={{ flex: 1 }}>{l.texte}</span>
-                <span style={{ fontSize: 12, fontWeight: 700, color: '#C8431A' }}>{ta.accueil.voir}</span>
+                <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-accent, #C8431A)' }}>{ta.accueil.voir}</span>
               </a>
             ))}
         </section>
 
-        <section style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 14, padding: '14px 16px' }}>
-          <h2 style={{ fontSize: 16, fontWeight: 800, margin: '0 0 6px' }}>{ta.accueil.derniereActivite}</h2>
+        <section style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(14px * var(--lb-rayon, 1))', padding: '14px 16px' }}>
+          <h2 style={{ fontSize: 'calc(16px * var(--lb-echelle, 1))', fontWeight: 800, margin: '0 0 6px' }}>{ta.accueil.derniereActivite}</h2>
           {activites.length === 0
-            ? <p style={{ fontSize: 13, color: '#8C5A40', margin: 0 }}>{ta.accueil.aucuneActivite}</p>
+            ? <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: 0 }}>{ta.accueil.aucuneActivite}</p>
             : activites.map(a => (
-              <div key={a.id} style={{ display: 'flex', gap: 10, alignItems: 'baseline', padding: '8px 0', borderTop: '1px solid #F0E8DA', fontSize: 13 }}>
+              <div key={a.id} style={{ display: 'flex', gap: 10, alignItems: 'baseline', padding: '8px 0', borderTop: '1px solid var(--lb-bord, #F0E8DA)', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>
                 {a.lien
-                  ? <a href={a.lien} style={{ flex: 1, minWidth: 0, color: '#1A1410', textDecoration: 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.texte}</a>
+                  ? <a href={a.lien} style={{ flex: 1, minWidth: 0, color: 'var(--lb-texte, #1A1410)', textDecoration: 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.texte}</a>
                   : <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.texte}</span>}
-                <span style={{ fontSize: 11, color: '#8C5A40', whiteSpace: 'nowrap' }}>{ilYa(a.quand, ta)}</span>
+                <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', whiteSpace: 'nowrap' }}>{ilYa(a.quand, ta)}</span>
               </div>
             ))}
         </section>

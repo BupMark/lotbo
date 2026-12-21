@@ -45,6 +45,8 @@
     }
   },
   "carte": {
+    "plusieursJours": "Plusieurs jours",
+    "voirEvenement": "Voir l'événement",
     "recherche": "Ville, pays ou événement...",
     "toutes": "Toutes",
     "tous": "Tous",
@@ -77,9 +79,23 @@
     "connecteToiTitre": "Connectez-vous pour sauvegarder",
     "connecteToiDesc": "Retrouvez vos événements favoris dans votre profil.",
     "creerCompte": "Créer un compte",
-    "sauvegardezFavoris": "Sauvegardez vos événements favoris 🎉"
+    "sauvegardezFavoris": "Sauvegardez vos événements favoris",
+    "evenementsIci": "{n} événements ici",
+    "fetes": {
+      "noel": "Noël",
+      "nouvelAn": "Nouvel An",
+      "surLotbo": "{fete} sur LOTBO",
+      "nbEvenements": "{n} événements pendant la période",
+      "unEvenement": "1 événement pendant la période",
+      "effacer": "Effacer"
+    }
   },
   "evenement": {
+    "prochainesDates": "Prochaines dates",
+    "voirSerie": "Voir la série complète",
+    "coOrganisePar": "Co-organisé par",
+    "plansApple": "Plans (Apple)",
+    "adresseNonCommuniquee": "Adresse non communiquée",
     "voir": "Voir la page →",
     "calendrier": "Calendrier",
     "googleCalendar": "Google Calendar",
@@ -92,18 +108,18 @@
     "reponseAjoutee": "Réponse ajoutée !",
     "commentaireAjoute": "Commentaire ajouté !",
     "repondreBouton": "Répondre →",
-    "repondreOuvrir": "💬 Répondre",
+    "repondreOuvrir": "Répondre",
     "placeholderRepondreA": "Répondre à {nom}...",
     "commenterBouton": "Commenter →",
     "aucunCommentaire": "Aucun commentaire. Sois le premier à commenter !",
-    "plusRecents": "🕐 Plus récents",
+    "plusRecents": "Plus récents",
     "plusLikes": "❤️ Plus likés",
     "commentaireSingulier": "commentaire",
     "commentairePluriel": "commentaires",
     "voirPlusRestants": "Voir plus ({n} restants)",
     "jeSeraiLa": "Je serai là · M ap la",
     "jeSeraiLaCourt": "Je serai là",
-    "creerCarteVisuelle": "🎨 Créer ma carte visuelle",
+    "creerCarteVisuelle": "Créer ma carte visuelle",
     "jaime": "J'aime",
     "signalerCourt": "Signaler",
     "corrigerCourt": "Modifier",
@@ -146,7 +162,7 @@
       "description": "Ta proposition sera examinée avant publication. Merci de contribuer à la qualité des informations.",
       "envoyee": "Proposition envoyée !",
       "merci": "Elle sera examinée par notre équipe. Merci!",
-      "proposerAutre": "✏️ Proposer une autre correction",
+      "proposerAutre": "Proposer une autre correction",
       "champAModifier": "Champ à modifier",
       "champTitre": "Titre",
       "champLieu": "Lieu",
@@ -154,11 +170,11 @@
       "champDateFin": "Date de fin",
       "champDescription": "Description",
       "champLien": "Lien officiel",
-      "champEmplacementPin": "📍 Emplacement du pin sur la carte",
-      "champImage": "🖼️ Image de l'événement",
-      "champCategorie": "🏷️ Catégorie",
-      "champHeure": "🕐 Heure de début / fin",
-      "champPrixAcces": "💰 Prix / Accès",
+      "champEmplacementPin": "Emplacement du pin sur la carte",
+      "champImage": "Image de l'événement",
+      "champCategorie": "Catégorie",
+      "champHeure": "Heure de début / fin",
+      "champPrixAcces": "Prix / Accès",
       "valeurActuelle": "Valeur actuelle",
       "vide": "(vide)",
       "valeurCorrigee": "Valeur corrigée *",
@@ -166,9 +182,9 @@
       "coordonneesActuelles": "Coordonnées actuelles :",
       "latitude": "Latitude",
       "longitude": "Longitude",
-      "aideCoordonnees": "💡 Cherche le lieu sur Google Maps → clic droit → \"Plus d'infos sur cet endroit\" pour les coordonnées exactes.",
+      "aideCoordonnees": "Cherche le lieu sur Google Maps → clic droit → \"Plus d'infos sur cet endroit\" pour les coordonnées exactes.",
       "choisirNouvelleImage": "Choisir une nouvelle image",
-      "imageSelectionnee": "✅ Image sélectionnée :",
+      "imageSelectionnee": "Image sélectionnée :",
       "choisirCategorie": "Choisir une catégorie...",
       "catFestival": "Festival",
       "catConcert": "Concert / Spectacle",
@@ -180,10 +196,10 @@
       "catAutre": "Autre",
       "heureDebut": "Heure de début",
       "heureFin": "Heure de fin",
-      "gratuit": "🎟️ Gratuit",
-      "payant": "💳 Payant",
-      "public": "🌐 Public",
-      "prive": "🔒 Privé"
+      "gratuit": "Gratuit",
+      "payant": "Payant",
+      "public": "Public",
+      "prive": "Privé"
     },
     "partager": "Partager",
     "gerer": "Gérer",
@@ -238,7 +254,7 @@
     "titre_h1": "Ajouter un événement",
     "scanEnCours": "Analyse en cours...",
     "scannerOuImporter": "Scanner ou importer une affiche",
-    "voirEvenement": "👁️ Voir l'événement",
+    "voirEvenement": "Voir l'événement",
     "ajouterAutreEvenement": "+ Ajouter un autre événement",
     "monTableauDeBord": "Mon tableau de bord →",
     "titre_page": "Ajouter un événement",
@@ -259,7 +275,7 @@
     "adresseOptionnel": "(optionnel)",
     "placeholderAdresse": "Ex: Rue Républicaine, Carrefour...",
     "aideAdresse": "Numéro, rue, quartier — pour aider les participants",
-    "localisation": "📍 Localisation sur la carte *",
+    "localisation": "Localisation sur la carte *",
     "aideLocalisation": "Recherche la ville ou le lieu pour placer le pin, puis ajuste-le en le glissant",
     "placeholderRecherche": "Recherche : Pétion-Ville, El Rancho...",
     "confirmerEmplacement": "✓ Confirmer cet emplacement",
@@ -300,8 +316,8 @@
     "codeAcces": "Code d'accès (4-6 chiffres) *",
     "placeholderCode": "Ex: 1234",
     "aideCode": "Ce code sera demandé aux visiteurs pour révéler l'adresse exacte.",
-    "lienSecret": "🫧 Un lien secret unique sera généré après soumission.",
-    "organisation": "🏢 Organisation (optionnel)",
+    "lienSecret": "Un lien secret unique sera généré après soumission.",
+    "organisation": "Organisation (optionnel)",
     "aucuneOrganisation": "— Aucune organisation —",
     "aideOrganisation": "Cet événement apparaîtra sur la page de l'organisation",
     "roleOrganisateur": "C'est mon événement",
@@ -312,7 +328,7 @@
     "publication": "Publication en cours...",
     "soumettreSuivant": "Soumettre et passer au suivant ({a}/{b}) →",
     "soumettreDernier": "Soumettre le dernier événement ✓",
-    "passerEvenement": "⏭ Passer cet événement ({a}/{b})",
+    "passerEvenement": "Passer cet événement ({a}/{b})",
     "continuerAvec": "Continuer avec {n} événement{s} →",
     "annuler": "Annuler",
     "scanVerifier": "Vérifie et complète les infos, puis soumets ou passe au suivant.",
@@ -343,7 +359,7 @@
       "occurrences": "occurrences"
     },
     "rgpd": {
-      "verifieAvantPublier": "⚠️ Vérifie avant de publier",
+      "verifieAvantPublier": "Vérifie avant de publier",
       "donneesMasquees": "Des données de contact ont été automatiquement masquées.",
       "aRetirer": "À retirer",
       "telephonePersonnel": "Numéro de téléphone personnel",
@@ -388,19 +404,25 @@
       "contributeur": "Félicitations, tu en es à {n} contributions !",
       "contributeurSuite": "",
       "organisateur": "Événement soumis avec succès !",
-      "messageContrib": "Tu viens de contribuer à un projet communautaire mondial né en Haïti. Chaque événement ajouté connecte des gens autour de moments qui comptent. Continue comme ça — la communauté te voit ! 🌍",
-      "messageOrga": "Ton événement est en cours de validation par notre équipe. Tu seras notifié dès qu'il sera approuvé et visible sur la carte. Merci de faire vibrer ta communauté ! 🎉",
+      "messageContrib": "Tu viens de contribuer à un projet communautaire mondial né en Haïti. Chaque événement ajouté connecte des gens autour de moments qui comptent. Continue comme ça — la communauté te voit !",
+      "messageOrga": "Ton événement est en cours de validation par notre équipe. Tu seras notifié dès qu'il sera approuvé et visible sur la carte. Merci de faire vibrer ta communauté !",
       "badgeDebloque": "Badge débloqué !",
-      "roleContrib": "⭐ Contributeur · {n}e",
-      "roleOrga": "🎪 Organisateur · {n}e",
+      "roleContrib": "Contributeur · {n}e",
+      "roleOrga": "Organisateur · {n}e",
       "contribution": "contribution",
       "plusQueContributionUn": "Plus qu'une contribution !",
       "plusQueContributionPlusieurs": "Plus que {n} contributions !",
       "plusQueEvenementUn": "Plus qu'un événement !",
       "plusQueEvenementPlusieurs": "Plus que {n} événements !",
-      "lienSecret": "🫧 Lien secret :",
-      "codeAcces": "🔒 Code d'accès :",
-      "copier": "Copier"
+      "lienSecret": "Lien secret :",
+      "codeAcces": "Code d'accès :",
+      "copier": "Copier",
+      "premierVille": {
+        "titre": "Tu ouvres {ville} sur LOTBO !",
+        "badge": "Badge Premier à publier",
+        "texte1": "Personne n'avait encore publié d'événement à {ville}. C'est ta première ville ouverte.",
+        "texteN": "Personne n'avait encore publié d'événement à {ville}. Tu as maintenant ouvert {n} villes."
+      }
     },
     "typesItems": {
       "1": "Conférence / Sommet",
@@ -436,11 +458,11 @@
       "17": "Environnement"
     },
     "visibilites": {
-      "public_label": "🌍 Public",
+      "public_label": "Public",
       "public_desc": "Visible sur la carte pour tout le monde",
-      "discret_label": "🔒 Discret",
+      "discret_label": "Discret",
       "discret_desc": "Pin visible sur la carte — adresse révélée avec un code",
-      "prive_label": "🫧 Privé",
+      "prive_label": "Privé",
       "prive_desc": "Invisible sur la carte — accessible uniquement via lien secret"
     },
     "popupBadge": {
@@ -519,6 +541,7 @@
     "brouillonsReprendre": "Reprendre un brouillon"
   },
   "sidebar": {
+    "epingle": "Épinglé",
     "alune": "À la une",
     "topvilles": "Top villes",
     "evenements": "événements",
@@ -578,8 +601,8 @@
     "creer_slogan": "Slogan",
     "creer_telephone": "Téléphone",
     "creer_logo": "Logo de l'organisation (optionnel)",
-    "creer_logo_choisir": "📷 Choisir une image",
-    "creer_logo_changer": "📷 Changer",
+    "creer_logo_choisir": "Choisir une image",
+    "creer_logo_changer": "Changer",
     "creer_nom_placeholder": "Ex : Festival Kreyòl",
     "creer_description_placeholder": "Décris ton organisation en quelques lignes",
     "creer_categories": "Catégories d'activité",
@@ -589,17 +612,17 @@
     "modifier_titre": "Modifier l'organisation",
     "modifier_soustitre": "Mets à jour les informations de ta page",
     "modifier_logo": "Logo (optionnel)",
-    "modifier_logo_remplacer": "📷 Remplacer",
+    "modifier_logo_remplacer": "Remplacer",
     "modifier_annuler": "Annuler",
     "modifier_enregistrer": "Enregistrer les modifications",
     "modifier_enregistrement_en_cours": "Enregistrement...",
-    "modifier_gerer_membres": "👥 Gérer les membres",
+    "modifier_gerer_membres": "Gérer les membres",
     "modifier_gerer_membres_desc": "Inviter, retirer, gérer les rôles",
     "modifier_zone_dangereuse": "Zone dangereuse — contacter le support pour supprimer",
     "modifier_email_valider": "Valider mon email",
     "modifier_email_envoi": "Envoi...",
-    "modifier_email_non_verifie": "⚠️ Non vérifié",
-    "modifier_email_verifie": "✅ Vérifié",
+    "modifier_email_non_verifie": "Non vérifié",
+    "modifier_email_verifie": "Vérifié",
     "modifier_email_attendre_save": "Enregistre d'abord pour pouvoir valider ce nouvel email",
     "modifier_email_confirme": "Email de contact confirmé !",
     "modifier_email_lien_expire": "Le lien de confirmation a expiré, renvoie un nouvel email.",
@@ -844,26 +867,26 @@
   "profil": {
     "header": {
       "retourCarte": "← Carte",
-      "admin": "⚙️ Admin",
+      "admin": "Admin",
       "deconnexion": "Déconnexion",
       "chargement": "Chargement..."
     },
     "roles": {
-      "administrateur": "⚙️ Administrateur",
-      "ambassadeur": "🤝 Ambassadeur",
-      "organisateur": "🎪 Organisateur",
-      "contributeurTerrain": "⭐ Contributeur Terrain",
-      "engage": "⭐ Engagé",
-      "membre": "👤 Membre",
-      "membreLotbo": "👤 Membre LOTBO"
+      "administrateur": "Administrateur",
+      "ambassadeur": "Ambassadeur",
+      "organisateur": "Organisateur",
+      "contributeurTerrain": "Contributeur Terrain",
+      "engage": "Engagé",
+      "membre": "Membre",
+      "membreLotbo": "Membre LOTBO"
     },
     "badgesRoles": {
-      "admin": "⚙️ Admin",
-      "contributeurTerrain": "⭐ Contributeur Terrain",
-      "engage": "⭐ Engagé",
-      "ambassadeur": "🤝 Ambassadeur",
-      "organisateur": "🎪 Organisateur",
-      "enqueteurTerrain": "📍 Enquêteur Terrain",
+      "admin": "Admin",
+      "contributeurTerrain": "Contributeur Terrain",
+      "engage": "Engagé",
+      "ambassadeur": "Ambassadeur",
+      "organisateur": "Organisateur",
+      "enqueteurTerrain": "Enquêteur Terrain",
       "supporteurFondateur": "Supporteur Fondateur",
       "supporteurAsoutenu": "A soutenu LOTBO en mai 2026, avant son lancement.",
       "supporteurVoirTous": "Voir tous les Supporteurs Fondateurs"
@@ -875,7 +898,7 @@
       "candidatureValideeEnLiaison": "Ta candidature est validée ! Reconnecte-toi pour activer ton badge."
     },
     "organisation": {
-      "creer": "🏢 Créer une organisation",
+      "creer": "Créer une organisation",
       "mesOrganisations": "Mes organisations"
     },
     "stats": {
@@ -887,9 +910,9 @@
     "parrainage": {
       "titre": "Parrainage",
       "tonLien": "Ton lien de parrainage",
-      "copierLien": "📋 Copier le lien",
+      "copierLien": "Copier le lien",
       "copie": "✓ Copié !",
-      "whatsapp": "💬 WhatsApp",
+      "whatsapp": "WhatsApp",
       "personneInscrite": "personne",
       "personnesInscrites": "personnes",
       "inscrite": "inscrite",
@@ -898,10 +921,10 @@
       "messageWhatsApp": "Rejoins LOTBO — tous les événements, un seul endroit 🌍"
     },
     "onglets": {
-      "evenements": "📅 Événements",
-      "badges": "🏅 Badges",
-      "favoris": "🔖 Favoris",
-      "parametres": "⚙️ Paramètres"
+      "evenements": "Événements",
+      "badges": "Badges",
+      "favoris": "Favoris",
+      "parametres": "Paramètres"
     },
     "evenements": {
       "titre": "Mes événements",
@@ -909,11 +932,11 @@
       "videTitre": "Tu n'as pas encore soumis d'événement.",
       "videBouton": "Soumettre mon premier événement",
       "voir": "Voir →",
-      "repere": "⭐ Repéré",
+      "repere": "Repéré",
       "statutApprouve": "✓ Approuvé",
       "statutHorsLigne": "⊘ Hors ligne",
       "statutRejete": "✗ Rejeté",
-      "statutEnAttente": "⏳ En attente"
+      "statutEnAttente": "En attente"
     },
     "favoris": {
       "titre": "Mes favoris",
@@ -975,7 +998,7 @@
       "push": "Notifications push",
       "pushDesc": "Alertes sur ton appareil",
       "nouveauxEvenements": "Nouveaux événements",
-      "nouveauxEvenementsDesc": "Nouveaux événements dans tes villes suivies",
+      "nouveauxEvenementsDesc": "Un résumé de tes villes suivies, le lundi et le jeudi",
       "commentaires": "Commentaires",
       "commentairesDesc": "Réponses à tes commentaires",
       "corrections": "Corrections validées",
@@ -990,9 +1013,9 @@
       "analyticsDesc": "Aide à améliorer LOTBO · aucun identifiant personnel"
     },
     "badges": {
-      "titreEngage": "⭐ Badges Engagé",
-      "titreOrganisateur": "🎪 Badges Organisateur",
-      "titreSpeciaux": "✨ Badges Spéciaux",
+      "titreEngage": "Badges Engagé",
+      "titreOrganisateur": "Badges Organisateur",
+      "titreSpeciaux": "Badges Spéciaux",
       "prochainBadge": "Prochain badge",
       "encoreContributions": "encore {n} contribution",
       "encoreContributionsPluriel": "encore {n} contributions",
@@ -1124,6 +1147,16 @@
         "wikiContrib": {
           "label": "Contributeur Wiki",
           "desc": "Événement Wikimedia sur LOTBO"
+        },
+        "premierVille": {
+          "label": "Premier à publier",
+          "desc": "Premier événement publié dans une ville sur LOTBO",
+          "villes": "{n} villes",
+          "ville1": "1 ville",
+          "sousTitre": "Tu as publié le tout premier événement de {n} villes sur LOTBO · {pts} pts",
+          "sousTitre1": "Tu as publié le tout premier événement d'une ville sur LOTBO · {pts} pts",
+          "partager": "Partager ce badge",
+          "fermer": "Fermer"
         }
       },
       "vitrine": {
@@ -1279,7 +1312,9 @@
       "accessibiliteSousTitre": "Pour un affichage plus calme.",
       "reduireAnimations": "Réduire les animations",
       "reduireAnimationsTexte": "Les pages, cartes et compteurs apparaissent directement, sans mouvement. Rien ne disparaît.",
-      "dejaActifAppareil": "Déjà actif : ton appareil le demande"
+      "dejaActifAppareil": "Déjà actif : ton appareil le demande",
+      "horloge": "Horloge",
+      "horlogeTexte": "À l'heure de ton téléphone"
     }
   },
   "consent": {
@@ -1298,8 +1333,8 @@
     "btn_cest_parti": "C'est parti →",
     "btn_loading": "Enregistrement...",
     "preferences_modifiables": "Ces préférences sont modifiables à tout moment dans ton profil.",
-    "interstitiel_titre": "Bienvenue {prenom} 🌍",
-    "interstitiel_titre_sans_prenom": "Bienvenue sur LOTBO 🌍",
+    "interstitiel_titre": "Bienvenue {prenom}",
+    "interstitiel_titre_sans_prenom": "Bienvenue sur LOTBO",
     "interstitiel_sous_titre": "Tu as rejoint LOTBO via {provider}. Avant de commencer, lis et accepte nos engagements.",
     "erreur_session": "Session expirée. Merci de te reconnecter.",
     "erreur_generique": "Une erreur est survenue. Réessaie.",
@@ -1308,7 +1343,7 @@
   },
   "scan": {
     "rgpd": {
-      "warning_title": "⚠️ Vérifie avant de publier",
+      "warning_title": "Vérifie avant de publier",
       "masked_notice": "Des données de contact ont été automatiquement masquées.",
       "remove_title": "À retirer",
       "keep_title": "OK à conserver",
@@ -1335,14 +1370,29 @@
     "emailTitre": "🏆 {ville} est en tête !",
     "emailTexte": "{ville} vient de devenir la ville #1 sur LOTBO avec {count} événements actifs.",
     "emailBouton": "Voir le classement",
-    "filLibelle": "🏆 {ville} est maintenant #1 sur LOTBO"
+    "filLibelle": "{ville} est maintenant #1 sur LOTBO"
   },
   "ansanm": {
     "titre": "Ansanm",
     "sousTitre": "La communauté LOTBO, ensemble.",
-    "aujourdhuiMonde": "🔴 Aujourd'hui dans le monde",
+    "aujourdhuiMonde": "Aujourd'hui dans le monde",
     "voirCarte": "Voir sur la carte →",
-    "voirVotreVille": "📍 Voir les événements dans ta ville",
+    "tourDuMonde": {
+      "enCeMoment": "Aujourd'hui dans le monde",
+      "titre": "Il se passe {n} dans le monde aujourd'hui",
+      "evenementsUn": "{n} événement",
+      "evenementsPlusieurs": "{n} événements",
+      "villesPays": "{v} villes · {p} pays",
+      "heureLocale": "l'heure locale de chaque ville",
+      "voirCarte": "Voir la carte →",
+      "moments": {
+        "nuit": "nuit",
+        "matin": "matin",
+        "apresMidi": "après-midi",
+        "soir": "soir"
+      }
+    },
+    "voirVotreVille": "Voir les événements dans ta ville",
     "activerPosition": "Activer ma position →",
     "aideActiverPosition": "Active ta position pour voir les événements près de toi.",
     "localisationEnCours": "Localisation en cours...",
@@ -1356,9 +1406,9 @@
     "apparaitreFil": "Apparaître dans le fil communautaire",
     "resteAnonyme": "Tu restes anonyme si désactivé.",
     "chargementProgression": "Chargement de ta progression…",
-    "top3Classement": "🏆 Top 3 classement",
+    "top3Classement": "Top 3 classement",
     "voirClassementComplet": "Voir le classement complet →",
-    "enqueteursActifs": "🌍 Enquêteurs actifs",
+    "enqueteursActifs": "Enquêteurs actifs",
     "voirTousEnqueteurs": "Voir tous les enquêteurs →",
     "devenirEnqueteur": "Devenir enquêteur →",
     "cePasseMoment": "Ce qui se passe en ce moment",
@@ -1366,7 +1416,7 @@
     "rienAAfficher": "Rien à afficher pour l'instant.",
     "voirPlus": "▼ Voir plus ({n} autres)",
     "voirMoins": "▲ Voir moins",
-    "evenementDuJour": "🔥 Événement du jour",
+    "evenementDuJour": "Événement du jour",
     "statsIndisponibles": "Statistiques indisponibles pour l'instant.",
     "evenements": "événements",
     "villes": "villes",
@@ -1400,7 +1450,9 @@
         "1_an": "1 an",
         "2_ans": "2 ans",
         "5_ans": "5 ans"
-      }
+      },
+      "premierVille": "Ville ouverte",
+      "villesOuvertes": "{n} villes ouvertes"
     },
     "menu": {
       "ouvrir": "Ouvrir le menu Ansanm",
@@ -1461,7 +1513,7 @@
     }
   },
   "podium": {
-    "top3": "🥇 Top 3",
+    "top3": "Top 3",
     "membreParDefaut": "Membre LOTBO",
     "points": "pts"
   },
@@ -1526,7 +1578,7 @@
     "ambiant_ville_2": "Tu explores bien !",
     "ambiant_organisation_1": "Une organisation de plus dans ta liste !",
     "ambiant_organisation_2": "Tu suis bien ce qui se passe !",
-    "etat_vide_recherche": "Essaie une ville voisine, ou élargis un peu ta recherche — il y a sûrement quelque chose qui t'attend 👋",
+    "etat_vide_recherche": "Essaie une ville voisine, ou élargis un peu ta recherche — il y a sûrement quelque chose qui t'attend",
     "formulaire_titre": "Un bon titre donne envie de cliquer !",
     "formulaire_ville": "Dans quelle ville ça se passe ? On te place sur la carte.",
     "formulaire_pays": "N'oublie pas le pays — LOTBO couvre le monde entier !",
@@ -1848,8 +1900,10 @@
         "nouveaux": "Nouveaux membres",
         "connectes": "Connectés",
         "membresSous": "« Connectés » : dernière connexion dans la période",
-        "villesTitre": "Villes les plus actives",
-        "villesSous": "Nombre d'événements",
+        "villesAVenirTitre": "Top villes (à venir)",
+        "villesAVenirSous": "Événements à venir ou en cours, le même classement que le site et l'app",
+        "villesTitre": "Villes avec le plus d'événements publiés (depuis le début)",
+        "villesSous": "Tous les événements approuvés, passés compris",
         "unite": "événements",
         "sourcesTitre": "D'où viennent les ajouts",
         "sourcesSous": "Événements ajoutés ces dernières 24 h",
@@ -1877,7 +1931,18 @@
         "pointMembres": "{n} nouveaux membres {periode}.",
         "pointEchec": "Gratteurs en échec : {noms}. À vérifier dans « État des scrapers ».",
         "pointGrattOk": "Tous les gratteurs actifs ont réussi leur dernier passage.",
-        "pointVille": "{ville} est la ville la plus active ({n} événements)."
+        "pointVille": "{ville} est la ville la plus active ({n} événements).",
+        "usageTitre": "Usage mois par mois",
+        "usageSous": "Vues, visiteurs distincts, partages et clics vers les billetteries",
+        "colMois": "Mois",
+        "colCrees": "Événements créés",
+        "colMembres": "Publiés par des membres",
+        "colNouveaux": "Nouveaux membres",
+        "colVues": "Vues",
+        "colVisiteurs": "Visiteurs",
+        "colPartages": "Partages",
+        "colClics": "Clics billetterie",
+        "usageIndispo": "Usage mensuel indisponible (fonction SQL usage_mensuel absente)."
       }
     },
     "parametres": {
@@ -2289,7 +2354,7 @@
       "adminEnqCourt": "admin enq.",
       "adminEnqueteur": "admin enquêteur",
       "actif": "✓ Actif",
-      "suspendu": "⛔ Suspendu",
+      "suspendu": "Suspendu",
       "rechercher": "Rechercher nom ou email…",
       "compte": [
         "utilisateur",
@@ -2735,7 +2800,8 @@
       "cibles": {
         "profil": "Profil",
         "felicitation": "Félicitation",
-        "suivi": "Relation de suivi"
+        "suivi": "Relation de suivi",
+        "partage": "Carte partagée sur Ansanm"
       },
       "actions": {
         "classer": "Classer sans suite",
@@ -2830,7 +2896,10 @@
       "felicitation_averti": "Avertissement de l'équipe LOTBO",
       "felicitation_restreint": "Tu ne peux plus suivre ni féliciter pour le moment",
       "suivi_supprime": "Un de tes abonnements a été supprimé",
-      "suivi_bloque": "Tu ne peux plus suivre un membre"
+      "suivi_bloque": "Tu ne peux plus suivre un membre",
+      "partage_supprime": "Une carte que tu as partagée sur Ansanm a été retirée",
+      "partage_averti": "Avertissement de l'équipe LOTBO",
+      "partage_restreint": "Tu ne peux plus suivre, féliciter ni partager pour le moment"
     },
     "libMotif": "Motif",
     "libPrecision": "Précision",
@@ -2930,14 +2999,14 @@
       "merci": "Merci. L'équipe LOTBO va examiner ton signalement."
     },
     "profil": {
-      "titre": "👥 Abonnés et félicitations",
+      "titre": "Abonnés et félicitations",
       "abonnes": "Abonnés",
       "abonnements": "Abonnements",
       "felicitations": "👏",
       "supprimer": "Supprimer",
       "signaler": "Signaler",
       "aucun": "Rien pour l'instant.",
-      "reglagesTitre": "👥 Confidentialité sociale",
+      "reglagesTitre": "Confidentialité sociale",
       "autoriserAbonnes": "Autoriser les abonnés",
       "autoriserAbonnesAide": "Désactiver supprime aussi tous tes abonnés actuels, définitivement.",
       "confirmerRetrait": "{n} abonné(s) seront retirés. Continuer ?",
@@ -2982,6 +3051,54 @@
       "libelle": "Compte vérifié",
       "explication": "L'équipe LOTBO a confirmé l'identité de ce membre. Ce badge ne garantit pas la tenue de ses événements.",
       "apercuAdmin": "Aperçu admin : la coche n'est pas encore visible du public."
+    },
+    "partage": {
+      "titre": "Partager sur Ansanm",
+      "titreSeraiLa": "Aussi sur Ansanm ?",
+      "tous": "Tout Ansanm",
+      "tousAide": "Tout le monde voit ta carte",
+      "abonnes": "Mes abonnés",
+      "abonnesAide": "Seulement les gens qui te suivent",
+      "recommande": "Recommandé",
+      "aidePalier": "Un palier ne dit rien de l'endroit où tu seras : « Tout Ansanm » est proposé d'abord. Tu peux retirer ta carte quand tu veux.",
+      "aideSeraiLa": "Ta carte disparaît d'Ansanm à la fin de l'événement. Tu peux la retirer avant. Les personnes que tu as bloquées ne la voient pas.",
+      "publier": "Publier sur Ansanm",
+      "publie": "Ta carte est sur Ansanm ({public})",
+      "retirer": "Retirer d'Ansanm",
+      "changerPublic": "Changer le public",
+      "voirFil": "Voir dans Ansanm",
+      "expressionLibre": "Le texte personnalisé reste réservé au téléchargement et aux réseaux. Sur Ansanm, choisis une des 7 expressions.",
+      "prive": "Ton profil est privé : le partage sur Ansanm n'est pas disponible.",
+      "erreur": "Le partage a échoué. Réessaie plus tard.",
+      "etiquettePalier": "Palier",
+      "avecLotbo": "avec LOTBO",
+      "nbEvenements": "événements",
+      "nbVilles": "villes",
+      "nbPoints": "points",
+      "moiAussi": "Moi aussi",
+      "moiAussiFait": "Tu y seras aussi",
+      "voirEvenement": "Voir l'événement",
+      "creerCarte": "Créer ma carte",
+      "seront": [
+        "{n} personne sera là",
+        "{n} personnes seront là"
+      ],
+      "disparait": "Disparaît après l'événement",
+      "publicAbonnes": "Abonnés",
+      "publicTous": "Tout Ansanm",
+      "signaler": "Signaler cette carte",
+      "titreSignaler": "Signaler la carte de {nom}",
+      "plus": "Plus d'actions",
+      "expressions": {
+        "sera_la": "Je serai là",
+        "ecoute": "Je l'écoute",
+        "regarde": "Je regarde",
+        "lis": "Je lis",
+        "place": "J'ai ma place",
+        "passe": "Je passe",
+        "fete": "Je fête"
+      },
+      "partager": "Partager"
     }
   },
   "cookies": {
@@ -3122,5 +3239,120 @@
       "nov.",
       "déc."
     ]
+  },
+  "reglages": {
+    "titre": "Réglages",
+    "sousTitre": "Fais de LOTBO ton LOTBO.",
+    "modeSombre": "Mode sombre",
+    "modeSombreOff": "Touche pour changer d'ambiance",
+    "modeSombreOn": "Pour les soirées",
+    "sectionPerso": "Personnalisation",
+    "apparence": "Apparence",
+    "langue": "Langue",
+    "sectionAlertes": "Alertes",
+    "notifications": "Notifications",
+    "notificationsResume": "Nouveaux événements, commentaires, push",
+    "notificationsAide": "Choisis ce que LOTBO peut t'envoyer.",
+    "sectionConfSecu": "Confidentialité et sécurité",
+    "confidentialite": "Confidentialité",
+    "confidentialiteResume": "Anniversaire, cookies, abonnés",
+    "securite": "Sécurité",
+    "securiteResume": "Mot de passe, connexion, suppression du compte",
+    "connexionTitre": "Connexion",
+    "sectionAppareil": "Sur cet appareil",
+    "assistant": "Assistant IA LOTBO",
+    "accessibilite": "Accessibilité",
+    "messagesSpontanesOn": "Messages spontanés",
+    "messagesSpontanesOff": "Messages spontanés coupés",
+    "sonOn": "Son activé",
+    "sonOff": "Son coupé",
+    "animNormales": "Animations normales",
+    "animReduites": "Animations réduites",
+    "sectionCompte": "Compte",
+    "compte": "Compte",
+    "compteResume": "Nom, anniversaire, genre, soutenir LOTBO",
+    "retour": "Retour",
+    "couleurAccent": "Couleur d'accent",
+    "tailleTexte": "Taille du texte",
+    "styleInterface": "Style d'interface",
+    "apercuTitre": "Konpa sou plas la",
+    "apercuInfo": "Sam. 27 déc. · Petit-Goâve",
+    "apercuBouton": "Je serai là",
+    "apparenceAide": "Le logo, les pins de la carte et les e-mails gardent toujours la brique LOTBO.",
+    "langueAide": "Les événements gardent la langue dans laquelle ils ont été publiés. Le menu, les boutons et les e-mails changent.",
+    "modification": "{n} modification",
+    "modifications": "{n} modifications",
+    "annuler": "Annuler",
+    "verifier": "Vérifier",
+    "verifierTitre": "Vérifier {n} modification",
+    "verifierTitrePluriel": "Vérifier {n} modifications",
+    "rienEnregistre": "Rien n'est encore enregistré.",
+    "active": "Activé",
+    "desactive": "Désactivé",
+    "enregistrer": "Enregistrer",
+    "enregistrement": "Enregistrement…",
+    "enregistres": "Réglages enregistrés",
+    "erreur": "Impossible d'enregistrer. Réessaie.",
+    "accents": {
+      "brique": "Brique",
+      "orange": "Orange",
+      "or": "Or",
+      "terre": "Terre",
+      "indigo": "Indigo"
+    },
+    "tailles": {
+      "petit": "Petit",
+      "normal": "Normal",
+      "grand": "Grand",
+      "tresGrand": "Très grand"
+    },
+    "styles": {
+      "arrondi": "Arrondi",
+      "doux": "Doux",
+      "net": "Net"
+    },
+    "nomsLangues": {
+      "fr": "Français",
+      "en": "Anglais",
+      "es": "Espagnol",
+      "pt": "Portugais",
+      "ht": "Créole haïtien"
+    }
+  },
+  "horloge": {
+    "libelle": "Heure locale",
+    "date": "Date",
+    "heure": "Heure",
+    "fuseau": "Fuseau",
+    "pied": "Réglée par ton téléphone · masquable dans Réglages",
+    "jours": [
+      "DIM",
+      "LUN",
+      "MAR",
+      "MER",
+      "JEU",
+      "VEN",
+      "SAM"
+    ],
+    "mois": [
+      "JANV",
+      "FÉVR",
+      "MARS",
+      "AVR",
+      "MAI",
+      "JUIN",
+      "JUIL",
+      "AOÛT",
+      "SEPT",
+      "OCT",
+      "NOV",
+      "DÉC"
+    ]
+  },
+  "storeBanner": {
+    "titre": "Télécharge l'application LOTBO",
+    "ligne": "Disponible sur App Store et Google Play.",
+    "ouvrir": "Ouvrir",
+    "fermer": "Fermer"
   }
 }

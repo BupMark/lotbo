@@ -21,8 +21,10 @@ function categorie(fichier: string): Categorie {
   return 'tache'
 }
 
+// User-Agent obligatoire pour l'API GitHub : Node l'ajoutait tout seul sur Vercel,
+// le fetch de Cloudflare Workers non (sinon GitHub répond 403).
 function entetes(jeton: string): HeadersInit {
-  return { Authorization: `Bearer ${jeton}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }
+  return { 'User-Agent': 'lotbo-app', Authorization: `Bearer ${jeton}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }
 }
 
 interface Workflow { id: number; name: string; path: string; state: string }

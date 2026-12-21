@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import type { ReponseMeteo } from '../app/api/meteo/route'
+import { Icone, type NomIcone } from './IconesEvenement'
 
 // En-tête de la page ville : météo (MET Norway) et heure locale.
 // Mobile : deux pilules. Ordinateur (≥ 900 px) : encadré vitré avec les prévisions.
@@ -22,22 +23,22 @@ export interface TextesMeteo {
 }
 
 // Codes de symbole MET Norway (ex. « partlycloudy_day », « lightrainshowers_night »)
-function lireSymbole(code: string | null): { ciel: Ciel, emoji: string } | null {
+function lireSymbole(code: string | null): { ciel: Ciel, icone: NomIcone } | null {
   if (!code) return null
   const [base, moment] = code.split('_')
   const nuit = moment === 'night' || moment === 'polartwilight'
-  if (base.includes('thunder')) return { ciel: 'orage', emoji: '⛈️' }
-  if (base.includes('sleet')) return { ciel: 'neigeFondue', emoji: '🌨️' }
-  if (base.includes('snow')) return { ciel: 'neige', emoji: '❄️' }
-  if (base.includes('showers')) return { ciel: 'averses', emoji: nuit ? '🌧️' : '🌦️' }
-  if (base === 'lightrain') return { ciel: 'pluieLegere', emoji: '🌦️' }
-  if (base === 'heavyrain') return { ciel: 'pluieForte', emoji: '🌧️' }
-  if (base === 'rain') return { ciel: 'pluie', emoji: '🌧️' }
-  if (base === 'fog') return { ciel: 'brouillard', emoji: '🌫️' }
-  if (base === 'cloudy') return { ciel: 'couvert', emoji: '☁️' }
-  if (base === 'partlycloudy') return { ciel: 'partiel', emoji: nuit ? '☁️' : '⛅' }
-  if (base === 'fair') return { ciel: 'beau', emoji: nuit ? '🌙' : '🌤️' }
-  if (base === 'clearsky') return { ciel: 'degage', emoji: nuit ? '🌙' : '☀️' }
+  if (base.includes('thunder')) return { ciel: 'orage', icone: 'orage' }
+  if (base.includes('sleet')) return { ciel: 'neigeFondue', icone: 'neige' }
+  if (base.includes('snow')) return { ciel: 'neige', icone: 'neige' }
+  if (base.includes('showers')) return { ciel: 'averses', icone: 'pluie' }
+  if (base === 'lightrain') return { ciel: 'pluieLegere', icone: 'pluie' }
+  if (base === 'heavyrain') return { ciel: 'pluieForte', icone: 'pluie' }
+  if (base === 'rain') return { ciel: 'pluie', icone: 'pluie' }
+  if (base === 'fog') return { ciel: 'brouillard', icone: 'brouillard' }
+  if (base === 'cloudy') return { ciel: 'couvert', icone: 'nuage' }
+  if (base === 'partlycloudy') return { ciel: 'partiel', icone: nuit ? 'nuage' : 'soleilNuage' }
+  if (base === 'fair') return { ciel: 'beau', icone: nuit ? 'lune' : 'soleilNuage' }
+  if (base === 'clearsky') return { ciel: 'degage', icone: nuit ? 'lune' : 'soleil' }
   return null
 }
 
@@ -127,22 +128,22 @@ export default function MeteoVille({ lat, lng, t }: { lat: number, lng: number, 
         .mv{grid-area:meteo;min-width:0}
         .mv-pils{display:flex;gap:8px;flex-wrap:wrap}
         .mv-pil{display:inline-flex;align-items:center;gap:8px;background:rgba(247,242,232,.12);border:1px solid rgba(247,242,232,.22);
-          -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:999px;padding:5px 12px 5px 6px;font-size:12.5px;color:#F7F2E8}
-        .mv-pil b{font-size:15px}
-        .mv-ic{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:15px;background:rgba(247,242,232,.14);flex:none}
-        .mv-sub{color:#E8C9A8;font-size:11.5px}
-        .mv-src{margin:6px 0 0;font-size:10px;color:#BFAF9C}
+          -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:999px;padding:5px 12px 5px 6px;font-size:calc(12.5px * var(--lb-echelle, 1));color:#F7F2E8}
+        .mv-pil b{font-size:calc(15px * var(--lb-echelle, 1))}
+        .mv-ic{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:calc(15px * var(--lb-echelle, 1));background:rgba(247,242,232,.14);flex:none}
+        .mv-sub{color:#E8C9A8;font-size:calc(11.5px * var(--lb-echelle, 1))}
+        .mv-src{margin:6px 0 0;font-size:calc(10px * var(--lb-echelle, 1));color:#BFAF9C}
         .mv-carte{display:none}
         @media (min-width:900px){
           .mv-pils{display:none}
           .mv-carte{display:block;background:rgba(247,242,232,.1);border:1px solid rgba(247,242,232,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-            border-radius:16px;padding:12px 14px;min-width:220px;color:#F7F2E8}
+            border-radius:calc(16px * var(--lb-rayon, 1));padding:12px 14px;min-width:220px;color:#F7F2E8}
           .mv-l{display:flex;align-items:center;gap:10px}
-          .mv-t{font-size:30px;font-weight:700;line-height:1}
-          .mv-s{font-size:12px;color:#E8DCCB}
-          .mv-h{font-size:20px;font-weight:700}
-          .mv-h small{font-size:12px;font-weight:400;color:#E8DCCB;margin-left:4px}
-          .mv-prev{display:flex;gap:10px;margin-top:8px;font-size:11px;color:#E8DCCB;text-align:center}
+          .mv-t{font-size:calc(30px * var(--lb-echelle, 1));font-weight:700;line-height:1}
+          .mv-s{font-size:calc(12px * var(--lb-echelle, 1));color:#E8DCCB}
+          .mv-h{font-size:calc(20px * var(--lb-echelle, 1));font-weight:700}
+          .mv-h small{font-size:calc(12px * var(--lb-echelle, 1));font-weight:400;color:#E8DCCB;margin-left:4px}
+          .mv-prev{display:flex;gap:10px;margin-top:8px;font-size:calc(11px * var(--lb-echelle, 1));color:#E8DCCB;text-align:center}
           .mv-prev div{flex:1}
           .mv-sep{border:0;border-top:1px solid rgba(247,242,232,.18);margin:10px 0}
         }
@@ -151,10 +152,10 @@ export default function MeteoVille({ lat, lng, t }: { lat: number, lng: number, 
       {/* Mobile : pilules */}
       <div className="mv-pils">
         {aMeteo && (
-          <span className="mv-pil"><span className="mv-ic" aria-hidden="true">{ciel?.emoji ?? '🌡️'}</span><b>{meteo.temperature}°</b>{ciel ? ` ${t.ciel[ciel.ciel]}` : ''}</span>
+          <span className="mv-pil"><span className="mv-ic" aria-hidden="true"><Icone nom={ciel?.icone ?? 'thermometre'} taille={15} /></span><b>{meteo.temperature}°</b>{ciel ? ` ${t.ciel[ciel.ciel]}` : ''}</span>
         )}
         {heure && (
-          <span className="mv-pil" title={`${t.heureLocale} · ${heure.utc}`}><span className="mv-ic" aria-hidden="true">🕐</span><b>{heure.texte}</b> <span className="mv-sub">{heure.ecart}</span></span>
+          <span className="mv-pil" title={`${t.heureLocale} · ${heure.utc}`}><span className="mv-ic" aria-hidden="true"><Icone nom="heure" taille={15} /></span><b>{heure.texte}</b> <span className="mv-sub">{heure.ecart}</span></span>
         )}
       </div>
 
@@ -163,7 +164,7 @@ export default function MeteoVille({ lat, lng, t }: { lat: number, lng: number, 
         {aMeteo && (
           <>
             <div className="mv-l">
-              <span className="mv-ic" style={{ width: 40, height: 40, fontSize: 24 }} aria-hidden="true">{ciel?.emoji ?? '🌡️'}</span>
+              <span className="mv-ic" style={{ width: 40, height: 40, fontSize: 'calc(24px * var(--lb-echelle, 1))' }} aria-hidden="true"><Icone nom={ciel?.icone ?? 'thermometre'} taille={22} /></span>
               <div>
                 <div className="mv-t">{meteo.temperature}°</div>
                 <div className="mv-s">
@@ -175,7 +176,7 @@ export default function MeteoVille({ lat, lng, t }: { lat: number, lng: number, 
             {meteo.previsions.length > 0 && (
               <div className="mv-prev">
                 {meteo.previsions.map(p => (
-                  <div key={p.heure}>{heurePrevision(p.heure)}<br /><span aria-hidden="true">{lireSymbole(p.symbole)?.emoji ?? ''}</span> {p.temperature ?? ''}°</div>
+                  <div key={p.heure}>{heurePrevision(p.heure)}<br /><span aria-hidden="true">{(() => { const sy = lireSymbole(p.symbole); return sy ? <Icone nom={sy.icone} taille={16} /> : null })()}</span> {p.temperature ?? ''}°</div>
                 ))}
               </div>
             )}
@@ -184,7 +185,7 @@ export default function MeteoVille({ lat, lng, t }: { lat: number, lng: number, 
         {aMeteo && heure && <hr className="mv-sep" />}
         {heure && (
           <div className="mv-l">
-            <span className="mv-ic" aria-hidden="true">🕐</span>
+            <span className="mv-ic" aria-hidden="true"><Icone nom="heure" taille={15} /></span>
             <div>
               <div className="mv-h">{heure.texte}<small>{heure.jour}</small></div>
               <div className="mv-s">{heure.ecart} · {heure.utc}</div>

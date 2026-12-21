@@ -38,16 +38,20 @@ export async function GET(request: Request) {
   const lignes = (data ?? []) as Ligne[]
   const idsFel = lignes.filter(l => l.cible_type === 'felicitation').map(l => l.cible_id)
   const idsSui = lignes.filter(l => l.cible_type === 'suivi').map(l => l.cible_id)
-  const [{ data: fel }, { data: sui }] = await Promise.all([
+  const idsPar = lignes.filter(l => l.cible_type === 'partage').map(l => l.cible_id)
+  const [{ data: fel }, { data: sui }, { data: par }] = await Promise.all([
     idsFel.length ? db.from('felicitations').select('id, emetteur_id, destinataire_id').in('id', idsFel) : Promise.resolve({ data: [] }),
     idsSui.length ? db.from('suivis_utilisateurs').select('id, suiveur_id, suivi_id').in('id', idsSui) : Promise.resolve({ data: [] }),
+    idsPar.length ? db.from('partages_ansanm').select('id, user_id, retire_le').in('id', idsPar) : Promise.resolve({ data: [] }),
   ])
   const felMap = new Map(((fel ?? []) as { id: string; emetteur_id: string; destinataire_id: string }[]).map(f => [f.id, f]))
   const suiMap = new Map(((sui ?? []) as { id: string; suiveur_id: string; suivi_id: string }[]).map(s => [s.id, s]))
+  const parMap = new Map(((par ?? []) as { id: string; user_id: string; retire_le: string | null }[]).map(p => [p.id, p]))
 
   const paires = lignes.map(l => {
     if (l.cible_type === 'profil') return { l, visee: l.cible_id, autre: null as string | null, existe: true }
     if (l.cible_type === 'felicitation') { const f = felMap.get(l.cible_id); return { l, visee: f?.emetteur_id ?? null, autre: f?.destinataire_id ?? null, existe: !!f } }
+    if (l.cible_type === 'partage') { const pa = parMap.get(l.cible_id); return { l, visee: pa?.user_id ?? null, autre: null as string | null, existe: !!pa && !pa.retire_le } }
     const s = suiMap.get(l.cible_id); return { l, visee: s?.suiveur_id ?? null, autre: s?.suivi_id ?? null, existe: !!s }
   })
   const n = await noms(db, paires.flatMap(p => [p.visee ?? '', p.autre ?? '', p.l.user_id ?? '']))
@@ -87,6 +91,9 @@ export async function POST(request: Request) {
     const { data } = await db.from('felicitations').select('emetteur_id, destinataire_id').eq('id', sig.cible_id).maybeSingle()
     const f = data as { emetteur_id: string; destinataire_id: string } | null
     visee = f?.emetteur_id ?? null; autre = f?.destinataire_id ?? null
+  } else if (cible === 'partage') {
+    const { data } = await db.from('partages_ansanm').select('user_id').eq('id', sig.cible_id).maybeSingle()
+    visee = (data as { user_id: string } | null)?.user_id ?? null
   } else {
     const { data } = await db.from('suivis_utilisateurs').select('suiveur_id, suivi_id').eq('id', sig.cible_id).maybeSingle()
     const s = data as { suiveur_id: string; suivi_id: string } | null
@@ -119,6 +126,7 @@ export async function POST(request: Request) {
       }
       case 'supprimer':
         if (cible === 'felicitation') await db.from('felicitations').delete().eq('id', sig.cible_id)
+        else if (cible === 'partage') await db.from('partages_ansanm').update({ retire_le: new Date().toISOString(), retire_par_admin: true }).eq('id', sig.cible_id)
         else await db.from('suivis_utilisateurs').delete().eq('id', sig.cible_id)
         decision = 'supprime'
         break

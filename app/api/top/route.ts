@@ -1,5 +1,10 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { calculerClassementVilles } from '../../../lib/classementVilles'
+
+// Dynamique : avec le cache en lecture seule (open-next.config.ts), une route ISR
+// resterait figée sur la valeur du build. Le cache d'une heure passe par s-maxage.
+export const dynamic = 'force-dynamic'
 
 export async function GET() {
   const supabase = createClient(
@@ -7,21 +12,11 @@ export async function GET() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
   )
 
-  // Top villes
-  const { data: evs } = await supabase
-    .from('evenements')
-    .select('ville, pays')
-    .eq('statut', 'approuve')
-    .not('ville', 'is', null)
-
-  const villesCount: Record<string, number> = {}
-  evs?.forEach(e => {
-    if (e.ville) villesCount[e.ville] = (villesCount[e.ville] || 0) + 1
-  })
-  const topVilles = Object.entries(villesCount)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 5)
-    .map(([ville, count]) => ({ ville, count }))
+  // Top villes : même calcul que la page Classement, l'accueil de l'app et le trophée
+  // (à venir ou en cours, non annulés, variantes regroupées — lib/classementVilles.ts).
+  // Format inchangé { ville, count } : le site vitrine et la recherche globale le lisent.
+  const { villes } = await calculerClassementVilles(supabase)
+  const topVilles = villes.slice(0, 5).map(v => ({ ville: v.ville, pays: v.pays, count: v.evenements }))
 
   // Top catégories
   const { data: cats } = await supabase
@@ -41,7 +36,7 @@ export async function GET() {
 
   return NextResponse.json({ topVilles, topCategories }, {
     headers: {
-      'Cache-Control': 's-maxage=86400, stale-while-revalidate=3600',
+      'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=600',
       'Access-Control-Allow-Origin': '*',
     }
   })

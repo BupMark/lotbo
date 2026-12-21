@@ -9,7 +9,11 @@ const nextConfig: NextConfig = {
   async headers() {
     const rules = [
       {
-        source: '/((?!_next/static|_next/image|favicon|icon|manifest|.*\\.png|.*\\.svg|.*\\.ico).*)',
+        // Sans /api/ : les routes d'API gardent leur propre Cache-Control (s-maxage),
+        // que worker.ts utilise pour les garder dans le cache Cloudflare.
+        // Next.js met déjà « no-store » par défaut sur les routes dynamiques sans en-tête.
+        // Sans sitemap*.xml non plus : les plans du site sont mis en cache de la même façon.
+        source: '/((?!api/|sitemap[^/]*\\.xml$|_next/static|_next/image|favicon|icon|manifest|.*\\.png|.*\\.svg|.*\\.ico).*)',
         headers: [
           { key: 'Cache-Control', value: 'no-store, no-cache, must-revalidate' },
         ],
@@ -21,6 +25,21 @@ const nextConfig: NextConfig = {
         ],
       },
     ]
+
+    // En-têtes de sécurité sur toutes les réponses (audit du 20 déc. 2026).
+    // Pas de Content-Security-Policy complète : Mapbox, Supabase, Amplitude, Meta,
+    // YouTube et Stripe demanderaient une liste précise à tester page par page.
+    // frame-ancestors seul empêche d'afficher l'app dans le cadre d'un autre site.
+    rules.push({
+      source: '/:path*',
+      headers: [
+        { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+        { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+        { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      ],
+    })
 
     // Chunks /_next/static/ sont content-hashés uniquement en production ;
     // un cache immutable en dev sert d'anciens bundles JS après chaque changement.

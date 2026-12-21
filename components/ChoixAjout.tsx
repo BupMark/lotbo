@@ -23,30 +23,30 @@ const CHEMIN_AGENT = '/admin/agent/deposer'
 
 function Options({ l, onChoix }: { l: LibellesChoixAjout; onChoix: () => void }) {
   const base: CSSProperties = {
-    display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 14,
+    display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 'calc(14px * var(--lb-rayon, 1))',
     textDecoration: 'none', minHeight: 56,
   }
   return (
     <>
-      <Link href="/ajouter" onClick={onChoix} style={{ ...base, background: '#fff', border: '1px solid #E2D6C4', color: '#1A1410' }}>
-        <span style={{ width: 38, height: 38, borderRadius: 12, background: '#FBE3D6', display: 'grid', placeItems: 'center', color: '#C8431A', flex: 'none' }}>
+      <Link href="/ajouter" onClick={onChoix} style={{ ...base, background: 'var(--lb-surface, #fff)', border: '1px solid var(--lb-bord, #E2D6C4)', color: 'var(--lb-texte, #1A1410)' }}>
+        <span style={{ width: 38, height: 38, borderRadius: 'calc(12px * var(--lb-rayon, 1))', background: 'var(--lb-puce, #FBE3D6)', display: 'grid', placeItems: 'center', color: 'var(--lb-accent, #C8431A)', flex: 'none' }}>
           <Icone nom="scan" taille={20} />
         </span>
         <span style={{ display: 'flex', flexDirection: 'column' }}>
-          <b style={{ fontSize: 14 }}>{l.formulaire}</b>
-          <span style={{ fontSize: 12, color: '#8C5A40' }}>{l.formulaireSous}</span>
+          <b style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>{l.formulaire}</b>
+          <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{l.formulaireSous}</span>
         </span>
       </Link>
-      <Link href={CHEMIN_AGENT} onClick={onChoix} style={{ ...base, background: 'linear-gradient(135deg, #C8431A 0%, #8C2E12 100%)', color: '#F7F2E8' }}>
-        <span style={{ width: 38, height: 38, borderRadius: 12, background: 'rgba(247,242,232,0.16)', display: 'grid', placeItems: 'center', flex: 'none' }}>
+      <Link href={CHEMIN_AGENT} onClick={onChoix} style={{ ...base, background: 'linear-gradient(135deg, var(--lb-accent, #C8431A) 0%, #8C2E12 100%)', color: '#F7F2E8' }}>
+        <span style={{ width: 38, height: 38, borderRadius: 'calc(12px * var(--lb-rayon, 1))', background: 'rgba(247,242,232,0.16)', display: 'grid', placeItems: 'center', flex: 'none' }}>
           <Icone nom="televerser" taille={20} />
         </span>
         <span style={{ display: 'flex', flexDirection: 'column' }}>
-          <b style={{ fontSize: 14, display: 'inline-flex', gap: 8, alignItems: 'center' }}>
+          <b style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', display: 'inline-flex', gap: 8, alignItems: 'center' }}>
             {l.agent}
-            <span style={{ fontSize: 9, letterSpacing: '0.06em', background: '#F7F2E8', color: '#8C2E12', borderRadius: 999, padding: '2px 6px' }}>{l.badge}</span>
+            <span style={{ fontSize: 'calc(9px * var(--lb-echelle, 1))', letterSpacing: '0.06em', background: 'var(--lb-fond, #F7F2E8)', color: '#8C2E12', borderRadius: 999, padding: '2px 6px' }}>{l.badge}</span>
           </b>
-          <span style={{ fontSize: 12, color: 'rgba(247,242,232,0.85)' }}>{l.agentSous}</span>
+          <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'rgba(247,242,232,0.85)' }}>{l.agentSous}</span>
         </span>
       </Link>
     </>
@@ -89,8 +89,8 @@ export function BoutonAjoutTabbar({ estAdmin, l, libelle, aria, actif }: {
         <div role="dialog" aria-label={l.titre} onClick={() => setOuvert(false)}
           style={{ position: 'fixed', inset: 0, zIndex: 999, background: 'rgba(26,20,16,0.35)' }}>
           <div onClick={e => e.stopPropagation()}
-            style={{ position: 'fixed', left: 12, right: 12, bottom: 'calc(84px + env(safe-area-inset-bottom, 0px))', background: '#F7F2E8', borderRadius: 18, padding: 12, display: 'flex', flexDirection: 'column', gap: 8, boxShadow: '0 10px 30px rgba(26,20,16,0.25)', maxWidth: 460, margin: '0 auto' }}>
-            <p style={{ margin: '2px 4px 4px', fontSize: 13, color: '#8C5A40', fontWeight: 600 }}>{l.titre}</p>
+            style={{ position: 'fixed', left: 12, right: 12, bottom: 'calc(84px + env(safe-area-inset-bottom, 0px))', background: 'var(--lb-fond, #F7F2E8)', borderRadius: 'calc(18px * var(--lb-rayon, 1))', padding: 12, display: 'flex', flexDirection: 'column', gap: 8, boxShadow: '0 10px 30px rgba(26,20,16,0.25)', maxWidth: 460, margin: '0 auto' }}>
+            <p style={{ margin: '2px 4px 4px', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', fontWeight: 600 }}>{l.titre}</p>
             <Options l={l} onChoix={() => setOuvert(false)} />
           </div>
         </div>
@@ -138,7 +138,7 @@ export function MenuAjoutEntete({ estAdmin, l, libelle, style, className }: {
         {libelle} ▾
       </button>
       {position && (
-        <div role="menu" style={{ position: 'fixed', right: position.droite, top: position.haut, width: 300, background: '#F7F2E8', borderRadius: 16, padding: 10, display: 'flex', flexDirection: 'column', gap: 8, boxShadow: '0 10px 30px rgba(26,20,16,0.2)', zIndex: 60 }}>
+        <div role="menu" style={{ position: 'fixed', right: position.droite, top: position.haut, width: 300, background: 'var(--lb-fond, #F7F2E8)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 10, display: 'flex', flexDirection: 'column', gap: 8, boxShadow: '0 10px 30px rgba(26,20,16,0.2)', zIndex: 60 }}>
           <Options l={l} onChoix={() => setOuvert(false)} />
         </div>
       )}

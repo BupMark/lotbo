@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState, useRef } from 'react'
 import { supabase } from '../../lib/supabase'
 import { getEventImage } from '../../lib/fallbackImages'
-import { normaliserVille, normaliserPays, codeVersNomPays } from '../../lib/normalisation'
+import { normaliserPays, codeVersNomPays } from '../../lib/normalisation'
+import { regrouperVilles } from '../../lib/classementVilles'
 import { useRouter } from 'next/navigation'
 import TableauBordAdmin from './TableauBordAdmin'
 import CadreAdmin, { type TypeRecherche } from './CadreAdmin'
@@ -32,6 +33,7 @@ import { ImportAdmin, UtilisateursAdmin } from './vues/MembresImportAdmin'
 import { CandidaturesAdmin, PropositionsAdmin, RevisionGeoAdmin } from './vues/QualiteAdmin'
 import { type PreferencesAdmin, PREFERENCES_DEFAUT, lirePreferences } from './preferencesAdmin'
 import { useLangue } from '../../lib/useLangue'
+import { Icone } from '../IconesEvenement'
 import { getTextesAdmin, pluriel as plurielTexte, remplir, LOCALE_ADMIN } from '../../lib/textesAdmin'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -87,7 +89,7 @@ const couleurStatut = (s: string): { bg: string; color: string } => {
 const labelStatut = (s: string): string => {
   if (s === 'approuve')   return '✓ Approuvé'
   if (s === 'rejete')     return '✗ Rejeté'
-  if (s === 'en_attente') return '⏳ En attente'
+  if (s === 'en_attente') return 'En attente'
   return s
 }
 
@@ -144,12 +146,24 @@ const DRAPEAUX_PAYS: Record<string, string> = {
   'Haïti':                  '🇭🇹',
 }
 
-// ─── Valeurs à exclure du champ "ville" (ce sont des pays ou codes ISO) ───────
-const EXCLU_VILLES = new Set([
-  'haiti', 'ht', 'caribbean', 'martinique', 'guadeloupe',
-  'us', 'fr', 'ca', 'ng', 'do', 'jm', 'ci', 'sn', 'mq', 'gp', 'ph', 'ch', 'bs',
-  'republique dominicaine', 'dominican republic', 'bahamas', 'the bahamas',
-])
+// Les valeurs « ville » qui sont des pays ou codes ISO sont écartées par regrouperVilles.
+
+// Total des villes depuis le début (tous les événements approuvés, passés compris),
+// lu par pages de 1 000 lignes : une seule lecture était plafonnée par la base.
+// Regroupement identique au classement à venir (lib/classementVilles.ts, 19 déc. 2026).
+async function lireVillesDepuisLeDebut(): Promise<{ ville: string; nb: number }[]> {
+  const lignes: { ville: string | null; pays: string | null }[] = []
+  for (let debut = 0; debut < 100000; debut += 1000) {
+    const { data, error } = await supabase.from('evenements').select('ville, pays')
+      .eq('statut', 'approuve').not('ville', 'is', null)
+      .order('id', { ascending: true }).range(debut, debut + 999)
+    if (error) break
+    const lot = (data ?? []) as { ville: string | null; pays: string | null }[]
+    lignes.push(...lot)
+    if (lot.length < 1000) break
+  }
+  return regrouperVilles(lignes).map(v => ({ ville: v.ville, nb: v.evenements }))
+}
 
 // ─── Coordonnées villes (carte bubbles) ──────────────────────────────────────
 
@@ -254,7 +268,7 @@ function CarteVillesMap({ villes }: { villes: { ville: string; nb: number }[] })
           if (!feat) return
           const { nom, nb } = feat.properties as { nom: string; nb: number }
           popup.setLngLat(e.lngLat)
-            .setHTML(`<div style="font-family:sans-serif;padding:6px 10px"><strong style="font-size:13px;color:#1A1410">${nom}</strong><br/><span style="color:#C8431A;font-weight:bold;font-size:12px">${nb} événement${nb > 1 ? 's' : ''}</span></div>`)
+            .setHTML(`<div style="font-family:sans-serif;padding:6px 10px"><strong style="font-size:calc(13px * var(--lb-echelle, 1));color:var(--lb-texte, #1A1410)">${nom}</strong><br/><span style="color:var(--lb-accent, #C8431A);font-weight:bold;font-size:calc(12px * var(--lb-echelle, 1))">${nb} événement${nb > 1 ? 's' : ''}</span></div>`)
             .addTo(map)
         })
         map.on('mouseleave', 'villes-bubbles', () => {
@@ -274,9 +288,9 @@ function CarteVillesMap({ villes }: { villes: { ville: string; nb: number }[] })
 
   return (
     <div style={{ flexShrink: 0 }}>
-      <div ref={containerRef} style={{ height: 210, background: '#E8E0D0' }} />
+      <div ref={containerRef} style={{ height: 210, background: 'var(--lb-puce, #E8E0D0)' }} />
       {nbSurCarte < villes.length && (
-        <p style={{ color: '#8C5A40', fontSize: 10, padding: '4px 12px', background: 'rgba(200,67,26,0.05)', textAlign: 'center', margin: 0 }}>
+        <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(10px * var(--lb-echelle, 1))', padding: '4px 12px', background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 5%, transparent)', textAlign: 'center', margin: 0 }}>
           {nbSurCarte} / {villes.length} villes avec coordonnées · les autres apparaissent dans la liste
         </p>
       )}
@@ -531,21 +545,7 @@ export default function Admin() {
     setCountHorsLigne(horsLigne || 0)
 
     // ── 2. Villes distinctes (count côté client sur colonne ville) ───────────
-    const { data: villesData } = await supabase
-      .from('evenements')
-      .select('ville')
-      .eq('statut', 'approuve')
-      .not('ville', 'is', null)
-    const mapVilles: Record<string, number> = {}
-    for (const ev of villesData || []) {
-      const v = ev.ville?.trim()
-      if (!v) continue
-      const vStripped = v.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-      if (EXCLU_VILLES.has(vStripped)) continue
-      const vNorm = normaliserVille(v)
-      mapVilles[vNorm] = (mapVilles[vNorm] || 0) + 1
-    }
-    const villesArr = Object.entries(mapVilles).map(([ville, nb]) => ({ ville, nb })).sort((a, b) => b.nb - a.nb)
+    const villesArr = await lireVillesDepuisLeDebut()
     setCountVilles(villesArr.length)
     setRepartitionVilles(villesArr)
 
@@ -580,7 +580,7 @@ export default function Admin() {
     }
     setMisEnAvantConfigs(cfgs)
     // N° 16 : les signalements sociaux (profil, félicitation, suivi) ont leur propre bloc
-    setSignalements(((sigs as Signalement[]) || []).filter(x => !['profil', 'felicitation', 'suivi'].includes(x.cible_type ?? 'evenement')))
+    setSignalements(((sigs as Signalement[]) || []).filter(x => !['profil', 'felicitation', 'suivi', 'partage'].includes(x.cible_type ?? 'evenement')))
     const reclsBase = (reclsData as Reclamation[]) || []
     const reclsOrgBase = (reclsOrgData as ReclamationOrganisation[]) || []
     const reclamantIds = [...new Set([...reclsBase.map(r => r.reclamant_id), ...reclsOrgBase.map(r => r.reclamant_id)])]
@@ -695,21 +695,7 @@ export default function Admin() {
     setCountTotal(total_recu || 0)
     setCountApprouves(approuves || 0)
 
-    const { data: villesData } = await supabase
-      .from('evenements')
-      .select('ville')
-      .eq('statut', 'approuve')
-      .not('ville', 'is', null)
-    const mapVilles: Record<string, number> = {}
-    for (const ev of villesData || []) {
-      const v = ev.ville?.trim()
-      if (!v) continue
-      const vStripped = v.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-      if (EXCLU_VILLES.has(vStripped)) continue
-      const vNorm = normaliserVille(v)
-      mapVilles[vNorm] = (mapVilles[vNorm] || 0) + 1
-    }
-    const villesArr = Object.entries(mapVilles).map(([ville, nb]) => ({ ville, nb })).sort((a, b) => b.nb - a.nb)
+    const villesArr = await lireVillesDepuisLeDebut()
     setCountVilles(villesArr.length)
     setRepartitionVilles(villesArr)
 
@@ -933,23 +919,16 @@ export default function Admin() {
     setCountEnAttente(c => Math.max(0, c - 1))
     const ev = evenements.find(e => e.id === id)
     if (ev) {
-      // Annonce unique : le serveur refuse de réannoncer un événement déjà annoncé ;
-      // le push n'est envoyé que pour une première annonce
-      fetch('/api/notify-abonnes', { method: 'POST', headers: hiAuth(), body: JSON.stringify({ id: ev.id }) })
-        .then(r => r.json())
-        .then((r: { success?: boolean; deja_annonce?: boolean }) => {
-          if (r.success && !r.deja_annonce) {
-            fetch('/api/push-notify', { method: 'POST', headers: hiAuth(), body: JSON.stringify({ titre: ev.titre, lieu: ev.lieu, url: `https://app.lotbo.app/evenement/${ev.id}` }) }).catch(() => {})
-          }
-        })
-        .catch(() => {})
+      // Annonce unique (le serveur refuse de réannoncer). Plus de push ni d'e-mail par
+      // événement : les villes suivies reçoivent un résumé le lundi et le jeudi.
+      fetch('/api/notify-abonnes', { method: 'POST', headers: hiAuth(), body: JSON.stringify({ id: ev.id }) }).catch(() => {})
       if (ev.user_id) {
         await fetch('/api/admin/notifications', {
           method: 'POST', headers: hiAuth(),
           body: JSON.stringify({
             user_id: ev.user_id,
             type: 'evenement_approuve',
-            titre: 'Événement approuvé ✅',
+            titre: 'Événement approuvé',
             message: `Votre événement "${ev.titre}" est maintenant en ligne.`,
             lien: `/evenement/${ev.id}`,
           }),
@@ -986,7 +965,7 @@ export default function Admin() {
                 body: JSON.stringify({
                   user_id: ev.user_id,
                   type: 'badge_debloque',
-                  titre: nouveauRole === 'organisateur' ? '🎪 Tu es Organisateur !' : '⭐ Tu es Contributeur !',
+                  titre: nouveauRole === 'organisateur' ? 'Tu es Organisateur !' : 'Tu es Contributeur !',
                   message: nouveauRole === 'organisateur'
                     ? 'Ton premier événement a été approuvé. Bienvenue parmi les organisateurs LOTBO !'
                     : 'Ton premier événement a été approuvé. Tu rejoins les contributeurs LOTBO !',
@@ -1004,7 +983,7 @@ export default function Admin() {
             body: JSON.stringify({
               user_id: ev.user_id,
               type: 'badge_debloque',
-              titre: '🌐 Badge Contributeur Wikimedia !',
+              titre: 'Badge Contributeur Wikimedia !',
               message: 'Ton événement Wikimedia a été approuvé. Badge débloqué sur LOTBO !',
               lien: '/profil?onglet=badges',
             }),
@@ -1019,7 +998,7 @@ export default function Admin() {
             body: JSON.stringify({
               user_id: ev.user_id,
               type: 'scan_publie',
-              titre: '📸 Ton scan a été publié !',
+              titre: 'Ton scan a été publié !',
               message: `"${ev.titre}" est maintenant en ligne, généré depuis ton scan.`,
               lien: `/evenement/${ev.id}`,
             }),
@@ -1384,8 +1363,8 @@ export default function Admin() {
   // ─── Loading ──────────────────────────────────────────────────────────────
 
   if (loading) return (
-    <main style={{ minHeight: '100dvh', background: '#F7F2E8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <p style={{ color: '#8C5A40', fontFamily: 'serif', fontStyle: 'italic' }}>{ta.fenetres.chargement}</p>
+    <main style={{ minHeight: '100dvh', background: 'var(--lb-fond, #F7F2E8)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <p style={{ color: 'var(--lb-doux, #8C5A40)', fontFamily: 'serif', fontStyle: 'italic' }}>{ta.fenetres.chargement}</p>
     </main>
   )
 
@@ -1415,7 +1394,7 @@ export default function Admin() {
         {userRole === 'admin_enqueteur' && (
           <button
             onClick={chargerStatsPubliques}
-            style={{ background: 'rgba(200,67,26,0.1)', color: '#C8431A', border: '1px solid rgba(200,67,26,0.3)', borderRadius: 8, padding: '6px 14px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer', marginBottom: 12 }}
+            style={{ background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 10%, transparent)', color: 'var(--lb-accent, #C8431A)', border: '1px solid color-mix(in srgb, var(--lb-accent, #C8431A) 30%, transparent)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '6px 14px', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer', marginBottom: 12 }}
           >
             {ta.accueil.stats.actualiser}
           </button>
@@ -1425,14 +1404,14 @@ export default function Admin() {
         {(() => {
           const verrouEnqueteur = (cle: string) => userRole === 'admin_enqueteur' && ['villes', 'pays', 'regions', 'total', 'approuves'].includes(cle)
           const tuiles = ([
-            { cle: 'total', label: ta.accueil.stats.total,      valeur: countTotal,     couleur: '#1A1410', onClick: () => naviguer('/admin/evenements/tous'), public: true },
+            { cle: 'total', label: ta.accueil.stats.total,      valeur: countTotal,     couleur: 'var(--lb-texte, #1A1410)', onClick: () => naviguer('/admin/evenements/tous'), public: true },
             { cle: 'enAttente', label: ta.accueil.stats.enAttente, valeur: countEnAttente, couleur: '#D4A820', onClick: () => naviguer('/admin/evenements/en-attente'), public: false },
-            { cle: 'approuves', label: ta.accueil.stats.approuves,  valeur: countApprouves, couleur: '#1A1410', onClick: () => naviguer('/admin/evenements/approuves'), public: true },
-            { cle: 'rejetes', label: ta.accueil.stats.rejetes,    valeur: countRejetes,   couleur: '#8C5A40', onClick: () => naviguer('/admin/evenements/rejetes'), public: false },
-            { cle: 'membres', label: ta.accueil.stats.membres,    valeur: countMembres,   couleur: '#1A1410', onClick: () => naviguer('/admin/membres/utilisateurs'), public: false },
+            { cle: 'approuves', label: ta.accueil.stats.approuves,  valeur: countApprouves, couleur: 'var(--lb-texte, #1A1410)', onClick: () => naviguer('/admin/evenements/approuves'), public: true },
+            { cle: 'rejetes', label: ta.accueil.stats.rejetes,    valeur: countRejetes,   couleur: 'var(--lb-doux, #8C5A40)', onClick: () => naviguer('/admin/evenements/rejetes'), public: false },
+            { cle: 'membres', label: ta.accueil.stats.membres,    valeur: countMembres,   couleur: 'var(--lb-texte, #1A1410)', onClick: () => naviguer('/admin/membres/utilisateurs'), public: false },
             { cle: 'villes', label: ta.accueil.stats.villes,     valeur: countVilles,    couleur: '#C8431A', onClick: () => setModalGeo('villes'), public: true },
-            { cle: 'pays', label: ta.accueil.stats.pays,       valeur: countPays,      couleur: '#8C5A40', onClick: () => setModalGeo('pays'), public: true },
-            { cle: 'regions', label: ta.accueil.stats.regions,    valeur: userRole === 'admin_enqueteur' ? nbRegionsPublic : nbRegions, couleur: '#8C5A40', onClick: () => setModalGeo('regions'), public: true },
+            { cle: 'pays', label: ta.accueil.stats.pays,       valeur: countPays,      couleur: 'var(--lb-doux, #8C5A40)', onClick: () => setModalGeo('pays'), public: true },
+            { cle: 'regions', label: ta.accueil.stats.regions,    valeur: userRole === 'admin_enqueteur' ? nbRegionsPublic : nbRegions, couleur: 'var(--lb-doux, #8C5A40)', onClick: () => setModalGeo('regions'), public: true },
           ] as Array<{ cle: string; label: string; valeur: number; couleur: string; onClick: () => void; public: boolean }>)
             .filter(c => userRole !== 'admin_enqueteur' || c.public)
             .map(c => ({ cle: c.cle, label: c.label, valeur: c.valeur, couleur: c.couleur, onClick: verrouEnqueteur(c.cle) ? undefined : c.onClick }))
@@ -1517,24 +1496,24 @@ export default function Admin() {
               <>
                   {/* Formulaire config mis_en_avant — pleine largeur */}
                   {ev.mis_en_avant && misEnAvantConfigs[ev.id] !== undefined && (
-                    <div style={{ flexBasis: '100%', borderTop: '1px solid #F0E8DA', paddingTop: 12, marginTop: 12, display: 'flex', gap: 10, alignItems: 'flex-end', flexWrap: 'wrap' }}>
+                    <div style={{ flexBasis: '100%', borderTop: '1px solid var(--lb-bord, #F0E8DA)', paddingTop: 12, marginTop: 12, display: 'flex', gap: 10, alignItems: 'flex-end', flexWrap: 'wrap' }}>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: 1, minWidth: 140 }}>
-                        <label style={{ color: '#8C5A40', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{ta.evenementsVue.villeCiblee}</label>
+                        <label style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(10px * var(--lb-echelle, 1))', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{ta.evenementsVue.villeCiblee}</label>
                         <input
                           type="text"
                           value={misEnAvantConfigs[ev.id].ville}
                           onChange={e => setMisEnAvantConfigs(prev => ({ ...prev, [ev.id]: { ...prev[ev.id], ville: e.target.value } }))}
                           placeholder="ex: Port-au-Prince"
-                          style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 8, padding: '6px 10px', color: '#1A1410', fontSize: 12, outline: 'none' }}
+                          style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '6px 10px', color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(12px * var(--lb-echelle, 1))', outline: 'none' }}
                         />
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: 1, minWidth: 140 }}>
-                        <label style={{ color: '#8C5A40', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{ta.evenementsVue.jusquAu}</label>
+                        <label style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(10px * var(--lb-echelle, 1))', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{ta.evenementsVue.jusquAu}</label>
                         <input
                           type="date"
                           value={misEnAvantConfigs[ev.id].jusqu_au}
                           onChange={e => setMisEnAvantConfigs(prev => ({ ...prev, [ev.id]: { ...prev[ev.id], jusqu_au: e.target.value } }))}
-                          style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 8, padding: '6px 10px', color: '#1A1410', fontSize: 12, outline: 'none', colorScheme: 'light' }}
+                          style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '6px 10px', color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(12px * var(--lb-echelle, 1))', outline: 'none', colorScheme: 'light' }}
                         />
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'flex-end' }}>
@@ -1542,8 +1521,8 @@ export default function Admin() {
                           onClick={() => saveMisEnAvantConfig(ev.id)}
                           disabled={misEnAvantSaveStatus[ev.id] === 'saving'}
                           style={{
-                            background: misEnAvantSaveStatus[ev.id] === 'ok' ? '#8C5A40' : misEnAvantSaveStatus[ev.id] === 'error' ? '#c0392b' : '#C8431A',
-                            color: 'white', border: 'none', borderRadius: 999, padding: '7px 16px', fontSize: 12, fontWeight: 'bold',
+                            background: misEnAvantSaveStatus[ev.id] === 'ok' ? '#8C5A40' : misEnAvantSaveStatus[ev.id] === 'error' ? '#c0392b' : 'var(--lb-accent, #C8431A)',
+                            color: 'white', border: 'none', borderRadius: 999, padding: '7px 16px', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold',
                             cursor: misEnAvantSaveStatus[ev.id] === 'saving' ? 'wait' : 'pointer', flexShrink: 0,
                             transition: 'background 0.2s',
                           }}
@@ -1551,7 +1530,7 @@ export default function Admin() {
                           {misEnAvantSaveStatus[ev.id] === 'saving' ? '...' : misEnAvantSaveStatus[ev.id] === 'ok' ? ta.evenementsVue.sauvegarde : misEnAvantSaveStatus[ev.id] === 'error' ? ta.evenementsVue.erreur : ta.evenementsVue.sauvegarder}
                         </button>
                         {misEnAvantSaveStatus[ev.id] === 'error' && (
-                          <span style={{ color: '#C8431A', fontSize: 10 }}>{ta.evenementsVue.colonnesManquantes}</span>
+                          <span style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(10px * var(--lb-echelle, 1))' }}>{ta.evenementsVue.colonnesManquantes}</span>
                         )}
                       </div>
                     </div>
@@ -1599,21 +1578,21 @@ export default function Admin() {
         >
           <div
             onClick={e => e.stopPropagation()}
-            style={{ background: '#F7F2E8', borderRadius: '16px 16px 0 0', width: '100%', maxWidth: 600, maxHeight: '90vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
+            style={{ background: 'var(--lb-fond, #F7F2E8)', borderRadius: '16px 16px 0 0', width: '100%', maxWidth: 600, maxHeight: '90vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
           >
             {/* Header */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 20px', borderBottom: '1px solid #E8E0D0', flexShrink: 0 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 20px', borderBottom: '1px solid var(--lb-bord, #E8E0D0)', flexShrink: 0 }}>
               <div>
-                <h3 style={{ color: '#1A1410', fontSize: 15, fontWeight: 'bold', marginBottom: 2 }}>
-                  {modalGeo === 'villes' ? `🏙️ ${ta.fenetres.villes}` : modalGeo === 'pays' ? `🌍 ${ta.fenetres.pays}` : `🗺️ ${ta.fenetres.regions}`}
+                <h3 style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(15px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 2 }}>
+                  {modalGeo === 'villes' ? `${ta.fenetres.villes}` : modalGeo === 'pays' ? `${ta.fenetres.pays}` : `${ta.fenetres.regions}`}
                 </h3>
-                <p style={{ color: '#8C5A40', fontSize: 11 }}>
+                <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))' }}>
                   {modalGeo === 'villes'   ? remplir(ta.fenetres.resumeVilles, { n: repartitionVilles.length })
                    : modalGeo === 'pays'   ? remplir(ta.fenetres.resumePays, { n: repartitionPays.length })
                    : remplir(ta.fenetres.resumeRegions[repartitionRegionsActuelle.length > 1 ? 1 : 0], { n: repartitionRegionsActuelle.length })}
                 </p>
               </div>
-              <button onClick={() => setModalGeo(null)} style={{ background: 'none', border: 'none', color: '#8C5A40', fontSize: 20, cursor: 'pointer', padding: '4px 8px', lineHeight: 1 }}>✕</button>
+              <button onClick={() => setModalGeo(null)} style={{ background: 'none', border: 'none', color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(20px * var(--lb-echelle, 1))', cursor: 'pointer', padding: '4px 8px', lineHeight: 1 }}>✕</button>
             </div>
 
             {/* Carte bubbles — villes uniquement */}
@@ -1631,26 +1610,26 @@ export default function Admin() {
                 const estCelebrationVille = modalGeo === 'villes' && i === 0 &&
                   celebrationVille?.active && nom === celebrationVille.ville
                 return (
-                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0', borderBottom: '1px solid #E8E0D0', background: estCelebrationVille ? 'rgba(212,168,32,0.12)' : 'transparent', borderRadius: estCelebrationVille ? 8 : 0 }}>
+                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0', borderBottom: '1px solid var(--lb-bord, #E8E0D0)', background: estCelebrationVille ? 'rgba(212,168,32,0.12)' : 'transparent', borderRadius: estCelebrationVille ? 8 : 0 }}>
                     <span style={{
-                      color: estCelebrationVille ? '#1A1410' : '#8C5A40',
-                      fontSize: 11, width: 22, textAlign: 'right', flexShrink: 0,
+                      color: estCelebrationVille ? 'var(--lb-texte, #1A1410)' : 'var(--lb-doux, #8C5A40)',
+                      fontSize: 'calc(11px * var(--lb-echelle, 1))', width: 22, textAlign: 'right', flexShrink: 0,
                       fontWeight: estCelebrationVille ? 'bold' : 'normal',
                     }}>
-                      {estCelebrationVille ? '🏆' : i + 1}
+                      {estCelebrationVille ? <Icone nom="trophee" taille={12} /> : i + 1}
                     </span>
-                    <span style={{ color: '#1A1410', fontSize: 13, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{modalGeo === 'villes' ? <a href={`/ville/${encodeURIComponent(nom)}`} target="_blank" rel="noreferrer" style={{ color: '#1A1410', textDecoration: 'none', borderBottom: '1px solid #E8C9BC' }}>{nom}</a> : nom}</span>
-                    <div style={{ width: 80, background: '#E8E0D0', borderRadius: 999, height: 5, overflow: 'hidden', flexShrink: 0 }}>
-                      <div style={{ width: `${pct}%`, height: '100%', background: '#C8431A', borderRadius: 999 }} />
+                    <span style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(13px * var(--lb-echelle, 1))', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{modalGeo === 'villes' ? <a href={`/ville/${encodeURIComponent(nom)}`} target="_blank" rel="noreferrer" style={{ color: 'var(--lb-texte, #1A1410)', textDecoration: 'none', borderBottom: '1px solid var(--lb-bord, #E8C9BC)' }}>{nom}</a> : nom}</span>
+                    <div style={{ width: 80, background: 'var(--lb-puce, #E8E0D0)', borderRadius: 999, height: 5, overflow: 'hidden', flexShrink: 0 }}>
+                      <div style={{ width: `${pct}%`, height: '100%', background: 'var(--lb-accent, #C8431A)', borderRadius: 999 }} />
                     </div>
-                    <span style={{ color: '#C8431A', fontSize: 12, fontWeight: 'bold', width: 32, textAlign: 'right', flexShrink: 0 }}>{nb}</span>
+                    <span style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', width: 32, textAlign: 'right', flexShrink: 0 }}>{nb}</span>
                   </div>
                 )
               })}
               {((modalGeo === 'villes' && repartitionVilles.length === 0)
                 || (modalGeo === 'pays' && repartitionPays.length === 0)
                 || (modalGeo === 'regions' && repartitionRegionsActuelle.length === 0)) && (
-                <p style={{ color: '#8C5A40', fontSize: 13, padding: '24px 0', textAlign: 'center' }}>{ta.fenetres.aucuneDonnee}</p>
+                <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', padding: '24px 0', textAlign: 'center' }}>{ta.fenetres.aucuneDonnee}</p>
               )}
             </div>
           </div>
@@ -1677,26 +1656,26 @@ export default function Admin() {
         >
           <div
             onClick={e => e.stopPropagation()}
-            style={{ background: '#F7F2E8', borderRadius: '16px 16px 0 0', width: '100%', maxWidth: 560, padding: '24px 20px 32px' }}
+            style={{ background: 'var(--lb-fond, #F7F2E8)', borderRadius: '16px 16px 0 0', width: '100%', maxWidth: 560, padding: '24px 20px 32px' }}
           >
             {/* En-tête */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
               <div>
-                <h3 style={{ color: '#1A1410', fontSize: 16, fontWeight: 'bold', marginBottom: 4 }}>{ta.fenetres.rejeterTitre}</h3>
-                <p style={{ color: '#8C5A40', fontSize: 12, lineHeight: 1.4, maxWidth: 360 }}>{modalRejet.titre}</p>
+                <h3 style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(16px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 4 }}>{ta.fenetres.rejeterTitre}</h3>
+                <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', lineHeight: 1.4, maxWidth: 360 }}>{modalRejet.titre}</p>
               </div>
               <button
                 onClick={() => setModalRejet(null)}
-                style={{ background: 'white', border: '1px solid #E8E0D0', color: '#8C5A40', borderRadius: 8, width: 32, height: 32, fontSize: 16, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
+                style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', color: 'var(--lb-doux, #8C5A40)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', width: 32, height: 32, fontSize: 'calc(16px * var(--lb-echelle, 1))', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
               >✕</button>
             </div>
 
             {/* Raison — liste déroulante */}
-            <p style={{ color: '#8C5A40', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 8 }}>{ta.fenetres.raison} <span style={{ color: '#C8431A' }}>*</span></p>
+            <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 8 }}>{ta.fenetres.raison} <span style={{ color: 'var(--lb-accent, #C8431A)' }}>*</span></p>
             <select
               value={raisonRejet}
               onChange={e => setRaisonRejet(e.target.value)}
-              style={{ width: '100%', background: 'white', color: raisonRejet ? '#1A1410' : '#8C5A40', border: '1px solid #E8E0D0', borderRadius: 10, padding: '11px 14px', fontSize: 14, cursor: 'pointer', outline: 'none', marginBottom: 12, appearance: 'none' as const }}
+              style={{ width: '100%', background: 'var(--lb-surface, #FFFFFF)', color: raisonRejet ? 'var(--lb-texte, #1A1410)' : 'var(--lb-doux, #8C5A40)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '11px 14px', fontSize: 'calc(14px * var(--lb-echelle, 1))', cursor: 'pointer', outline: 'none', marginBottom: 12, appearance: 'none' as const }}
             >
               <option value="" disabled>{ta.fenetres.choisirRaison}</option>
               <option value="Informations incorrectes ou incomplètes">{ta.fenetres.raisons.incorrect}</option>
@@ -1708,7 +1687,7 @@ export default function Admin() {
               <option value="Lieu introuvable ou invalide">{ta.fenetres.raisons.lieu}</option>
               <option value="Autre">{ta.fenetres.raisons.autre}</option>
             </select>
-            {langueAdmin !== 'fr' && <p style={{ color: '#8C5A40', fontSize: 11, margin: '6px 0 0' }}>{ta.fenetres.noteRaison}</p>}
+            {langueAdmin !== 'fr' && <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', margin: '6px 0 0' }}>{ta.fenetres.noteRaison}</p>}
 
             {/* Champ libre si "Autre" */}
             {raisonRejet === 'Autre' && (
@@ -1717,7 +1696,7 @@ export default function Admin() {
                 onChange={e => setRaisonAutre(e.target.value)}
                 placeholder={ta.fenetres.preciser}
                 rows={3}
-                style={{ width: '100%', background: 'white', color: '#1A1410', border: '1px solid #E8E0D0', borderRadius: 10, padding: '11px 14px', fontSize: 14, outline: 'none', resize: 'none', marginBottom: 12, boxSizing: 'border-box' as const }}
+                style={{ width: '100%', background: 'var(--lb-surface, #FFFFFF)', color: 'var(--lb-texte, #1A1410)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '11px 14px', fontSize: 'calc(14px * var(--lb-echelle, 1))', outline: 'none', resize: 'none', marginBottom: 12, boxSizing: 'border-box' as const }}
               />
             )}
 
@@ -1725,14 +1704,14 @@ export default function Admin() {
             <div style={{ display: 'flex', gap: 10, marginTop: 4 }}>
               <button
                 onClick={() => setModalRejet(null)}
-                style={{ flex: 1, background: 'white', color: '#8C5A40', border: '1px solid #E8E0D0', borderRadius: 10, padding: '12px', fontSize: 14, cursor: 'pointer', fontWeight: 'bold' }}
+                style={{ flex: 1, background: 'var(--lb-surface, #FFFFFF)', color: 'var(--lb-doux, #8C5A40)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '12px', fontSize: 'calc(14px * var(--lb-echelle, 1))', cursor: 'pointer', fontWeight: 'bold' }}
               >
                 {ta.fenetres.annuler}
               </button>
               <button
                 onClick={confirmerRejet}
                 disabled={loadingRejet || !raisonRejet || (raisonRejet === 'Autre' && !raisonAutre.trim())}
-                style={{ flex: 2, background: (!raisonRejet || (raisonRejet === 'Autre' && !raisonAutre.trim())) ? '#D9CDB8' : '#C8431A', color: (!raisonRejet || (raisonRejet === 'Autre' && !raisonAutre.trim())) ? '#8C5A40' : 'white', border: 'none', borderRadius: 10, padding: '12px', fontSize: 14, cursor: loadingRejet || !raisonRejet ? 'not-allowed' : 'pointer', fontWeight: 'bold' }}
+                style={{ flex: 2, background: (!raisonRejet || (raisonRejet === 'Autre' && !raisonAutre.trim())) ? '#D9CDB8' : 'var(--lb-accent, #C8431A)', color: (!raisonRejet || (raisonRejet === 'Autre' && !raisonAutre.trim())) ? 'var(--lb-doux, #8C5A40)' : 'white', border: 'none', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '12px', fontSize: 'calc(14px * var(--lb-echelle, 1))', cursor: loadingRejet || !raisonRejet ? 'not-allowed' : 'pointer', fontWeight: 'bold' }}
               >
                 {loadingRejet ? ta.fenetres.rejetEnCours : ta.fenetres.confirmerRejet}
               </button>

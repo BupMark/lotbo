@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { getLuminance, getTextColor, getInitiales, chargerImage, wrapText, dessinerAvatar, dessinerLogo } from '../lib/carteCanvasUtils'
+import { Icone } from './IconesEvenement'
 
 // ── Traductions GM13 ──────────────────────────────────────────────────────────
 const T: Record<string, { titre: string; partager: string; telecharger: string; fermer: string; expressions: Record<string, string> }> = {
@@ -88,7 +89,7 @@ const FONDS_PALETTE = [
 
 type Format = '1080x1080' | '1200x630' | '1080x1920'
 const FORMATS: { id: Format; label: string; icon: string; W: number; H: number }[] = [
-  { id: '1080x1080', label: 'Carré',   icon: '⬛', W: 1080, H: 1080 },
+  { id: '1080x1080', label: 'Carré',   icon: '■', W: 1080, H: 1080 },
   { id: '1200x630',  label: 'Paysage', icon: '▬',  W: 1200, H: 630  },
   { id: '1080x1920', label: 'Story',   icon: '▮',  W: 1080, H: 1920 },
 ]
@@ -389,7 +390,7 @@ export default function CarteBadge({ badge, nom, photoProfil, points, onClose }:
             </button>
             {'share' in navigator && (
               <button onClick={partagerNatif} style={{ background: 'white', color: '#1A1410', border: '1px solid #E8E0D0', borderRadius: 10, padding: '13px', fontSize: 14, fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-                📤 {t.partager}
+                <Icone nom="partager" taille={15} />{' '}{t.partager}
               </button>
             )}
             <div style={{ display: 'flex', gap: 8 }}>

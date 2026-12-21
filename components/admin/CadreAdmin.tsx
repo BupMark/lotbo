@@ -15,39 +15,39 @@ import type { PreferencesAdmin } from './preferencesAdmin'
 export type TypeRecherche = 'evenements' | 'membres' | 'ville'
 
 const CSS = `
-.adm { min-height: 100dvh; background: #F7F2E8; color: #1A1410; }
+.adm { min-height: 100dvh; background: var(--lb-fond, #F7F2E8); color: var(--lb-texte, #1A1410); }
 .adm-rail { position: fixed; top: 0; bottom: 0; left: 0; z-index: 60; width: 56px; background: var(--adm-rail); display: flex; flex-direction: column; overflow: hidden; transition: width .18s ease, box-shadow .18s ease; }
 .adm-rail:hover, .adm-rail:focus-within { width: 212px; box-shadow: 8px 0 24px rgba(0,0,0,.25); }
 .adm-logo { height: 56px; flex: none; display: flex; align-items: center; padding: 0 18px; white-space: nowrap; text-decoration: none; }
-.adm-it { display: flex; align-items: center; gap: 14px; height: 42px; padding: 0 18px; color: #C9B79F; font-size: 13px; font-weight: 600; white-space: nowrap; background: none; border: none; width: 100%; text-align: left; cursor: pointer; text-decoration: none; position: relative; }
-.adm-it:hover { color: #F7F2E8; background: rgba(255,255,255,.05); }
+.adm-it { display: flex; align-items: center; gap: 14px; height: 42px; padding: 0 18px; color: #C9B79F; font-size: calc(13px * var(--lb-echelle, 1)); font-weight: 600; white-space: nowrap; background: none; border: none; width: 100%; text-align: left; cursor: pointer; text-decoration: none; position: relative; }
+.adm-it:hover { color: #F7F2E8; background: color-mix(in srgb, var(--lb-surface, #FFFFFF) 5%, transparent); }
 .adm-it.on { color: #F7F2E8; background: color-mix(in srgb, var(--adm-accent) 28%, transparent); box-shadow: inset 3px 0 var(--adm-accent); }
 .adm-lb { opacity: 0; transition: opacity .12s; }
 .adm-rail:hover .adm-lb, .adm-rail:focus-within .adm-lb { opacity: 1; }
 .adm-pt { position: absolute; top: 9px; left: 32px; width: 8px; height: 8px; border-radius: 50%; background: var(--adm-accent); border: 1.5px solid var(--adm-rail); }
-.adm-profil-menu { margin: 0 8px 6px; background: #2A211B; border-radius: 10px; padding: 4px 0; }
+.adm-profil-menu { margin: 0 8px 6px; background: #2A211B; border-radius: calc(10px * var(--lb-rayon, 1)); padding: 4px 0; }
 .adm-droite { margin-left: 56px; min-width: 0; }
 .adm-haut { position: sticky; top: 0; z-index: 40; height: 52px; background: var(--adm-rail); display: flex; align-items: center; padding: 0 16px; }
 .adm-recherche { position: relative; flex: 1; max-width: 460px; margin: 0 auto; }
-.adm-recherche label { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.1); border-radius: 999px; padding: 7px 14px; color: #C9B79F; }
-.adm-recherche input { flex: 1; min-width: 0; background: none; border: none; outline: none; color: #F7F2E8; font-size: 14px; }
+.adm-recherche label { display: flex; align-items: center; gap: 8px; background: color-mix(in srgb, var(--lb-surface, #FFFFFF) 10%, transparent); border-radius: 999px; padding: 7px 14px; color: #C9B79F; }
+.adm-recherche input { flex: 1; min-width: 0; background: none; border: none; outline: none; color: #F7F2E8; font-size: calc(14px * var(--lb-echelle, 1)); }
 .adm-recherche input::placeholder { color: #C9B79F; }
-.adm-kbd { font-size: 11px; opacity: .7; white-space: nowrap; }
-.adm-choix { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: white; border: 1px solid #E8E0D0; border-radius: 12px; box-shadow: 0 12px 30px rgba(0,0,0,.18); padding: 6px; }
-.adm-choix button { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: none; border-radius: 8px; padding: 9px 10px; font-size: 13px; color: #1A1410; cursor: pointer; text-align: left; }
-.adm-choix button:hover, .adm-choix button:focus-visible { background: #F7F2E8; outline: none; }
+.adm-kbd { font-size: calc(11px * var(--lb-echelle, 1)); opacity: .7; white-space: nowrap; }
+.adm-choix { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: var(--lb-surface, #FFFFFF); border: 1px solid var(--lb-bord, #E8E0D0); border-radius: calc(12px * var(--lb-rayon, 1)); box-shadow: 0 12px 30px rgba(0,0,0,.18); padding: 6px; }
+.adm-choix button { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: none; border-radius: calc(8px * var(--lb-rayon, 1)); padding: 9px 10px; font-size: calc(13px * var(--lb-echelle, 1)); color: var(--lb-texte, #1A1410); cursor: pointer; text-align: left; }
+.adm-choix button:hover, .adm-choix button:focus-visible { background: var(--lb-fond, #F7F2E8); outline: none; }
 .adm-corps { display: flex; align-items: flex-start; }
-.adm-sous { position: sticky; top: 52px; width: 216px; flex: none; height: calc(100dvh - 52px); overflow-y: auto; background: #F2EBDD; border-right: 1px solid #E8E0D0; padding: 16px 10px; }
-.adm-sous-t { font-size: 11px; font-weight: 700; color: #8C5A40; margin: 0 0 8px 10px; text-transform: uppercase; letter-spacing: .05em; }
-.adm-sous-g { font-size: 11px; font-weight: 700; color: #8C5A40; margin: 16px 0 8px 10px; text-transform: uppercase; letter-spacing: .05em; }
-.adm-sv { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; font-size: 13px; color: #1A1410; padding: 8px 10px; border-radius: 9px; background: none; border: none; cursor: pointer; text-align: left; text-decoration: none; }
-.adm-sv:hover { background: rgba(255,255,255,.6); }
-.adm-sv.on { background: white; color: var(--adm-accent); font-weight: 700; box-shadow: inset 0 0 0 1px #E8E0D0; }
-.adm-sv b { font-size: 11px; font-weight: 700; background: rgba(26,20,16,.07); color: #8C5A40; border-radius: 999px; padding: 1px 8px; }
+.adm-sous { position: sticky; top: 52px; width: 216px; flex: none; height: calc(100dvh - 52px); overflow-y: auto; background: var(--lb-puce, #F2EBDD); border-right: 1px solid var(--lb-bord, #E8E0D0); padding: 16px 10px; }
+.adm-sous-t { font-size: calc(11px * var(--lb-echelle, 1)); font-weight: 700; color: var(--lb-doux, #8C5A40); margin: 0 0 8px 10px; text-transform: uppercase; letter-spacing: .05em; }
+.adm-sous-g { font-size: calc(11px * var(--lb-echelle, 1)); font-weight: 700; color: var(--lb-doux, #8C5A40); margin: 16px 0 8px 10px; text-transform: uppercase; letter-spacing: .05em; }
+.adm-sv { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; font-size: calc(13px * var(--lb-echelle, 1)); color: var(--lb-texte, #1A1410); padding: 8px 10px; border-radius: calc(9px * var(--lb-rayon, 1)); background: none; border: none; cursor: pointer; text-align: left; text-decoration: none; }
+.adm-sv:hover { background: color-mix(in srgb, var(--lb-surface, #FFFFFF) 60%, transparent); }
+.adm-sv.on { background: var(--lb-surface, #FFFFFF); color: var(--adm-accent); font-weight: 700; box-shadow: inset 0 0 0 1px var(--lb-bord, #E8E0D0); }
+.adm-sv b { font-size: calc(11px * var(--lb-echelle, 1)); font-weight: 700; background: rgba(26,20,16,.07); color: var(--lb-doux, #8C5A40); border-radius: 999px; padding: 1px 8px; }
 .adm-sv.on b { background: var(--adm-accent); color: white; }
 .adm-contenu { flex: 1; min-width: 0; padding: 20px 24px 64px; }
-.adm-ariane { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #8C5A40; margin: 0 0 16px; }
-.adm-ariane strong { color: #1A1410; }
+.adm-ariane { display: flex; align-items: center; gap: 6px; font-size: calc(12px * var(--lb-echelle, 1)); color: var(--lb-doux, #8C5A40); margin: 0 0 16px; }
+.adm-ariane strong { color: var(--lb-texte, #1A1410); }
 .adm-bas { display: none; }
 .adm-liste-mobile { display: none; }
 .adm-profil-mobile { position: fixed; inset: 0; z-index: 55; background: rgba(26,20,16,.45); display: flex; flex-direction: column; justify-content: flex-end; }
@@ -56,7 +56,7 @@ const CSS = `
 /* Tablette : noms sous les icônes, pas de survol */
 @media (max-width: 1023px) {
   .adm-rail, .adm-rail:hover, .adm-rail:focus-within { width: 84px; box-shadow: none; }
-  .adm-it { flex-direction: column; justify-content: center; gap: 4px; height: 62px; padding: 0 4px; font-size: 10.5px; text-align: center; white-space: normal; line-height: 1.15; }
+  .adm-it { flex-direction: column; justify-content: center; gap: 4px; height: 62px; padding: 0 4px; font-size: calc(10.5px * var(--lb-echelle, 1)); text-align: center; white-space: normal; line-height: 1.15; }
   .adm-lb { opacity: 1; }
   .adm-pt { left: 48px; top: 8px; }
   .adm-logo { justify-content: center; padding: 0; }
@@ -77,7 +77,7 @@ const CSS = `
   .adm-racine .adm-contenu-vue { display: none; }
   .adm-racine .adm-liste-mobile { display: block; }
   .adm-bas { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: var(--adm-rail); padding: 6px 4px calc(8px + env(safe-area-inset-bottom)); }
-  .adm-bas button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: none; color: rgba(255,255,255,.55); font-size: 10px; font-weight: 700; cursor: pointer; position: relative; }
+  .adm-bas button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: none; color: rgba(255,255,255,.55); font-size: calc(10px * var(--lb-echelle, 1)); font-weight: 700; cursor: pointer; position: relative; }
   .adm-bas button.on { color: var(--adm-accent); }
   .adm-bas .adm-pt { left: calc(50% + 6px); top: -2px; }
 }
@@ -87,8 +87,8 @@ const CSS = `
   .adm-deplie .adm-lb { opacity: 1; }
   .adm-deplie .adm-droite { margin-left: 212px; }
 }
-.adm-compacte .adm-sv { padding: 5px 10px; font-size: 12.5px; }
-.adm-compacte .adm-contenu { padding-top: 14px; font-size: 13px; }
+.adm-compacte .adm-sv { padding: 5px 10px; font-size: calc(12.5px * var(--lb-echelle, 1)); }
+.adm-compacte .adm-contenu { padding-top: 14px; font-size: calc(13px * var(--lb-echelle, 1)); }
 .adm-compacte .orgs-ligne { padding-top: 6px !important; padding-bottom: 6px !important; }
 @media (prefers-reduced-motion: reduce) { .adm-rail, .adm-lb { transition: none; } }
 `
@@ -147,7 +147,7 @@ export default function CadreAdmin({ rubriques: toutesRubriques, rubrique, vue, 
       <p className="adm-sous-t">{libelleRubrique(rubrique, ta)}</p>
       {rubrique.id === 'agent' && (
         <p className="adm-sous-g" style={{ display: 'flex', alignItems: 'center', gap: 6, textTransform: 'none', letterSpacing: 0 }}>
-          <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: (compteurs.agentEnCours ?? 0) > 0 ? '#C8431A' : '#B9CFA0' }} />
+          <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: (compteurs.agentEnCours ?? 0) > 0 ? 'var(--lb-accent, #C8431A)' : '#B9CFA0' }} />
           {(compteurs.agentEnCours ?? 0) > 0 ? remplir(ta.agent.statutTravail, { n: compteurs.agentEnCours ?? 0 }) : ta.agent.statutRepos}
         </p>
       )}
@@ -169,19 +169,19 @@ export default function CadreAdmin({ rubriques: toutesRubriques, rubrique, vue, 
 
   return (
     <div className={`adm${estRacine ? ' adm-racine' : ''}${preferences.railDeplie ? ' adm-deplie' : ''}${preferences.densite === 'compacte' ? ' adm-compacte' : ''}`}
-      style={{ ['--adm-rail' as string]: preferences.couleurRail, ['--adm-accent' as string]: preferences.couleurAccent } as React.CSSProperties}>
+      style={{ ['--adm-rail' as string]: preferences.couleurRail, ['--adm-accent' as string]: preferences.couleurAccent, ['--lb-accent' as string]: preferences.couleurAccent } as React.CSSProperties}>
       <style>{CSS}</style>
 
       {/* Niveau 1 — rail */}
       <nav className="adm-rail" aria-label={ta.cadre.rubriquesAria} onMouseLeave={() => setProfilOuvert(false)}>
         <Link href="/admin" className="adm-logo" aria-label="LOTBO admin" onClick={e => { e.preventDefault(); onNaviguer('/admin') }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/Logomark.png" alt="" width={28} height={28} style={{ borderRadius: 7, flex: 'none', marginLeft: -4 }} />
+          <img src="/Logomark.png" alt="" width={28} height={28} style={{ borderRadius: 'calc(7px * var(--lb-rayon, 1))', flex: 'none', marginLeft: -4 }} />
           <span className="adm-lb" style={{ marginLeft: 12, display: 'inline-flex', alignItems: 'baseline', gap: 10 }}>
-            <span style={{ fontFamily: 'serif', fontStyle: 'italic', fontWeight: 'bold', fontSize: 22 }}>
-              <span style={{ color: '#F7F2E8' }}>lot</span><span style={{ color: '#C8431A' }}>bo</span>
+            <span style={{ fontFamily: 'serif', fontStyle: 'italic', fontWeight: 'bold', fontSize: 'calc(22px * var(--lb-echelle, 1))' }}>
+              <span style={{ color: '#F7F2E8' }}>lot</span><span style={{ color: 'var(--lb-accent, #C8431A)' }}>bo</span>
             </span>
-            <span style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 14, color: '#C9B79F', fontWeight: 'normal' }}>admin</span>
+            <span style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 'calc(14px * var(--lb-echelle, 1))', color: '#C9B79F', fontWeight: 'normal' }}>admin</span>
           </span>
         </Link>
         {rubriquesRail.map(r => (
@@ -201,7 +201,7 @@ export default function CadreAdmin({ rubriques: toutesRubriques, rubrique, vue, 
               onClick={e => { e.preventDefault(); onNaviguer(cheminDe(r)) }}>
               <Icone nom={r.icone} taille={20} />
               {n > 0 && (
-                <span aria-hidden="true" style={{ position: 'absolute', top: 5, left: 30, minWidth: 16, height: 16, padding: '0 4px', borderRadius: 999, background: '#C8431A', color: '#fff', fontSize: 10, fontWeight: 700, display: 'grid', placeItems: 'center', border: '1.5px solid var(--adm-rail)' }}>
+                <span aria-hidden="true" style={{ position: 'absolute', top: 5, left: 30, minWidth: 16, height: 16, padding: '0 4px', borderRadius: 999, background: 'var(--lb-accent, #C8431A)', color: '#fff', fontSize: 'calc(10px * var(--lb-echelle, 1))', fontWeight: 700, display: 'grid', placeItems: 'center', border: '1.5px solid var(--adm-rail)' }}>
                   {n > 99 ? '99+' : n}
                 </span>
               )}
@@ -221,10 +221,10 @@ export default function CadreAdmin({ rubriques: toutesRubriques, rubrique, vue, 
         )}
         <button type="button" className="adm-it adm-profil-it" style={{ height: 58, padding: '0 12px' }} aria-expanded={profilOuvert}
           onClick={() => setProfilOuvert(o => !o)}>
-          <span style={{ width: 32, height: 32, borderRadius: '50%', background: '#C8431A', color: 'white', display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 700, flex: 'none' }}>{initiales}</span>
+          <span style={{ width: 32, height: 32, borderRadius: '50%', background: 'var(--lb-accent, #C8431A)', color: 'white', display: 'grid', placeItems: 'center', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, flex: 'none' }}>{initiales}</span>
           <span className="adm-lb" style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
             <span style={{ color: '#F7F2E8' }}>{prenom || 'Admin'}</span>
-            <span style={{ fontSize: 11, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis' }}>{email}</span>
+            <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis' }}>{email}</span>
           </span>
         </button>
       </nav>
@@ -260,14 +260,14 @@ export default function CadreAdmin({ rubriques: toutesRubriques, rubrique, vue, 
           <main className="adm-contenu">
             {rubrique.vues.length > 0 && (
               <div className="adm-liste-mobile">
-                <p style={{ fontSize: 20, fontWeight: 800, margin: '4px 4px 12px' }}>{libelleRubrique(rubrique, ta)}</p>
-                <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 14, padding: 6 }}>{sousMenu('adm-sv')}</div>
+                <p style={{ fontSize: 'calc(20px * var(--lb-echelle, 1))', fontWeight: 800, margin: '4px 4px 12px' }}>{libelleRubrique(rubrique, ta)}</p>
+                <div style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(14px * var(--lb-rayon, 1))', padding: 6 }}>{sousMenu('adm-sv')}</div>
               </div>
             )}
             <div className="adm-contenu-vue">
               {vue && (
                 <p className="adm-ariane">
-                  <a href={cheminDe(rubrique)} onClick={e => { e.preventDefault(); onNaviguer(cheminDe(rubrique)) }} style={{ color: '#8C5A40', textDecoration: 'none' }}>
+                  <a href={cheminDe(rubrique)} onClick={e => { e.preventDefault(); onNaviguer(cheminDe(rubrique)) }} style={{ color: 'var(--lb-doux, #8C5A40)', textDecoration: 'none' }}>
                     <span className="adm-ariane-retour" aria-hidden="true">‹ </span>{libelleRubrique(rubrique, ta)}
                   </a>
                   <span aria-hidden="true">›</span>
@@ -290,32 +290,32 @@ export default function CadreAdmin({ rubriques: toutesRubriques, rubrique, vue, 
           </button>
         ))}
         <button type="button" className={profilMobileOuvert || (rubriquesPlus.some(r => r.id === rubrique.id) || rubrique.cachee) ? 'on' : undefined} aria-expanded={profilMobileOuvert} onClick={() => setProfilMobileOuvert(o => !o)}>
-          <span style={{ width: 22, height: 22, borderRadius: '50%', background: '#C8431A', color: 'white', display: 'grid', placeItems: 'center', fontSize: 9, fontWeight: 700 }}>{initiales}</span>
+          <span style={{ width: 22, height: 22, borderRadius: '50%', background: 'var(--lb-accent, #C8431A)', color: 'white', display: 'grid', placeItems: 'center', fontSize: 'calc(9px * var(--lb-echelle, 1))', fontWeight: 700 }}>{initiales}</span>
           {rubriquesPlus.some(r => aTraiterParRubrique[r.id]) && <span className="adm-pt" aria-hidden="true" />}
           {ta.cadre.plus}
         </button>
       </nav>
       {profilMobileOuvert && (
         <div className="adm-profil-mobile" onClick={() => setProfilMobileOuvert(false)}>
-          <div onClick={e => e.stopPropagation()} style={{ background: '#F7F2E8', borderRadius: '18px 18px 0 0', padding: '14px 14px calc(78px + env(safe-area-inset-bottom))', maxHeight: '85dvh', overflowY: 'auto' }}>
+          <div onClick={e => e.stopPropagation()} style={{ background: 'var(--lb-fond, #F7F2E8)', borderRadius: '18px 18px 0 0', padding: '14px 14px calc(78px + env(safe-area-inset-bottom))', maxHeight: '85dvh', overflowY: 'auto' }}>
             {rubriquesPlus.map(r => (
-              <button key={r.id} type="button" className={`adm-sv${r.id === rubrique.id ? ' on' : ''}`} style={{ padding: '13px 8px', fontSize: 15 }} onClick={() => { setProfilMobileOuvert(false); onNaviguer(cheminDe(r)) }}>
+              <button key={r.id} type="button" className={`adm-sv${r.id === rubrique.id ? ' on' : ''}`} style={{ padding: '13px 8px', fontSize: 'calc(15px * var(--lb-echelle, 1))' }} onClick={() => { setProfilMobileOuvert(false); onNaviguer(cheminDe(r)) }}>
                 <span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}><Icone nom={r.icone} taille={18} />{libelleRubrique(r, ta)}</span>
               </button>
             ))}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 4px 12px', margin: '8px 0 0', borderTop: '1px solid #E8E0D0', borderBottom: '1px solid #E8E0D0' }}>
-              <span style={{ width: 40, height: 40, borderRadius: '50%', background: '#C8431A', color: 'white', display: 'grid', placeItems: 'center', fontSize: 14, fontWeight: 700 }}>{initiales}</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 4px 12px', margin: '8px 0 0', borderTop: '1px solid var(--lb-bord, #E8E0D0)', borderBottom: '1px solid var(--lb-bord, #E8E0D0)' }}>
+              <span style={{ width: 40, height: 40, borderRadius: '50%', background: 'var(--lb-accent, #C8431A)', color: 'white', display: 'grid', placeItems: 'center', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 700 }}>{initiales}</span>
               <span style={{ minWidth: 0 }}>
-                <span style={{ display: 'block', fontWeight: 800, color: '#1A1410' }}>{prenom || 'Admin'}</span>
-                <span style={{ display: 'block', fontSize: 12, color: '#8C5A40', overflow: 'hidden', textOverflow: 'ellipsis' }}>{email}</span>
+                <span style={{ display: 'block', fontWeight: 800, color: 'var(--lb-texte, #1A1410)' }}>{prenom || 'Admin'}</span>
+                <span style={{ display: 'block', fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', overflow: 'hidden', textOverflow: 'ellipsis' }}>{email}</span>
               </span>
             </div>
-            <button type="button" className="adm-sv" style={{ padding: '13px 8px', fontSize: 15 }} onClick={() => { setProfilMobileOuvert(false); onNaviguer('/admin/parametres/preferences') }}>
+            <button type="button" className="adm-sv" style={{ padding: '13px 8px', fontSize: 'calc(15px * var(--lb-echelle, 1))' }} onClick={() => { setProfilMobileOuvert(false); onNaviguer('/admin/parametres/preferences') }}>
               <span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}><Icone nom="gerer" taille={18} />{ta.cadre.parametres}</span>
             </button>
-            <Link href="/profil" className="adm-sv" style={{ padding: '13px 8px', fontSize: 15 }}><span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}><Icone nom="organisateur" taille={18} />{ta.cadre.monProfil}</span></Link>
-            <Link href="/" className="adm-sv" style={{ padding: '13px 8px', fontSize: 15 }}><span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}><Icone nom="retour" taille={18} />{ta.cadre.retourSite}</span></Link>
-            <button type="button" className="adm-sv" style={{ padding: '13px 8px', fontSize: 15 }} onClick={async () => { await supabase.auth.signOut(); window.location.href = '/' }}>
+            <Link href="/profil" className="adm-sv" style={{ padding: '13px 8px', fontSize: 'calc(15px * var(--lb-echelle, 1))' }}><span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}><Icone nom="organisateur" taille={18} />{ta.cadre.monProfil}</span></Link>
+            <Link href="/" className="adm-sv" style={{ padding: '13px 8px', fontSize: 'calc(15px * var(--lb-echelle, 1))' }}><span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}><Icone nom="retour" taille={18} />{ta.cadre.retourSite}</span></Link>
+            <button type="button" className="adm-sv" style={{ padding: '13px 8px', fontSize: 'calc(15px * var(--lb-echelle, 1))' }} onClick={async () => { await supabase.auth.signOut(); window.location.href = '/' }}>
               <span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}><Icone nom="deconnexion" taille={18} />{ta.cadre.deconnexion}</span>
             </button>
           </div>

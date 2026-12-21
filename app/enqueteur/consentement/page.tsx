@@ -8,6 +8,7 @@
 import { useState, useRef } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { publiciteAcceptee } from '../../../lib/consentementCookies'
+import { Icone } from '../../../components/IconesEvenement'
 
 type Langue = 'fr' | 'ht'
 type TypeAffichage = 'vrai_nom' | 'prenom_initiale' | 'username'
@@ -125,17 +126,17 @@ export default function PageConsentementEnqueteur() {
   const troisConsentements = data.consentPublication && data.consentVolontariat && data.consentAge
 
   const styles = {
-    main: { minHeight: '100dvh', background: '#F7F2E8', display: 'flex', flexDirection: 'column' as const, alignItems: 'center', padding: '32px 16px' },
-    logo: { fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: 26, fontWeight: 'bold' as const, marginBottom: 24 },
-    carte: { background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 24, width: '100%', maxWidth: 480 },
-    label: { fontSize: 11, fontWeight: 'bold' as const, color: '#8C5A40', textTransform: 'uppercase' as const, letterSpacing: '0.05em', marginBottom: 6, display: 'block' },
-    input: { width: '100%', padding: '11px 14px', borderRadius: 8, border: '1px solid #E8E0D0', fontSize: 14, marginBottom: 16, color: '#1A1410', boxSizing: 'border-box' as const },
+    main: { minHeight: '100dvh', background: 'var(--lb-fond, #F7F2E8)', display: 'flex', flexDirection: 'column' as const, alignItems: 'center', padding: '32px 16px' },
+    logo: { fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: 'calc(26px * var(--lb-echelle, 1))', fontWeight: 'bold' as const, marginBottom: 24 },
+    carte: { background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: 24, width: '100%', maxWidth: 480 },
+    label: { fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 'bold' as const, color: 'var(--lb-doux, #8C5A40)', textTransform: 'uppercase' as const, letterSpacing: '0.05em', marginBottom: 6, display: 'block' },
+    input: { width: '100%', padding: '11px 14px', borderRadius: 'calc(8px * var(--lb-rayon, 1))', border: '1px solid var(--lb-bord, #E8E0D0)', fontSize: 'calc(14px * var(--lb-echelle, 1))', marginBottom: 16, color: 'var(--lb-texte, #1A1410)', boxSizing: 'border-box' as const },
     boutonPrincipal: (actif: boolean) => ({
-      width: '100%', padding: '13px 20px', borderRadius: 10, border: 'none',
-      background: actif ? '#C8431A' : '#E8E0D0', color: actif ? 'white' : '#8C5A40',
-      fontSize: 14, fontWeight: 'bold' as const, cursor: actif ? 'pointer' : 'default',
+      width: '100%', padding: '13px 20px', borderRadius: 'calc(10px * var(--lb-rayon, 1))', border: 'none',
+      background: actif ? 'var(--lb-accent, #C8431A)' : 'var(--lb-puce, #E8E0D0)', color: actif ? 'white' : 'var(--lb-doux, #8C5A40)',
+      fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold' as const, cursor: actif ? 'pointer' : 'default',
     }),
-    boutonSecondaire: { width: '100%', padding: '13px 20px', borderRadius: 10, border: '1px solid #E8E0D0', background: 'white', color: '#8C5A40', fontSize: 13, fontWeight: 'bold' as const, cursor: 'pointer', marginTop: 10 },
+    boutonSecondaire: { width: '100%', padding: '13px 20px', borderRadius: 'calc(10px * var(--lb-rayon, 1))', border: '1px solid var(--lb-bord, #E8E0D0)', background: 'var(--lb-surface, #FFFFFF)', color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold' as const, cursor: 'pointer', marginTop: 10 },
   }
 
   const t = {
@@ -195,13 +196,13 @@ export default function PageConsentementEnqueteur() {
   return (
     <main style={styles.main}>
       <div style={styles.logo}>
-        <span style={{ color: '#1A1410' }}>lot</span><span style={{ color: '#C8431A' }}>bo</span>
+        <span style={{ color: 'var(--lb-texte, #1A1410)' }}>lot</span><span style={{ color: 'var(--lb-accent, #C8431A)' }}>bo</span>
       </div>
 
       {etape < 7 && (
         <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
-          <button onClick={() => setLangue('fr')} style={{ padding: '6px 14px', borderRadius: 999, border: langue === 'fr' ? '1px solid #C8431A' : '1px solid #E8E0D0', background: langue === 'fr' ? 'rgba(200,67,26,0.08)' : 'white', color: langue === 'fr' ? '#C8431A' : '#8C5A40', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}>FR</button>
-          <button onClick={() => setLangue('ht')} style={{ padding: '6px 14px', borderRadius: 999, border: langue === 'ht' ? '1px solid #C8431A' : '1px solid #E8E0D0', background: langue === 'ht' ? 'rgba(200,67,26,0.08)' : 'white', color: langue === 'ht' ? '#C8431A' : '#8C5A40', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}>HT</button>
+          <button onClick={() => setLangue('fr')} style={{ padding: '6px 14px', borderRadius: 999, border: langue === 'fr' ? '1px solid var(--lb-accent, #C8431A)' : '1px solid var(--lb-bord, #E8E0D0)', background: langue === 'fr' ? 'color-mix(in srgb, var(--lb-accent, #C8431A) 8%, transparent)' : 'var(--lb-surface, #FFFFFF)', color: langue === 'fr' ? 'var(--lb-accent, #C8431A)' : 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer' }}>FR</button>
+          <button onClick={() => setLangue('ht')} style={{ padding: '6px 14px', borderRadius: 999, border: langue === 'ht' ? '1px solid var(--lb-accent, #C8431A)' : '1px solid var(--lb-bord, #E8E0D0)', background: langue === 'ht' ? 'color-mix(in srgb, var(--lb-accent, #C8431A) 8%, transparent)' : 'var(--lb-surface, #FFFFFF)', color: langue === 'ht' ? 'var(--lb-accent, #C8431A)' : 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer' }}>HT</button>
         </div>
       )}
 
@@ -209,15 +210,15 @@ export default function PageConsentementEnqueteur() {
 
         {etape === 1 && (
           <div style={{ textAlign: 'center' }}>
-            <h1 style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1410', marginBottom: 12 }}>{t.intro.titre[langue]}</h1>
-            <p style={{ color: '#8C5A40', fontSize: 14, marginBottom: 24 }}>{t.intro.duree[langue]}</p>
+            <h1 style={{ fontSize: 'calc(20px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-texte, #1A1410)', marginBottom: 12 }}>{t.intro.titre[langue]}</h1>
+            <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(14px * var(--lb-echelle, 1))', marginBottom: 24 }}>{t.intro.duree[langue]}</p>
             <button style={styles.boutonPrincipal(true)} onClick={() => setEtape(2)}>{t.intro.bouton[langue]}</button>
           </div>
         )}
 
         {etape === 2 && (
           <div>
-            <h2 style={{ fontSize: 16, fontWeight: 'bold', color: '#1A1410', marginBottom: 16 }}>{t.identite.titre[langue]}</h2>
+            <h2 style={{ fontSize: 'calc(16px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-texte, #1A1410)', marginBottom: 16 }}>{t.identite.titre[langue]}</h2>
             <label style={styles.label}>{t.identite.nom[langue]}</label>
             <input style={styles.input} value={data.nomComplet} onChange={e => maj({ nomComplet: e.target.value })} />
             <label style={styles.label}>{t.identite.ville[langue]}</label>
@@ -231,11 +232,11 @@ export default function PageConsentementEnqueteur() {
             <div style={{ display: 'flex', gap: 16, marginBottom: 16 }}>
               <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
                 <input type="radio" name="genre" checked={data.genre === 'f'} onChange={() => maj({ genre: 'f' })} style={{ accentColor: '#C8431A' }} />
-                <span style={{ fontSize: 14, color: '#1A1410' }}>{t.identite.femme[langue]}</span>
+                <span style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)' }}>{t.identite.femme[langue]}</span>
               </label>
               <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
                 <input type="radio" name="genre" checked={data.genre === 'h'} onChange={() => maj({ genre: 'h' })} style={{ accentColor: '#C8431A' }} />
-                <span style={{ fontSize: 14, color: '#1A1410' }}>{t.identite.homme[langue]}</span>
+                <span style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)' }}>{t.identite.homme[langue]}</span>
               </label>
             </div>
 
@@ -252,12 +253,12 @@ export default function PageConsentementEnqueteur() {
 
         {etape === 3 && (
           <div>
-            <h2 style={{ fontSize: 16, fontWeight: 'bold', color: '#1A1410', marginBottom: 16 }}>{t.affichage.titre[langue]}</h2>
+            <h2 style={{ fontSize: 'calc(16px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-texte, #1A1410)', marginBottom: 16 }}>{t.affichage.titre[langue]}</h2>
 
             {(['vrai_nom', 'prenom_initiale', 'username'] as TypeAffichage[]).map(type => (
-              <label key={type} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', border: data.typeAffichage === type ? '1px solid #C8431A' : '1px solid #E8E0D0', borderRadius: 8, marginBottom: 10, cursor: 'pointer' }}>
+              <label key={type} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', border: data.typeAffichage === type ? '1px solid var(--lb-accent, #C8431A)' : '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(8px * var(--lb-rayon, 1))', marginBottom: 10, cursor: 'pointer' }}>
                 <input type="radio" name="typeAffichage" checked={data.typeAffichage === type} onChange={() => maj({ typeAffichage: type })} style={{ accentColor: '#C8431A' }} />
-                <span style={{ fontSize: 14, color: '#1A1410' }}>
+                <span style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)' }}>
                   {type === 'vrai_nom' && t.affichage.vraiNom[langue]}
                   {type === 'prenom_initiale' && t.affichage.initiale[langue]}
                   {type === 'username' && t.affichage.username[langue]}
@@ -292,12 +293,12 @@ export default function PageConsentementEnqueteur() {
 
         {etape === 4 && (
           <div>
-            <h2 style={{ fontSize: 16, fontWeight: 'bold', color: '#1A1410', marginBottom: 8 }}>{t.photo.titre[langue]}</h2>
-            <p style={{ color: '#8C5A40', fontSize: 13, marginBottom: 16 }}>{t.photo.note[langue]}</p>
+            <h2 style={{ fontSize: 'calc(16px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-texte, #1A1410)', marginBottom: 8 }}>{t.photo.titre[langue]}</h2>
+            <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', marginBottom: 16 }}>{t.photo.note[langue]}</p>
 
             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
-              <div style={{ width: 96, height: 96, borderRadius: '50%', background: '#F7F2E8', border: '1px solid #E8E0D0', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 32 }}>
-                {data.photoPreview ? <img src={data.photoPreview} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : '👤'}
+              <div style={{ width: 96, height: 96, borderRadius: '50%', background: 'var(--lb-fond, #F7F2E8)', border: '1px solid var(--lb-bord, #E8E0D0)', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'calc(32px * var(--lb-echelle, 1))' }}>
+                {data.photoPreview ? <img src={data.photoPreview} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <Icone nom="organisateur" taille={28} />}
               </div>
             </div>
 
@@ -309,7 +310,7 @@ export default function PageConsentementEnqueteur() {
             {data.photoFile && (
               <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginTop: 16, cursor: 'pointer' }}>
                 <input type="checkbox" checked={data.consentPhoto} onChange={e => maj({ consentPhoto: e.target.checked })} style={{ accentColor: '#C8431A', marginTop: 3 }} />
-                <span style={{ fontSize: 13, color: '#4A3830', lineHeight: 1.5 }}>{t.photo.consentPhoto[langue]}</span>
+                <span style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #4A3830)', lineHeight: 1.5 }}>{t.photo.consentPhoto[langue]}</span>
               </label>
             )}
 
@@ -330,18 +331,18 @@ export default function PageConsentementEnqueteur() {
           <div>
             <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: 16, cursor: 'pointer' }}>
               <input type="checkbox" checked={data.consentPublication} onChange={e => maj({ consentPublication: e.target.checked })} style={{ accentColor: '#C8431A', marginTop: 3, flexShrink: 0 }} />
-              <span style={{ fontSize: 13, color: '#4A3830', lineHeight: 1.6 }}>{t.consentements.c1[langue]}</span>
+              <span style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #4A3830)', lineHeight: 1.6 }}>{t.consentements.c1[langue]}</span>
             </label>
             <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: 16, cursor: 'pointer' }}>
               <input type="checkbox" checked={data.consentVolontariat} onChange={e => maj({ consentVolontariat: e.target.checked })} style={{ accentColor: '#C8431A', marginTop: 3, flexShrink: 0 }} />
-              <span style={{ fontSize: 13, color: '#4A3830', lineHeight: 1.6 }}>{t.consentements.c2[langue]}</span>
+              <span style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #4A3830)', lineHeight: 1.6 }}>{t.consentements.c2[langue]}</span>
             </label>
             <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: 20, cursor: 'pointer' }}>
               <input type="checkbox" checked={data.consentAge} onChange={e => maj({ consentAge: e.target.checked })} style={{ accentColor: '#C8431A', marginTop: 3, flexShrink: 0 }} />
-              <span style={{ fontSize: 13, color: '#4A3830', lineHeight: 1.6 }}>{t.consentements.c3[langue]}</span>
+              <span style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #4A3830)', lineHeight: 1.6 }}>{t.consentements.c3[langue]}</span>
             </label>
 
-            <p style={{ color: '#8C5A40', fontSize: 11, marginBottom: 16, lineHeight: 1.5 }}>
+            <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', marginBottom: 16, lineHeight: 1.5 }}>
               {t.consentements.dureeConsentement[langue]}
             </p>
 
@@ -354,14 +355,14 @@ export default function PageConsentementEnqueteur() {
 
         {etape === 6 && (
           <div>
-            <p style={{ fontSize: 14, color: '#1A1410', lineHeight: 1.6, marginBottom: 16 }}>{t.signature.titre[langue]}</p>
+            <p style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', lineHeight: 1.6, marginBottom: 16 }}>{t.signature.titre[langue]}</p>
             <input style={styles.input} value={data.signatureTexte} onChange={e => maj({ signatureTexte: e.target.value })} />
-            <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 16 }}>
+            <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 16 }}>
               {new Date().toLocaleDateString('fr-FR')}
             </p>
 
             {soumission === 'error' && (
-              <p style={{ color: '#C8431A', fontSize: 13, marginBottom: 12 }}>
+              <p style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(13px * var(--lb-echelle, 1))', marginBottom: 12 }}>
                 {langue === 'fr' ? 'Une erreur est survenue. Réessaie.' : 'Gen yon erè ki fèt. Eseye ankò.'}
               </p>
             )}
@@ -381,9 +382,9 @@ export default function PageConsentementEnqueteur() {
 
         {etape === 7 && (
           <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: 40, marginBottom: 16 }}>✅</div>
-            <h1 style={{ fontSize: 18, fontWeight: 'bold', color: '#1A1410', marginBottom: 12 }}>{t.confirmation.merci[langue]}</h1>
-            <p style={{ color: '#8C5A40', fontSize: 14, lineHeight: 1.6 }}>{t.confirmation.corps[langue]}</p>
+            <div style={{ fontSize: 'calc(40px * var(--lb-echelle, 1))', marginBottom: 16 }}><Icone nom="coche" taille={40} /></div>
+            <h1 style={{ fontSize: 'calc(18px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-texte, #1A1410)', marginBottom: 12 }}>{t.confirmation.merci[langue]}</h1>
+            <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(14px * var(--lb-echelle, 1))', lineHeight: 1.6 }}>{t.confirmation.corps[langue]}</p>
           </div>
         )}
 

@@ -1,4 +1,5 @@
 'use client'
+import { Icone } from './IconesEvenement'
 
 export interface BadgeDef {
   id: string
@@ -67,9 +68,9 @@ const PALETTES = {
   },
   organisateur: {
     couleurTexte: '#C8431A',
-    fondObtenu: 'rgba(200,67,26,0.12)',
-    borderObtenu: '1px solid rgba(200,67,26,0.4)',
-    fondBarre: 'rgba(200,67,26,0.06)',
+    fondObtenu: 'color-mix(in srgb, var(--lb-accent, #C8431A) 12%, transparent)',
+    borderObtenu: '1px solid color-mix(in srgb, var(--lb-accent, #C8431A) 40%, transparent)',
+    fondBarre: 'color-mix(in srgb, var(--lb-accent, #C8431A) 6%, transparent)',
   },
 } as const
 
@@ -102,22 +103,23 @@ function GrilleBadges({
         return (
           <div key={b.id} style={{
             display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
-            padding: '12px 16px', borderRadius: 12, minWidth: 80,
+            padding: '12px 16px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', minWidth: 80,
             background: obtenu ? p.fondObtenu : 'rgba(26,20,16,0.03)',
-            border: obtenu ? p.borderObtenu : '1px solid #E8E0D0',
+            border: obtenu ? p.borderObtenu : '1px solid var(--lb-bord, #E8E0D0)',
             opacity: obtenu ? 1 : 0.4,
           }}>
-            <span style={{ fontSize: 24 }}>{b.emoji}</span>
-            <p style={{ color: obtenu ? p.couleurTexte : '#8C5A40', fontSize: 11, fontWeight: 'bold', textAlign: 'center', margin: 0 }}>{b.label}</p>
+            <span style={{ fontSize: 'calc(24px * var(--lb-echelle, 1))' }}>{b.emoji}</span>
+            <p style={{ color: obtenu ? p.couleurTexte : 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 'bold', textAlign: 'center', margin: 0 }}>{b.label}</p>
             {b.desc && (
-              <p style={{ color: '#8C5A40', fontSize: 10, textAlign: 'center', margin: 0 }}>{b.desc}</p>
+              <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(10px * var(--lb-echelle, 1))', textAlign: 'center', margin: 0 }}>{b.desc}</p>
             )}
             {obtenu && onCustomize && (
               <button
                 onClick={() => onCustomize(b)}
-                style={{ background: 'rgba(200,67,26,0.12)', border: 'none', borderRadius: 6, padding: '3px 8px', color: '#C8431A', fontSize: 10, cursor: 'pointer', fontWeight: 'bold', marginTop: 2 }}
+                style={{ background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 12%, transparent)', border: 'none', borderRadius: 'calc(6px * var(--lb-rayon, 1))', padding: '3px 8px', color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(10px * var(--lb-echelle, 1))', cursor: 'pointer', fontWeight: 'bold', marginTop: 2 }}
+                aria-label="Personnaliser"
               >
-                🎨
+                <Icone nom="art" taille={13} />
               </button>
             )}
           </div>
@@ -140,8 +142,8 @@ function BarreProgression({
   const p = PALETTES[variante]
   const restant = prochainBadge.seuil - nb
   return (
-    <div style={{ marginTop: 16, background: p.fondBarre, borderRadius: 10, padding: '12px 14px' }}>
-      <p style={{ color: p.couleurTexte, fontSize: 12, marginBottom: 6 }}>
+    <div style={{ marginTop: 16, background: p.fondBarre, borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '12px 14px' }}>
+      <p style={{ color: p.couleurTexte, fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 6 }}>
         {labelProchainBadge} : {prochainBadge.emoji} {prochainBadge.label}
       </p>
       <div style={{ background: 'rgba(26,20,16,0.06)', borderRadius: 999, height: 6, overflow: 'hidden' }}>
@@ -151,7 +153,7 @@ function BarreProgression({
           transition: 'width 0.5s ease',
         }} />
       </div>
-      <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 6 }}>
+      <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', marginTop: 6 }}>
         {nb} / {prochainBadge.seuil}{texteRestant ? ` — ${texteRestant(restant)}` : ''}
       </p>
     </div>
@@ -172,7 +174,7 @@ export default function BadgeProgression({
   const badgeOrgaActuel = getBadgeActuel(nbApprouves, badgesOrganisateur)
   const prochainBadgeOrga = getProchainBadge(nbApprouves, badgesOrganisateur)
 
-  const carte = { background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: 20, marginBottom: 16 }
+  const carte = { background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 20, marginBottom: 16 }
 
   if (compact) {
     const badgesObtenusContrib = getBadgesObtenus(nbContrib, badgesContributeur)
@@ -197,7 +199,7 @@ export default function BadgeProgression({
         `}</style>
 
         <div style={carte}>
-          <h3 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 12 }}>
+          <h3 style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 12 }}>
             {titreContributeur(badgeContribActuel)}
           </h3>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -205,17 +207,17 @@ export default function BadgeProgression({
               width: 52, height: 52, borderRadius: '50%',
               background: pContrib.fondObtenu, border: `2px solid ${pContrib.couleurTexte}`,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: 26, flexShrink: 0,
+              fontSize: 'calc(26px * var(--lb-echelle, 1))', flexShrink: 0,
             }}>
               {badgeContribActuel ? badgeContribActuel.emoji : '🌱'}
             </div>
             <div>
-              <p style={{ fontSize: 14, fontWeight: 500, color: '#1A1410', margin: 0 }}>
+              <p style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 500, color: 'var(--lb-texte, #1A1410)', margin: 0 }}>
                 {badgeContribActuel ? badgeContribActuel.label : PAS_ENCORE_BADGE[lang]}
-                {badgesObtenusContrib.length > 0 && <span className="lotbo-spark" style={{ marginLeft: 6 }}>✨</span>}
+                {badgesObtenusContrib.length > 0 && <span className="lotbo-spark" style={{ marginLeft: 6, color: '#D4A820' }}><Icone nom="etincelle" taille={14} /></span>}
               </p>
               {badgesObtenusContrib.length > 1 && (
-                <p style={{ fontSize: 12, color: '#8C5A40', margin: 0 }}>
+                <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: 0 }}>
                   {AUTRES_BADGES[lang](badgesObtenusContrib.length - 1)}
                 </p>
               )}
@@ -224,7 +226,7 @@ export default function BadgeProgression({
         </div>
 
         <div style={carte}>
-          <h3 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 12 }}>
+          <h3 style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 12 }}>
             {titreOrganisateur(badgeOrgaActuel)}
           </h3>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -232,17 +234,17 @@ export default function BadgeProgression({
               width: 52, height: 52, borderRadius: '50%',
               background: pOrga.fondObtenu, border: `2px solid ${pOrga.couleurTexte}`,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: 26, flexShrink: 0,
+              fontSize: 'calc(26px * var(--lb-echelle, 1))', flexShrink: 0,
             }}>
               {badgeOrgaActuel ? badgeOrgaActuel.emoji : '🎪'}
             </div>
             <div>
-              <p style={{ fontSize: 14, fontWeight: 500, color: '#1A1410', margin: 0 }}>
+              <p style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 500, color: 'var(--lb-texte, #1A1410)', margin: 0 }}>
                 {badgeOrgaActuel ? badgeOrgaActuel.label : PAS_ENCORE_BADGE[lang]}
-                {badgesObtenusOrga.length > 0 && <span className="lotbo-spark" style={{ marginLeft: 6 }}>✨</span>}
+                {badgesObtenusOrga.length > 0 && <span className="lotbo-spark" style={{ marginLeft: 6, color: '#D4A820' }}><Icone nom="etincelle" taille={14} /></span>}
               </p>
               {badgesObtenusOrga.length > 1 && (
-                <p style={{ fontSize: 12, color: '#8C5A40', margin: 0 }}>
+                <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: 0 }}>
                   {AUTRES_BADGES[lang](badgesObtenusOrga.length - 1)}
                 </p>
               )}
@@ -256,10 +258,10 @@ export default function BadgeProgression({
   return (
     <>
       <div style={carte}>
-        <h3 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 4 }}>
+        <h3 style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 4 }}>
           {titreContributeur(badgeContribActuel)}
         </h3>
-        <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 16 }}>
+        <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 16 }}>
           {CONTRIBUTIONS_REPEREES[lang](nbContrib)}
         </p>
         <GrilleBadges badges={badgesContributeur} nb={nbContrib} variante="contributeur" onCustomize={onCustomizeContributeur} />
@@ -267,10 +269,10 @@ export default function BadgeProgression({
       </div>
 
       <div style={carte}>
-        <h3 style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 4 }}>
+        <h3 style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 4 }}>
           {titreOrganisateur(badgeOrgaActuel)}
         </h3>
-        <p style={{ color: '#8C5A40', fontSize: 12, marginBottom: 16 }}>
+        <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginBottom: 16 }}>
           {EVENEMENTS_APPROUVES[lang](nbApprouves)}
         </p>
         <GrilleBadges badges={badgesOrganisateur} nb={nbApprouves} variante="organisateur" onCustomize={onCustomizeOrganisateur} />

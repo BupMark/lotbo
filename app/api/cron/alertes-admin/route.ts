@@ -62,7 +62,8 @@ async function alerteScrapers() {
   if (!jeton) return { erreur: 'GITHUB_ACTIONS_TOKEN manquant' }
   const depuis = new Date(Date.now() - 65 * 60 * 1000).toISOString().slice(0, 19) + 'Z'
   const rep = await fetch(`https://api.github.com/repos/${DEPOT}/actions/runs?status=failure&created=${encodeURIComponent('>=' + depuis)}&per_page=50`, {
-    headers: { Authorization: `Bearer ${jeton}`, Accept: 'application/vnd.github+json' }, cache: 'no-store',
+    // User-Agent obligatoire pour GitHub (absent par défaut sur Cloudflare Workers : 403).
+    headers: { 'User-Agent': 'lotbo-app', Authorization: `Bearer ${jeton}`, Accept: 'application/vnd.github+json' }, cache: 'no-store',
   })
   if (!rep.ok) return { erreur: `GitHub ${rep.status}` }
   const { workflow_runs } = await rep.json() as { workflow_runs: { name: string; path: string; html_url: string; created_at: string }[] }

@@ -19,10 +19,11 @@ export interface EntreeClassable {
   suivi?: boolean
 }
 
-const TYPES_BADGES = new Set(['badge_debloque', 'palier_anciennete', 'ville_top_changee'])
+const TYPES_BADGES = new Set(['badge_debloque', 'palier_anciennete', 'ville_top_changee', 'partage_palier'])
 
 export function filtreDe(type: string): Exclude<FiltreAnsanm, 'tout' | 'suivis'> | null {
-  if (type === 'evenement_approuve') return 'evenements'
+  // Partages volontaires (19 déc. 2026) : « Je serai là » avec les événements, palier avec les badges
+  if (type === 'evenement_approuve' || type === 'partage_serai_la') return 'evenements'
   if (TYPES_BADGES.has(type)) return 'badges'
   if (type === 'anniversaire') return 'anniversaires'
   if (type === 'objectif_enqueteur') return 'enqueteurs'

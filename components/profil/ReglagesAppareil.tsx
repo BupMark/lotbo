@@ -1,16 +1,10 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import {
-  appareilDemandeCalme,
-  enregistrerPreferenceAppareil,
-  EVT_PREFERENCES_APPAREIL,
-  lirePreferencesAppareil,
-  type PreferencesAppareil,
-} from '../../lib/preferencesAppareil'
+import { appareilDemandeCalme, type PreferencesAppareil } from '../../lib/preferencesAppareil'
 
 // N° 18 (maquette validée le 13 déc. 2026) : deux cartes de Profil › Paramètres, sous « Préférences ».
-// Chaque interrupteur s'enregistre dès qu'on le touche, pour cet appareil (localStorage, rien en base).
+// Réglages de cet appareil (localStorage, rien en base), enregistrés par l'écran Réglages.
 
 export type TexteReglagesAppareil = {
   assistantTitre: string
@@ -24,11 +18,13 @@ export type TexteReglagesAppareil = {
   reduireAnimations: string
   reduireAnimationsTexte: string
   dejaActifAppareil: string
+  horloge: string
+  horlogeTexte: string
 }
 
-const carte: React.CSSProperties = { background: 'white', borderRadius: 16, padding: 20, border: '1px solid #E8E0D0' }
-const titre: React.CSSProperties = { fontSize: 14, fontWeight: 'bold', color: '#1A1410', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8 }
-const sous: React.CSSProperties = { fontSize: 12, color: '#8C5A40', marginBottom: 4, lineHeight: 1.5 }
+const carte: React.CSSProperties = { background: 'var(--lb-surface, #FFFFFF)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 20, border: '1px solid var(--lb-bord, #E8E0D0)' }
+const titre: React.CSSProperties = { fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-texte, #1A1410)', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8 }
+const sous: React.CSSProperties = { fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', marginBottom: 4, lineHeight: 1.5 }
 
 function IconeEtincelles() {
   return (
@@ -53,12 +49,12 @@ function Ligne({ id, libelle, texte, actif, verrouille, pastille, premiere, onCh
   onChange: (v: boolean) => void
 }) {
   return (
-    <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '12px 0', borderTop: premiere ? 'none' : '1px solid #F0E9DC' }}>
+    <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '12px 0', borderTop: premiere ? 'none' : '1px solid var(--lb-bord, #F0E9DC)' }}>
       <div style={{ flex: 1 }}>
-        <label htmlFor={id} style={{ fontSize: 14, fontWeight: 700, color: '#1A1410', display: 'block', marginBottom: 2, cursor: verrouille ? 'default' : 'pointer' }}>{libelle}</label>
-        <span id={`${id}-texte`} style={{ fontSize: 12.5, color: '#5C4A3E', lineHeight: 1.45, display: 'block' }}>{texte}</span>
+        <label htmlFor={id} style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-texte, #1A1410)', display: 'block', marginBottom: 2, cursor: verrouille ? 'default' : 'pointer' }}>{libelle}</label>
+        <span id={`${id}-texte`} style={{ fontSize: 'calc(12.5px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #5C4A3E)', lineHeight: 1.45, display: 'block' }}>{texte}</span>
         {pastille && (
-          <span style={{ display: 'inline-block', fontSize: 11, fontWeight: 700, color: '#8C5A40', background: '#F3ECE0', borderRadius: 999, padding: '3px 9px', marginTop: 6 }}>{pastille}</span>
+          <span style={{ display: 'inline-block', fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-doux, #8C5A40)', background: 'var(--lb-puce, #F3ECE0)', borderRadius: 999, padding: '3px 9px', marginTop: 6 }}>{pastille}</span>
         )}
       </div>
       <button
@@ -70,13 +66,13 @@ function Ligne({ id, libelle, texte, actif, verrouille, pastille, premiere, onCh
         aria-disabled={verrouille || undefined}
         onClick={() => { if (!verrouille) onChange(!actif) }}
         style={{
-          width: 46, height: 28, borderRadius: 14, border: 'none', padding: 0, flex: 'none', marginTop: 2, position: 'relative',
-          background: actif ? '#C8431A' : '#D8CDBD', cursor: verrouille ? 'not-allowed' : 'pointer', opacity: verrouille ? 0.75 : 1,
+          width: 46, height: 28, borderRadius: 'calc(14px * var(--lb-rayon, 1))', border: 'none', padding: 0, flex: 'none', marginTop: 2, position: 'relative',
+          background: actif ? 'var(--lb-accent, #C8431A)' : '#D8CDBD', cursor: verrouille ? 'not-allowed' : 'pointer', opacity: verrouille ? 0.75 : 1,
           transition: 'background-color var(--mvt-rapide) var(--mvt-courbe)',
         }}
       >
         <span aria-hidden="true" style={{
-          position: 'absolute', top: 3, left: actif ? 21 : 3, width: 22, height: 22, borderRadius: '50%', background: '#fff',
+          position: 'absolute', top: 3, left: actif ? 21 : 3, width: 22, height: 22, borderRadius: '50%', background: 'var(--lb-surface, #fff)',
           boxShadow: '0 1px 3px rgba(0,0,0,.2)', transition: 'left var(--mvt-rapide) var(--mvt-courbe)',
         }} />
       </button>
@@ -84,49 +80,48 @@ function Ligne({ id, libelle, texte, actif, verrouille, pastille, premiere, onCh
   )
 }
 
-export default function ReglagesAppareil({ t }: { t: TexteReglagesAppareil }) {
-  const [prefs, setPrefs] = useState<PreferencesAppareil | null>(null)
+/** Interrupteur LOTBO, partagé avec l'écran Réglages. */
+export { Ligne as LigneInterrupteur }
+
+/**
+ * Cartes Assistant IA et Accessibilité. Depuis l'écran Réglages (19 déc. 2026), elles ne s'enregistrent plus
+ * seules : l'écran garde les changements en attente et les enregistre avec « Vérifier » puis « Enregistrer ».
+ */
+export default function ReglagesAppareil({ t, section, valeurs, onChange }: {
+  t: TexteReglagesAppareil
+  section: 'assistant' | 'accessibilite'
+  valeurs: PreferencesAppareil
+  onChange: <K extends keyof PreferencesAppareil>(cle: K, v: PreferencesAppareil[K]) => void
+}) {
   const [appareilCalme, setAppareilCalme] = useState(false)
 
   useEffect(() => {
     const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)')
     const lireAppareil = () => setAppareilCalme(appareilDemandeCalme())
-    const lirePrefs = () => setPrefs(lirePreferencesAppareil())
-    lirePrefs()
     lireAppareil()
     mq?.addEventListener?.('change', lireAppareil)
-    window.addEventListener(EVT_PREFERENCES_APPAREIL, lirePrefs)
-    return () => {
-      mq?.removeEventListener?.('change', lireAppareil)
-      window.removeEventListener(EVT_PREFERENCES_APPAREIL, lirePrefs)
-    }
+    return () => mq?.removeEventListener?.('change', lireAppareil)
   }, [])
 
-  if (!prefs) return null
-
-  const changer = <K extends keyof PreferencesAppareil>(cle: K, v: PreferencesAppareil[K]) => setPrefs(enregistrerPreferenceAppareil(cle, v))
+  if (section === 'assistant') return (
+    <div style={carte}>
+      <h3 style={titre}><IconeEtincelles />{t.assistantTitre}</h3>
+      <p style={sous}>{t.assistantSousTitre}</p>
+      <Ligne id="pref-spontanes" premiere libelle={t.messagesSpontanes} texte={t.messagesSpontanesTexte}
+        actif={valeurs.messagesSpontanes} onChange={v => onChange('messagesSpontanes', v)} />
+      <Ligne id="pref-son" libelle={t.sonMessages} texte={t.sonMessagesTexte}
+        actif={valeurs.sonMessages} onChange={v => onChange('sonMessages', v)} />
+    </div>
+  )
 
   return (
-    <>
-      {/* Assistant IA LOTBO */}
-      <div style={carte}>
-        <h3 style={titre}><IconeEtincelles />{t.assistantTitre}</h3>
-        <p style={sous}>{t.assistantSousTitre}</p>
-        <Ligne id="pref-spontanes" premiere libelle={t.messagesSpontanes} texte={t.messagesSpontanesTexte}
-          actif={prefs.messagesSpontanes} onChange={v => changer('messagesSpontanes', v)} />
-        <Ligne id="pref-son" libelle={t.sonMessages} texte={t.sonMessagesTexte}
-          actif={prefs.sonMessages} onChange={v => changer('sonMessages', v)} />
-      </div>
-
-      {/* Accessibilité */}
-      <div style={carte}>
-        <h3 style={titre}><IconeAccessibilite />{t.accessibiliteTitre}</h3>
-        <p style={sous}>{t.accessibiliteSousTitre}</p>
-        <Ligne id="pref-animations" premiere libelle={t.reduireAnimations} texte={t.reduireAnimationsTexte}
-          actif={appareilCalme || prefs.reduireAnimations} verrouille={appareilCalme}
-          pastille={appareilCalme ? t.dejaActifAppareil : undefined}
-          onChange={v => changer('reduireAnimations', v)} />
-      </div>
-    </>
+    <div style={carte}>
+      <h3 style={titre}><IconeAccessibilite />{t.accessibiliteTitre}</h3>
+      <p style={sous}>{t.accessibiliteSousTitre}</p>
+      <Ligne id="pref-animations" premiere libelle={t.reduireAnimations} texte={t.reduireAnimationsTexte}
+        actif={appareilCalme || valeurs.reduireAnimations} verrouille={appareilCalme}
+        pastille={appareilCalme ? t.dejaActifAppareil : undefined}
+        onChange={v => onChange('reduireAnimations', v)} />
+    </div>
   )
 }

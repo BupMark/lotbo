@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import { metaPage } from '../../lib/seo'
+import TutosVideo from '../../components/TutosVideo'
+import { TUTOS_EN_LIGNE } from '../../lib/tutosVideo'
 
 export const metadata: Metadata = metaPage({
   titre: 'Aide',
@@ -10,9 +12,9 @@ export const metadata: Metadata = metaPage({
 const s = {
   section: { marginBottom: 56 } as React.CSSProperties,
   card: {
-    background: 'rgba(255,255,255,0.03)',
+    background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 3%, transparent)',
     border: '1px solid #2a2a2a',
-    borderRadius: 14, overflow: 'hidden',
+    borderRadius: 'calc(14px * var(--lb-rayon, 1))', overflow: 'hidden',
   } as React.CSSProperties,
   h2: {
     fontFamily: 'Georgia, serif', fontStyle: 'italic',
@@ -23,7 +25,7 @@ const s = {
   badge: {
     display: 'inline-block',
     padding: '4px 12px', borderRadius: 999,
-    fontSize: 12, fontWeight: 600,
+    fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 600,
     marginBottom: 16,
   } as React.CSSProperties,
 }
@@ -31,11 +33,11 @@ const s = {
 const VISITEURS = [
   {
     q: "Comment trouver un événement près de moi ?",
-    a: "Ouvre l'app sur app.lotbo.app — la carte s'affiche automatiquement centrée sur ta position (si tu autorises la géolocalisation). Tous les événements approuvés apparaissent sous forme de pins rouges. Clique sur un pin pour voir les détails, ou utilise la vue Liste (bouton 📋 en haut).",
+    a: "Ouvre l'app sur app.lotbo.app — la carte s'affiche automatiquement centrée sur ta position (si tu autorises la géolocalisation). Tous les événements approuvés apparaissent sous forme de pins rouges. Clique sur un pin pour voir les détails, ou utilise la vue Liste (bouton en haut).",
   },
   {
     q: "Comment voir les événements en mode liste ?",
-    a: "Clique sur le bouton 📋 Liste en haut de la carte. La vue liste affiche tous les événements filtrés avec une image, le titre, la date, le lieu et le prix — ainsi qu'un hero avec les chiffres clés de la plateforme. Tu peux switcher entre carte et liste à tout moment.",
+    a: "Clique sur le bouton Liste en haut de la carte. La vue liste affiche tous les événements filtrés avec une image, le titre, la date, le lieu et le prix — ainsi qu'un hero avec les chiffres clés de la plateforme. Tu peux switcher entre carte et liste à tout moment.",
   },
   {
     q: "Comment chercher dans une autre ville ?",
@@ -43,11 +45,11 @@ const VISITEURS = [
   },
   {
     q: "Comment filtrer les événements ?",
-    a: "Clique sur le bouton ⚙️ Filtres pour accéder aux options : catégorie (Festival, Sport, Culture...), accès (public ou privé), prix (gratuit ou payant), et période (date de début et de fin). Des raccourcis rapides sont disponibles : Aujourd'hui, Cette semaine, Ce week-end, Ce mois, et Paris · Juil 2026. Un badge rouge indique le nombre de filtres actifs.",
+    a: "Clique sur le bouton Filtres pour accéder aux options : catégorie (Festival, Sport, Culture...), accès (public ou privé), prix (gratuit ou payant), et période (date de début et de fin). Des raccourcis rapides sont disponibles : Aujourd'hui, Cette semaine, Ce week-end, Ce mois, et Paris · Juil 2026. Un badge rouge indique le nombre de filtres actifs.",
   },
   {
     q: "Comment utiliser le filtre Paris · Juillet 2026 ?",
-    a: "Dans les filtres rapides, clique sur '🗺️ Paris · Juil 2026' pour voir tous les événements autour de la période Wikimania à Paris (18-27 juillet 2026). La carte et la liste se mettent à jour automatiquement avec les concerts, festivals, expositions et fan zones disponibles à Paris.",
+    a: "Dans les filtres rapides, clique sur 'Paris · Juil 2026' pour voir tous les événements autour de la période Wikimania à Paris (18-27 juillet 2026). La carte et la liste se mettent à jour automatiquement avec les concerts, festivals, expositions et fan zones disponibles à Paris.",
   },
   {
     q: "Comment laisser un commentaire sur un événement ?",
@@ -67,7 +69,7 @@ const VISITEURS = [
   },
   {
     q: "Un événement est incorrect ou annulé — que faire ?",
-    a: "Sur la page de l'événement, clique sur le bouton ⚠️ Signaler. Choisis la raison (fausse information, événement annulé, doublon, etc.) et envoie. Notre équipe examine chaque signalement sous 24h.",
+    a: "Sur la page de l'événement, clique sur le bouton Signaler. Choisis la raison (fausse information, événement annulé, doublon, etc.) et envoie. Notre équipe examine chaque signalement sous 24h.",
   },
   {
     q: "Comment voir les événements à la une ?",
@@ -114,11 +116,11 @@ const ORGANISATEURS = [
   },
   {
     q: "Comment créer une organisation sur LOTBO ?",
-    a: "Va dans ton profil (icône 👤) et clique sur 'Créer une organisation'. Remplis le nom, le slogan, la ville, le téléphone et upload un logo. Une fois créée, ta vitrine publique est accessible sur app.lotbo.app/organisation/[ton-slug].",
+    a: "Va dans ton profil (onglet Profil) et clique sur 'Créer une organisation'. Remplis le nom, le slogan, la ville, le téléphone et upload un logo. Une fois créée, ta vitrine publique est accessible sur app.lotbo.app/organisation/[ton-slug].",
   },
   {
     q: "Comment modifier les informations de mon organisation ?",
-    a: "Sur la vitrine de ton organisation, clique sur le bouton ✏️ Modifier (visible uniquement pour le propriétaire). Tu peux mettre à jour le nom, le slogan, la ville, le téléphone et le logo à tout moment.",
+    a: "Sur la vitrine de ton organisation, clique sur le bouton Modifier (visible uniquement pour le propriétaire). Tu peux mettre à jour le nom, le slogan, la ville, le téléphone et le logo à tout moment.",
   },
   {
     q: "Comment inviter des membres dans mon organisation ?",
@@ -157,11 +159,11 @@ const GENERAL = [
   },
   {
     q: "Comment gagner des points sur LOTBO ?",
-    a: "Tu gagnes des points en contribuant à la communauté : ajouter un événement approuvé, laisser des commentaires utiles, recevoir des réactions sur tes contributions. Tes points déterminent ton niveau : Découvreur → Explorateur → Engagé → Ambassadeur. Consulte le classement complet dans l'onglet 🏆 Ansanm.",
+    a: "Tu gagnes des points en contribuant à la communauté : ajouter un événement approuvé, laisser des commentaires utiles, recevoir des réactions sur tes contributions. Tes points déterminent ton niveau : Découvreur → Explorateur → Engagé → Ambassadeur. Consulte le classement complet dans l'onglet Ansanm.",
   },
   {
     q: "Qu'est-ce que le classement LOTBO ?",
-    a: "Le classement affiche les membres les plus actifs de la communauté LOTBO, triés par points. Tu peux voir le podium Top 3, ta position personnelle et la liste complète. Sur desktop, le podium et la liste s'affichent côte à côte. Accessible via l'onglet 🏆 Ansanm.",
+    a: "Le classement affiche les membres les plus actifs de la communauté LOTBO, triés par points. Tu peux voir le podium Top 3, ta position personnelle et la liste complète. Sur desktop, le podium et la liste s'affichent côte à côte. Accessible via l'onglet Ansanm.",
   },
   {
     q: "Puis-je utiliser Lotbo comme une app sur mon téléphone ?",
@@ -188,10 +190,10 @@ function FAQSection({ items }: { items: FAQ[] }) {
           borderBottom: '1px solid #2a2a2a',
           display: 'flex', flexDirection: 'column', gap: 10,
         }}>
-          <p style={{ color: '#F7F2E8', fontSize: 15, fontWeight: 600, lineHeight: 1.4 }}>
+          <p style={{ color: '#F7F2E8', fontSize: 'calc(15px * var(--lb-echelle, 1))', fontWeight: 600, lineHeight: 1.4 }}>
             {item.q}
           </p>
-          <p style={{ color: '#E8E0D0', fontSize: 14, lineHeight: 1.75 }}>
+          <p style={{ color: '#E8E0D0', fontSize: 'calc(14px * var(--lb-echelle, 1))', lineHeight: 1.75 }}>
             {item.a}
           </p>
         </div>
@@ -246,16 +248,16 @@ export default function Aide() {
         padding: '16px 20px', display: 'flex', alignItems: 'center',
         position: 'sticky', top: 0, zIndex: 10,
       }}>
-        <a href="/" style={{ color: '#8C5A40', fontSize: 13, textDecoration: 'none' }}>
+        <a href="/" style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', textDecoration: 'none' }}>
           ← Retour
         </a>
         <div style={{
           fontFamily: 'Georgia, serif', fontStyle: 'italic',
-          fontSize: 20, fontWeight: 'bold',
+          fontSize: 'calc(20px * var(--lb-echelle, 1))', fontWeight: 'bold',
           marginLeft: 'auto', marginRight: 'auto',
         }}>
           <span style={{ color: '#F7F2E8' }}>lot</span>
-          <span style={{ color: '#C8431A' }}>bo</span>
+          <span style={{ color: 'var(--lb-accent, #C8431A)' }}>bo</span>
         </div>
         <div style={{ width: 48 }} />
       </div>
@@ -265,7 +267,7 @@ export default function Aide() {
         {/* Titre hero */}
         <div style={{ marginBottom: 40 }}>
           <p style={{
-            color: '#C8431A', fontSize: 11, textTransform: 'uppercase',
+            color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(11px * var(--lb-echelle, 1))', textTransform: 'uppercase',
             letterSpacing: '0.1em', marginBottom: 12, fontWeight: 600,
           }}>Support</p>
           <h1 style={{
@@ -275,23 +277,24 @@ export default function Aide() {
           }}>
             Centre d&apos;aide
           </h1>
-          <p style={{ color: '#8C5A40', fontSize: 14, lineHeight: 1.6, maxWidth: 500 }}>
+          <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(14px * var(--lb-echelle, 1))', lineHeight: 1.6, maxWidth: 500 }}>
             Trouve rapidement les réponses à tes questions sur LOTBO.
           </p>
 
           {/* Nav mobile */}
           <div className="aide-nav-mobile">
             {[
-              { href: '#visiteurs', label: '🗺️ Visiteurs' },
-              { href: '#organisateurs', label: '📅 Organisateurs' },
+              ...(TUTOS_EN_LIGNE.length > 0 ? [{ href: '#tutos', label: 'Tutos vidéo' }] : []),
+              { href: '#visiteurs', label: 'Visiteurs' },
+              { href: '#organisateurs', label: 'Organisateurs' },
               { href: '#general', label: 'ℹ️ Général' },
-              { href: '#contact', label: '✉️ Contact' },
+              { href: '#contact', label: 'Contact' },
             ].map(link => (
               <a key={link.href} href={link.href} style={{
-                background: 'rgba(255,255,255,0.06)',
+                background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 6%, transparent)',
                 border: '1px solid #2a2a2a',
                 borderRadius: 999, padding: '8px 16px',
-                color: '#E8E0D0', textDecoration: 'none', fontSize: 13,
+                color: '#E8E0D0', textDecoration: 'none', fontSize: 'calc(13px * var(--lb-echelle, 1))',
               }}>
                 {link.label}
               </a>
@@ -304,26 +307,27 @@ export default function Aide() {
 
           {/* Colonne gauche — Nav sticky desktop */}
           <nav className="aide-nav">
-            <p style={{ color: '#8C5A40', fontSize: 11, textTransform: 'uppercase', letterSpacing: 2, marginBottom: 8, fontWeight: 600 }}>
+            <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', textTransform: 'uppercase', letterSpacing: 2, marginBottom: 8, fontWeight: 600 }}>
               Navigation
             </p>
             {[
-              { href: '#visiteurs', label: '🗺️ Visiteurs', count: VISITEURS.length },
-              { href: '#organisateurs', label: '📅 Organisateurs', count: ORGANISATEURS.length },
+              ...(TUTOS_EN_LIGNE.length > 0 ? [{ href: '#tutos', label: 'Tutos vidéo', count: TUTOS_EN_LIGNE.length }] : []),
+              { href: '#visiteurs', label: 'Visiteurs', count: VISITEURS.length },
+              { href: '#organisateurs', label: 'Organisateurs', count: ORGANISATEURS.length },
               { href: '#general', label: 'ℹ️ Général', count: GENERAL.length },
-              { href: '#contact', label: '✉️ Contact', count: null },
+              { href: '#contact', label: 'Contact', count: null },
             ].map(link => (
               <a key={link.href} href={link.href} style={{
                 display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                background: 'rgba(255,255,255,0.04)',
+                background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 4%, transparent)',
                 border: '1px solid #2a2a2a',
-                borderRadius: 10, padding: '10px 14px',
-                color: '#E8E0D0', textDecoration: 'none', fontSize: 13,
+                borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 14px',
+                color: '#E8E0D0', textDecoration: 'none', fontSize: 'calc(13px * var(--lb-echelle, 1))',
                 transition: 'background 0.2s',
               }}>
                 <span>{link.label}</span>
                 {link.count && (
-                  <span style={{ background: 'rgba(200,67,26,0.2)', color: '#C8431A', borderRadius: 999, padding: '1px 8px', fontSize: 11, fontWeight: 'bold' }}>
+                  <span style={{ background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 20%, transparent)', color: 'var(--lb-accent, #C8431A)', borderRadius: 999, padding: '1px 8px', fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 'bold' }}>
                     {link.count}
                   </span>
                 )}
@@ -332,11 +336,11 @@ export default function Aide() {
 
             {/* Logo en bas nav */}
             <div style={{ marginTop: 32, paddingTop: 20, borderTop: '1px solid #2a2a2a' }}>
-              <div style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: 18, fontWeight: 'bold', marginBottom: 8 }}>
+              <div style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: 'calc(18px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 8 }}>
                 <span style={{ color: '#F7F2E8' }}>lot</span>
-                <span style={{ color: '#C8431A' }}>bo</span>
+                <span style={{ color: 'var(--lb-accent, #C8431A)' }}>bo</span>
               </div>
-              <p style={{ color: '#8C5A40', fontSize: 12, lineHeight: 1.5 }}>
+              <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', lineHeight: 1.5 }}>
                 Né en Haïti 🇭🇹<br/>
                 Pour le monde entier.
               </p>
@@ -346,9 +350,20 @@ export default function Aide() {
           {/* Colonne droite — Contenu */}
           <div>
 
+            {/* Tutos vidéo */}
+            {TUTOS_EN_LIGNE.length > 0 && (
+              <div style={s.section} id="tutos">
+                <span style={{ ...s.badge, background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 15%, transparent)', color: 'var(--lb-accent, #C8431A)' }}>
+                  Tutos vidéo
+                </span>
+                <h2 style={s.h2}>LOTBO en moins d&apos;une minute</h2>
+                <TutosVideo />
+              </div>
+            )}
+
             {/* Visiteurs */}
             <div style={s.section} id="visiteurs">
-              <span style={{ ...s.badge, background: 'rgba(200,67,26,0.15)', color: '#C8431A' }}>
+              <span style={{ ...s.badge, background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 15%, transparent)', color: 'var(--lb-accent, #C8431A)' }}>
                 Pour les visiteurs
               </span>
               <h2 style={s.h2}>Trouver et découvrir des événements</h2>
@@ -366,7 +381,7 @@ export default function Aide() {
 
             {/* Général */}
             <div style={s.section} id="general">
-              <span style={{ ...s.badge, background: 'rgba(255,255,255,0.08)', color: '#E8E0D0' }}>
+              <span style={{ ...s.badge, background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 8%, transparent)', color: '#E8E0D0' }}>
                 Général
               </span>
               <h2 style={s.h2}>Questions fréquentes</h2>
@@ -375,29 +390,29 @@ export default function Aide() {
 
             {/* Contact */}
             <div id="contact" style={{
-              background: 'rgba(200,67,26,0.08)',
-              border: '1px solid rgba(200,67,26,0.2)',
-              borderRadius: 16, padding: '28px 20px', textAlign: 'center',
+              background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 8%, transparent)',
+              border: '1px solid color-mix(in srgb, var(--lb-accent, #C8431A) 20%, transparent)',
+              borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: '28px 20px', textAlign: 'center',
             }}>
-              <p style={{ fontSize: 24, marginBottom: 12 }}>🇭🇹</p>
-              <p style={{ color: '#F7F2E8', fontSize: 18, fontWeight: 600, marginBottom: 8 }}>
+              <p style={{ fontSize: 'calc(24px * var(--lb-echelle, 1))', marginBottom: 12 }}>🇭🇹</p>
+              <p style={{ color: '#F7F2E8', fontSize: 'calc(18px * var(--lb-echelle, 1))', fontWeight: 600, marginBottom: 8 }}>
                 Tu n&apos;as pas trouvé ta réponse ?
               </p>
-              <p style={{ color: '#8C5A40', fontSize: 14, marginBottom: 20, lineHeight: 1.6 }}>
+              <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(14px * var(--lb-echelle, 1))', marginBottom: 20, lineHeight: 1.6 }}>
                 Notre équipe répond dans les 48h ouvrées.
               </p>
               <a href="mailto:hello@lotbo.app" style={{
-                background: '#C8431A', color: '#F7F2E8',
-                padding: '13px 28px', borderRadius: 10,
-                fontSize: 14, fontWeight: 'bold', textDecoration: 'none',
+                background: 'var(--lb-accent, #C8431A)', color: '#F7F2E8',
+                padding: '13px 28px', borderRadius: 'calc(10px * var(--lb-rayon, 1))',
+                fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none',
                 display: 'inline-block', marginBottom: 16,
               }}>
                 hello@lotbo.app
               </a>
               <div style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap', marginTop: 8 }}>
-                <a href="/politique-confidentialite" style={{ color: '#8C5A40', fontSize: 13, textDecoration: 'none' }}>Confidentialité</a>
-                <a href="/cgu" style={{ color: '#8C5A40', fontSize: 13, textDecoration: 'none' }}>CGU</a>
-                <a href="/apropos" style={{ color: '#8C5A40', fontSize: 13, textDecoration: 'none' }}>À propos</a>
+                <a href="/politique-confidentialite" style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', textDecoration: 'none' }}>Confidentialité</a>
+                <a href="/cgu" style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', textDecoration: 'none' }}>CGU</a>
+                <a href="/apropos" style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', textDecoration: 'none' }}>À propos</a>
               </div>
             </div>
 

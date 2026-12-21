@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { Icone } from './IconesEvenement'
 
 interface Stats {
   nb_vues: number
@@ -43,37 +44,37 @@ export default function ModalStatistiques({ evenementId, onClose }: { evenementI
   return (
     <>
       <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(0,0,0,0.6)' }} />
-      <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 61, background: '#F7F2E8', borderRadius: '20px 20px 0 0', padding: '24px 20px 32px', maxHeight: '80vh', overflowY: 'auto' }}>
+      <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 61, background: 'var(--lb-fond, #F7F2E8)', borderRadius: '20px 20px 0 0', padding: '24px 20px 32px', maxHeight: '80vh', overflowY: 'auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-          <h3 style={{ fontSize: 17, fontWeight: 'bold', color: '#1A1410', margin: 0 }}>📊 Statistiques</h3>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', fontSize: 22, color: '#8C5A40', cursor: 'pointer' }}>✕</button>
+          <h3 style={{ fontSize: 'calc(17px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-texte, #1A1410)', margin: 0 }}><Icone nom="stats" taille={15} />{' '}Statistiques</h3>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', fontSize: 'calc(22px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', cursor: 'pointer' }}>✕</button>
         </div>
 
         {loading ? (
-          <p style={{ color: '#8C5A40', fontSize: 14 }}>Chargement...</p>
+          <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>Chargement...</p>
         ) : erreur ? (
-          <p style={{ color: '#e57373', fontSize: 14 }}>{erreur}</p>
+          <p style={{ color: '#e57373', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>{erreur}</p>
         ) : stats && (
           <>
             <div style={{ display: 'flex', gap: 10, marginBottom: 20 }}>
-              <div style={{ flex: 1, background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '16px 14px', textAlign: 'center' }}>
-                <p style={{ fontSize: 24, fontWeight: 'bold', color: '#1A1410', marginBottom: 2 }}>{stats.nb_vues}</p>
-                <p style={{ fontSize: 11, color: '#8C5A40' }}>👁️ Vues</p>
+              <div style={{ flex: 1, background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '16px 14px', textAlign: 'center' }}>
+                <p style={{ fontSize: 'calc(24px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-texte, #1A1410)', marginBottom: 2 }}>{stats.nb_vues}</p>
+                <p style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}><Icone nom="oeil" taille={15} />{' '}Vues</p>
               </div>
-              <div style={{ flex: 1, background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: '16px 14px', textAlign: 'center' }}>
-                <p style={{ fontSize: 24, fontWeight: 'bold', color: '#1A1410', marginBottom: 2 }}>{stats.nb_partages_total}</p>
-                <p style={{ fontSize: 11, color: '#8C5A40' }}>🔗 Partages</p>
+              <div style={{ flex: 1, background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: '16px 14px', textAlign: 'center' }}>
+                <p style={{ fontSize: 'calc(24px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-texte, #1A1410)', marginBottom: 2 }}>{stats.nb_partages_total}</p>
+                <p style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}><Icone nom="lien" taille={15} />{' '}Partages</p>
               </div>
             </div>
 
             {Object.keys(stats.partages_par_canal).length > 0 && (
               <div>
-                <p style={{ fontSize: 11, fontWeight: 'bold', color: '#8C5A40', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>Répartition des partages</p>
+                <p style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-doux, #8C5A40)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>Répartition des partages</p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {Object.entries(stats.partages_par_canal).map(([canal, count]) => (
-                    <div key={canal} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'white', border: '1px solid #E8E0D0', borderRadius: 10, padding: '10px 14px' }}>
-                      <span style={{ fontSize: 13, color: '#1A1410' }}>{LABELS_CANAL[canal] ?? canal}</span>
-                      <span style={{ fontSize: 13, fontWeight: 'bold', color: '#C8431A' }}>{count}</span>
+                    <div key={canal} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '10px 14px' }}>
+                      <span style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)' }}>{LABELS_CANAL[canal] ?? canal}</span>
+                      <span style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-accent, #C8431A)' }}>{count}</span>
                     </div>
                   ))}
                 </div>

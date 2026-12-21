@@ -1,17 +1,32 @@
-import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import {
+  verifierLienEnqueteur, pageEnqueteur, reponseHtml, MESSAGE_LIEN_INVALIDE,
+} from '../../../../lib/lienSigneEnqueteur'
 
-function pageConfirmation(titre: string, message: string): string {
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${titre}</title></head><body style="font-family:Arial,sans-serif;background:#F7F2E8;padding:40px 20px;text-align:center"><div style="max-width:480px;margin:0 auto;background:white;border-radius:12px;padding:32px 24px"><h1 style="color:#C8431A;font-size:20px">${titre}</h1><p style="color:#1A1410;font-size:14px;line-height:1.5">${message}</p><a href="https://lotbo.app/enqueteurs" style="display:inline-block;margin-top:20px;color:#C8431A;font-size:13px">← Retour à lotbo.app</a></div></body></html>`
-}
+// Renouveler son consentement d'enquêteur (1 an) depuis l'e-mail annuel.
+// GET : vérifie le lien signé et affiche un bouton de confirmation (un consentement
+// doit venir d'un geste de la personne, pas de l'ouverture automatique du lien).
+// POST : vérifie à nouveau la signature, puis renouvelle et réaffiche la fiche.
+
+const ACTION = '/api/enqueteur/renouveler'
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
-  const id = searchParams.get('id')
+  const v = await verifierLienEnqueteur('renouveler', searchParams.get('id'), searchParams.get('e'), searchParams.get('s'))
+  if (!v.valide) return reponseHtml(pageEnqueteur('Lien invalide', MESSAGE_LIEN_INVALIDE), 400)
 
-  if (!id) {
-    return new NextResponse(pageConfirmation('Lien invalide', 'Ce lien de renouvellement est invalide ou incomplet.'), { status: 400, headers: { 'Content-Type': 'text/html' } })
-  }
+  return reponseHtml(pageEnqueteur(
+    'Continuer comme enquêteur LOTBO ?',
+    'En confirmant, tu renouvelles ton accord pour une année : ta fiche reste visible sur la page publique des enquêteurs.',
+    { action: ACTION, bouton: 'Oui, je continue', champs: { id: v.id, e: v.expire, s: v.signature } }
+  ), 200)
+}
+
+export async function POST(request: Request) {
+  const form = await request.formData().catch(() => null)
+  const lire = (k: string) => { const val = form?.get(k); return typeof val === 'string' ? val : null }
+  const v = await verifierLienEnqueteur('renouveler', lire('id'), lire('e'), lire('s'))
+  if (!v.valide) return reponseHtml(pageEnqueteur('Lien invalide', MESSAGE_LIEN_INVALIDE), 400)
 
   const admin = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -31,14 +46,14 @@ export async function GET(request: Request) {
       fiche_masquee: false,
       masque_le: null,
     })
-    .eq('id', id)
+    .eq('id', v.id)
     .is('anonymise_le', null)
     .select('id')
     .maybeSingle()
 
   if (error || !data) {
-    return new NextResponse(pageConfirmation('Fiche introuvable', 'Cette fiche enquêteur est introuvable ou a déjà été anonymisée.'), { status: 404, headers: { 'Content-Type': 'text/html' } })
+    return reponseHtml(pageEnqueteur('Fiche introuvable', 'Cette fiche enquêteur est introuvable ou a déjà été anonymisée.'), 404)
   }
 
-  return new NextResponse(pageConfirmation('Participation confirmée ✅', 'Ta fiche enquêteur reste active pour une année supplémentaire. Merci de continuer à contribuer !'), { status: 200, headers: { 'Content-Type': 'text/html' } })
+  return reponseHtml(pageEnqueteur('Participation confirmée', 'Ta fiche enquêteur reste active pour une année supplémentaire. Merci de continuer à contribuer !'), 200)
 }

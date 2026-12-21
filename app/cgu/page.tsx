@@ -12,17 +12,17 @@ const s = {
   section: { marginBottom: 40 } as React.CSSProperties,
   numBadge: {
     width: 32, height: 32, borderRadius: '50%', flexShrink: 0,
-    background: 'rgba(200,67,26,0.15)',
-    border: '1px solid rgba(200,67,26,0.3)',
+    background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 15%, transparent)',
+    border: '1px solid color-mix(in srgb, var(--lb-accent, #C8431A) 30%, transparent)',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    color: '#C8431A', fontSize: 13, fontWeight: 700,
+    color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 700,
   } as React.CSSProperties,
   h2: {
     fontFamily: 'Georgia, serif', fontStyle: 'italic',
     fontSize: 'clamp(18px, 3vw, 22px)',
     fontWeight: 700, color: '#F7F2E8', lineHeight: 1.3, marginTop: 4,
   } as React.CSSProperties,
-  body: { color: '#E8E0D0', fontSize: 14, lineHeight: 1.7 } as React.CSSProperties,
+  body: { color: '#E8E0D0', fontSize: 'calc(14px * var(--lb-echelle, 1))', lineHeight: 1.7 } as React.CSSProperties,
   divider: { height: 1, background: '#2a2a2a', marginTop: 40 } as React.CSSProperties,
   list: { paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 8 } as React.CSSProperties,
 }
@@ -43,10 +43,10 @@ const SECTIONS = [
           <strong style={{ color: '#F7F2E8' }}>15840780</strong>, dont le siège social est situé au :
         </p>
         <div style={{
-          background: 'rgba(255,255,255,0.03)', border: '1px solid #2a2a2a',
-          borderRadius: 10, padding: '14px 16px',
+          background: 'color-mix(in srgb, var(--lb-surface, #FFFFFF) 3%, transparent)', border: '1px solid #2a2a2a',
+          borderRadius: 'calc(10px * var(--lb-rayon, 1))', padding: '14px 16px',
         }}>
-          <p style={{ color: '#F7F2E8', fontSize: 14, lineHeight: 1.8 }}>
+          <p style={{ color: '#F7F2E8', fontSize: 'calc(14px * var(--lb-echelle, 1))', lineHeight: 1.8 }}>
             Office 12, Initial Business Centre<br />
             Wilson Business Park<br />
             Manchester, M40 8WN<br />
@@ -205,7 +205,7 @@ const SECTIONS = [
     contenu: (
       <p style={s.body}>
         Pour toute question relative aux présentes CGU, contactez Bup Mark Ltd à l&apos;adresse :{' '}
-        <a href="mailto:hello@lotbo.app" style={{ color: '#C8431A' }}>hello@lotbo.app</a>
+        <a href="mailto:hello@lotbo.app" style={{ color: 'var(--lb-accent, #C8431A)' }}>hello@lotbo.app</a>
         {' '}ou par courrier à l&apos;adresse du siège social indiquée à l&apos;article 1.
       </p>
     )
@@ -225,16 +225,16 @@ export default function CGU() {
         padding: '16px 20px', display: 'flex', alignItems: 'center',
         position: 'sticky', top: 0, zIndex: 10,
       }}>
-        <a href="/" style={{ color: '#8C5A40', fontSize: 13, textDecoration: 'none' }}>
+        <a href="/" style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', textDecoration: 'none' }}>
           ← Retour
         </a>
         <div style={{
           fontFamily: 'Georgia, serif', fontStyle: 'italic',
-          fontSize: 20, fontWeight: 'bold',
+          fontSize: 'calc(20px * var(--lb-echelle, 1))', fontWeight: 'bold',
           marginLeft: 'auto', marginRight: 'auto',
         }}>
           <span style={{ color: '#F7F2E8' }}>lot</span>
-          <span style={{ color: '#C8431A' }}>bo</span>
+          <span style={{ color: 'var(--lb-accent, #C8431A)' }}>bo</span>
         </div>
         <div style={{ width: 48 }} />
       </div>
@@ -244,7 +244,7 @@ export default function CGU() {
         {/* Titre */}
         <div style={{ marginBottom: 40 }}>
           <p style={{
-            color: '#C8431A', fontSize: 11, textTransform: 'uppercase',
+            color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(11px * var(--lb-echelle, 1))', textTransform: 'uppercase',
             letterSpacing: '0.1em', marginBottom: 12, fontWeight: 600,
           }}>Légal</p>
           <h1 style={{
@@ -254,7 +254,7 @@ export default function CGU() {
           }}>
             Conditions Générales d&apos;Utilisation
           </h1>
-          <p style={{ color: '#8C5A40', fontSize: 13, lineHeight: 1.6 }}>
+          <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', lineHeight: 1.6 }}>
             Dernière mise à jour : <strong style={{ color: '#F7F2E8' }}>23 juin 2026</strong>
             <br />
             Ces conditions régissent l&apos;utilisation de la plateforme{' '}
@@ -281,24 +281,24 @@ export default function CGU() {
 
         {/* Contact final */}
         <div style={{
-          background: 'rgba(200,67,26,0.08)', border: '1px solid rgba(200,67,26,0.2)',
-          borderRadius: 16, padding: '24px 20px', textAlign: 'center', marginTop: 8,
+          background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--lb-accent, #C8431A) 20%, transparent)',
+          borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: '24px 20px', textAlign: 'center', marginTop: 8,
         }}>
-          <p style={{ color: '#F7F2E8', fontSize: 16, fontWeight: 600, marginBottom: 8 }}>
+          <p style={{ color: '#F7F2E8', fontSize: 'calc(16px * var(--lb-echelle, 1))', fontWeight: 600, marginBottom: 8 }}>
             Une question juridique ?
           </p>
-          <p style={{ color: '#8C5A40', fontSize: 13, marginBottom: 16 }}>
+          <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', marginBottom: 16 }}>
             Bup Mark Ltd · Office 12, Initial Business Centre, Manchester M40 8WN, UK
           </p>
           <a href="mailto:hello@lotbo.app" style={{
-            background: '#C8431A', color: '#F7F2E8',
-            padding: '12px 24px', borderRadius: 10,
-            fontSize: 14, fontWeight: 'bold', textDecoration: 'none',
+            background: 'var(--lb-accent, #C8431A)', color: '#F7F2E8',
+            padding: '12px 24px', borderRadius: 'calc(10px * var(--lb-rayon, 1))',
+            fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none',
             display: 'inline-block',
           }}>
             hello@lotbo.app
           </a>
-          <p style={{ fontSize: 13, marginTop: 16, color: '#8C5A40' }}><LienGererCookies /></p>
+          <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', marginTop: 16, color: 'var(--lb-doux, #8C5A40)' }}><LienGererCookies /></p>
         </div>
 
       </div>

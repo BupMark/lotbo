@@ -8,28 +8,28 @@ import CompteurAnime from '../CompteurAnime'
 
 const CSS = `
 .ca-zone{position:relative;z-index:2;max-width:760px;margin:-46px auto 20px}
-.ca{position:relative;background:linear-gradient(180deg,#FFFDF8,#F7F2E8);border-radius:22px;padding:16px 10px 14px;display:grid;grid-template-columns:repeat(3,1fr);
-  box-shadow:0 7px 0 #D4A820,0 9px 0 #B98C14,0 18px 30px rgba(26,20,16,.28);border:1px solid #F0E3C6}
+.ca{position:relative;background:linear-gradient(180deg,var(--lb-puce, #FFFDF8),var(--lb-fond, #F7F2E8));border-radius:calc(22px * var(--lb-rayon, 1));padding:16px 10px 14px;display:grid;grid-template-columns:repeat(3,1fr);
+  box-shadow:0 7px 0 #D4A820,0 9px 0 #B98C14,0 18px 30px rgba(26,20,16,.28);border:1px solid var(--lb-bord, #F0E3C6)}
 .ca-it{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;position:relative;min-width:0;animation:ca-monte .6s ease-out both}
 .ca-it:nth-child(2){animation-delay:.12s}.ca-it:nth-child(3){animation-delay:.24s}
 .ca-it+.ca-it:before{content:'';position:absolute;left:0;top:10%;bottom:10%;width:1px;background:linear-gradient(transparent,#E2CFA5,transparent)}
 .ca-rond{flex:none;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#F2D36E,#D4A820 55%,#B98C14);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(185,140,20,.4),inset 0 1px 0 rgba(255,255,255,.5)}
 .ca-rond svg{width:22px;height:22px}
-.ca-n{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1;color:#1A1410;margin:0}
-.ca-l{font-size:12px;color:#5C4A3E;line-height:1.1;margin:0}
-.ca-msg{grid-column:1/-1;text-align:center;color:#8C5A40;font-size:13px;margin:6px 0}
+.ca-n{font-size:calc(22px * var(--lb-echelle, 1));font-weight:800;letter-spacing:-.02em;line-height:1;color:var(--lb-texte, #1A1410);margin:0}
+.ca-l{font-size:calc(12px * var(--lb-echelle, 1));color:var(--lb-doux, #5C4A3E);line-height:1.1;margin:0}
+.ca-msg{grid-column:1/-1;text-align:center;color:var(--lb-doux, #8C5A40);font-size:calc(13px * var(--lb-echelle, 1));margin:6px 0}
 .ca-eclat{position:absolute;top:50%;width:26px;height:40px;transform:translateY(-50%);pointer-events:none}
 .ca-eclat.g{left:-16px}.ca-eclat.d{right:-16px;transform:translateY(-50%) scaleX(-1)}
-.ca-eclat i{position:absolute;left:0;height:4px;border-radius:4px;background:#E9C85A;transform-origin:right center;animation:ca-brille 2.4s ease-in-out infinite}
+.ca-eclat i{position:absolute;left:0;height:4px;border-radius:calc(4px * var(--lb-rayon, 1));background:#E9C85A;transform-origin:right center;animation:ca-brille 2.4s ease-in-out infinite}
 .ca-eclat i:nth-child(1){top:4px;width:14px;transform:rotate(30deg)}.ca-eclat i:nth-child(2){top:18px;width:18px}.ca-eclat i:nth-child(3){top:32px;width:14px;transform:rotate(-30deg)}
 @keyframes ca-monte{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes ca-brille{0%,100%{opacity:.55}50%{opacity:1}}
 @media (min-width:768px){
   .ca-zone{margin:-62px auto 28px}
-  .ca{padding:22px 26px;border-radius:28px}
+  .ca{padding:22px 26px;border-radius:calc(28px * var(--lb-rayon, 1))}
   .ca-it{flex-direction:row;justify-content:center;gap:14px;text-align:left}
   .ca-rond{width:60px;height:60px}.ca-rond svg{width:30px;height:30px}
-  .ca-n{font-size:36px}.ca-l{font-size:15px;margin-top:4px}
+  .ca-n{font-size:calc(36px * var(--lb-echelle, 1))}.ca-l{font-size:calc(15px * var(--lb-echelle, 1));margin-top:4px}
   .ca-eclat.g{left:-34px;transform:translateY(-50%) scale(1.3)}.ca-eclat.d{right:-34px;transform:translateY(-50%) scale(-1.3,1.3)}
 }
 @media (prefers-reduced-motion:reduce){.ca-it,.ca-eclat i{animation:none}}

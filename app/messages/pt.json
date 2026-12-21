@@ -45,6 +45,8 @@
     }
   },
   "carte": {
+    "plusieursJours": "Vários dias",
+    "voirEvenement": "Ver o evento",
     "recherche": "Cidade, país ou evento...",
     "toutes": "Todos",
     "tous": "Todos",
@@ -77,9 +79,23 @@
     "connecteToiTitre": "Entre para salvar",
     "connecteToiDesc": "Encontre seus eventos favoritos no seu perfil.",
     "creerCompte": "Criar uma conta",
-    "sauvegardezFavoris": "Salve seus eventos favoritos 🎉"
+    "sauvegardezFavoris": "Salve seus eventos favoritos",
+    "evenementsIci": "{n} eventos aqui",
+    "fetes": {
+      "noel": "Natal",
+      "nouvelAn": "Ano Novo",
+      "surLotbo": "{fete} no LOTBO",
+      "nbEvenements": "{n} eventos neste período",
+      "unEvenement": "1 evento neste período",
+      "effacer": "Limpar"
+    }
   },
   "evenement": {
+    "prochainesDates": "Próximas datas",
+    "voirSerie": "Ver a série completa",
+    "coOrganisePar": "Coorganizado por",
+    "plansApple": "Mapas (Apple)",
+    "adresseNonCommuniquee": "Endereço não informado",
     "voir": "Ver página →",
     "calendrier": "Calendário",
     "googleCalendar": "Google Calendar",
@@ -92,18 +108,18 @@
     "reponseAjoutee": "Resposta adicionada!",
     "commentaireAjoute": "Comentário adicionado!",
     "repondreBouton": "Responder →",
-    "repondreOuvrir": "💬 Responder",
+    "repondreOuvrir": "Responder",
     "placeholderRepondreA": "Responder a {nom}...",
     "commenterBouton": "Comentar →",
     "aucunCommentaire": "Ainda sem comentários. Seja o primeiro a comentar!",
-    "plusRecents": "🕐 Mais recentes",
+    "plusRecents": "Mais recentes",
     "plusLikes": "❤️ Mais curtidos",
     "commentaireSingulier": "comentário",
     "commentairePluriel": "comentários",
     "voirPlusRestants": "Ver mais ({n} restantes)",
     "jeSeraiLa": "Estarei lá · M ap la",
     "jeSeraiLaCourt": "Estarei lá",
-    "creerCarteVisuelle": "🎨 Criar meu cartão visual",
+    "creerCarteVisuelle": "Criar meu cartão visual",
     "jaime": "Curtir",
     "signalerCourt": "Denunciar",
     "corrigerCourt": "Editar",
@@ -146,7 +162,7 @@
       "description": "Sua proposta será revisada antes da publicação. Obrigado por contribuir para a qualidade das informações.",
       "envoyee": "Proposta enviada!",
       "merci": "Nossa equipe vai revisá-la. Obrigado!",
-      "proposerAutre": "✏️ Propor outra correção",
+      "proposerAutre": "Propor outra correção",
       "champAModifier": "Campo a modificar",
       "champTitre": "Título",
       "champLieu": "Local",
@@ -154,11 +170,11 @@
       "champDateFin": "Data de término",
       "champDescription": "Descrição",
       "champLien": "Link oficial",
-      "champEmplacementPin": "📍 Localização do pin no mapa",
-      "champImage": "🖼️ Imagem do evento",
-      "champCategorie": "🏷️ Categoria",
-      "champHeure": "🕐 Horário de início / fim",
-      "champPrixAcces": "💰 Preço / Acesso",
+      "champEmplacementPin": "Localização do pin no mapa",
+      "champImage": "Imagem do evento",
+      "champCategorie": "Categoria",
+      "champHeure": "Horário de início / fim",
+      "champPrixAcces": "Preço / Acesso",
       "valeurActuelle": "Valor atual",
       "vide": "(vazio)",
       "valeurCorrigee": "Valor corrigido *",
@@ -166,9 +182,9 @@
       "coordonneesActuelles": "Coordenadas atuais:",
       "latitude": "Latitude",
       "longitude": "Longitude",
-      "aideCoordonnees": "💡 Procure o local no Google Maps → clique com o botão direito → \"Mais informações sobre este lugar\" para as coordenadas exatas.",
+      "aideCoordonnees": "Procure o local no Google Maps → clique com o botão direito → \"Mais informações sobre este lugar\" para as coordenadas exatas.",
       "choisirNouvelleImage": "Escolher uma nova imagem",
-      "imageSelectionnee": "✅ Imagem selecionada:",
+      "imageSelectionnee": "Imagem selecionada:",
       "choisirCategorie": "Escolher uma categoria...",
       "catFestival": "Festival",
       "catConcert": "Show / Espetáculo",
@@ -180,10 +196,10 @@
       "catAutre": "Outro",
       "heureDebut": "Horário de início",
       "heureFin": "Horário de fim",
-      "gratuit": "🎟️ Grátis",
-      "payant": "💳 Pago",
-      "public": "🌐 Público",
-      "prive": "🔒 Privado"
+      "gratuit": "Grátis",
+      "payant": "Pago",
+      "public": "Público",
+      "prive": "Privado"
     },
     "partager": "Compartilhar",
     "gerer": "Gerenciar",
@@ -238,7 +254,7 @@
     "titre_h1": "Adicionar um evento",
     "scanEnCours": "Analisando...",
     "scannerOuImporter": "Digitalizar ou importar um cartaz",
-    "voirEvenement": "👁️ Ver evento",
+    "voirEvenement": "Ver evento",
     "ajouterAutreEvenement": "+ Adicionar outro evento",
     "monTableauDeBord": "Meu painel →",
     "titre_page": "Adicionar um evento",
@@ -259,7 +275,7 @@
     "adresseOptionnel": "(opcional)",
     "placeholderAdresse": "Ex: Rua Républicaine, Carrefour...",
     "aideAdresse": "Número, rua, bairro — para ajudar os participantes",
-    "localisation": "📍 Localização no mapa *",
+    "localisation": "Localização no mapa *",
     "aideLocalisation": "Pesquise a cidade ou o local para colocar o pin, depois arraste-o para ajustar",
     "placeholderRecherche": "Pesquisar: Pétion-Ville, El Rancho...",
     "confirmerEmplacement": "✓ Confirmar esta localização",
@@ -300,8 +316,8 @@
     "codeAcces": "Código de acesso (4-6 dígitos) *",
     "placeholderCode": "Ex: 1234",
     "aideCode": "Os visitantes precisarão deste código para ver o endereço exato.",
-    "lienSecret": "🫧 Um link secreto único será gerado após o envio.",
-    "organisation": "🏢 Organização (opcional)",
+    "lienSecret": "Um link secreto único será gerado após o envio.",
+    "organisation": "Organização (opcional)",
     "aucuneOrganisation": "— Sem organização —",
     "aideOrganisation": "Este evento aparecerá na página da organização",
     "roleOrganisateur": "É o meu evento",
@@ -312,7 +328,7 @@
     "publication": "A enviar...",
     "soumettreSuivant": "Enviar e ir para o seguinte ({a}/{b}) →",
     "soumettreDernier": "Enviar o último evento ✓",
-    "passerEvenement": "⏭ Ignorar este evento ({a}/{b})",
+    "passerEvenement": "Ignorar este evento ({a}/{b})",
     "continuerAvec": "Continuar com {n} evento{s} →",
     "annuler": "Cancelar",
     "scanVerifier": "Verifique e complete as informações, depois envie ou avance para o seguinte.",
@@ -343,7 +359,7 @@
       "occurrences": "ocorrências"
     },
     "rgpd": {
-      "verifieAvantPublier": "⚠️ Verifique antes de publicar",
+      "verifieAvantPublier": "Verifique antes de publicar",
       "donneesMasquees": "Dados de contato foram ocultados automaticamente.",
       "aRetirer": "A remover",
       "telephonePersonnel": "Número de telefone pessoal",
@@ -388,19 +404,25 @@
       "contributeur": "Parabéns, você já fez {n} contribuições!",
       "contributeurSuite": "",
       "organisateur": "Evento enviado com sucesso!",
-      "messageContrib": "Acabou de contribuir para um projeto comunitário mundial nascido no Haiti. Cada evento adicionado conecta pessoas em torno de momentos que importam. Continue assim — a comunidade vê-o! 🌍",
-      "messageOrga": "O seu evento está a ser revisto pela nossa equipa. Será notificado assim que for aprovado e visível no mapa. Obrigado por animar a sua comunidade! 🎉",
+      "messageContrib": "Acabou de contribuir para um projeto comunitário mundial nascido no Haiti. Cada evento adicionado conecta pessoas em torno de momentos que importam. Continue assim — a comunidade vê-o!",
+      "messageOrga": "O seu evento está a ser revisto pela nossa equipa. Será notificado assim que for aprovado e visível no mapa. Obrigado por animar a sua comunidade!",
       "badgeDebloque": "Distintivo desbloqueado!",
-      "roleContrib": "⭐ Contribuidor · {n}",
-      "roleOrga": "🎪 Organizador · {n}",
+      "roleContrib": "Contribuidor · {n}",
+      "roleOrga": "Organizador · {n}",
       "contribution": "contribuição",
       "plusQueContributionUn": "Só falta 1 contribuição!",
       "plusQueContributionPlusieurs": "Só faltam {n} contribuições!",
       "plusQueEvenementUn": "Só falta 1 evento!",
       "plusQueEvenementPlusieurs": "Só faltam {n} eventos!",
-      "lienSecret": "🫧 Link secreto:",
-      "codeAcces": "🔒 Código de acesso:",
-      "copier": "Copiar"
+      "lienSecret": "Link secreto:",
+      "codeAcces": "Código de acesso:",
+      "copier": "Copiar",
+      "premierVille": {
+        "titre": "Você abre {ville} no LOTBO!",
+        "badge": "Selo Primeiro a publicar",
+        "texte1": "Ninguém tinha publicado um evento em {ville} ainda. É a primeira cidade que você abre.",
+        "texteN": "Ninguém tinha publicado um evento em {ville} ainda. Você já abriu {n} cidades."
+      }
     },
     "typesItems": {
       "1": "Conferência / Cimeira",
@@ -436,11 +458,11 @@
       "17": "Ambiente"
     },
     "visibilites": {
-      "public_label": "🌍 Público",
+      "public_label": "Público",
       "public_desc": "Visível no mapa para todos",
-      "discret_label": "🔒 Discreto",
+      "discret_label": "Discreto",
       "discret_desc": "Pin visível no mapa — endereço revelado com um código",
-      "prive_label": "🫧 Privado",
+      "prive_label": "Privado",
       "prive_desc": "Oculto do mapa — acessível apenas via link secreto"
     },
     "popupBadge": {
@@ -519,6 +541,7 @@
     "brouillonsReprendre": "Retomar um rascunho"
   },
   "sidebar": {
+    "epingle": "Fixado",
     "alune": "Destaques",
     "topvilles": "Top cidades",
     "evenements": "eventos",
@@ -578,8 +601,8 @@
     "creer_slogan": "Slogan",
     "creer_telephone": "Telefone",
     "creer_logo": "Logo da organização (opcional)",
-    "creer_logo_choisir": "📷 Escolher uma imagem",
-    "creer_logo_changer": "📷 Alterar",
+    "creer_logo_choisir": "Escolher uma imagem",
+    "creer_logo_changer": "Alterar",
     "creer_nom_placeholder": "Ex: Festival Kreyòl",
     "creer_description_placeholder": "Descreva sua organização em algumas linhas",
     "creer_categories": "Categorias de atividade",
@@ -589,17 +612,17 @@
     "modifier_titre": "Editar organização",
     "modifier_soustitre": "Atualize as informações da sua página",
     "modifier_logo": "Logo (opcional)",
-    "modifier_logo_remplacer": "📷 Substituir",
+    "modifier_logo_remplacer": "Substituir",
     "modifier_annuler": "Cancelar",
     "modifier_enregistrer": "Salvar alterações",
     "modifier_enregistrement_en_cours": "Salvando...",
-    "modifier_gerer_membres": "👥 Gerenciar membros",
+    "modifier_gerer_membres": "Gerenciar membros",
     "modifier_gerer_membres_desc": "Convidar, remover, gerenciar funções",
     "modifier_zone_dangereuse": "Zona perigosa — contate o suporte para excluir",
     "modifier_email_valider": "Verificar meu email",
     "modifier_email_envoi": "Enviando...",
-    "modifier_email_non_verifie": "⚠️ Não verificado",
-    "modifier_email_verifie": "✅ Verificado",
+    "modifier_email_non_verifie": "Não verificado",
+    "modifier_email_verifie": "Verificado",
     "modifier_email_attendre_save": "Salve primeiro para poder verificar este novo email",
     "modifier_email_confirme": "Email de contato confirmado!",
     "modifier_email_lien_expire": "O link de confirmação expirou, envie um novo email.",
@@ -844,26 +867,26 @@
   "profil": {
     "header": {
       "retourCarte": "← Mapa",
-      "admin": "⚙️ Admin",
+      "admin": "Admin",
       "deconnexion": "Sair",
       "chargement": "Carregando..."
     },
     "roles": {
-      "administrateur": "⚙️ Administrador",
-      "ambassadeur": "🤝 Embaixador",
-      "organisateur": "🎪 Organizador",
-      "contributeurTerrain": "⭐ Contribuidor de campo",
-      "engage": "⭐ Engajado",
-      "membre": "👤 Membro",
-      "membreLotbo": "👤 Membro LOTBO"
+      "administrateur": "Administrador",
+      "ambassadeur": "Embaixador",
+      "organisateur": "Organizador",
+      "contributeurTerrain": "Contribuidor de campo",
+      "engage": "Engajado",
+      "membre": "Membro",
+      "membreLotbo": "Membro LOTBO"
     },
     "badgesRoles": {
-      "admin": "⚙️ Admin",
-      "contributeurTerrain": "⭐ Contribuidor de campo",
-      "engage": "⭐ Engajado",
-      "ambassadeur": "🤝 Embaixador",
-      "organisateur": "🎪 Organizador",
-      "enqueteurTerrain": "📍 Investigador de Campo",
+      "admin": "Admin",
+      "contributeurTerrain": "Contribuidor de campo",
+      "engage": "Engajado",
+      "ambassadeur": "Embaixador",
+      "organisateur": "Organizador",
+      "enqueteurTerrain": "Investigador de Campo",
       "supporteurFondateur": "Apoiador Fundador",
       "supporteurAsoutenu": "Apoiou o LOTBO em maio de 2026, antes do lançamento.",
       "supporteurVoirTous": "Ver todos os Apoiadores Fundadores"
@@ -875,7 +898,7 @@
       "candidatureValideeEnLiaison": "Sua candidatura foi aprovada! Faça login novamente para ativar seu emblema."
     },
     "organisation": {
-      "creer": "🏢 Criar uma organização",
+      "creer": "Criar uma organização",
       "mesOrganisations": "Minhas organizações"
     },
     "stats": {
@@ -887,9 +910,9 @@
     "parrainage": {
       "titre": "Indicação",
       "tonLien": "Seu link de indicação",
-      "copierLien": "📋 Copiar link",
+      "copierLien": "Copiar link",
       "copie": "✓ Copiado!",
-      "whatsapp": "💬 WhatsApp",
+      "whatsapp": "WhatsApp",
       "personneInscrite": "pessoa",
       "personnesInscrites": "pessoas",
       "inscrite": "cadastrada",
@@ -898,10 +921,10 @@
       "messageWhatsApp": "Junte-se ao LOTBO — todos os eventos, em um só lugar 🌍"
     },
     "onglets": {
-      "evenements": "📅 Eventos",
-      "badges": "🏅 Distintivos",
-      "favoris": "🔖 Favoritos",
-      "parametres": "⚙️ Configurações"
+      "evenements": "Eventos",
+      "badges": "Distintivos",
+      "favoris": "Favoritos",
+      "parametres": "Configurações"
     },
     "evenements": {
       "titre": "Meus eventos",
@@ -909,11 +932,11 @@
       "videTitre": "Você ainda não enviou nenhum evento.",
       "videBouton": "Enviar meu primeiro evento",
       "voir": "Ver →",
-      "repere": "⭐ Identificado",
+      "repere": "Identificado",
       "statutApprouve": "✓ Aprovado",
       "statutHorsLigne": "⊘ Offline",
       "statutRejete": "✗ Rejeitado",
-      "statutEnAttente": "⏳ Pendente"
+      "statutEnAttente": "Pendente"
     },
     "favoris": {
       "titre": "Meus favoritos",
@@ -975,7 +998,7 @@
       "push": "Notificações push",
       "pushDesc": "Alertas no seu dispositivo",
       "nouveauxEvenements": "Novos eventos",
-      "nouveauxEvenementsDesc": "Novos eventos nas suas cidades seguidas",
+      "nouveauxEvenementsDesc": "Um resumo das suas cidades seguidas, às segundas e quintas",
       "commentaires": "Comentários",
       "commentairesDesc": "Respostas aos seus comentários",
       "corrections": "Correções validadas",
@@ -990,9 +1013,9 @@
       "analyticsDesc": "Ajuda a melhorar o LOTBO · sem identificador pessoal"
     },
     "badges": {
-      "titreEngage": "⭐ Distintivos de Colaborador",
-      "titreOrganisateur": "🎪 Distintivos de Organizador",
-      "titreSpeciaux": "✨ Distintivos Especiais",
+      "titreEngage": "Distintivos de Colaborador",
+      "titreOrganisateur": "Distintivos de Organizador",
+      "titreSpeciaux": "Distintivos Especiais",
       "prochainBadge": "Próximo distintivo",
       "encoreContributions": "mais {n} contribuição",
       "encoreContributionsPluriel": "mais {n} contribuições",
@@ -1124,6 +1147,16 @@
         "wikiContrib": {
           "label": "Colaborador Wiki",
           "desc": "Evento Wikimedia no LOTBO"
+        },
+        "premierVille": {
+          "label": "Primeiro a publicar",
+          "desc": "Primeiro evento publicado numa cidade no LOTBO",
+          "villes": "{n} cidades",
+          "ville1": "1 cidade",
+          "sousTitre": "Você publicou o primeiríssimo evento de {n} cidades no LOTBO · {pts} pts",
+          "sousTitre1": "Você publicou o primeiríssimo evento de uma cidade no LOTBO · {pts} pts",
+          "partager": "Compartilhar este selo",
+          "fermer": "Fechar"
         }
       },
       "vitrine": {
@@ -1279,7 +1312,9 @@
       "accessibiliteSousTitre": "Para uma exibição mais calma.",
       "reduireAnimations": "Reduzir as animações",
       "reduireAnimationsTexte": "As páginas, cartões e contadores aparecem diretamente, sem movimento. Nada desaparece.",
-      "dejaActifAppareil": "Já ativo: o teu dispositivo pede"
+      "dejaActifAppareil": "Já ativo: o teu dispositivo pede",
+      "horloge": "Relógio",
+      "horlogeTexte": "Com a hora do seu telefone"
     }
   },
   "consent": {
@@ -1298,8 +1333,8 @@
     "btn_cest_parti": "Vamos lá →",
     "btn_loading": "A guardar...",
     "preferences_modifiables": "Estas preferências podem ser alteradas a qualquer momento no teu perfil.",
-    "interstitiel_titre": "Bem-vindo/a {prenom} 🌍",
-    "interstitiel_titre_sans_prenom": "Bem-vindo/a à LOTBO 🌍",
+    "interstitiel_titre": "Bem-vindo/a {prenom}",
+    "interstitiel_titre_sans_prenom": "Bem-vindo/a à LOTBO",
     "interstitiel_sous_titre": "Juntaste-te à LOTBO via {provider}. Antes de começar, lê e aceita os nossos compromissos.",
     "erreur_session": "Sessão expirada. Por favor, inicia sessão novamente.",
     "erreur_generique": "Ocorreu um erro. Tenta novamente.",
@@ -1308,7 +1343,7 @@
   },
   "scan": {
     "rgpd": {
-      "warning_title": "⚠️ Verifica antes de publicar",
+      "warning_title": "Verifica antes de publicar",
       "masked_notice": "Os dados de contacto foram automaticamente mascarados.",
       "remove_title": "Remover",
       "keep_title": "OK manter",
@@ -1335,14 +1370,29 @@
     "emailTitre": "🏆 {ville} está em primeiro!",
     "emailTexte": "{ville} acabou de se tornar a cidade #1 no LOTBO com {count} eventos ativos.",
     "emailBouton": "Ver classificação",
-    "filLibelle": "🏆 {ville} agora é #1 no LOTBO"
+    "filLibelle": "{ville} agora é #1 no LOTBO"
   },
   "ansanm": {
     "titre": "Ansanm",
     "sousTitre": "A comunidade LOTBO, juntos.",
-    "aujourdhuiMonde": "🔴 Hoje pelo mundo",
+    "aujourdhuiMonde": "Hoje pelo mundo",
     "voirCarte": "Ver no mapa →",
-    "voirVotreVille": "📍 Ver eventos na sua cidade",
+    "tourDuMonde": {
+      "enCeMoment": "Hoje pelo mundo",
+      "titre": "Hoje acontecem {n} pelo mundo",
+      "evenementsUn": "{n} evento",
+      "evenementsPlusieurs": "{n} eventos",
+      "villesPays": "{v} cidades · {p} países",
+      "heureLocale": "a hora local de cada cidade",
+      "voirCarte": "Ver o mapa →",
+      "moments": {
+        "nuit": "madrugada",
+        "matin": "manhã",
+        "apresMidi": "tarde",
+        "soir": "noite"
+      }
+    },
+    "voirVotreVille": "Ver eventos na sua cidade",
     "activerPosition": "Ativar minha localização →",
     "aideActiverPosition": "Ative sua localização para ver eventos perto de você.",
     "localisationEnCours": "Localizando...",
@@ -1356,9 +1406,9 @@
     "apparaitreFil": "Aparecer no feed da comunidade",
     "resteAnonyme": "Você permanece anônimo se desativado.",
     "chargementProgression": "Carregando seu progresso…",
-    "top3Classement": "🏆 Top 3 classificação",
+    "top3Classement": "Top 3 classificação",
     "voirClassementComplet": "Ver classificação completa →",
-    "enqueteursActifs": "🌍 Pesquisadores de campo ativos",
+    "enqueteursActifs": "Pesquisadores de campo ativos",
     "voirTousEnqueteurs": "Ver todos os pesquisadores →",
     "devenirEnqueteur": "Tornar-se pesquisador →",
     "cePasseMoment": "O que está acontecendo agora",
@@ -1366,7 +1416,7 @@
     "rienAAfficher": "Nada para mostrar por enquanto.",
     "voirPlus": "▼ Ver mais ({n} mais)",
     "voirMoins": "▲ Ver menos",
-    "evenementDuJour": "🔥 Evento do dia",
+    "evenementDuJour": "Evento do dia",
     "statsIndisponibles": "Estatísticas indisponíveis por enquanto.",
     "evenements": "eventos",
     "villes": "cidades",
@@ -1400,7 +1450,9 @@
         "1_an": "1 ano",
         "2_ans": "2 anos",
         "5_ans": "5 anos"
-      }
+      },
+      "premierVille": "Cidade nova",
+      "villesOuvertes": "{n} cidades abertas"
     },
     "menu": {
       "ouvrir": "Abrir o menu do Ansanm",
@@ -1461,7 +1513,7 @@
     }
   },
   "podium": {
-    "top3": "🥇 Top 3",
+    "top3": "Top 3",
     "membreParDefaut": "Membro LOTBO",
     "points": "pts"
   },
@@ -1526,7 +1578,7 @@
     "ambiant_ville_2": "Você está explorando bem!",
     "ambiant_organisation_1": "Mais uma organização na sua lista!",
     "ambiant_organisation_2": "Você está por dentro de tudo!",
-    "etat_vide_recherche": "Experimenta uma cidade próxima, ou amplia a tua pesquisa — de certeza que há algo à tua espera 👋",
+    "etat_vide_recherche": "Experimenta uma cidade próxima, ou amplia a tua pesquisa — de certeza que há algo à tua espera",
     "formulaire_titre": "Um bom título dá vontade de clicar!",
     "formulaire_ville": "Em que cidade é? Colocamos-te no mapa.",
     "formulaire_pays": "Não te esqueças do país — o LOTBO cobre o mundo inteiro!",
@@ -1848,8 +1900,10 @@
         "nouveaux": "Novos membros",
         "connectes": "Conectados",
         "membresSous": "\"Conectados\": último acesso dentro do período",
-        "villesTitre": "Cidades mais ativas",
-        "villesSous": "Número de eventos",
+        "villesAVenirTitre": "Top cidades (por vir)",
+        "villesAVenirSous": "Eventos por vir ou em curso, o mesmo ranking do site e do app",
+        "villesTitre": "Cidades com mais eventos publicados (desde o início)",
+        "villesSous": "Todos os eventos aprovados, incluindo os passados",
         "unite": "eventos",
         "sourcesTitre": "De onde vêm os novos eventos",
         "sourcesSous": "Eventos adicionados nas últimas 24 h",
@@ -1877,7 +1931,18 @@
         "pointMembres": "{n} novos membros {periode}.",
         "pointEchec": "Scrapers com falha: {noms}. Verifique em \"Estado dos scrapers\".",
         "pointGrattOk": "Todos os scrapers ativos tiveram sucesso na última execução.",
-        "pointVille": "{ville} é a cidade mais ativa ({n} eventos)."
+        "pointVille": "{ville} é a cidade mais ativa ({n} eventos).",
+        "usageTitre": "Uso mês a mês",
+        "usageSous": "Visualizações, visitantes únicos, partilhas e cliques para as bilheteiras",
+        "colMois": "Mês",
+        "colCrees": "Eventos criados",
+        "colMembres": "Publicados por membros",
+        "colNouveaux": "Novos membros",
+        "colVues": "Visualizações",
+        "colVisiteurs": "Visitantes",
+        "colPartages": "Partilhas",
+        "colClics": "Cliques bilheteira",
+        "usageIndispo": "Uso mensal indisponível (falta a função SQL usage_mensuel)."
       }
     },
     "parametres": {
@@ -2289,7 +2354,7 @@
       "adminEnqCourt": "admin pesq.",
       "adminEnqueteur": "admin pesquisador",
       "actif": "✓ Ativo",
-      "suspendu": "⛔ Suspenso",
+      "suspendu": "Suspenso",
       "rechercher": "Pesquisar nome ou e-mail…",
       "compte": [
         "usuário",
@@ -2735,7 +2800,8 @@
       "cibles": {
         "profil": "Perfil",
         "felicitation": "Parabéns",
-        "suivi": "Seguimento"
+        "suivi": "Seguimento",
+        "partage": "Cartão compartilhado no Ansanm"
       },
       "actions": {
         "classer": "Arquivar sem ação",
@@ -2830,7 +2896,10 @@
       "felicitation_averti": "Advertência da equipe LOTBO",
       "felicitation_restreint": "Por enquanto você não pode seguir nem parabenizar",
       "suivi_supprime": "Um dos seus seguimentos foi removido",
-      "suivi_bloque": "Você não pode mais seguir um membro"
+      "suivi_bloque": "Você não pode mais seguir um membro",
+      "partage_supprime": "Um cartão que você compartilhou no Ansanm foi retirado",
+      "partage_averti": "Aviso da equipe LOTBO",
+      "partage_restreint": "Por enquanto você não pode seguir, parabenizar nem compartilhar"
     },
     "libMotif": "Motivo",
     "libPrecision": "Detalhe",
@@ -2930,14 +2999,14 @@
       "merci": "Obrigado. A equipe LOTBO vai analisar sua denúncia."
     },
     "profil": {
-      "titre": "👥 Seguidores e parabéns",
+      "titre": "Seguidores e parabéns",
       "abonnes": "Seguidores",
       "abonnements": "Seguindo",
       "felicitations": "👏",
       "supprimer": "Excluir",
       "signaler": "Denunciar",
       "aucun": "Nada por enquanto.",
-      "reglagesTitre": "👥 Privacidade social",
+      "reglagesTitre": "Privacidade social",
       "autoriserAbonnes": "Permitir seguidores",
       "autoriserAbonnesAide": "Desativar também remove definitivamente todos os seus seguidores atuais.",
       "confirmerRetrait": "{n} seguidor(es) serão removidos. Continuar?",
@@ -2982,6 +3051,54 @@
       "libelle": "Conta verificada",
       "explication": "A equipe LOTBO confirmou a identidade deste membro. Este selo não garante a realização dos seus eventos.",
       "apercuAdmin": "Pré-visualização de admin: o selo ainda não está visível ao público."
+    },
+    "partage": {
+      "titre": "Compartilhar no Ansanm",
+      "titreSeraiLa": "Também no Ansanm?",
+      "tous": "Todo o Ansanm",
+      "tousAide": "Todos veem seu cartão",
+      "abonnes": "Meus seguidores",
+      "abonnesAide": "Só as pessoas que seguem você",
+      "recommande": "Recomendado",
+      "aidePalier": "Uma conquista não diz onde você vai estar: « Todo o Ansanm » vem primeiro. Você pode retirar seu cartão quando quiser.",
+      "aideSeraiLa": "Seu cartão sai do Ansanm quando o evento termina. Você pode retirá-lo antes. As pessoas que você bloqueou não o veem.",
+      "publier": "Publicar no Ansanm",
+      "publie": "Seu cartão está no Ansanm ({public})",
+      "retirer": "Retirar do Ansanm",
+      "changerPublic": "Mudar o público",
+      "voirFil": "Ver no Ansanm",
+      "expressionLibre": "O texto personalizado fica para downloads e redes sociais. No Ansanm, escolha uma das 7 expressões.",
+      "prive": "Seu perfil é privado: compartilhar no Ansanm não está disponível.",
+      "erreur": "Não foi possível compartilhar. Tente mais tarde.",
+      "etiquettePalier": "Conquista",
+      "avecLotbo": "com o LOTBO",
+      "nbEvenements": "eventos",
+      "nbVilles": "cidades",
+      "nbPoints": "pontos",
+      "moiAussi": "Eu também",
+      "moiAussiFait": "Você também vai",
+      "voirEvenement": "Ver o evento",
+      "creerCarte": "Criar meu cartão",
+      "seront": [
+        "{n} pessoa vai estar lá",
+        "{n} pessoas vão estar lá"
+      ],
+      "disparait": "Some depois do evento",
+      "publicAbonnes": "Seguidores",
+      "publicTous": "Todo o Ansanm",
+      "signaler": "Denunciar este cartão",
+      "titreSignaler": "Denunciar o cartão de {nom}",
+      "plus": "Mais ações",
+      "expressions": {
+        "sera_la": "Eu vou estar lá",
+        "ecoute": "Estou ouvindo",
+        "regarde": "Estou assistindo",
+        "lis": "Estou lendo",
+        "place": "Tenho meu ingresso",
+        "passe": "Vou dar uma passada",
+        "fete": "Vou comemorar"
+      },
+      "partager": "Compartilhar"
     }
   },
   "cookies": {
@@ -3122,5 +3239,120 @@
       "nov.",
       "dez."
     ]
+  },
+  "reglages": {
+    "titre": "Configurações",
+    "sousTitre": "Faça do LOTBO o seu LOTBO.",
+    "modeSombre": "Modo escuro",
+    "modeSombreOff": "Toque para mudar o clima",
+    "modeSombreOn": "Para as noites",
+    "sectionPerso": "Personalização",
+    "apparence": "Aparência",
+    "langue": "Idioma",
+    "sectionAlertes": "Alertas",
+    "notifications": "Notificações",
+    "notificationsResume": "Novos eventos, comentários, push",
+    "notificationsAide": "Escolha o que o LOTBO pode te enviar.",
+    "sectionConfSecu": "Privacidade e segurança",
+    "confidentialite": "Privacidade",
+    "confidentialiteResume": "Aniversário, cookies, seguidores",
+    "securite": "Segurança",
+    "securiteResume": "Senha, login, exclusão da conta",
+    "connexionTitre": "Login",
+    "sectionAppareil": "Neste aparelho",
+    "assistant": "Assistente IA LOTBO",
+    "accessibilite": "Acessibilidade",
+    "messagesSpontanesOn": "Mensagens espontâneas",
+    "messagesSpontanesOff": "Mensagens espontâneas desligadas",
+    "sonOn": "Som ligado",
+    "sonOff": "Som desligado",
+    "animNormales": "Animações normais",
+    "animReduites": "Animações reduzidas",
+    "sectionCompte": "Conta",
+    "compte": "Conta",
+    "compteResume": "Nome, aniversário, gênero, apoiar o LOTBO",
+    "retour": "Voltar",
+    "couleurAccent": "Cor de destaque",
+    "tailleTexte": "Tamanho do texto",
+    "styleInterface": "Estilo da interface",
+    "apercuTitre": "Konpa sou plas la",
+    "apercuInfo": "Sáb., 27 dez. · Petit-Goâve",
+    "apercuBouton": "Estarei lá",
+    "apparenceAide": "O logo, os pinos do mapa e os e-mails mantêm sempre o tijolo LOTBO.",
+    "langueAide": "Os eventos mantêm o idioma em que foram publicados. O menu, os botões e os e-mails mudam.",
+    "modification": "{n} alteração",
+    "modifications": "{n} alterações",
+    "annuler": "Descartar",
+    "verifier": "Revisar",
+    "verifierTitre": "Revisar {n} alteração",
+    "verifierTitrePluriel": "Revisar {n} alterações",
+    "rienEnregistre": "Nada foi salvo ainda.",
+    "active": "Ativado",
+    "desactive": "Desativado",
+    "enregistrer": "Salvar",
+    "enregistrement": "Salvando…",
+    "enregistres": "Configurações salvas",
+    "erreur": "Não foi possível salvar. Tente de novo.",
+    "accents": {
+      "brique": "Tijolo",
+      "orange": "Laranja",
+      "or": "Ouro",
+      "terre": "Terra",
+      "indigo": "Índigo"
+    },
+    "tailles": {
+      "petit": "Pequeno",
+      "normal": "Normal",
+      "grand": "Grande",
+      "tresGrand": "Muito grande"
+    },
+    "styles": {
+      "arrondi": "Arredondado",
+      "doux": "Suave",
+      "net": "Nítido"
+    },
+    "nomsLangues": {
+      "fr": "Francês",
+      "en": "Inglês",
+      "es": "Espanhol",
+      "pt": "Português",
+      "ht": "Crioulo haitiano"
+    }
+  },
+  "horloge": {
+    "libelle": "Hora local",
+    "date": "Data",
+    "heure": "Hora",
+    "fuseau": "Fuso horário",
+    "pied": "Definida pelo seu telefone · pode ser ocultada em Ajustes",
+    "jours": [
+      "DOM",
+      "SEG",
+      "TER",
+      "QUA",
+      "QUI",
+      "SEX",
+      "SÁB"
+    ],
+    "mois": [
+      "JAN",
+      "FEV",
+      "MAR",
+      "ABR",
+      "MAI",
+      "JUN",
+      "JUL",
+      "AGO",
+      "SET",
+      "OUT",
+      "NOV",
+      "DEZ"
+    ]
+  },
+  "storeBanner": {
+    "titre": "Baixe o app LOTBO",
+    "ligne": "Disponível na App Store e no Google Play.",
+    "ouvrir": "Abrir",
+    "fermer": "Fechar"
   }
 }

@@ -24,25 +24,25 @@ const CLE_SON = 'lotbo_apercu_son_session'
 const CSS = `
 .ap-bv span{display:inline-block;opacity:0;transform:translateY(8px);transition:opacity .35s ease,transform .35s ease}
 .ap-bv span.v{opacity:1;transform:none}
-.ap-k{background:#fff;border:1px solid #E8E0D0;border-radius:14px;padding:14px}
-.ap-k b{display:block;font-size:24px;line-height:1.1}
-.ap-k small{color:#8C5A40;font-size:12px}
+.ap-k{background:var(--lb-surface, #fff);border:1px solid var(--lb-bord, #E8E0D0);border-radius:calc(14px * var(--lb-rayon, 1));padding:14px}
+.ap-k b{display:block;font-size:calc(24px * var(--lb-echelle, 1));line-height:1.1}
+.ap-k small{color:var(--lb-doux, #8C5A40);font-size:calc(12px * var(--lb-echelle, 1))}
 .ap-g4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
 .ap-g2{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
-.ap-prog{height:10px;border-radius:99px;background:#EFE6D6;overflow:hidden}
-.ap-prog div{height:100%;width:0;background:linear-gradient(90deg,#C8431A,#D4A820);border-radius:99px;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
-.ap-bulle{display:flex;flex-direction:column;gap:10px;background:#1A1410;color:#F7F2E8;border-radius:14px;padding:16px;
+.ap-prog{height:10px;border-radius:99px;background:var(--lb-puce, #EFE6D6);overflow:hidden}
+.ap-prog div{height:100%;width:0;background:linear-gradient(90deg,var(--lb-accent, #C8431A),#D4A820);border-radius:99px;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.ap-bulle{display:flex;flex-direction:column;gap:10px;background:#1A1410;color:#F7F2E8;border-radius:calc(14px * var(--lb-rayon, 1));padding:16px;
   opacity:0;transform:translateY(12px);transition:opacity .6s ease .8s,transform .6s ease .8s}
 .ap-bulle.v{opacity:1;transform:none}
-.ap-blob{width:40px;height:40px;flex:none;border-radius:46% 54% 50% 50%;background:radial-gradient(circle at 35% 35%,#F2B38E,#C8431A);animation:ap-respire 3s ease-in-out infinite}
+.ap-blob{width:40px;height:40px;flex:none;border-radius:46% 54% 50% 50%;background:radial-gradient(circle at 35% 35%,#F2B38E,var(--lb-accent, #C8431A));animation:ap-respire 3s ease-in-out infinite}
 @keyframes ap-respire{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-.ap-li{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #F0E8DA;font-size:13px;color:#1A1410}
+.ap-li{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--lb-bord, #F0E8DA);font-size:calc(13px * var(--lb-echelle, 1));color:var(--lb-texte, #1A1410)}
 .ap-li:first-of-type{border-top:none}
 .ap-bdg{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 8px}
-.ap-b{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;font-size:11px;color:#5C4A3E;text-align:center;opacity:0;transform:scale(.6)}
+.ap-b{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;font-size:calc(11px * var(--lb-echelle, 1));color:var(--lb-doux, #5C4A3E);text-align:center;opacity:0;transform:scale(.6)}
 .ap-b.v{animation:ap-pop .5s cubic-bezier(.2,1.4,.4,1) forwards}
-.ap-b i{font-style:normal;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;background:radial-gradient(circle at 30% 25%,#F3E9DF,#E8DCCB 60%,#CDB9A0)}
-.ap-b.or i{background:radial-gradient(circle at 30% 25%,#FFF3C4,#E9C85A 50%,#B8901C);animation:ap-brille 2.6s ease-in-out 1s infinite}
+.ap-b i{font-style:normal;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:calc(22px * var(--lb-echelle, 1));background:radial-gradient(circle at 30% 25%,var(--lb-puce, #F3E9DF),var(--lb-puce, #E8DCCB) 60%,#CDB9A0)}
+.ap-b.or i{background:radial-gradient(circle at 30% 25%,var(--lb-puce, #FFF3C4),#E9C85A 50%,#B8901C);animation:ap-brille 2.6s ease-in-out 1s infinite}
 @keyframes ap-pop{to{opacity:1;transform:none}}
 @keyframes ap-brille{0%,100%{box-shadow:0 0 0 rgba(212,168,32,0)}50%{box-shadow:0 0 12px rgba(212,168,32,.75)}}
 @media (min-width:700px){.ap-g4{grid-template-columns:repeat(4,minmax(0,1fr))}.ap-g2{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
@@ -117,18 +117,18 @@ export default function ApercuProfil({ t, statuts, locale, nom, publies, enAtten
   return (
     <section>
       <style>{CSS}</style>
-      <h1 className="ap-bv" aria-label={titre.join(' ')} style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 26, margin: 0, minHeight: 32 }}>
+      <h1 className="ap-bv" aria-label={titre.join(' ')} style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 'calc(26px * var(--lb-echelle, 1))', margin: 0, minHeight: 32 }}>
         {titre.map((m, i) => <span key={i} aria-hidden="true" className={i < mots ? 'v' : ''}>{m}&nbsp;</span>)}
       </h1>
-      <p style={{ color: '#8C5A40', margin: '4px 0 16px', fontSize: 14 }}>{premiere ? t.sousBienvenue : t.sousBonRetour}</p>
+      <p style={{ color: 'var(--lb-doux, #8C5A40)', margin: '4px 0 16px', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>{premiere ? t.sousBienvenue : t.sousBonRetour}</p>
 
       {entete}
 
       {badges.length > 0 && (
         <div className="ap-k" style={{ marginBottom: 12 }}>
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 6 }}>
-            <p style={{ fontWeight: 700, margin: 0, fontSize: 14 }}>{t.tesBadges} · {badges.length}</p>
-            <button type="button" onClick={onVoirBadges} style={{ background: 'none', border: 'none', color: '#C8431A', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>{t.voirTous}</button>
+            <p style={{ fontWeight: 700, margin: 0, fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>{t.tesBadges} · {badges.length}</p>
+            <button type="button" onClick={onVoirBadges} style={{ background: 'none', border: 'none', color: 'var(--lb-accent, #C8431A)', fontWeight: 700, fontSize: 'calc(13px * var(--lb-echelle, 1))', cursor: 'pointer' }}>{t.voirTous}</button>
           </div>
           <div className="ap-bdg">
             {badges.map((b, i) => (
@@ -151,23 +151,23 @@ export default function ApercuProfil({ t, statuts, locale, nom, publies, enAtten
         <div className="ap-k">
           {prochain ? (
             <>
-              <p style={{ fontWeight: 700, margin: '0 0 8px', fontSize: 14 }}>{remplir(t.prochainBadge, { badge: prochain.label })}</p>
+              <p style={{ fontWeight: 700, margin: '0 0 8px', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>{remplir(t.prochainBadge, { badge: prochain.label })}</p>
               <div className="ap-prog" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
                 <div style={{ width: visible ? `${pct}%` : 0 }} />
               </div>
-              <p style={{ color: '#8C5A40', fontSize: 12, margin: '6px 0 12px' }}>{remplir(restant === 1 ? t.restant1 : t.restantN, { pct, n: restant })}</p>
+              <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', margin: '6px 0 12px' }}>{remplir(restant === 1 ? t.restant1 : t.restantN, { pct, n: restant })}</p>
             </>
           ) : (
-            <p style={{ fontWeight: 700, margin: '0 0 12px', fontSize: 14 }}>{t.tousObtenus}</p>
+            <p style={{ fontWeight: 700, margin: '0 0 12px', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>{t.tousObtenus}</p>
           )}
-          <p style={{ fontWeight: 700, margin: '0 0 2px', fontSize: 14 }}>{t.activites}</p>
+          <p style={{ fontWeight: 700, margin: '0 0 2px', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>{t.activites}</p>
           {activites.length === 0 ? (
-            <p style={{ color: '#8C5A40', fontSize: 13, margin: '6px 0 0' }}>{t.aucuneActivite}</p>
+            <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', margin: '6px 0 0' }}>{t.aucuneActivite}</p>
           ) : activites.slice(0, 3).map(a => (
             <a key={a.id} href={`/evenement/${a.id}`} className="ap-li" style={{ textDecoration: 'none' }}>
-              <span style={{ color: a.statut === 'approuve' ? '#C8431A' : '#8C5A40', display: 'inline-flex' }}><Icone nom={a.statut === 'approuve' ? 'coche' : 'heure'} taille={16} /></span>
+              <span style={{ color: a.statut === 'approuve' ? 'var(--lb-accent, #C8431A)' : 'var(--lb-doux, #8C5A40)', display: 'inline-flex' }}><Icone nom={a.statut === 'approuve' ? 'coche' : 'heure'} taille={16} /></span>
               <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.titre || '—'}</span>
-              <span style={{ color: '#8C5A40', fontSize: 12, flex: 'none' }}>{statut(a.statut)}</span>
+              <span style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', flex: 'none' }}>{statut(a.statut)}</span>
             </a>
           ))}
         </div>
@@ -175,12 +175,12 @@ export default function ApercuProfil({ t, statuts, locale, nom, publies, enAtten
         {!ferme && <div className={`ap-bulle${visible ? ' v' : ''}`} role="status">
           <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
             <span className="ap-blob" aria-hidden="true" />
-            <b style={{ fontSize: 13 }}>{t.assistant}</b>
+            <b style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{t.assistant}</b>
           </div>
-          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55 }}>{message}</p>
+          <p style={{ margin: 0, fontSize: 'calc(14px * var(--lb-echelle, 1))', lineHeight: 1.55 }}>{message}</p>
           <div style={{ display: 'flex', gap: 8, marginTop: 'auto', flexWrap: 'wrap' }}>
-            <a href="/ajouter" style={{ background: '#C8431A', color: '#fff', borderRadius: 999, padding: '8px 14px', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>+ {t.ajouter}</a>
-            <button type="button" onClick={() => setFerme(true)} style={{ background: 'none', border: '1px solid #5C4A3E', color: '#C9B79F', borderRadius: 999, padding: '8px 14px', fontSize: 13, cursor: 'pointer' }}>{t.plusTard}</button>
+            <a href="/ajouter" style={{ background: 'var(--lb-accent, #C8431A)', color: '#fff', borderRadius: 999, padding: '8px 14px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 700, textDecoration: 'none' }}>+ {t.ajouter}</a>
+            <button type="button" onClick={() => setFerme(true)} style={{ background: 'none', border: '1px solid #5C4A3E', color: '#C9B79F', borderRadius: 999, padding: '8px 14px', fontSize: 'calc(13px * var(--lb-echelle, 1))', cursor: 'pointer' }}>{t.plusTard}</button>
           </div>
         </div>}
       </div>

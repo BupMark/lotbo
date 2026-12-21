@@ -45,6 +45,8 @@
     }
   },
   "carte": {
+    "plusieursJours": "Plizyè jou",
+    "voirEvenement": "Wè evènman an",
     "recherche": "Vil, peyi oswa evènman...",
     "toutes": "Tout",
     "tous": "Tout",
@@ -77,9 +79,23 @@
     "connecteToiTitre": "Konekte pou sove",
     "connecteToiDesc": "Jwenn evènman favori ou yo nan pwofil ou.",
     "creerCompte": "Kreye yon kont",
-    "sauvegardezFavoris": "Sove evènman favori ou yo 🎉"
+    "sauvegardezFavoris": "Sove evènman favori ou yo",
+    "evenementsIci": "{n} evènman isit la",
+    "fetes": {
+      "noel": "Nwèl",
+      "nouvelAn": "Nouvèlan",
+      "surLotbo": "{fete} sou LOTBO",
+      "nbEvenements": "{n} evènman pandan peryòd la",
+      "unEvenement": "1 evènman pandan peryòd la",
+      "effacer": "Efase"
+    }
   },
   "evenement": {
+    "prochainesDates": "Pwochen dat yo",
+    "voirSerie": "Wè tout seri a",
+    "coOrganisePar": "Ko-òganize pa",
+    "plansApple": "Plans (Apple)",
+    "adresseNonCommuniquee": "Adrès la pa bay",
     "voir": "Wè paj la →",
     "calendrier": "Kalandriye",
     "googleCalendar": "Google Calendar",
@@ -92,18 +108,18 @@
     "reponseAjoutee": "Repons ajoute!",
     "commentaireAjoute": "Kòmantè ajoute!",
     "repondreBouton": "Reponn →",
-    "repondreOuvrir": "💬 Reponn",
+    "repondreOuvrir": "Reponn",
     "placeholderRepondreA": "Reponn {nom}...",
     "commenterBouton": "Kòmante →",
     "aucunCommentaire": "Poko gen kòmantè. Se ou ki premye pou kòmante!",
-    "plusRecents": "🕐 Pi resan",
+    "plusRecents": "Pi resan",
     "plusLikes": "❤️ Pi renmen",
     "commentaireSingulier": "kòmantè",
     "commentairePluriel": "kòmantè",
     "voirPlusRestants": "Gade plis ({n} ki rete)",
     "jeSeraiLa": "M ap la",
     "jeSeraiLaCourt": "M ap la",
-    "creerCarteVisuelle": "🎨 Kreye kat vizyèl mwen",
+    "creerCarteVisuelle": "Kreye kat vizyèl mwen",
     "jaime": "Mwen renmen l",
     "signalerCourt": "Siyale",
     "corrigerCourt": "Modifye",
@@ -146,7 +162,7 @@
       "description": "Pwopozisyon ou an pral egzamine anvan li pibliye. Mèsi pou kontribisyon w pou kalite enfòmasyon yo.",
       "envoyee": "Pwopozisyon an ale!",
       "merci": "Ekip nou an ap egzamine li. Mèsi!",
-      "proposerAutre": "✏️ Pwopoze yon lòt koreksyon",
+      "proposerAutre": "Pwopoze yon lòt koreksyon",
       "champAModifier": "Chan pou modifye",
       "champTitre": "Tit",
       "champLieu": "Kote",
@@ -154,11 +170,11 @@
       "champDateFin": "Dat li fini",
       "champDescription": "Deskripsyon",
       "champLien": "Lyen ofisyèl",
-      "champEmplacementPin": "📍 Kote pin nan sou kat la",
-      "champImage": "🖼️ Imaj evènman an",
-      "champCategorie": "🏷️ Kategori",
-      "champHeure": "🕐 Lè kòmanse / fini",
-      "champPrixAcces": "💰 Pri / Aksè",
+      "champEmplacementPin": "Kote pin nan sou kat la",
+      "champImage": "Imaj evènman an",
+      "champCategorie": "Kategori",
+      "champHeure": "Lè kòmanse / fini",
+      "champPrixAcces": "Pri / Aksè",
       "valeurActuelle": "Valè aktyèl",
       "vide": "(vid)",
       "valeurCorrigee": "Valè korije *",
@@ -166,9 +182,9 @@
       "coordonneesActuelles": "Kowòdone aktyèl yo :",
       "latitude": "Latitid",
       "longitude": "Lonjitid",
-      "aideCoordonnees": "💡 Chèche kote a sou Google Maps → klik dwat → \"Plus d'infos sur cet endroit\" pou jwenn kowòdone egzat yo.",
+      "aideCoordonnees": "Chèche kote a sou Google Maps → klik dwat → \"Plus d'infos sur cet endroit\" pou jwenn kowòdone egzat yo.",
       "choisirNouvelleImage": "Chwazi yon nouvo imaj",
-      "imageSelectionnee": "✅ Imaj chwazi :",
+      "imageSelectionnee": "Imaj chwazi :",
       "choisirCategorie": "Chwazi yon kategori...",
       "catFestival": "Festival",
       "catConcert": "Konsè / Espektak",
@@ -180,10 +196,10 @@
       "catAutre": "Lòt",
       "heureDebut": "Lè kòmanse",
       "heureFin": "Lè fini",
-      "gratuit": "🎟️ Gratis",
-      "payant": "💳 Peye",
-      "public": "🌐 Piblik",
-      "prive": "🔒 Prive"
+      "gratuit": "Gratis",
+      "payant": "Peye",
+      "public": "Piblik",
+      "prive": "Prive"
     },
     "partager": "Pataje",
     "gerer": "Jere",
@@ -238,7 +254,7 @@
     "titre_h1": "Ajoute yon evènman",
     "scanEnCours": "N ap analize...",
     "scannerOuImporter": "Eskane oswa enpòte yon afich",
-    "voirEvenement": "👁️ Gade evènman an",
+    "voirEvenement": "Gade evènman an",
     "ajouterAutreEvenement": "+ Ajoute yon lòt evènman",
     "monTableauDeBord": "Tablo bò mwen →",
     "titre_page": "Ajoute yon evènman",
@@ -259,7 +275,7 @@
     "adresseOptionnel": "(opsyonèl)",
     "placeholderAdresse": "Egz: Ri Républicaine, Carrefour...",
     "aideAdresse": "Nimewo, ri, katye — pou ede patisipan yo",
-    "localisation": "📍 Lokalizasyon sou kat la *",
+    "localisation": "Lokalizasyon sou kat la *",
     "aideLocalisation": "Chèche vil oswa kote a pou mete pin nan, epi deplase l pou ajiste",
     "placeholderRecherche": "Chèche: Pétion-Ville, El Rancho...",
     "confirmerEmplacement": "✓ Konfime kote sa a",
@@ -300,8 +316,8 @@
     "codeAcces": "Kòd aksè (4-6 chif) *",
     "placeholderCode": "Egz: 1234",
     "aideCode": "Vizitè yo pral bezwen kòd sa a pou wè adrès egzak la.",
-    "lienSecret": "🫧 Yon lyen sekrè inik pral jenere apre soumisyon.",
-    "organisation": "🏢 Òganizasyon (opsyonèl)",
+    "lienSecret": "Yon lyen sekrè inik pral jenere apre soumisyon.",
+    "organisation": "Òganizasyon (opsyonèl)",
     "aucuneOrganisation": "— Pa gen òganizasyon —",
     "aideOrganisation": "Evènman sa a pral parèt sou paj òganizasyon an",
     "roleOrganisateur": "Se evènman mwen",
@@ -312,7 +328,7 @@
     "publication": "L'ap soumèt...",
     "soumettreSuivant": "Soumèt epi pase al nan pwochen ({a}/{b}) →",
     "soumettreDernier": "Soumèt dènye evènman an ✓",
-    "passerEvenement": "⏭ Sote evènman sa a ({a}/{b})",
+    "passerEvenement": "Sote evènman sa a ({a}/{b})",
     "continuerAvec": "Kontinye ak {n} evènman{s} →",
     "annuler": "Anile",
     "scanVerifier": "Verifye epi konplete enfòmasyon yo, epi soumèt oswa pase al nan pwochen.",
@@ -343,7 +359,7 @@
       "occurrences": "fwa"
     },
     "rgpd": {
-      "verifieAvantPublier": "⚠️ Verifye anvan ou pibliye",
+      "verifieAvantPublier": "Verifye anvan ou pibliye",
       "donneesMasquees": "Done kontak yo kache otomatikman.",
       "aRetirer": "Pou retire",
       "telephonePersonnel": "Nimewo telefòn pèsonèl",
@@ -388,19 +404,25 @@
       "contributeur": "Felisitasyon, ou gen {n} kontribisyon!",
       "contributeurSuite": "",
       "organisateur": "Evènman soumèt avèk siksè!",
-      "messageContrib": "Ou fèk kontribye nan yon pwojè kominotè mondyal ki te fèt ann Ayiti. Chak evènman ajoute konekte moun yo ansanm sou moman ki konte. Kontinye konsa — kominote a wè ou! 🌍",
-      "messageOrga": "Evènman ou an ap revize pa ekip nou an. W ap resevwa yon notifikasyon lè li apwouve epi vizib sou kat la. Mèsi pou fè kominote ou a vibire! 🎉",
+      "messageContrib": "Ou fèk kontribye nan yon pwojè kominotè mondyal ki te fèt ann Ayiti. Chak evènman ajoute konekte moun yo ansanm sou moman ki konte. Kontinye konsa — kominote a wè ou!",
+      "messageOrga": "Evènman ou an ap revize pa ekip nou an. W ap resevwa yon notifikasyon lè li apwouve epi vizib sou kat la. Mèsi pou fè kominote ou a vibire!",
       "badgeDebloque": "Badj debloke!",
-      "roleContrib": "⭐ Kontribitè · {n}",
-      "roleOrga": "🎪 Òganizatè · {n}",
+      "roleContrib": "Kontribitè · {n}",
+      "roleOrga": "Òganizatè · {n}",
       "contribution": "kontribisyon",
       "plusQueContributionUn": "1 kontribisyon ankò!",
       "plusQueContributionPlusieurs": "{n} kontribisyon ankò!",
       "plusQueEvenementUn": "1 evènman ankò!",
       "plusQueEvenementPlusieurs": "{n} evènman ankò!",
-      "lienSecret": "🫧 Lyen sekrè :",
-      "codeAcces": "🔒 Kòd aksè :",
-      "copier": "Kopye"
+      "lienSecret": "Lyen sekrè :",
+      "codeAcces": "Kòd aksè :",
+      "copier": "Kopye",
+      "premierVille": {
+        "titre": "Se ou ki louvri {ville} sou LOTBO !",
+        "badge": "Badj Premye ki pibliye",
+        "texte1": "Pèsonn pa t ko pibliye evènman nan {ville}. Se premye vil ou louvri.",
+        "texteN": "Pèsonn pa t ko pibliye evènman nan {ville}. Kounye a ou louvri {n} vil."
+      }
     },
     "typesItems": {
       "1": "Konferans / Somè",
@@ -436,11 +458,11 @@
       "17": "Anviwònman"
     },
     "visibilites": {
-      "public_label": "🌍 Piblik",
+      "public_label": "Piblik",
       "public_desc": "Vizib sou kat la pou tout moun",
-      "discret_label": "🔒 Diskrè",
+      "discret_label": "Diskrè",
       "discret_desc": "Pin vizib sou kat la — adrès reveye ak yon kòd",
-      "prive_label": "🫧 Prive",
+      "prive_label": "Prive",
       "prive_desc": "Kache sou kat la — aksesib sèlman via lyen sekrè"
     },
     "popupBadge": {
@@ -519,6 +541,7 @@
     "brouillonsReprendre": "Repran yon bouyon"
   },
   "sidebar": {
+    "epingle": "Epengle",
     "alune": "An avan",
     "topvilles": "Top vil yo",
     "evenements": "evènman",
@@ -578,8 +601,8 @@
     "creer_slogan": "Eslogan",
     "creer_telephone": "Telefòn",
     "creer_logo": "Logo òganizasyon an (opsyonèl)",
-    "creer_logo_choisir": "📷 Chwazi yon imaj",
-    "creer_logo_changer": "📷 Chanje",
+    "creer_logo_choisir": "Chwazi yon imaj",
+    "creer_logo_changer": "Chanje",
     "creer_nom_placeholder": "Egzanp: Festival Kreyòl",
     "creer_description_placeholder": "Dekri òganizasyon w an nan kèk liy",
     "creer_categories": "Kategori aktivite",
@@ -589,17 +612,17 @@
     "modifier_titre": "Modifye òganizasyon an",
     "modifier_soustitre": "Mete ajou enfòmasyon paj ou a",
     "modifier_logo": "Logo (opsyonèl)",
-    "modifier_logo_remplacer": "📷 Ranplase",
+    "modifier_logo_remplacer": "Ranplase",
     "modifier_annuler": "Anile",
     "modifier_enregistrer": "Anrejistre chanjman yo",
     "modifier_enregistrement_en_cours": "Ap anrejistre...",
-    "modifier_gerer_membres": "👥 Jere manm yo",
+    "modifier_gerer_membres": "Jere manm yo",
     "modifier_gerer_membres_desc": "Envite, retire, jere wòl yo",
     "modifier_zone_dangereuse": "Zòn danjere — kontakte sipò a pou efase",
     "modifier_email_valider": "Valide imel mwen",
     "modifier_email_envoi": "Ap voye...",
-    "modifier_email_non_verifie": "⚠️ Pa verifye",
-    "modifier_email_verifie": "✅ Verifye",
+    "modifier_email_non_verifie": "Pa verifye",
+    "modifier_email_verifie": "Verifye",
     "modifier_email_attendre_save": "Anrejistre dabò pou w ka valide nouvo imel sa a",
     "modifier_email_confirme": "Imel kontak konfime!",
     "modifier_email_lien_expire": "Lyen konfimasyon an ekspire, voye yon nouvo imel.",
@@ -844,26 +867,26 @@
   "profil": {
     "header": {
       "retourCarte": "← Kat la",
-      "admin": "⚙️ Admin",
+      "admin": "Admin",
       "deconnexion": "Dekonekte",
       "chargement": "L'ap chaje..."
     },
     "roles": {
-      "administrateur": "⚙️ Administratè",
-      "ambassadeur": "🤝 Anbasadè",
-      "organisateur": "🎪 Òganizatè",
-      "contributeurTerrain": "⭐ Kontribitè Teren",
-      "engage": "⭐ Angaje",
-      "membre": "👤 Manm",
-      "membreLotbo": "👤 Manm LOTBO"
+      "administrateur": "Administratè",
+      "ambassadeur": "Anbasadè",
+      "organisateur": "Òganizatè",
+      "contributeurTerrain": "Kontribitè Teren",
+      "engage": "Angaje",
+      "membre": "Manm",
+      "membreLotbo": "Manm LOTBO"
     },
     "badgesRoles": {
-      "admin": "⚙️ Admin",
-      "contributeurTerrain": "⭐ Kontribitè Teren",
-      "engage": "⭐ Angaje",
-      "ambassadeur": "🤝 Anbasadè",
-      "organisateur": "🎪 Òganizatè",
-      "enqueteurTerrain": "📍 Ankètè Teren",
+      "admin": "Admin",
+      "contributeurTerrain": "Kontribitè Teren",
+      "engage": "Angaje",
+      "ambassadeur": "Anbasadè",
+      "organisateur": "Òganizatè",
+      "enqueteurTerrain": "Ankètè Teren",
       "supporteurFondateur": "Sipòtè Fondatè",
       "supporteurAsoutenu": "Te sipòte LOTBO an me 2026, anvan li te lanse.",
       "supporteurVoirTous": "Wè tout Sipòtè Fondatè yo"
@@ -875,7 +898,7 @@
       "candidatureValideeEnLiaison": "Kandidati ou aksepte ! Rekonekte pou aktive badj ou a."
     },
     "organisation": {
-      "creer": "🏢 Kreye yon òganizasyon",
+      "creer": "Kreye yon òganizasyon",
       "mesOrganisations": "Òganizasyon m"
     },
     "stats": {
@@ -887,9 +910,9 @@
     "parrainage": {
       "titre": "Parennaj",
       "tonLien": "Lyen parennaj ou",
-      "copierLien": "📋 Kopye lyen an",
+      "copierLien": "Kopye lyen an",
       "copie": "✓ Kopye!",
-      "whatsapp": "💬 WhatsApp",
+      "whatsapp": "WhatsApp",
       "personneInscrite": "moun",
       "personnesInscrites": "moun",
       "inscrite": "enskri",
@@ -898,10 +921,10 @@
       "messageWhatsApp": "Vin jwenn LOTBO — tout evènman yo, nan yon sèl kote 🌍"
     },
     "onglets": {
-      "evenements": "📅 Evènman",
-      "badges": "🏅 Badj",
-      "favoris": "🔖 Favori",
-      "parametres": "⚙️ Paramèt"
+      "evenements": "Evènman",
+      "badges": "Badj",
+      "favoris": "Favori",
+      "parametres": "Paramèt"
     },
     "evenements": {
       "titre": "Evènman mwen yo",
@@ -909,11 +932,11 @@
       "videTitre": "Ou poko soumèt okenn evènman.",
       "videBouton": "Soumèt premye evènman ou",
       "voir": "Gade →",
-      "repere": "⭐ Repere",
+      "repere": "Repere",
       "statutApprouve": "✓ Apwouve",
       "statutHorsLigne": "⊘ San entènèt",
       "statutRejete": "✗ Rejte",
-      "statutEnAttente": "⏳ K'ap tann"
+      "statutEnAttente": "K'ap tann"
     },
     "favoris": {
       "titre": "Favori mwen yo",
@@ -975,7 +998,7 @@
       "push": "Notifikasyon push",
       "pushDesc": "Alèt sou aparèy ou",
       "nouveauxEvenements": "Nouvo evènman",
-      "nouveauxEvenementsDesc": "Nouvo evènman nan vil ou swiv yo",
+      "nouveauxEvenementsDesc": "Yon rezime vil ou swiv yo, chak lendi ak chak jedi",
       "commentaires": "Kòmantè",
       "commentairesDesc": "Repons sou kòmantè ou yo",
       "corrections": "Koreksyon valide",
@@ -990,9 +1013,9 @@
       "analyticsDesc": "Ede amelyore LOTBO · pa gen idantifyan pèsonèl"
     },
     "badges": {
-      "titreEngage": "⭐ Badj Kontribitè",
-      "titreOrganisateur": "🎪 Badj Òganizatè",
-      "titreSpeciaux": "✨ Badj Espesyal",
+      "titreEngage": "Badj Kontribitè",
+      "titreOrganisateur": "Badj Òganizatè",
+      "titreSpeciaux": "Badj Espesyal",
       "prochainBadge": "Pwochen badj",
       "encoreContributions": "ankò {n} kontribisyon",
       "encoreContributionsPluriel": "ankò {n} kontribisyon",
@@ -1124,6 +1147,16 @@
         "wikiContrib": {
           "label": "Kontribitè Wiki",
           "desc": "Evènman Wikimedia sou LOTBO"
+        },
+        "premierVille": {
+          "label": "Premye ki pibliye",
+          "desc": "Premye evènman ki pibliye nan yon vil sou LOTBO",
+          "villes": "{n} vil",
+          "ville1": "1 vil",
+          "sousTitre": "Ou pibliye premye evènman nan {n} vil sou LOTBO · {pts} pts",
+          "sousTitre1": "Ou pibliye premye evènman nan yon vil sou LOTBO · {pts} pts",
+          "partager": "Pataje badj sa a",
+          "fermer": "Fèmen"
         }
       },
       "vitrine": {
@@ -1279,7 +1312,9 @@
       "accessibiliteSousTitre": "Pou yon afichaj ki pi kalm.",
       "reduireAnimations": "Redwi animasyon yo",
       "reduireAnimationsTexte": "Paj yo, kat yo ak kontè yo parèt dirèkteman, san mouvman. Anyen pa disparèt.",
-      "dejaActifAppareil": "Deja aktif : aparèy ou mande l"
+      "dejaActifAppareil": "Deja aktif : aparèy ou mande l",
+      "horloge": "Revèy",
+      "horlogeTexte": "Lè telefòn ou"
     }
   },
   "consent": {
@@ -1298,8 +1333,8 @@
     "btn_cest_parti": "Ann ale →",
     "btn_loading": "N ap anrejistre...",
     "preferences_modifiables": "Ou ka chanje preferans sa yo nenpòt ki lè nan pwofil ou.",
-    "interstitiel_titre": "Byenvini {prenom} 🌍",
-    "interstitiel_titre_sans_prenom": "Byenvini sou LOTBO 🌍",
+    "interstitiel_titre": "Byenvini {prenom}",
+    "interstitiel_titre_sans_prenom": "Byenvini sou LOTBO",
     "interstitiel_sous_titre": "Ou te rantre nan LOTBO via {provider}. Anvan ou kòmanse, li epi aksepte angajman nou yo.",
     "erreur_session": "Sesyon ekspire. Tanpri konekte ankò.",
     "erreur_generique": "Yon erè rive. Eseye ankò.",
@@ -1308,7 +1343,7 @@
   },
   "scan": {
     "rgpd": {
-      "warning_title": "⚠️ Verifye anvan ou pibliye",
+      "warning_title": "Verifye anvan ou pibliye",
       "masked_notice": "Done kontak yo te kache otomatikman.",
       "remove_title": "Retire",
       "keep_title": "OK pou kenbe",
@@ -1335,14 +1370,29 @@
     "emailTitre": "🏆 {ville} nan tèt!",
     "emailTexte": "{ville} fèk vin vil #1 sou LOTBO ak {count} evènman aktif.",
     "emailBouton": "Gade klasman an",
-    "filLibelle": "🏆 {ville} se #1 kounye a  sou LOTBO"
+    "filLibelle": "{ville} se #1 kounye a  sou LOTBO"
   },
   "ansanm": {
     "titre": "Ansanm",
     "sousTitre": "Kominote LOTBO a, ansanm.",
-    "aujourdhuiMonde": "🔴 Jodi a nan mond lan",
+    "aujourdhuiMonde": "Jodi a nan mond lan",
     "voirCarte": "Gade sou kat la →",
-    "voirVotreVille": "📍 Gade evènman nan vil ou",
+    "tourDuMonde": {
+      "enCeMoment": "Jodi a nan mond lan",
+      "titre": "Gen {n} k ap fèt nan mond lan jodi a",
+      "evenementsUn": "{n} evènman",
+      "evenementsPlusieurs": "{n} evènman",
+      "villesPays": "{v} vil · {p} peyi",
+      "heureLocale": "lè lokal chak vil",
+      "voirCarte": "Gade kat la →",
+      "moments": {
+        "nuit": "lannwit",
+        "matin": "maten",
+        "apresMidi": "apremidi",
+        "soir": "aswè"
+      }
+    },
+    "voirVotreVille": "Gade evènman nan vil ou",
     "activerPosition": "Aktive pozisyon mwen →",
     "aideActiverPosition": "Aktive pozisyon w pou wè evènman toupre w.",
     "localisationEnCours": "N ap chèche pozisyon w...",
@@ -1356,9 +1406,9 @@
     "apparaitreFil": "Parèt nan fil kominotè a",
     "resteAnonyme": "Ou rete anonim si sa dezaktive.",
     "chargementProgression": "N ap chaje pwogrè w…",
-    "top3Classement": "🏆 Top 3 klasman",
+    "top3Classement": "Top 3 klasman",
     "voirClassementComplet": "Gade klasman konplè a →",
-    "enqueteursActifs": "🌍 Anketè teren aktif",
+    "enqueteursActifs": "Anketè teren aktif",
     "voirTousEnqueteurs": "Gade tout anketè yo →",
     "devenirEnqueteur": "Vin yon anketè →",
     "cePasseMoment": "Sa k ap pase kounye a",
@@ -1366,7 +1416,7 @@
     "rienAAfficher": "Anyen pou montre kounye a.",
     "voirPlus": "▼ Gade plis ({n} lòt)",
     "voirMoins": "▲ Gade mwens",
-    "evenementDuJour": "🔥 Evènman jou a",
+    "evenementDuJour": "Evènman jou a",
     "statsIndisponibles": "Estatistik pa disponib kounye a.",
     "evenements": "evènman",
     "villes": "vil",
@@ -1400,7 +1450,9 @@
         "1_an": "1 an",
         "2_ans": "2 an",
         "5_ans": "5 an"
-      }
+      },
+      "premierVille": "Nouvo vil",
+      "villesOuvertes": "{n} vil louvri"
     },
     "menu": {
       "ouvrir": "Louvri meni Ansanm",
@@ -1461,7 +1513,7 @@
     }
   },
   "podium": {
-    "top3": "🥇 Top 3",
+    "top3": "Top 3",
     "membreParDefaut": "Manm LOTBO",
     "points": "pwen"
   },
@@ -1526,7 +1578,7 @@
     "ambiant_ville_2": "Ou ap dekouvri lòt kote!",
     "ambiant_organisation_1": "Yon lòt òganizasyon nan lis ou!",
     "ambiant_organisation_2": "Ou ap byen swiv sa k ap pase!",
-    "etat_vide_recherche": "Eseye yon lòt vil toupre, oswa elaji rechèch ou — gen anpil chans pou kichòy ap tann ou 👋",
+    "etat_vide_recherche": "Eseye yon lòt vil toupre, oswa elaji rechèch ou — gen anpil chans pou kichòy ap tann ou",
     "formulaire_titre": "Yon bon tit bay anvi pou klike!",
     "formulaire_ville": "Nan ki vil sa ap fèt? Nou mete w sou kat la.",
     "formulaire_pays": "Pa bliye ajoute peyi a — LOTBO kouvri tout mond lan!",
@@ -1883,8 +1935,10 @@
         "nouveaux": "Nouvo manm",
         "connectes": "Konekte",
         "membresSous": "« Konekte » : dènye koneksyon nan peryòd la",
-        "villesTitre": "Vil ki pi aktif yo",
-        "villesSous": "Kantite evènman",
+        "villesAVenirTitre": "Top vil (k ap vini)",
+        "villesAVenirSous": "Evènman k ap vini oswa k ap fèt kounye a, menm klasman ak sit la ak aplikasyon an",
+        "villesTitre": "Vil ki gen plis evènman pibliye (depi kòmansman)",
+        "villesSous": "Tout evènman ki apwouve, menm sa ki fin pase yo",
         "unite": "evènman",
         "sourcesTitre": "Ki kote nouvo evènman yo soti",
         "sourcesSous": "Evènman ki ajoute nan dènye 24 è yo",
@@ -1912,7 +1966,18 @@
         "pointMembres": "{n} nouvo manm {periode}.",
         "pointEchec": "Gratè ki echwe : {noms}. Gade nan « Eta gratè yo ».",
         "pointGrattOk": "Tout gratè aktif yo te mache byen dènye fwa a.",
-        "pointVille": "Vil ki pi aktif la : {ville} ({n} evènman)."
+        "pointVille": "Vil ki pi aktif la : {ville} ({n} evènman).",
+        "usageTitre": "Itilizasyon chak mwa",
+        "usageSous": "Vizit, vizitè diferan, pataj ak klik pou achte tikè",
+        "colMois": "Mwa",
+        "colCrees": "Evènman ki kreye",
+        "colMembres": "Manm ki pibliye yo",
+        "colNouveaux": "Nouvo manm",
+        "colVues": "Vizit",
+        "colVisiteurs": "Vizitè",
+        "colPartages": "Pataj",
+        "colClics": "Klik tikè",
+        "usageIndispo": "Itilizasyon chak mwa pa disponib (fonksyon SQL usage_mensuel la manke)."
       }
     },
     "parametres": {
@@ -2324,7 +2389,7 @@
       "adminEnqCourt": "admin ankèt",
       "adminEnqueteur": "admin ankètè",
       "actif": "✓ Aktif",
-      "suspendu": "⛔ Sispann",
+      "suspendu": "Sispann",
       "rechercher": "Chèche non oswa imèl…",
       "compte": [
         "itilizatè",
@@ -2770,7 +2835,8 @@
       "cibles": {
         "profil": "Pwofil",
         "felicitation": "Felisitasyon",
-        "suivi": "Swivi"
+        "suivi": "Swivi",
+        "partage": "Kat pataje sou Ansanm"
       },
       "actions": {
         "classer": "Klase san swit",
@@ -2865,7 +2931,10 @@
       "felicitation_averti": "Avètisman ekip LOTBO a",
       "felicitation_restreint": "Ou pa ka swiv ni felisite pou kounye a",
       "suivi_supprime": "Youn nan swivi ou yo retire",
-      "suivi_bloque": "Ou pa ka swiv yon manm ankò"
+      "suivi_bloque": "Ou pa ka swiv yon manm ankò",
+      "partage_supprime": "Yo retire yon kat ou te pataje sou Ansanm",
+      "partage_averti": "Avètisman ekip LOTBO a",
+      "partage_restreint": "Pou kounye a ou pa ka swiv, felisite ni pataje"
     },
     "libMotif": "Rezon",
     "libPrecision": "Presizyon",
@@ -2965,14 +3034,14 @@
       "merci": "Mèsi. Ekip LOTBO a pral egzamine siyalman w lan."
     },
     "profil": {
-      "titre": "👥 Abòne ak felisitasyon",
+      "titre": "Abòne ak felisitasyon",
       "abonnes": "Abòne",
       "abonnements": "Moun w ap swiv",
       "felicitations": "👏",
       "supprimer": "Efase",
       "signaler": "Siyale",
       "aucun": "Anyen pou kounye a.",
-      "reglagesTitre": "👥 Konfidansyalite sosyal",
+      "reglagesTitre": "Konfidansyalite sosyal",
       "autoriserAbonnes": "Pèmèt moun swiv mwen",
       "autoriserAbonnesAide": "Si w dezaktive l, tout abòne w genyen kounye a ap retire nèt.",
       "confirmerRetrait": "{n} abòne pral retire. Kontinye ?",
@@ -3017,6 +3086,54 @@
       "libelle": "Kont verifye",
       "explication": "Ekip LOTBO a konfime idantite manm sa a. Badj sa a pa garanti evènman li yo ap fèt.",
       "apercuAdmin": "Apèsi admin : piblik la poko wè mak la."
+    },
+    "partage": {
+      "titre": "Pataje sou Ansanm",
+      "titreSeraiLa": "Sou Ansanm tou ?",
+      "tous": "Tout Ansanm",
+      "tousAide": "Tout moun wè kat ou a",
+      "abonnes": "Abòne m yo",
+      "abonnesAide": "Sèlman moun k ap swiv ou",
+      "recommande": "Rekòmande",
+      "aidePalier": "Yon palye pa di kote w ap ye : « Tout Ansanm » parèt an premye. Ou ka retire kat ou a lè w vle.",
+      "aideSeraiLa": "Kat ou a ap disparèt sou Ansanm lè evènman an fini. Ou ka retire l anvan. Moun ou bloke yo pa wè l.",
+      "publier": "Pibliye sou Ansanm",
+      "publie": "Kat ou a sou Ansanm ({public})",
+      "retirer": "Retire l sou Ansanm",
+      "changerPublic": "Chanje piblik la",
+      "voirFil": "Gade l sou Ansanm",
+      "expressionLibre": "Tèks pèsonalize a rete pou telechaje ak rezo sosyal yo. Sou Ansanm, chwazi youn nan 7 ekspresyon yo.",
+      "prive": "Pwofil a ou prive : ou pa ka pataje sou Ansanm.",
+      "erreur": "Pataj la pa mache. Eseye ankò pita.",
+      "etiquettePalier": "Palye",
+      "avecLotbo": "ak LOTBO",
+      "nbEvenements": "evènman",
+      "nbVilles": "vil",
+      "nbPoints": "pwen",
+      "moiAussi": "Mwen tou",
+      "moiAussiFait": "W ap la tou",
+      "voirEvenement": "Gade evènman an",
+      "creerCarte": "Fè kat pa m",
+      "seront": [
+        "{n} moun ap la",
+        "{n} moun ap la"
+      ],
+      "disparait": "L ap disparèt apre evènman an",
+      "publicAbonnes": "Abòne",
+      "publicTous": "Tout Ansanm",
+      "signaler": "Siyale kat sa a",
+      "titreSignaler": "Siyale kat {nom}",
+      "plus": "Plis aksyon",
+      "expressions": {
+        "sera_la": "M ap la",
+        "ecoute": "M ap koute l",
+        "regarde": "M ap gade l",
+        "lis": "M ap li l",
+        "place": "Mwen gen plas mwen",
+        "passe": "M ap pase",
+        "fete": "M ap fete"
+      },
+      "partager": "Pataje"
     }
   },
   "cookies": {
@@ -3157,5 +3274,120 @@
       "nov.",
       "des."
     ]
+  },
+  "reglages": {
+    "titre": "Paramèt",
+    "sousTitre": "Fè LOTBO vin pa w.",
+    "modeSombre": "Mòd fènwa",
+    "modeSombreOff": "Peze pou chanje anbyans",
+    "modeSombreOn": "Pou aswè yo",
+    "sectionPerso": "Pèsonalizasyon",
+    "apparence": "Aparans",
+    "langue": "Lang",
+    "sectionAlertes": "Alèt",
+    "notifications": "Notifikasyon",
+    "notificationsResume": "Nouvo evènman, kòmantè, push",
+    "notificationsAide": "Chwazi sa LOTBO ka voye ba ou.",
+    "sectionConfSecu": "Konfidansyalite ak sekirite",
+    "confidentialite": "Konfidansyalite",
+    "confidentialiteResume": "Fèt, cookies, abòne",
+    "securite": "Sekirite",
+    "securiteResume": "Modpas, koneksyon, efase kont lan",
+    "connexionTitre": "Koneksyon",
+    "sectionAppareil": "Sou aparèy sa a",
+    "assistant": "Asistan IA LOTBO",
+    "accessibilite": "Aksesiblite",
+    "messagesSpontanesOn": "Mesaj espontane",
+    "messagesSpontanesOff": "Mesaj espontane koupe",
+    "sonOn": "Son aktive",
+    "sonOff": "Son koupe",
+    "animNormales": "Animasyon nòmal",
+    "animReduites": "Mwens animasyon",
+    "sectionCompte": "Kont",
+    "compte": "Kont",
+    "compteResume": "Non, fèt, sèks, sipòte LOTBO",
+    "retour": "Retounen",
+    "couleurAccent": "Koulè aksan",
+    "tailleTexte": "Gwosè tèks la",
+    "styleInterface": "Stil entèfas",
+    "apercuTitre": "Konpa sou plas la",
+    "apercuInfo": "Sam. 27 des. · Ti Gwav",
+    "apercuBouton": "M ap la",
+    "apparenceAide": "Logo a, pin sou kat la ak imèl yo toujou kenbe koulè brik LOTBO a.",
+    "langueAide": "Evènman yo kenbe lang yo te pibliye ladan l. Meni an, bouton yo ak imèl yo chanje.",
+    "modification": "{n} chanjman",
+    "modifications": "{n} chanjman",
+    "annuler": "Anile",
+    "verifier": "Verifye",
+    "verifierTitre": "Verifye {n} chanjman",
+    "verifierTitrePluriel": "Verifye {n} chanjman",
+    "rienEnregistre": "Anyen poko anrejistre.",
+    "active": "Aktive",
+    "desactive": "Dezaktive",
+    "enregistrer": "Anrejistre",
+    "enregistrement": "N ap anrejistre…",
+    "enregistres": "Paramèt yo anrejistre",
+    "erreur": "Nou pa t ka anrejistre. Eseye ankò.",
+    "accents": {
+      "brique": "Brik",
+      "orange": "Zoranj",
+      "or": "Lò",
+      "terre": "Tè",
+      "indigo": "Endigo"
+    },
+    "tailles": {
+      "petit": "Piti",
+      "normal": "Nòmal",
+      "grand": "Gwo",
+      "tresGrand": "Pi gwo"
+    },
+    "styles": {
+      "arrondi": "Won",
+      "doux": "Dous",
+      "net": "Kare"
+    },
+    "nomsLangues": {
+      "fr": "Fransè",
+      "en": "Anglè",
+      "es": "Panyòl",
+      "pt": "Pòtigè",
+      "ht": "Kreyòl ayisyen"
+    }
+  },
+  "horloge": {
+    "libelle": "Lè lokal",
+    "date": "Dat",
+    "heure": "Lè",
+    "fuseau": "Zòn lè",
+    "pied": "Se telefòn ou ki bay lè a · ou ka kache l nan Reglaj",
+    "jours": [
+      "DIM",
+      "LEN",
+      "MAD",
+      "MÈK",
+      "JED",
+      "VAN",
+      "SAM"
+    ],
+    "mois": [
+      "JAN",
+      "FEV",
+      "MAS",
+      "AVR",
+      "ME",
+      "JEN",
+      "JIY",
+      "OUT",
+      "SEP",
+      "OKT",
+      "NOV",
+      "DES"
+    ]
+  },
+  "storeBanner": {
+    "titre": "Telechaje aplikasyon LOTBO a",
+    "ligne": "Li disponib sou App Store ak Google Play.",
+    "ouvrir": "Louvri",
+    "fermer": "Fèmen"
   }
 }

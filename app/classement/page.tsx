@@ -30,8 +30,8 @@ function Avatar({ nom, photo, taille, bord }: { nom: string; photo: string | nul
   const style: React.CSSProperties = { width: taille, height: taille, borderRadius: '50%', flex: 'none', border: bord ?? 'none', boxSizing: 'border-box' }
   return photo
     // eslint-disable-next-line @next/next/no-img-element
-    ? <img src={photo} alt="" style={{ ...style, objectFit: 'cover', background: '#E9E1D2' }} />
-    : <div style={{ ...style, background: '#C8431A', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: Math.round(taille * 0.36) }}>{getInitiales(nom)}</div>
+    ? <img src={photo} alt="" style={{ ...style, objectFit: 'cover', background: 'var(--lb-puce, #E9E1D2)' }} />
+    : <div style={{ ...style, background: 'var(--lb-accent, #C8431A)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: Math.round(taille * 0.36) }}>{getInitiales(nom)}</div>
 }
 
 function Podium({ marches, pied }: { marches: Marche[]; pied?: React.ReactNode }) {
@@ -50,9 +50,9 @@ function Podium({ marches, pied }: { marches: Marche[]; pied?: React.ReactNode }
             <div style={{ display: 'flex', justifyContent: 'center' }}>
               <Avatar nom={m.nom} photo={m.photo} taille={av} bord={rang === 1 ? '3px solid #E9C85A' : '2px solid #F7F2E8'} />
             </div>
-            <p style={{ margin: '6px 0 0', fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.nom}</p>
-            <p style={{ margin: '1px 0 6px', fontSize: 11, color: '#C9B79F', lineHeight: 1.3, minHeight: 28 }}>{m.valeur}</p>
-            <div style={{ height: haut, borderRadius: '10px 10px 0 0', background: degrade, boxShadow: 'inset 0 1px 0 rgba(255,255,255,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, fontWeight: 700, color: '#1A1410' }}>{rang}</div>
+            <p style={{ margin: '6px 0 0', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.nom}</p>
+            <p style={{ margin: '1px 0 6px', fontSize: 'calc(11px * var(--lb-echelle, 1))', color: '#C9B79F', lineHeight: 1.3, minHeight: 28 }}>{m.valeur}</p>
+            <div style={{ height: haut, borderRadius: '10px 10px 0 0', background: degrade, boxShadow: 'inset 0 1px 0 rgba(255,255,255,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'calc(22px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-texte, #1A1410)' }}>{rang}</div>
           </Link>
         ))}
       </div>
@@ -124,19 +124,19 @@ export default function Classement() {
   const maxVille = villes?.[0]?.evenements || 1
 
   const ligne = (contenu: React.ReactNode, estMoi = false, cle?: string, lien?: string) => {
-    const style: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', textDecoration: 'none', color: 'inherit', ...(estMoi ? { background: 'linear-gradient(160deg,#FBE7DC,#F6D6C4)', borderColor: '#E8B49A' } : {}) }
+    const style: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', textDecoration: 'none', color: 'inherit', ...(estMoi ? { background: 'linear-gradient(160deg,var(--lb-puce, #FBE7DC),#F6D6C4)', borderColor: '#E8B49A' } : {}) }
     return lien
       ? <Link key={cle} href={lien} className="l-carte" style={style}>{contenu}</Link>
       : <div key={cle} className="l-carte" style={style}>{contenu}</div>
   }
   const barre = (pct: number) => (
-    <div style={{ height: 5, borderRadius: 5, background: '#F0E4D4', marginTop: 5 }}>
-      <i style={{ display: 'block', width: `${Math.max(3, Math.min(100, pct))}%`, height: 5, borderRadius: 5, background: 'linear-gradient(90deg,#E8865F,#C8431A)' }} />
+    <div style={{ height: 5, borderRadius: 'calc(5px * var(--lb-rayon, 1))', background: 'var(--lb-puce, #F0E4D4)', marginTop: 5 }}>
+      <i style={{ display: 'block', width: `${Math.max(3, Math.min(100, pct))}%`, height: 5, borderRadius: 'calc(5px * var(--lb-rayon, 1))', background: 'linear-gradient(90deg,#E8865F,var(--lb-accent, #C8431A))' }} />
     </div>
   )
 
   return (
-    <main style={{ minHeight: '100dvh', background: '#F7F2E8', color: '#1A1410', paddingBottom: 96 }}>
+    <main style={{ minHeight: '100dvh', background: 'var(--lb-fond, #F7F2E8)', color: 'var(--lb-texte, #1A1410)', paddingBottom: 96 }}>
       <style>{`
         .cl-pad{padding-left:12px;padding-right:12px}
         .cl-corps{display:flex;flex-direction:column;gap:16px}
@@ -149,15 +149,15 @@ export default function Classement() {
         <div className="cl-pad" style={{ paddingTop: 24, paddingBottom: 22, display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
           <Icone3D nom="trophee" taille={64} anime />
           <div style={{ flex: '1 1 240px', minWidth: 0 }}>
-            <p style={{ margin: 0, fontSize: 12, letterSpacing: '.08em', color: '#E8B49A', textTransform: 'uppercase' }}>{t.communaute}</p>
-            <h1 style={{ margin: '2px 0 4px', fontSize: 28, fontWeight: 700 }}>{t.titreAnsanm}</h1>
-            <p style={{ margin: 0, fontSize: 14, color: '#C9B79F' }}>{onglet === 'villes' ? t.villesSousTitre : t.sousTitre2}</p>
+            <p style={{ margin: 0, fontSize: 'calc(12px * var(--lb-echelle, 1))', letterSpacing: '.08em', color: '#E8B49A', textTransform: 'uppercase' }}>{t.communaute}</p>
+            <h1 style={{ margin: '2px 0 4px', fontSize: 'calc(28px * var(--lb-echelle, 1))', fontWeight: 700 }}>{t.titreAnsanm}</h1>
+            <p style={{ margin: 0, fontSize: 'calc(14px * var(--lb-echelle, 1))', color: '#C9B79F' }}>{onglet === 'villes' ? t.villesSousTitre : t.sousTitre2}</p>
           </div>
           <div style={{ display: 'flex', gap: 26, flexWrap: 'wrap' }}>
             {[[membres.length, accorder(membres.length, t.nbMembres)], [totalPoints, t.nbPoints], ...(totalVilles !== null ? [[totalVilles, accorder(totalVilles, t.nbVilles)]] : [])].map(([n, l]) => (
               <div key={String(l)}>
-                <b style={{ display: 'block', fontSize: 24 }}>{nb(n as number)}</b>
-                <span style={{ fontSize: 12, color: '#C9B79F' }}>{String(l).replace(/^[\d\s., ]+/, '')}</span>
+                <b style={{ display: 'block', fontSize: 'calc(24px * var(--lb-echelle, 1))' }}>{nb(n as number)}</b>
+                <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: '#C9B79F' }}>{String(l).replace(/^[\d\s., ]+/, '')}</span>
               </div>
             ))}
           </div>
@@ -165,49 +165,49 @@ export default function Classement() {
       </header>
 
       <div className="cl-pad" style={{ paddingTop: 14 }}>
-        <div role="tablist" style={{ display: 'flex', gap: 20, borderBottom: '1px solid #E8E0D0', marginBottom: 16 }}>
+        <div role="tablist" style={{ display: 'flex', gap: 20, borderBottom: '1px solid var(--lb-bord, #E8E0D0)', marginBottom: 16 }}>
           {(['membres', 'villes'] as const).map(o => (
             <button key={o} type="button" role="tab" aria-selected={onglet === o} onClick={() => setOnglet(o)}
-              style={{ background: 'none', border: 'none', borderBottom: onglet === o ? '2px solid #C8431A' : '2px solid transparent', padding: '0 0 8px', fontSize: 15, fontWeight: onglet === o ? 700 : 400, color: onglet === o ? '#1A1410' : '#8C5A40', cursor: 'pointer' }}>
+              style={{ background: 'none', border: 'none', borderBottom: onglet === o ? '2px solid var(--lb-accent, #C8431A)' : '2px solid transparent', padding: '0 0 8px', fontSize: 'calc(15px * var(--lb-echelle, 1))', fontWeight: onglet === o ? 700 : 400, color: onglet === o ? 'var(--lb-texte, #1A1410)' : 'var(--lb-doux, #8C5A40)', cursor: 'pointer' }}>
               {o === 'membres' ? t.ongletMembres : t.ongletVilles}
             </button>
           ))}
         </div>
 
         {onglet === 'membres' ? (
-          chargement ? <p style={{ color: '#8C5A40' }}>{t.chargement}</p>
+          chargement ? <p style={{ color: 'var(--lb-doux, #8C5A40)' }}>{t.chargement}</p>
           : membres.length === 0 ? (
             <div className="l-carte" style={{ padding: '32px 20px', textAlign: 'center' }}>
               <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 8 }}><Icone3D nom="trophee" taille={56} anime /></div>
               <p style={{ margin: 0, fontWeight: 700 }}>{t.aucunMembre}</p>
-              <p style={{ margin: '4px 0 0', color: '#8C5A40', fontSize: 14 }}>{t.premierContribuer}</p>
+              <p style={{ margin: '4px 0 0', color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>{t.premierContribuer}</p>
             </div>
           ) : (
             <div className="cl-corps">
               <aside className="cl-aside" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 {moi ? (
                   <div className="l-carte-celeb" style={{ padding: 16 }}>
-                    <p style={{ margin: 0, fontSize: 11, letterSpacing: '.06em', opacity: 0.85, textTransform: 'uppercase' }}>{t.maPosition}</p>
+                    <p style={{ margin: 0, fontSize: 'calc(11px * var(--lb-echelle, 1))', letterSpacing: '.06em', opacity: 0.85, textTransform: 'uppercase' }}>{t.maPosition}</p>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '8px 0' }}>
                       <Avatar nom={moi.membre.nom || t.membreParDefaut} photo={moi.membre.photo_url} taille={48} bord="2px solid #F7F2E8" />
                       <div>
-                        <b style={{ fontSize: 26, display: 'block', lineHeight: 1.1 }}>n° {nb(moi.position)}</b>
-                        <span style={{ fontSize: 13, opacity: 0.85 }}>{nb(moi.membre.points_total)} {t.pts} · {libelleNiveau(moi.membre)}</span>
+                        <b style={{ fontSize: 'calc(26px * var(--lb-echelle, 1))', display: 'block', lineHeight: 1.1 }}>n° {nb(moi.position)}</b>
+                        <span style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', opacity: 0.85 }}>{nb(moi.membre.points_total)} {t.pts} · {libelleNiveau(moi.membre)}</span>
                       </div>
                     </div>
                     {ecart ? (
                       <>
-                        <p style={{ margin: 0, fontSize: 13 }}>{t.plusQue.replace('{n}', nb(ecart.points)).replace('{r}', nb(ecart.rang))}</p>
-                        <div style={{ height: 6, borderRadius: 6, background: 'rgba(247,242,232,.25)', marginTop: 6 }}>
-                          <i style={{ display: 'block', height: 6, borderRadius: 6, background: '#F7F2E8', width: `${Math.max(4, Math.min(100, (moi.membre.points_total / ecart.base) * 100))}%` }} />
+                        <p style={{ margin: 0, fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{t.plusQue.replace('{n}', nb(ecart.points)).replace('{r}', nb(ecart.rang))}</p>
+                        <div style={{ height: 6, borderRadius: 'calc(6px * var(--lb-rayon, 1))', background: 'rgba(247,242,232,.25)', marginTop: 6 }}>
+                          <i style={{ display: 'block', height: 6, borderRadius: 'calc(6px * var(--lb-rayon, 1))', background: 'var(--lb-fond, #F7F2E8)', width: `${Math.max(4, Math.min(100, (moi.membre.points_total / ecart.base) * 100))}%` }} />
                         </div>
                       </>
-                    ) : moi.position === 1 ? <p style={{ margin: 0, fontSize: 13, fontWeight: 700 }}>{t.premierPlace}</p> : null}
+                    ) : moi.position === 1 ? <p style={{ margin: 0, fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 700 }}>{t.premierPlace}</p> : null}
                   </div>
                 ) : !userId ? (
-                  <div className="l-carte" style={{ padding: 16, fontSize: 14, color: '#5C4A3E' }}>
+                  <div className="l-carte" style={{ padding: 16, fontSize: 'calc(14px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #5C4A3E)' }}>
                     <p style={{ margin: '0 0 10px' }}>{t.connecte}</p>
-                    <Link href="/login?redirect=/classement" className="l-btn" style={{ padding: '9px 18px', fontSize: 13 }}>{t.seConnecter}</Link>
+                    <Link href="/login?redirect=/classement" className="l-btn" style={{ padding: '9px 18px', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{t.seConnecter}</Link>
                   </div>
                 ) : null}
                 <Podium marches={marchesMembres} />
@@ -217,25 +217,25 @@ export default function Classement() {
                 {membres.slice(3).map((m, i) => {
                   const estMoi = m.id === userId
                   return ligne(<>
-                    <b style={{ width: 28, textAlign: 'right', color: estMoi ? '#C8431A' : '#8C5A40', flex: 'none' }}>{nb(i + 4)}</b>
+                    <b style={{ width: 28, textAlign: 'right', color: estMoi ? 'var(--lb-accent, #C8431A)' : 'var(--lb-doux, #8C5A40)', flex: 'none' }}>{nb(i + 4)}</b>
                     <Avatar nom={m.nom || t.membreParDefaut} photo={m.photo_url} taille={38} />
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{ margin: 0, fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {m.nom || t.membreParDefaut}{estMoi && <span style={{ color: '#C8431A', fontSize: 12, fontWeight: 400 }}> {t.toi}</span>}
+                      <p style={{ margin: 0, fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {m.nom || t.membreParDefaut}{estMoi && <span style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 400 }}> {t.toi}</span>}
                       </p>
-                      <p style={{ margin: 0, fontSize: 12, color: '#8C5A40' }}>{libelleNiveau(m)}</p>
+                      <p style={{ margin: 0, fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{libelleNiveau(m)}</p>
                       {barre((m.points_total / leader) * 100)}
                     </div>
-                    <b style={{ color: '#C8431A', fontSize: 14, flex: 'none' }}>{nb(m.points_total)}</b>
+                    <b style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(14px * var(--lb-echelle, 1))', flex: 'none' }}>{nb(m.points_total)}</b>
                   </>, estMoi, m.id, lienMembre(m.id))
                 })}
               </section>
             </div>
           )
         ) : (
-          villes === null ? <p style={{ color: '#8C5A40' }}>{t.chargement}</p>
+          villes === null ? <p style={{ color: 'var(--lb-doux, #8C5A40)' }}>{t.chargement}</p>
           : villes.length === 0 ? (
-            <div className="l-carte" style={{ padding: '32px 20px', textAlign: 'center', color: '#8C5A40' }}>
+            <div className="l-carte" style={{ padding: '32px 20px', textAlign: 'center', color: 'var(--lb-doux, #8C5A40)' }}>
               <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 8 }}><Icone3D nom="lieu" taille={56} anime /></div>
               {t.aucuneVille}
             </div>
@@ -249,16 +249,16 @@ export default function Classement() {
               } /></aside>
               <section style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
                 {villes.slice(3).map((v, i) => ligne(<>
-                  <b style={{ width: 28, textAlign: 'right', color: '#8C5A40', flex: 'none' }}>{nb(i + 4)}</b>
-                  <span style={{ width: 38, height: 38, borderRadius: '50%', flex: 'none', background: v.photo ? `#E9E1D2 ${cssUrl(v.photo)} center/cover no-repeat` : 'linear-gradient(135deg,#C8431A,#8C3A18)' }} />
+                  <b style={{ width: 28, textAlign: 'right', color: 'var(--lb-doux, #8C5A40)', flex: 'none' }}>{nb(i + 4)}</b>
+                  <span style={{ width: 38, height: 38, borderRadius: '50%', flex: 'none', background: v.photo ? `var(--lb-puce, #E9E1D2) ${cssUrl(v.photo)} center/cover no-repeat` : 'linear-gradient(135deg,#C8431A,#8C3A18)' }} />
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ margin: 0, fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{v.ville}</p>
-                    <p style={{ margin: 0, fontSize: 12, color: '#8C5A40' }}>{v.pays ?? ''}</p>
+                    <p style={{ margin: 0, fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{v.ville}</p>
+                    <p style={{ margin: 0, fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{v.pays ?? ''}</p>
                     {barre((v.evenements / maxVille) * 100)}
                   </div>
                   <span style={{ textAlign: 'right', flex: 'none' }}>
-                    <b style={{ color: '#C8431A', fontSize: 14, display: 'block' }}>{nb(v.evenements)}</b>
-                    <span style={{ fontSize: 11, color: '#8C5A40' }}>{(v.evenements > 1 ? t.avenir[1] : t.avenir[0])}</span>
+                    <b style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(14px * var(--lb-echelle, 1))', display: 'block' }}>{nb(v.evenements)}</b>
+                    <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{(v.evenements > 1 ? t.avenir[1] : t.avenir[0])}</span>
                   </span>
                 </>, false, v.ville, `/ville/${encodeURIComponent(v.ville)}`))}
               </section>

@@ -1,6 +1,6 @@
 .mapboxgl-popup-content {
-    background: white !important;
-    border-radius: 12px !important;
+    background: var(--lb-surface, #FFFFFF) !important;
+    border-radius: calc(12px * var(--lb-rayon, 1)) !important;
     padding: 0 !important;
     box-shadow: 0 4px 20px rgba(0,0,0,0.5) !important;
     max-height: 70dvh !important;
@@ -22,12 +22,12 @@
   
   .mapboxgl-popup-content::-webkit-scrollbar-track {
     background: #2a2a2a;
-    border-radius: 4px;
+    border-radius: calc(4px * var(--lb-rayon, 1));
   }
   
   .mapboxgl-popup-content::-webkit-scrollbar-thumb {
-    background: #C8431A;
-    border-radius: 4px;
+    background: var(--lb-accent, #C8431A);
+    border-radius: calc(4px * var(--lb-rayon, 1));
   }
 
 /* F8 — Pins "en cours" avec pulse */

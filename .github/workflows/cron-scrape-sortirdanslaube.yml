@@ -10,6 +10,6 @@ jobs:
       - name: Appel route scrape-sortirdanslaube
         run: |
           set -o pipefail
-          curl -f -s -w "\nHTTP %{http_code}\n" --max-time 90 \
+          curl -f -s -w "\nHTTP %{http_code}\n" --max-time 150 \
             -H "x-internal-secret: ${{ secrets.INTERNAL_API_SECRET }}" \
             "https://app.lotbo.app/api/cron/scrape-sortirdanslaube" | tail -c 1500

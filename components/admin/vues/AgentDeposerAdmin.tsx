@@ -111,12 +111,12 @@ export default function AgentDeposerAdmin({ jeton, ta, locale }: { jeton: string
     if (await creerDepot({ type: 'texte', texte: texte.trim() })) { setTexte(''); charger() } else setErreur(t.erreur)
   }
 
-  const champ = { width: '100%', minHeight: 44, borderRadius: 10, border: '1px solid #E2D6C4', padding: '10px 12px', fontSize: 14, background: '#fff', color: '#1A1410' } as const
-  const bouton = { minHeight: 44, padding: '0 16px', borderRadius: 999, border: 'none', background: '#C8431A', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer' } as const
+  const champ = { width: '100%', minHeight: 44, borderRadius: 'calc(10px * var(--lb-rayon, 1))', border: '1px solid var(--lb-bord, #E2D6C4)', padding: '10px 12px', fontSize: 'calc(14px * var(--lb-echelle, 1))', background: 'var(--lb-surface, #fff)', color: 'var(--lb-texte, #1A1410)' } as const
+  const bouton = { minHeight: 44, padding: '0 16px', borderRadius: 999, border: 'none', background: 'var(--lb-accent, #C8431A)', color: '#fff', fontWeight: 700, fontSize: 'calc(14px * var(--lb-echelle, 1))', cursor: 'pointer' } as const
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <p style={{ color: '#5C4A3E', fontSize: 14, margin: 0 }}>{t.intro}</p>
+      <p style={{ color: 'var(--lb-doux, #5C4A3E)', fontSize: 'calc(14px * var(--lb-echelle, 1))', margin: 0 }}>{t.intro}</p>
 
       <div
         onDragOver={e => { e.preventDefault(); setSurvol(true) }}
@@ -125,53 +125,53 @@ export default function AgentDeposerAdmin({ jeton, ta, locale }: { jeton: string
         onPaste={surCollage}
         tabIndex={0}
         style={{
-          border: `2px dashed ${survol ? '#C8431A' : '#D8C8B2'}`, borderRadius: 16, padding: '28px 16px',
-          background: survol ? '#FBE3D6' : '#FFFDF8', textAlign: 'center', outline: 'none',
+          border: `2px dashed ${survol ? 'var(--lb-accent, #C8431A)' : 'var(--lb-bord, #D8C8B2)'}`, borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: '28px 16px',
+          background: survol ? 'var(--lb-puce, #FBE3D6)' : 'var(--lb-puce, #FFFDF8)', textAlign: 'center', outline: 'none',
         }}>
-        <p style={{ margin: '0 0 12px', fontWeight: 600, color: '#1A1410' }}>{t.zoneFichiers}</p>
+        <p style={{ margin: '0 0 12px', fontWeight: 600, color: 'var(--lb-texte, #1A1410)' }}>{t.zoneFichiers}</p>
         <button type="button" style={bouton} onClick={() => entreeFichiers.current?.click()}>{t.choisir}</button>
         <input ref={entreeFichiers} type="file" multiple accept={MIMES.join(',')} hidden
           onChange={e => { envoyerFichiers(Array.from(e.target.files ?? [])); e.target.value = '' }} />
-        {envois > 0 && <p style={{ margin: '12px 0 0', color: '#9A3412', fontSize: 13 }}>{t.envoi} ({envois})</p>}
+        {envois > 0 && <p style={{ margin: '12px 0 0', color: 'var(--lb-alerte, #9A3412)', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{t.envoi} ({envois})</p>}
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <label style={{ fontSize: 13, fontWeight: 600 }} htmlFor="agent-lien">{t.lien}</label>
+          <label style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 600 }} htmlFor="agent-lien">{t.lien}</label>
           <input id="agent-lien" type="url" inputMode="url" placeholder="https://" value={lien} onChange={e => setLien(e.target.value)} style={champ} />
           <button type="button" style={{ ...bouton, alignSelf: 'flex-start' }} onClick={ajouterLien}>{t.ajouterLien}</button>
-          <p style={{ fontSize: 12, color: '#8C5A40', margin: 0 }}>{t.noteLiens}</p>
+          <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: 0 }}>{t.noteLiens}</p>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <label style={{ fontSize: 13, fontWeight: 600 }} htmlFor="agent-texte">{t.texte}</label>
+          <label style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 600 }} htmlFor="agent-texte">{t.texte}</label>
           <textarea id="agent-texte" rows={4} value={texte} onChange={e => setTexte(e.target.value)} style={{ ...champ, resize: 'vertical' }} />
           <button type="button" style={{ ...bouton, alignSelf: 'flex-start' }} onClick={ajouterTexte}>{t.ajouterTexte}</button>
-          <p style={{ fontSize: 12, color: '#8C5A40', margin: 0 }}>{t.noteTexte}</p>
+          <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: 0 }}>{t.noteTexte}</p>
         </div>
       </div>
 
-      {erreur && <p role="alert" style={{ color: '#8A1F1F', fontSize: 13, margin: 0 }}>{erreur}</p>}
+      {erreur && <p role="alert" style={{ color: 'var(--lb-doux, #8A1F1F)', fontSize: 'calc(13px * var(--lb-echelle, 1))', margin: 0 }}>{erreur}</p>}
 
-      <div style={{ background: '#fff', border: '1px solid #E2D6C4', borderRadius: 12, overflow: 'hidden' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', borderBottom: '1px solid #EFE6D8' }}>
+      <div style={{ background: 'var(--lb-surface, #fff)', border: '1px solid var(--lb-bord, #E2D6C4)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', overflow: 'hidden' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', borderBottom: '1px solid var(--lb-bord, #EFE6D8)' }}>
           <span style={{ fontWeight: 700 }}>{t.flux}</span>
-          <button type="button" onClick={charger} style={{ background: 'none', border: 'none', color: '#C8431A', fontSize: 13, cursor: 'pointer', minHeight: 44 }}>{t.actualiser}</button>
+          <button type="button" onClick={charger} style={{ background: 'none', border: 'none', color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(13px * var(--lb-echelle, 1))', cursor: 'pointer', minHeight: 44 }}>{t.actualiser}</button>
         </div>
-        {depots && depots.length === 0 && <p style={{ padding: 14, margin: 0, color: '#8C5A40' }}>{t.vide}</p>}
+        {depots && depots.length === 0 && <p style={{ padding: 14, margin: 0, color: 'var(--lb-doux, #8C5A40)' }}>{t.vide}</p>}
         {(depots ?? []).map(d => {
           const c = COULEURS[d.statut]
           const raison = d.raison ? (t.raisons as Record<string, string>)[d.raison] : null
           return (
-            <div key={d.id} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '10px 14px', borderTop: '1px solid #F3ECE0', flexWrap: 'wrap' }}>
-              <span style={{ fontSize: 12, color: '#8C5A40', minWidth: 48 }}>{t.types[d.type]}</span>
-              <span style={{ flex: 1, minWidth: 160, fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <div key={d.id} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '10px 14px', borderTop: '1px solid var(--lb-bord, #F3ECE0)', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', minWidth: 48 }}>{t.types[d.type]}</span>
+              <span style={{ flex: 1, minWidth: 160, fontSize: 'calc(14px * var(--lb-echelle, 1))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {d.fichier_nom ?? d.domaine ?? d.url ?? t.types.texte}
               </span>
               {d.statut === 'traite' && d.nb_evenements > 0 && (
-                <span style={{ fontSize: 13, color: '#1A1410' }}>{pluriel(d.nb_evenements, t.fiches, locale)}</span>
+                <span style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)' }}>{pluriel(d.nb_evenements, t.fiches, locale)}</span>
               )}
-              <span style={{ background: c.fond, color: c.texte, borderRadius: 999, padding: '3px 10px', fontSize: 12, fontWeight: 600 }}>{t.statuts[d.statut]}</span>
-              {raison && <span style={{ width: '100%', fontSize: 12, color: '#8C5A40' }}>{raison}</span>}
+              <span style={{ background: c.fond, color: c.texte, borderRadius: 999, padding: '3px 10px', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 600 }}>{t.statuts[d.statut]}</span>
+              {raison && <span style={{ width: '100%', fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>{raison}</span>}
             </div>
           )
         })}

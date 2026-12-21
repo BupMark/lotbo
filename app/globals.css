@@ -8,7 +8,7 @@
 /* ── DESIGN TOKENS LOTBO — brandbook v1.0 ── */
 :root {
   --night:    #1A1410;
-  --brique:   #C8431A;
+  --brique:   var(--lb-accent, #C8431A);
   --or:       #D4A820;
   --creme:    #F7F2E8;
   --terre:    #8C5A40;
@@ -16,7 +16,7 @@
 
   --color-primary:         var(--brique);
   --color-primary-hover:   #D4561A;
-  --color-primary-light:   rgba(200, 67, 26, 0.12);
+  --color-primary-light:   color-mix(in srgb, var(--lb-accent, #C8431A) 12%, transparent);
   --color-bg:              var(--creme);
   --color-text:            var(--night);
   --color-text-secondary:  var(--terre);
@@ -46,6 +46,76 @@
   --mvt-lente:   400ms;  /* pages, couvertures, grands titres */
   --mvt-courbe:  cubic-bezier(.2, .7, .2, 1);
 }
+
+/* ── Écran Réglages (19 déc. 2026) : apparence choisie par le membre ──
+   Toutes les couleurs, tailles de texte et coins de l'app passent par ces variables, avec la valeur
+   d'origine en secours : sans réglage, l'app reste exactement la même (crème, brique, Arrondi, Normal).
+   lib/apparence.ts pose la classe et les attributs sur <html>. */
+:root {
+  --lb-accent:  #C8431A;
+  --lb-fond:    #F7F2E8;
+  --lb-surface: #FFFFFF;
+  --lb-puce:    #F0EBE3;
+  --lb-texte:   #1A1410;
+  --lb-doux:    #8C5A40;
+  --lb-bord:    #E8E0D0;
+  /* Couleurs d'état lisibles dans les deux thèmes (20 déc. 2026) */
+  --lb-erreur:   #B3261E;
+  --lb-alerte:   #9A3412;
+  --lb-brun:     #8B4513;
+  --lb-or-fonce: #8A6A10;
+  --lb-succes:   #3B5B23;
+  --lb-echelle: 1;
+  --lb-rayon:   1;
+}
+/* Nuances des boutons en relief : celles d'origine pour la brique, calculées pour les autres couleurs */
+html[data-lb-accent="orange"], html[data-lb-accent="or"], html[data-lb-accent="terre"], html[data-lb-accent="indigo"] {
+  --lb-accent-clair: color-mix(in srgb, var(--lb-accent) 82%, #FFFFFF);
+  --lb-accent-fonce: color-mix(in srgb, var(--lb-accent) 88%, #000000);
+  --lb-accent-bord:  color-mix(in srgb, var(--lb-accent) 85%, #000000);
+  --lb-accent-ombre: color-mix(in srgb, var(--lb-accent) 65%, #000000);
+}
+html[data-lb-accent="orange"] { --lb-accent: #E8620A; }
+html[data-lb-accent="or"]     { --lb-accent: #D4A820; }
+html[data-lb-accent="terre"]  { --lb-accent: #8C5A40; }
+html[data-lb-accent="indigo"] { --lb-accent: #4F46A8; }
+html[data-lb-taille="petit"]     { --lb-echelle: 0.9; }
+html[data-lb-taille="grand"]     { --lb-echelle: 1.15; }
+html[data-lb-taille="tresGrand"] { --lb-echelle: 1.3; }
+html[data-lb-style="doux"] { --lb-rayon: 0.625; }
+html[data-lb-style="net"]  { --lb-rayon: 0.25; }
+/* Les tailles en rem (Tailwind) suivent aussi la taille du texte */
+html { font-size: calc(16px * var(--lb-echelle)); }
+html { --radius-sm: calc(6px * var(--lb-rayon)); --radius-md: calc(10px * var(--lb-rayon)); --radius-lg: calc(14px * var(--lb-rayon)); --radius-xl: calc(20px * var(--lb-rayon)); }
+
+/* Mode sombre : le brun nuit de la charte devient le fond */
+html.lb-sombre {
+  color-scheme: dark;
+  --lb-fond:    #1A1410;
+  --lb-surface: #241C16;
+  --lb-puce:    #2E241D;
+  --lb-texte:   #F7F2E8;
+  --lb-doux:    #C9B6A4;
+  --lb-bord:    #3A2F27;
+  --lb-erreur:   #F28B82;
+  --lb-alerte:   #F0A07A;
+  --lb-brun:     #E0A878;
+  --lb-or-fonce: #E3C56A;
+  --lb-succes:   #9BC47E;
+  --creme: #1A1410;
+  --brume: #3A2F27;
+  --terre: #C9B6A4;
+  --color-bg: #1A1410;
+  --color-text: #F7F2E8;
+  --color-surface: #241C16;
+}
+html.lb-sombre body { background: var(--lb-fond); color: var(--lb-texte); }
+html.lb-sombre input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.lb-sombre select, html.lb-sombre textarea { background-color: var(--lb-surface); color: var(--lb-texte); border-color: var(--lb-bord); }
+html.lb-sombre ::placeholder { color: #8A7A6C; }
+html { accent-color: var(--lb-accent); }
+/* La barre « N modifications » de l'écran Réglages prend la place du bouton du guide */
+html.lb-modifs-en-attente .lb-guide-flottant { visibility: hidden; }
 
 /* Réduire les animations : réglage de l'appareil, ou classe posée sur <html> par l'option LOTBO (n° 18).
    Tout apparaît directement, rien ne disparaît. */
@@ -100,7 +170,7 @@ body {
   gap: 3px;
   padding: 6px 0;
   text-decoration: none;
-  font-size: 10px;
+  font-size: calc(10px * var(--lb-echelle, 1));
   font-weight: bold;
   color: rgba(255,255,255,0.5);
   background: none;
@@ -112,11 +182,11 @@ body {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #C8431A;
+  background: var(--lb-accent, #C8431A);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 3px 10px rgba(200, 67, 26, 0.45);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--lb-accent, #C8431A) 45%, transparent);
   margin-bottom: 2px;
   position: relative;
 }
@@ -168,7 +238,7 @@ body {
 
 .lotbo-filtres-dates-fleche {
   display: block;
-  color: #555;
+  color: var(--lb-doux, #555);
   margin-top: 16px;
   flex-shrink: 0;
 }
@@ -307,19 +377,19 @@ body {
 ══════════════════════════════════════ */
 .l-btn, .l-btn-clair, .l-btn-nuit {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  border-radius: 999px; padding: 11px 22px; font-size: 14px; font-weight: 700; line-height: 1.2;
+  border-radius: 999px; padding: 11px 22px; font-size: calc(14px * var(--lb-echelle, 1)); font-weight: 700; line-height: 1.2;
   text-decoration: none; cursor: pointer; white-space: nowrap;
   transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
 }
 .l-btn {
   border: none; color: #fff;
-  background: linear-gradient(180deg, #E0602F 0%, #C8431A 60%, #B83B16 100%);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 0 #8C3A18, 0 8px 18px rgba(200,67,26,.30);
+  background: linear-gradient(180deg, var(--lb-accent-clair, #E0602F) 0%, var(--lb-accent, #C8431A) 60%, var(--lb-accent-fonce, #B83B16) 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 0 var(--lb-accent-ombre, #8C3A18), 0 8px 18px color-mix(in srgb, var(--lb-accent, #C8431A) 30%, transparent);
 }
 .l-btn-clair {
-  border: 1px solid #E8D9C6; color: #1A1410;
-  background: linear-gradient(180deg, #FFFFFF 0%, #F7F2E8 100%);
-  box-shadow: inset 0 1px 0 #fff, 0 2px 0 #E2D3BE, 0 6px 14px rgba(26,20,16,.08);
+  border: 1px solid var(--lb-bord, #E8D9C6); color: var(--lb-texte, #1A1410);
+  background: linear-gradient(180deg, var(--lb-surface, #FFFFFF) 0%, var(--lb-fond, #F7F2E8) 100%);
+  box-shadow: inset 0 1px 0 var(--lb-bord, #fff), 0 2px 0 #E2D3BE, 0 6px 14px rgba(26,20,16,.08);
 }
 .l-btn-nuit {
   border: none; color: #F7F2E8;
@@ -329,36 +399,36 @@ body {
 .l-btn:hover, .l-btn-nuit:hover { filter: brightness(1.06); }
 .l-btn-clair:hover { filter: brightness(1.02); }
 .l-btn:active, .l-btn-clair:active, .l-btn-nuit:active { transform: translateY(2px); }
-.l-btn:active { box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 0 0 #8C3A18, 0 4px 10px rgba(200,67,26,.28); }
-.l-btn-clair:active { box-shadow: inset 0 1px 0 #fff, 0 0 0 #E2D3BE, 0 3px 8px rgba(26,20,16,.08); }
+.l-btn:active { box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 0 0 #8C3A18, 0 4px 10px color-mix(in srgb, var(--lb-accent, #C8431A) 28%, transparent); }
+.l-btn-clair:active { box-shadow: inset 0 1px 0 var(--lb-bord, #fff), 0 0 0 #E2D3BE, 0 3px 8px rgba(26,20,16,.08); }
 .l-btn-nuit:active { box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 #000, 0 4px 10px rgba(26,20,16,.25); }
 .l-btn:disabled, .l-btn-clair:disabled, .l-btn-nuit:disabled { opacity: .6; cursor: default; transform: none; }
-.l-btn:focus-visible, .l-btn-clair:focus-visible, .l-btn-nuit:focus-visible, .l-pastille:focus-visible { outline: 3px solid rgba(200,67,26,.45); outline-offset: 2px; }
+.l-btn:focus-visible, .l-btn-clair:focus-visible, .l-btn-nuit:focus-visible, .l-pastille:focus-visible { outline: 3px solid color-mix(in srgb, var(--lb-accent, #C8431A) 45%, transparent); outline-offset: 2px; }
 
 .l-carte {
-  background: linear-gradient(160deg, #FFFFFF 0%, #FBF4EA 100%); border: 1px solid #EFE3D2; border-radius: 18px;
+  background: linear-gradient(160deg, var(--lb-surface, #FFFFFF) 0%, var(--lb-puce, #FBF4EA) 100%); border: 1px solid var(--lb-bord, #EFE3D2); border-radius: calc(18px * var(--lb-rayon, 1));
   box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 10px 28px rgba(26,20,16,.10), 0 2px 6px rgba(26,20,16,.05);
 }
 .l-carte-celeb {
-  background: linear-gradient(160deg, #C8431A 0%, #8C3A18 60%, #1A1410 100%); color: #F7F2E8; border-radius: 18px;
+  background: linear-gradient(160deg, var(--lb-accent, #C8431A) 0%, #8C3A18 60%, #1A1410 100%); color: #F7F2E8; border-radius: calc(18px * var(--lb-rayon, 1));
   box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 12px 30px rgba(140,58,24,.32);
 }
 .l-carte-sombre {
-  background: linear-gradient(160deg, #2C1E16 0%, #1A1410 100%); color: #E8DCCB; border-radius: 18px;
+  background: linear-gradient(160deg, #2C1E16 0%, #1A1410 100%); color: #E8DCCB; border-radius: calc(18px * var(--lb-rayon, 1));
   box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 12px 30px rgba(26,20,16,.30);
 }
 
 .l-pastille {
   display: inline-flex; align-items: center; gap: 6px; flex: none; white-space: nowrap; cursor: pointer;
-  border-radius: 999px; padding: 5px 13px 5px 6px; font-size: 13px; color: #1A1410;
-  background: linear-gradient(180deg, #FFFFFF, #F7F2E8); border: 1px solid #E8D9C6;
+  border-radius: 999px; padding: 5px 13px 5px 6px; font-size: calc(13px * var(--lb-echelle, 1)); color: var(--lb-texte, #1A1410);
+  background: linear-gradient(180deg, var(--lb-surface, #FFFFFF), var(--lb-fond, #F7F2E8)); border: 1px solid var(--lb-bord, #E8D9C6);
   box-shadow: 0 3px 8px rgba(26,20,16,.08); transition: transform .12s ease;
 }
 .l-pastille:active { transform: translateY(1px); }
 .l-pastille.on {
-  color: #fff; border-color: #B03A16; font-weight: 700;
-  background: linear-gradient(180deg, #E0602F, #C8431A);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 4px 10px rgba(200,67,26,.32);
+  color: #fff; border-color: var(--lb-accent-bord, #B03A16); font-weight: 700;
+  background: linear-gradient(180deg, var(--lb-accent-clair, #E0602F), var(--lb-accent, #C8431A));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 4px 10px color-mix(in srgb, var(--lb-accent, #C8431A) 32%, transparent);
 }
 
 .l-pop { animation: l-pop .7s cubic-bezier(.3,1.6,.5,1) both; }
@@ -372,8 +442,8 @@ body {
    Fond vagues LOTBO (30 nov. 2026) — chargement, login mobile, états vides
    .l-vagues (fixe) · .l-vagues-anime (ondulation lente, coupée si moins d'animations)
 ══════════════════════════════════════ */
-.l-vagues { background: #F7F2E8 url(/fond-vagues.svg) center / cover no-repeat; }
-.l-vagues-anime { background: #F7F2E8 url(/fond-vagues-anime.svg) center / cover no-repeat; }
+.l-vagues { background: var(--lb-fond, #F7F2E8) url(/fond-vagues.svg) center / cover no-repeat; }
+.l-vagues-anime { background: var(--lb-fond, #F7F2E8) url(/fond-vagues-anime.svg) center / cover no-repeat; }
 
 
 /* ══════════════════════════════════════
@@ -431,4 +501,31 @@ html.lb-sans-anim :where(button):active:not(:disabled) { transform: none; }
 @media (prefers-reduced-motion: reduce) {
   details[open] > :not(summary) { animation: none; }
   :where(button):active:not(:disabled) { transform: none; }
+}
+
+/* Bandeau « Télécharge l'application » (20 déc. 2026) : au-dessus de la barre d'onglets */
+.lotbo-banniere-stores {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  /* au-dessus de la barre d'onglets et du guide flottant (76 px + 56 px), 10 px d'écart */
+  bottom: calc(142px + env(safe-area-inset-bottom));
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 36px 12px 12px;
+  background: var(--lb-surface, #FFFFFF);
+  border: 1px solid var(--lb-bord, #E8E0D0);
+  border-radius: calc(16px * var(--lb-rayon, 1));
+  box-shadow: 0 8px 24px rgba(26, 20, 16, 0.18);
+}
+@media (min-width: 900px) {
+  /* à gauche : le guide flottant occupe le coin droit */
+  .lotbo-banniere-stores {
+    left: 20px;
+    right: auto;
+    bottom: calc(97px + env(safe-area-inset-bottom));
+    width: 340px;
+  }
 }

@@ -26,8 +26,8 @@ const BRIQUE = '#C8431A'
 const BORD = '#E4DACB'
 
 const bouton = (plein: boolean): CSSProperties => ({
-  minHeight: 46, borderRadius: 12, fontSize: 15, fontWeight: 650, cursor: 'pointer', padding: '0 18px',
-  border: `1.5px solid ${NUIT}`, background: plein ? NUIT : '#fff', color: plein ? CREME : NUIT,
+  minHeight: 46, borderRadius: 'calc(12px * var(--lb-rayon, 1))', fontSize: 'calc(15px * var(--lb-echelle, 1))', fontWeight: 650, cursor: 'pointer', padding: '0 18px',
+  border: `1.5px solid ${NUIT}`, background: plein ? NUIT : 'var(--lb-surface, #fff)', color: plein ? CREME : 'var(--lb-texte, #1A1410)',
   fontFamily: 'inherit', whiteSpace: 'nowrap',
 })
 
@@ -45,12 +45,12 @@ function Interrupteur({ actif, fixe, onChange, label }: { actif: boolean; fixe?:
     <button type="button" role="switch" aria-checked={actif} aria-label={label} disabled={fixe}
       onClick={() => onChange?.(!actif)}
       style={{
-        width: 46, height: 28, borderRadius: 14, border: 'none', position: 'relative', flexShrink: 0, marginTop: 2,
-        background: fixe ? '#B9AC9B' : actif ? BRIQUE : '#D8CDBD', opacity: fixe ? 0.7 : 1,
+        width: 46, height: 28, borderRadius: 'calc(14px * var(--lb-rayon, 1))', border: 'none', position: 'relative', flexShrink: 0, marginTop: 2,
+        background: fixe ? '#B9AC9B' : actif ? 'var(--lb-accent, #C8431A)' : '#D8CDBD', opacity: fixe ? 0.7 : 1,
         cursor: fixe ? 'default' : 'pointer', transition: 'background var(--mvt-rapide, 150ms) var(--mvt-courbe, ease)',
       }}>
       <span style={{
-        position: 'absolute', top: 3, left: actif ? 21 : 3, width: 22, height: 22, borderRadius: '50%', background: '#fff',
+        position: 'absolute', top: 3, left: actif ? 21 : 3, width: 22, height: 22, borderRadius: '50%', background: 'var(--lb-surface, #fff)',
         boxShadow: '0 1px 3px rgba(0,0,0,.2)', transition: 'left var(--mvt-rapide, 150ms) var(--mvt-courbe, ease)',
       }} />
     </button>
@@ -107,24 +107,24 @@ export default function BandeauCookies() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '18px 20px 6px' }}>
             <button type="button" aria-label={t.retour}
               onClick={() => { setPanneau(false); if (!depuisBandeau) setBandeau(false) }}
-              style={{ width: 36, height: 36, borderRadius: 10, border: 'none', background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', marginLeft: -8 }}>
+              style={{ width: 36, height: 36, borderRadius: 'calc(10px * var(--lb-rayon, 1))', border: 'none', background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', marginLeft: -8 }}>
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={NUIT} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
             </button>
-            <h2 id="bc-titre-panneau" style={{ fontSize: 18, fontWeight: 700, color: NUIT, margin: 0 }}>{t.gerer}</h2>
+            <h2 id="bc-titre-panneau" style={{ fontSize: 'calc(18px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-texte, #1A1410)', margin: 0 }}>{t.gerer}</h2>
           </div>
           <div style={{ padding: '6px 20px', overflowY: 'auto', flex: 1 }}>
             {categories.map((c, i) => (
-              <div key={c.cle} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '14px 0', borderTop: i ? `1px solid ${BORD}` : 'none' }}>
+              <div key={c.cle} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '14px 0', borderTop: i ? `1px solid ${'var(--lb-bord, #E4DACB)'}` : 'none' }}>
                 <div style={{ flex: 1 }}>
-                  <b style={{ fontSize: 15, display: 'block', marginBottom: 3, color: NUIT }}>{c.titre}</b>
-                  <span style={{ fontSize: 13, color: '#5a4a3e', lineHeight: 1.45, display: 'block' }}>{c.texte}</span>
-                  {c.fixe && <span style={{ fontSize: 12, color: '#8C7B6E', display: 'block', marginTop: 4 }}>{t.toujoursActifs}</span>}
+                  <b style={{ fontSize: 'calc(15px * var(--lb-echelle, 1))', display: 'block', marginBottom: 3, color: 'var(--lb-texte, #1A1410)' }}>{c.titre}</b>
+                  <span style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #5a4a3e)', lineHeight: 1.45, display: 'block' }}>{c.texte}</span>
+                  {c.fixe && <span style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C7B6E)', display: 'block', marginTop: 4 }}>{t.toujoursActifs}</span>}
                 </div>
                 <Interrupteur actif={c.actif} fixe={c.fixe} onChange={c.onChange} label={c.titre} />
               </div>
             ))}
           </div>
-          <div style={{ padding: '14px 20px 20px', borderTop: `1px solid ${BORD}`, background: '#fff' }}>
+          <div style={{ padding: '14px 20px 20px', borderTop: `1px solid ${'var(--lb-bord, #E4DACB)'}`, background: 'var(--lb-surface, #fff)' }}>
             <div className="bc-grille">
               <button type="button" style={bouton(false)} onClick={() => choisir(false, false)}>{t.toutRefuser}</button>
               <button type="button" style={bouton(false)} onClick={() => choisir(true, true)}>{t.toutAccepter}</button>
@@ -140,12 +140,12 @@ export default function BandeauCookies() {
     <div className="bc-bandeau" role="dialog" aria-labelledby="bc-titre" aria-live="polite">
       <style>{CSS}</style>
       <div className="bc-texte">
-        <h2 id="bc-titre" style={{ fontSize: 18, fontWeight: 700, color: NUIT, margin: '0 0 8px', display: 'flex', alignItems: 'center', gap: 8 }}>
+        <h2 id="bc-titre" style={{ fontSize: 'calc(18px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-texte, #1A1410)', margin: '0 0 8px', display: 'flex', alignItems: 'center', gap: 8 }}>
           <IconeCookie />{t.titre}
         </h2>
-        <p style={{ fontSize: 14, lineHeight: 1.5, color: '#4a3c32', margin: 0 }}>
+        <p style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', lineHeight: 1.5, color: 'var(--lb-doux, #4a3c32)', margin: 0 }}>
           {t.texte}{' '}
-          <a href="/politique-confidentialite" style={{ color: BRIQUE, textDecoration: 'underline' }}>{t.enSavoirPlus}</a>
+          <a href="/politique-confidentialite" style={{ color: 'var(--lb-accent, #C8431A)', textDecoration: 'underline' }}>{t.enSavoirPlus}</a>
         </p>
       </div>
       <div className="bc-grille bc-boutons">
@@ -158,21 +158,21 @@ export default function BandeauCookies() {
 }
 
 const CSS = `
-.bc-bandeau { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10050; background: #fff;
+.bc-bandeau { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10050; background: var(--lb-surface, #fff);
   border-radius: 22px 22px 0 0; padding: 22px 20px calc(24px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 30px rgba(26,20,16,.15);
   animation: bc-monte var(--mvt-moyenne, 250ms) var(--mvt-courbe, ease) both; }
 .bc-texte { margin-bottom: 16px; }
 .bc-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .bc-perso { grid-column: 1 / -1; }
 .bc-voile { position: fixed; inset: 0; z-index: 10060; background: rgba(26,20,16,.35); display: flex; align-items: flex-end; justify-content: center; }
-.bc-panneau { background: ${CREME}; width: 100%; height: 100%; display: flex; flex-direction: column; }
+.bc-panneau { background: ${'var(--lb-fond, #F7F2E8)'}; width: 100%; height: 100%; display: flex; flex-direction: column; }
 @media (min-width: 900px) {
-  .bc-bandeau { left: 24px; right: 24px; bottom: 20px; border-radius: 18px; padding: 18px 22px; display: flex; gap: 24px; align-items: center; }
+  .bc-bandeau { left: 24px; right: 24px; bottom: 20px; border-radius: calc(18px * var(--lb-rayon, 1)); padding: 18px 22px; display: flex; gap: 24px; align-items: center; }
   .bc-texte { margin: 0; flex: 1; }
   .bc-boutons { display: flex; gap: 10px; }
   .bc-boutons .bc-perso { order: -1; }
   .bc-voile { align-items: center; }
-  .bc-panneau { width: 480px; height: auto; max-height: 86vh; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 50px rgba(26,20,16,.25); }
+  .bc-panneau { width: 480px; height: auto; max-height: 86vh; border-radius: calc(20px * var(--lb-rayon, 1)); overflow: hidden; box-shadow: 0 20px 50px rgba(26,20,16,.25); }
 }
 @keyframes bc-monte { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 `

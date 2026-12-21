@@ -22,16 +22,17 @@ const CGU_VERSION = 'v2-23juin2026'
 export default function ConsentPage() {
   const [accepteCGU, setAccepteCGU]             = useState(false)
   const [accepteCharte, setAccepteCharte]       = useState(false)
+  const [declareAge16, setDeclareAge16]         = useState(false)
   const [newsletter, setNewsletter]             = useState(false)
   const [alertes, setAlertes]                   = useState(false)
-  const [analyticsConsent, setAnalyticsConsent] = useState(true)
+  const [analyticsConsent, setAnalyticsConsent] = useState(false)
   const [loading, setLoading]                   = useState(false)
   const [message, setMessage]                   = useState('')
   const [provider, setProvider]                 = useState('oauth')
   const [userName, setUserName]                 = useState('')
   const [sessionReady, setSessionReady]         = useState(false)
 
-  const formulaireValide = accepteCGU && accepteCharte
+  const formulaireValide = accepteCGU && accepteCharte && declareAge16
 
   const getRedirect = () => {
     if (typeof window === 'undefined') return '/'
@@ -89,6 +90,9 @@ export default function ConsentPage() {
     }
 
     const now = new Date().toISOString()
+
+    // Déclaration d'âge (CGU v3 : 16 ans minimum), gardée dans les métadonnées du compte
+    await supabase.auth.updateUser({ data: { age_16_plus: true, age_16_plus_at: now } })
 
     const { error } = await supabase.from('profiles').update({
       consent_cgu:         true,
@@ -150,18 +154,18 @@ export default function ConsentPage() {
   }
 
   const checkboxLabelStyle: React.CSSProperties = {
-    color: '#8C5A40', fontSize: 12, lineHeight: 1.5,
+    color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', lineHeight: 1.5,
   }
 
   // ── Chargement ─────────────────────────────────────────────────────────────
   if (!sessionReady) {
     return (
-      <main style={{ minHeight: '100dvh', background: '#F7F2E8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <main style={{ minHeight: '100dvh', background: 'var(--lb-fond, #F7F2E8)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ textAlign: 'center' }}>
-          <div style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 32, fontWeight: 'bold', marginBottom: 24 }}>
-            <span style={{ color: '#1A1410' }}>lot</span><span style={{ color: '#C8431A' }}>bo</span>
+          <div style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 'calc(32px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 24 }}>
+            <span style={{ color: 'var(--lb-texte, #1A1410)' }}>lot</span><span style={{ color: 'var(--lb-accent, #C8431A)' }}>bo</span>
           </div>
-          <p style={{ color: '#8C5A40', fontSize: 14 }}>Chargement...</p>
+          <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>Chargement...</p>
         </div>
       </main>
     )
@@ -169,32 +173,32 @@ export default function ConsentPage() {
 
   // ── Interstitiel consentement ──────────────────────────────────────────────
   return (
-    <main style={{ minHeight: '100dvh', background: '#F7F2E8', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 16px' }}>
+    <main style={{ minHeight: '100dvh', background: 'var(--lb-fond, #F7F2E8)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 16px' }}>
       <div style={{ width: '100%', maxWidth: 400 }}>
 
         {/* Logo */}
         <div style={{ textAlign: 'center', marginBottom: 28 }}>
-          <div style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 36, fontWeight: 'bold' }}>
-            <span style={{ color: '#1A1410' }}>lot</span><span style={{ color: '#C8431A' }}>bo</span>
+          <div style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: 'calc(36px * var(--lb-echelle, 1))', fontWeight: 'bold' }}>
+            <span style={{ color: 'var(--lb-texte, #1A1410)' }}>lot</span><span style={{ color: 'var(--lb-accent, #C8431A)' }}>bo</span>
           </div>
         </div>
 
         {/* Titre */}
         <div style={{ marginBottom: 20 }}>
-          <h1 style={{ color: '#1A1410', fontSize: 22, fontWeight: 'bold', marginBottom: 8 }}>
-            {userName ? `Bienvenue ${userName} 🌍` : 'Bienvenue sur LOTBO 🌍'}
+          <h1 style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(22px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 8 }}>
+            {userName ? `Bienvenue ${userName}` : 'Bienvenue sur LOTBO'}
           </h1>
-          <p style={{ color: '#8C5A40', fontSize: 13, lineHeight: 1.6 }}>
+          <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', lineHeight: 1.6 }}>
             Tu as rejoint LOTBO via {providerLabel[provider]}. Avant de commencer, lis et accepte nos engagements.
           </p>
         </div>
 
         {/* Bloc consentements */}
-        <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, overflow: 'hidden', marginBottom: 16 }}>
+        <div style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', overflow: 'hidden', marginBottom: 16 }}>
 
           {/* Section obligatoire */}
-          <div style={{ padding: '14px 16px', borderBottom: '1px solid #F0E8DC' }}>
-            <p style={{ color: '#1A1410', fontSize: 11, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: 12, opacity: 0.5 }}>
+          <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--lb-bord, #F0E8DC)' }}>
+            <p style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: 12, opacity: 0.5 }}>
               Requis
             </p>
 
@@ -208,10 +212,10 @@ export default function ConsentPage() {
               />
               <span style={checkboxLabelStyle}>
                 J&apos;accepte les{' '}
-                <a href="/cgu" target="_blank" style={{ color: '#C8431A', textDecoration: 'underline' }}>CGU</a>
+                <a href="/cgu" target="_blank" style={{ color: 'var(--lb-accent, #C8431A)', textDecoration: 'underline' }}>CGU</a>
                 {' '}et la{' '}
-                <a href="/politique-confidentialite" target="_blank" style={{ color: '#C8431A', textDecoration: 'underline' }}>Politique de confidentialité</a>
-                {' '}<span style={{ color: '#C8431A' }}>*</span>
+                <a href="/politique-confidentialite" target="_blank" style={{ color: 'var(--lb-accent, #C8431A)', textDecoration: 'underline' }}>Politique de confidentialité</a>
+                {' '}<span style={{ color: 'var(--lb-accent, #C8431A)' }}>*</span>
               </span>
             </label>
 
@@ -225,15 +229,28 @@ export default function ConsentPage() {
               />
               <span style={checkboxLabelStyle}>
                 J&apos;accepte la{' '}
-                <a href="/charte-membres" target="_blank" style={{ color: '#C8431A', textDecoration: 'underline' }}>Charte des membres</a>
-                {' '}<span style={{ color: '#C8431A' }}>*</span>
+                <a href="/charte-membres" target="_blank" style={{ color: 'var(--lb-accent, #C8431A)', textDecoration: 'underline' }}>Charte des membres</a>
+                {' '}<span style={{ color: 'var(--lb-accent, #C8431A)' }}>*</span>
+              </span>
+            </label>
+
+            {/* Âge minimum (CGU v3 : 16 ans) */}
+            <label style={{ ...checkboxRowStyle, marginTop: 10 }}>
+              <input
+                type="checkbox"
+                checked={declareAge16}
+                onChange={e => setDeclareAge16(e.target.checked)}
+                style={{ marginTop: 2, accentColor: '#C8431A', width: 16, height: 16, flexShrink: 0 }}
+              />
+              <span style={checkboxLabelStyle}>
+                J&apos;ai 16 ans ou plus{' '}<span style={{ color: 'var(--lb-accent, #C8431A)' }}>*</span>
               </span>
             </label>
           </div>
 
           {/* Section optionnelle */}
           <div style={{ padding: '14px 16px' }}>
-            <p style={{ color: '#1A1410', fontSize: 11, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: 12, opacity: 0.5 }}>
+            <p style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(11px * var(--lb-echelle, 1))', fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: 12, opacity: 0.5 }}>
               Facultatif
             </p>
 
@@ -265,8 +282,7 @@ export default function ConsentPage() {
                 style={{ marginTop: 2, accentColor: '#C8431A', width: 16, height: 16, flexShrink: 0 }}
               />
               <span style={checkboxLabelStyle}>
-                Analytics anonymisés pour améliorer LOTBO{' '}
-                <span style={{ opacity: 0.6 }}>(pré-coché, aucun identifiant personnel)</span>
+                Analytics anonymisés pour améliorer LOTBO
               </span>
             </label>
           </div>
@@ -274,7 +290,7 @@ export default function ConsentPage() {
 
         {/* Message erreur */}
         {message && (
-          <p style={{ color: '#C8431A', fontSize: 13, textAlign: 'center', background: 'rgba(200,67,26,0.08)', padding: '10px 14px', borderRadius: 8, lineHeight: 1.5, marginBottom: 12 }}>
+          <p style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(13px * var(--lb-echelle, 1))', textAlign: 'center', background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 8%, transparent)', padding: '10px 14px', borderRadius: 'calc(8px * var(--lb-rayon, 1))', lineHeight: 1.5, marginBottom: 12 }}>
             {message}
           </p>
         )}
@@ -285,15 +301,15 @@ export default function ConsentPage() {
           disabled={loading || !formulaireValide}
           style={{
             width: '100%',
-            background: loading ? '#8C5A40' : !formulaireValide ? '#E8E0D0' : '#C8431A',
-            color: !formulaireValide ? '#8C5A40' : 'white',
-            fontWeight: 'bold', padding: '14px', borderRadius: 10, border: 'none',
-            fontSize: 15, cursor: loading || !formulaireValide ? 'not-allowed' : 'pointer',
+            background: loading ? '#8C5A40' : !formulaireValide ? 'var(--lb-puce, #E8E0D0)' : 'var(--lb-accent, #C8431A)',
+            color: !formulaireValide ? 'var(--lb-doux, #8C5A40)' : 'white',
+            fontWeight: 'bold', padding: '14px', borderRadius: 'calc(10px * var(--lb-rayon, 1))', border: 'none',
+            fontSize: 'calc(15px * var(--lb-echelle, 1))', cursor: loading || !formulaireValide ? 'not-allowed' : 'pointer',
           }}>
           {loading ? 'Enregistrement...' : 'C\'est parti →'}
         </button>
 
-        <p style={{ color: '#8C5A40', fontSize: 11, textAlign: 'center', marginTop: 12, lineHeight: 1.5 }}>
+        <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', textAlign: 'center', marginTop: 12, lineHeight: 1.5 }}>
           Ces préférences sont modifiables à tout moment dans ton profil.
         </p>
 

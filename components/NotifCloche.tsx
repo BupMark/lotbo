@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { Icone, type NomIcone } from './IconesEvenement'
 
 interface Notif {
   id: string
@@ -15,14 +16,17 @@ interface Notif {
   lu_le: string | null
 }
 
-function icone(type: string): string {
+function icone(type: string): NomIcone {
   switch (type) {
-    case 'evenement_approuve':   return '✅'
-    case 'evenement_rejete':     return '❌'
-    case 'badge_debloque':       return '🏅'
-    case 'nouveau_commentaire':  return '💬'
-    case 'classement':           return '📈'
-    default:                     return '🔔'
+    case 'evenement_approuve':   return 'coche'
+    case 'evenement_rejete':     return 'interdit'
+    case 'badge_debloque':       return 'badge'
+    case 'evenement_a_moderer':  return 'etincelle'
+    case 'evenement_publie':     return 'etincelle'
+    case 'nouveau_commentaire':  return 'commentaire'
+    case 'classement':           return 'progression'
+    case 'resume_villes_suivies': return 'lieu'
+    default:                     return 'cloche'
   }
 }
 
@@ -116,8 +120,8 @@ export default function NotifCloche({ userId }: { userId?: string }) {
         {nonLues > 0 && (
           <span style={{
             position: 'absolute', top: 0, right: 0,
-            background: '#C8431A', color: 'white',
-            fontSize: 9, fontWeight: 'bold', borderRadius: 999,
+            background: 'var(--lb-accent, #C8431A)', color: 'white',
+            fontSize: 'calc(9px * var(--lb-echelle, 1))', fontWeight: 'bold', borderRadius: 999,
             minWidth: 15, height: 15,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             padding: '0 3px', lineHeight: 1,
@@ -132,18 +136,18 @@ export default function NotifCloche({ userId }: { userId?: string }) {
         <div style={{
           position: 'absolute', top: 'calc(100% + 8px)', right: 0,
           width: 320, maxWidth: 'calc(100vw - 24px)',
-          background: '#F7F2E8', border: '1px solid #E8E0D0',
-          borderRadius: 16, boxShadow: '0 8px 32px rgba(26,20,16,0.16)',
+          background: 'var(--lb-fond, #F7F2E8)', border: '1px solid var(--lb-bord, #E8E0D0)',
+          borderRadius: 'calc(16px * var(--lb-rayon, 1))', boxShadow: '0 8px 32px rgba(26,20,16,0.16)',
           zIndex: 100, overflow: 'hidden',
         }}>
 
           {/* En-tête */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', borderBottom: '1px solid #E8E0D0' }}>
-            <span style={{ fontWeight: 'bold', fontSize: 14, color: '#1A1410' }}>
-              Notifications {nonLues > 0 && <span style={{ color: '#C8431A' }}>({nonLues})</span>}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', borderBottom: '1px solid var(--lb-bord, #E8E0D0)' }}>
+            <span style={{ fontWeight: 'bold', fontSize: 'calc(14px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)' }}>
+              Notifications {nonLues > 0 && <span style={{ color: 'var(--lb-accent, #C8431A)' }}>({nonLues})</span>}
             </span>
             {nonLues > 0 && (
-              <button onClick={toutMarquerLu} style={{ background: 'none', border: 'none', color: '#C8431A', fontSize: 12, cursor: 'pointer', fontWeight: 'bold', padding: 0 }}>
+              <button onClick={toutMarquerLu} style={{ background: 'none', border: 'none', color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(12px * var(--lb-echelle, 1))', cursor: 'pointer', fontWeight: 'bold', padding: 0 }}>
                 Tout lu
               </button>
             )}
@@ -153,8 +157,8 @@ export default function NotifCloche({ userId }: { userId?: string }) {
           <div style={{ maxHeight: 380, overflowY: 'auto' }}>
             {notifs.length === 0 ? (
               <div style={{ padding: '32px 16px', textAlign: 'center' }}>
-                <p style={{ fontSize: 28, marginBottom: 8 }}>🔔</p>
-                <p style={{ color: '#8C5A40', fontSize: 13 }}>Aucune notification pour l'instant</p>
+                <p style={{ marginBottom: 8, color: 'var(--lb-accent, #C8431A)' }}><Icone nom="cloche" taille={28} /></p>
+                <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>Aucune notification pour l'instant</p>
               </div>
             ) : notifs.map(n => (
               <div
@@ -163,20 +167,20 @@ export default function NotifCloche({ userId }: { userId?: string }) {
                 style={{
                   display: 'flex', gap: 12, alignItems: 'flex-start',
                   padding: '12px 16px',
-                  background: n.lu ? 'transparent' : 'rgba(200,67,26,0.05)',
-                  borderBottom: '1px solid #E8E0D0',
+                  background: n.lu ? 'transparent' : 'color-mix(in srgb, var(--lb-accent, #C8431A) 5%, transparent)',
+                  borderBottom: '1px solid var(--lb-bord, #E8E0D0)',
                   cursor: n.lien ? 'pointer' : 'default',
                   transition: 'background 0.15s',
                 }}
               >
-                <span style={{ fontSize: 20, flexShrink: 0, lineHeight: 1.2 }}>{icone(n.type)}</span>
+                <span style={{ width: 30, height: 30, borderRadius: '50%', background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 10%, transparent)', color: 'var(--lb-accent, #C8431A)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Icone nom={icone(n.type)} taille={16} /></span>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ fontWeight: 'bold', fontSize: 13, color: '#1A1410', marginBottom: 2 }}>{n.titre}</p>
-                  <p style={{ color: '#8C5A40', fontSize: 12, lineHeight: 1.4, marginBottom: 4, whiteSpace: 'pre-line' }}>{n.message}</p>
-                  <p style={{ color: '#B0977A', fontSize: 11 }}>{tempsRelatif(n.cree_le)}</p>
+                  <p style={{ fontWeight: 'bold', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)', marginBottom: 2 }}>{n.titre}</p>
+                  <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', lineHeight: 1.4, marginBottom: 4, whiteSpace: 'pre-line' }}>{n.message}</p>
+                  <p style={{ color: '#B0977A', fontSize: 'calc(11px * var(--lb-echelle, 1))' }}>{tempsRelatif(n.cree_le)}</p>
                 </div>
                 {!n.lu && (
-                  <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#C8431A', flexShrink: 0, marginTop: 5 }} />
+                  <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--lb-accent, #C8431A)', flexShrink: 0, marginTop: 5 }} />
                 )}
               </div>
             ))}
@@ -188,8 +192,8 @@ export default function NotifCloche({ userId }: { userId?: string }) {
             style={{
               display: 'block', textAlign: 'center',
               padding: '10px 16px',
-              borderTop: '1px solid #E8E0D0',
-              color: '#C8431A', fontSize: 12, fontWeight: 'bold',
+              borderTop: '1px solid var(--lb-bord, #E8E0D0)',
+              color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold',
               textDecoration: 'none',
             }}
           >

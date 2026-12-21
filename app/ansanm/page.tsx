@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import CarteAnnonceAnsanm, { type ApercuEvenementAnnonce } from '../../components/CarteAnnonceAnsanm'
 import CompteurAnime from '../../components/CompteurAnime'
 import CarteFilAnsanm, { type PersonneFil } from '../../components/CarteFilAnsanm'
+import CartePartageAnsanm from '../../components/ansanm/CartePartageAnsanm'
+import type { PartageFil, PublicPartage } from '../../lib/partagesAnsanm'
 import { supabase } from '../../lib/supabase'
 import { useLangue } from '../../lib/useLangue'
 import { type Langue, getTraductions } from '../../lib/i18n'
@@ -20,10 +22,12 @@ import ChoisirVille from '../../components/ansanm/ChoisirVille'
 import { useSocialVisible } from '../../components/social/useSocialVisible'
 import { CLE_FILTRE_ANSANM, FILTRES_ANSANM, compter, ilYa, ordonner, type AuteurAnnonce, type FiltreAnsanm } from '../../lib/filAnsanm'
 import CampagnesAnsanm from '../../components/ansanm/CampagnesAnsanm'
+import TourDuMonde, { type VilleEnCours } from '../../components/ansanm/TourDuMonde'
 import CarteSoutenir from '../../components/soutien/CarteSoutenir'
 import { normaliserVille } from '../../lib/normalisation'
 import { CHAMPS_CREDIT, creditDepuisFiche, type CreditPhoto, type FicheCredit } from '../../lib/creditCommons'
 import { animationsReduites, EVT_PREFERENCES_APPAREIL } from '../../lib/preferencesAppareil'
+import { Icone } from '../../components/IconesEvenement'
 
 interface StatsGlobales {
   total: number
@@ -46,21 +50,32 @@ interface EntreeFil {
   personnel?: boolean
   suivi?: boolean
   auteur?: AuteurAnnonce | null
+  /** Carte partagée volontairement par un membre (palier ou « Je serai là », 19 déc. 2026) */
+  partage?: PartageFil
 }
+
+const entreeDePartage = (p: PartageFil): EntreeFil => ({
+  type: p.type === 'palier' ? 'partage_palier' : 'partage_serai_la',
+  ville: p.evenement?.ville ?? null, count: 1, libelle: '', highlight: false,
+  derniere_activite: p.created_at, personnel: p.mien, suivi: p.suivi, partage: p,
+})
 
 // Mise en page du fil (12 déc. 2026). Grand écran : 3 colonnes, les deux colonnes de côté font la hauteur
 // de l'écran et défilent seules. Écran moyen : fil + 1 colonne (droite puis gauche).
+// Langue → format de l'heure locale des villes du bandeau « Tour du monde »
+const LOCALES_HEURE: Record<Langue, string> = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES', pt: 'pt-BR', ht: 'fr-HT' }
+
 const CSS_GRILLE = `
 .ans-grille{display:block;margin-top:8px}
 .ans-centre{min-width:0;display:flex;flex-direction:column;gap:14px}
 .ans-centre>*{margin-bottom:0 !important}
 .ans-flux{display:flex;flex-direction:column;gap:12px}
-.ans-trier{margin:0;font-size:12px;color:#8C5A40}.ans-trier b{color:#1A1410}
-.ans-vide{color:#8C5A40;font-size:13px;text-align:center;margin:12px 0;background:#fff;border:1px solid #E8E0D0;border-radius:16px;padding:20px}
-.ans-charge{display:flex;gap:8px;align-items:center;justify-content:center;color:#8C5A40;font-size:12px;padding:10px 0 4px}
-.ans-charge span{width:14px;height:14px;border-radius:50%;border:2px solid #EADCCB;border-top-color:#C8431A;animation:ans-tourne .8s linear infinite}
+.ans-trier{margin:0;font-size:calc(12px * var(--lb-echelle, 1));color:var(--lb-doux, #8C5A40)}.ans-trier b{color:var(--lb-texte, #1A1410)}
+.ans-vide{color:var(--lb-doux, #8C5A40);font-size:calc(13px * var(--lb-echelle, 1));text-align:center;margin:12px 0;background:var(--lb-surface, #fff);border:1px solid var(--lb-bord, #E8E0D0);border-radius:calc(16px * var(--lb-rayon, 1));padding:20px}
+.ans-charge{display:flex;gap:8px;align-items:center;justify-content:center;color:var(--lb-doux, #8C5A40);font-size:calc(12px * var(--lb-echelle, 1));padding:10px 0 4px}
+.ans-charge span{width:14px;height:14px;border-radius:50%;border:2px solid var(--lb-bord, #EADCCB);border-top-color:#C8431A;animation:ans-tourne .8s linear infinite}
 @keyframes ans-tourne{to{transform:rotate(360deg)}}
-.ans-inter{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#8C5A40;margin:6px 4px -6px}
+.ans-inter{font-size:calc(11px * var(--lb-echelle, 1));font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--lb-doux, #8C5A40);margin:6px 4px -6px}
 .ans-defil{display:flex;flex-direction:column;gap:14px}
 .ans-defil>*{margin:0 !important}
 @media (min-width:900px){
@@ -115,7 +130,7 @@ export default function AnsanmPage() {
   const t = getTraductions(langue)
 
   // ── Bloc 1 — Aujourd'hui dans le monde (publique) ──
-  const [enCours, setEnCours] = useState<{ evenements_du_jour: number; villes: number; pays: number } | null>(null)
+  const [enCours, setEnCours] = useState<{ evenements_du_jour: number; villes: number; pays: number; top_villes?: VilleEnCours[] } | null>(null)
   const [evenementDuJour, setEvenementDuJour] = useState<{
     id: string
     titre: string
@@ -155,6 +170,7 @@ export default function AnsanmPage() {
   // ── Fil d'activité communautaire ──
   const [filEvenements, setFilEvenements] = useState<EntreeFil[]>([])
   const [filAutres, setFilAutres] = useState<EntreeFil[]>([])
+  const [filPartages, setFilPartages] = useState<EntreeFil[]>([])
   // Cartes d'annonce (29 nov. 2026) : affiches des événements et photos des villes
   const [apercusEv, setApercusEv] = useState<Record<string, ApercuEvenementAnnonce>>({})
   const [photosVilles, setPhotosVilles] = useState<Record<string, string>>({})
@@ -186,7 +202,7 @@ export default function AnsanmPage() {
 
   // Bloc 1 — Aujourd'hui dans le monde
   useEffect(() => {
-    fetch('/api/ansanm/en-cours').then(r => r.json()).then(setEnCours).catch(() => {})
+    fetch('/api/ansanm/en-cours').then(r => r.json()).then(d => { if (typeof d?.evenements_du_jour === 'number') setEnCours(d) }).catch(() => {})
   }, [])
 
   useEffect(() => {
@@ -319,7 +335,7 @@ export default function AnsanmPage() {
         const autres: EntreeFil[] = filData.fil_autres || []
         setFilEvenements(evs)
         setFilAutres(autres)
-        setTirages(new Map([...evs, ...autres].map(e => [e, Math.random()])))
+        setTirages(prev => new Map([...prev, ...[...evs, ...autres].map(e => [e, Math.random()] as [EntreeFil, number])]))
         setMaintenant(Date.now())
       })
       .catch(() => {
@@ -328,6 +344,32 @@ export default function AnsanmPage() {
       })
       .finally(() => setLoadingFil(false))
   }, [accessToken, langue])
+
+  // Partages volontaires (paliers, « Je serai là ») : seulement quand le social est ouvert
+  useEffect(() => {
+    if (!accessToken || !socialVisible) return
+    let annule = false
+    fetch('/api/ansanm/partages', { headers: { Authorization: `Bearer ${accessToken}` } })
+      .then(r => r.ok ? r.json() as Promise<{ partages: PartageFil[] }> : { partages: [] })
+      .then(d => {
+        if (annule) return
+        const entrees = (d.partages ?? []).map(entreeDePartage)
+        setFilPartages(entrees)
+        setTirages(prev => new Map([...prev, ...entrees.map(e => [e, Math.random()] as [EntreeFil, number])]))
+        setMaintenant(m => m || Date.now())
+      })
+      .catch(() => {})
+    return () => { annule = true }
+  }, [accessToken, socialVisible])
+
+  const partageRetire = useCallback((id: string) => {
+    setFilPartages(liste => liste.filter(e => e.partage?.id !== id))
+  }, [])
+  // Public changé depuis le menu ··· : retenu à part pour garder la place de la carte dans le fil
+  const [publicsModifies, setPublicsModifies] = useState<Record<string, PublicPartage>>({})
+  const partagePublic = useCallback((id: string, pub: PublicPartage) => {
+    setPublicsModifies(m => ({ ...m, [id]: pub }))
+  }, [])
 
   useEffect(() => {
     const moyen = window.matchMedia('(min-width: 900px)')
@@ -404,7 +446,7 @@ export default function AnsanmPage() {
   }
 
   const carte = {
-    background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: 20, marginBottom: 16,
+    background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 20, marginBottom: 16,
   }
   const badgesContributeurTraduits = BADGES_CONTRIBUTEUR.map(b => ({
     ...b,
@@ -418,7 +460,7 @@ export default function AnsanmPage() {
   }))
 
   const tn = t.ansanm.nouveauFil
-  const tous = [...filEvenements, ...filAutres]
+  const tous = [...filEvenements, ...filAutres, ...(socialVisible ? filPartages : [])]
   const comptes = compter(tous)
   const filOrdonne = ordonner(tous, filtre === 'suivis' && !socialVisible ? 'tout' : filtre, maintenant, [...mesVilles, ...(localisation ? [localisation.ville] : [])], tirages)
   const doitChoisirVille = !!userId && villesChargees && mesVilles.length === 0 && !localisation
@@ -426,8 +468,15 @@ export default function AnsanmPage() {
   const blocSuggestions = (forme: 'liste' | 'rangee') => (
     <SuggestionsProches ville={villeRef} userId={userId} textes={tn.suggestions} forme={forme} libelleVerifie={t.social.verifie.libelle} />
   )
-  const cleEntree = (e: EntreeFil, i: number) => `${e.type}-${e.ville}-${e.derniere_activite}-${e.auteur?.id ?? ''}-${i}`
+  const cleEntree = (e: EntreeFil, i: number) => e.partage ? `partage-${e.partage.id}` : `${e.type}-${e.ville}-${e.derniere_activite}-${e.auteur?.id ?? ''}-${i}`
   const rendreEntree = (entree: EntreeFil) => {
+    if (entree.partage) {
+      return (
+        <CartePartageAnsanm partage={{ ...entree.partage, public: publicsModifies[entree.partage.id] ?? entree.partage.public }} langue={langue} t={t.social}
+          quand={maintenant ? ilYa(entree.derniere_activite, maintenant, langue) : null}
+          onRetire={partageRetire} onPublic={partagePublic} />
+      )
+    }
     if (entree.type === 'evenement_approuve') {
       const ids = entree.evenement_ids || []
       const href = ids.length === 1
@@ -452,7 +501,7 @@ export default function AnsanmPage() {
     return (
       <CarteFilAnsanm
         entree={entree}
-        href={entree.celebration_ville && entree.ville ? `/ville/${encodeURIComponent(entree.ville)}${entree.actuel ? '?numero1=1' : ''}` : null}
+        href={(entree.celebration_ville || entree.type === 'premier_en_ville') && entree.ville ? `/ville/${encodeURIComponent(entree.ville)}${entree.celebration_ville && entree.actuel ? '?numero1=1' : ''}` : null}
         photoVille={entree.ville ? photosVilles[entree.ville] ?? null : null}
         creditPhoto={entree.ville ? creditsVilles[entree.ville] ?? null : null}
         libellePhoto={t.villePage.creditPhoto}
@@ -468,7 +517,7 @@ export default function AnsanmPage() {
                 <div id="ansanm-progression">
                   {loadingProgression ? (
                     <div style={carte}>
-                      <p style={{ color: '#8C5A40', fontSize: 13, textAlign: 'center', margin: 0 }}>{t.ansanm.chargementProgression}</p>
+                      <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', textAlign: 'center', margin: 0 }}>{t.ansanm.chargementProgression}</p>
                     </div>
                   ) : (
                     <BadgeProgression
@@ -491,19 +540,19 @@ export default function AnsanmPage() {
     <>
                 {top3Classement.length > 0 && (
                   <div id="ansanm-classement" style={{ marginTop: 16 }}>
-                    <p style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', marginBottom: 14 }}>{t.ansanm.top3Classement}</p>
+                    <p style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 14 }}>{t.ansanm.top3Classement}</p>
                     <PodiumTop3 top3={top3Classement} isDesktop={false} langue={langue} lienMembre={id => socialVisible ? `/membre/${id}` : undefined} />
-                    <a href='/classement' style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', textDecoration: 'none', marginTop: 8, display: 'inline-block' }}>{t.ansanm.voirClassementComplet}</a>
+                    <a href='/classement' style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none', marginTop: 8, display: 'inline-block' }}>{t.ansanm.voirClassementComplet}</a>
                   </div>
                 )}
     </>
   )
   const blocMoi = loadingSession ? null : !userId ? (
               <div style={carte}>
-                <p style={{ color: '#1A1410', fontSize: 14, textAlign: 'center', marginBottom: 12 }}>
+                <p style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', textAlign: 'center', marginBottom: 12 }}>
                   {t.ansanm.connecteToiPourProgression}
                 </p>
-                <a href="/login" style={{ display: 'block', textAlign: 'center', background: '#C8431A', color: 'white', padding: '10px 16px', borderRadius: 999, fontSize: 13, fontWeight: 'bold', textDecoration: 'none' }}>
+                <a href="/login" style={{ display: 'block', textAlign: 'center', background: 'var(--lb-accent, #C8431A)', color: 'white', padding: '10px 16px', borderRadius: 999, fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none' }}>
                   {t.ansanm.seConnecter}
                 </a>
               </div>
@@ -514,8 +563,8 @@ export default function AnsanmPage() {
                 <div style={carte}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                     <div>
-                      <p style={{ color: '#1A1410', fontSize: 13, fontWeight: 'bold', margin: 0 }}>{t.ansanm.apparaitreFil}</p>
-                      <p style={{ color: '#8C5A40', fontSize: 11, marginTop: 4, marginBottom: 0 }}>{t.ansanm.resteAnonyme}</p>
+                      <p style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', margin: 0 }}>{t.ansanm.apparaitreFil}</p>
+                      <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', marginTop: 4, marginBottom: 0 }}>{t.ansanm.resteAnonyme}</p>
                     </div>
                     <button
                       onClick={toggleVisibleAnsanm}
@@ -524,14 +573,14 @@ export default function AnsanmPage() {
                       aria-label={t.ansanm.apparaitreFil}
                       style={{
                         flexShrink: 0, width: 46, height: 26, borderRadius: 999, border: 'none',
-                        background: visibleAnsanm ? '#C8431A' : '#E8E0D0',
+                        background: visibleAnsanm ? 'var(--lb-accent, #C8431A)' : 'var(--lb-puce, #E8E0D0)',
                         position: 'relative', cursor: savingToggle ? 'default' : 'pointer',
                         opacity: savingToggle ? 0.6 : 1, transition: 'background 0.2s ease',
                       }}
                     >
                       <span style={{
                         position: 'absolute', top: 3, left: visibleAnsanm ? 23 : 3,
-                        width: 20, height: 20, borderRadius: '50%', background: 'white',
+                        width: 20, height: 20, borderRadius: '50%', background: 'var(--lb-surface, #FFFFFF)',
                         transition: 'left 0.2s ease', boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
                       }} />
                     </button>
@@ -544,16 +593,16 @@ export default function AnsanmPage() {
     <>
             {/* Contexte dynamique */}
             {contexteActif && (
-              <div style={{ borderRadius: 12, height: 160, marginBottom: 16, overflow: 'hidden', position: 'relative' }}>
+              <div style={{ borderRadius: 'calc(12px * var(--lb-rayon, 1))', height: 160, marginBottom: 16, overflow: 'hidden', position: 'relative' }}>
                 {contexteActif.illustration ? (
                   <img src={contexteActif.illustration} alt='' style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 ) : (
-                  <div style={{ background: 'rgba(200,67,26,0.1)', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <span style={{ fontSize: 48 }}>🌍</span>
+                  <div style={{ background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 10%, transparent)', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <span style={{ fontSize: 'calc(48px * var(--lb-echelle, 1))' }}><Icone nom="globe" taille={48} /></span>
                   </div>
                 )}
                 <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'linear-gradient(transparent, rgba(26,20,16,0.7))', padding: '24px 16px 12px' }}>
-                  <p style={{ color: 'white', fontSize: 15, fontWeight: 500, textShadow: '0 1px 3px rgba(0,0,0,0.3)' }}>{contexteActif.message}</p>
+                  <p style={{ color: 'white', fontSize: 'calc(15px * var(--lb-echelle, 1))', fontWeight: 500, textShadow: '0 1px 3px rgba(0,0,0,0.3)' }}>{contexteActif.message}</p>
                 </div>
               </div>
             )}
@@ -562,48 +611,16 @@ export default function AnsanmPage() {
   )
   const blocEnCours = (
     <>
-            {/* Bloc 1 — Aujourd'hui dans le monde */}
+            {/* Bloc 1 — Aujourd'hui dans le monde : « Tour du monde » (maquette validée le 19 déc. 2026) */}
             {enCours && (
-              <div id="ansanm-autour-de-moi" style={{
-                background: 'linear-gradient(135deg, #1A1410, #2C1810)',
-                borderRadius: 12, padding: 20, marginBottom: 16,
-                position: 'relative', overflow: 'hidden',
-              }}>
-                <style>{`
-                  @keyframes lotboRadarSweep {
-                    from { transform: rotate(0deg); }
-                    to { transform: rotate(360deg); }
-                  }
-                  @keyframes lotboPinTwinkle {
-                    0%, 100% { opacity: 0.2; transform: scale(0.8); }
-                    50% { opacity: 1; transform: scale(1.2); }
-                  }
-                  .lotbo-radar-sweep {
-                    animation: lotboRadarSweep 3s linear infinite;
-                    transform-origin: center;
-                  }
-                  .lotbo-pin-twinkle { animation: lotboPinTwinkle 2.4s ease-in-out infinite; }
-                `}</style>
-
-                <div style={{ position: 'absolute', top: 10, right: 16, width: 60, height: 60, borderRadius: '50%', border: '1px solid rgba(200,67,26,0.25)' }}>
-                  <div className="lotbo-radar-sweep" style={{
-                    position: 'absolute', inset: 0, borderRadius: '50%',
-                    background: 'conic-gradient(from 0deg, rgba(200,67,26,0.5), transparent 40%)',
-                  }} />
-                </div>
-
-                <div className="lotbo-pin-twinkle" style={{ position: 'absolute', top: 30, left: 40, width: 5, height: 5, borderRadius: '50%', background: '#E88A5A', animationDelay: '0.4s' }} />
-                <div className="lotbo-pin-twinkle" style={{ position: 'absolute', top: 55, left: 90, width: 5, height: 5, borderRadius: '50%', background: '#E88A5A', animationDelay: '1.2s' }} />
-                <div className="lotbo-pin-twinkle" style={{ position: 'absolute', top: 20, left: 130, width: 5, height: 5, borderRadius: '50%', background: '#E88A5A', animationDelay: '0.8s' }} />
-
-                <div style={{ position: 'relative', zIndex: 1 }}>
-                  <p style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', marginBottom: 8 }}>{t.ansanm.aujourdhuiMonde}</p>
-                  <p style={{ color: 'white', fontSize: 15, marginBottom: 10 }}>
-                    {enCours.evenements_du_jour} {t.ansanm.evenements} · {enCours.villes} {t.ansanm.villes} · {enCours.pays} {t.ansanm.pays}
-                  </p>
-                  <a href='/' style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', textDecoration: 'none' }}>{t.ansanm.voirCarte}</a>
-                </div>
-              </div>
+              <TourDuMonde
+                evenements={enCours.evenements_du_jour}
+                villes={enCours.villes}
+                pays={enCours.pays}
+                topVilles={enCours.top_villes ?? []}
+                textes={t.ansanm.tourDuMonde}
+                locale={LOCALES_HEURE[langue]}
+              />
             )}
 
     </>
@@ -615,24 +632,24 @@ export default function AnsanmPage() {
                 href={`/evenement/${evenementDuJour.id}`}
                 style={{
                   display: 'block', textDecoration: 'none',
-                  background: 'white', border: '1px solid #E8E0D0', borderRadius: 12,
+                  background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))',
                   padding: 16, marginBottom: 16, overflow: 'hidden',
                 }}
               >
-                <p style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', marginBottom: 10 }}>{t.ansanm.evenementDuJour}</p>
+                <p style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 10 }}>{t.ansanm.evenementDuJour}</p>
                 <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
                   {evenementDuJour.image_url && (
                     <img
                       src={evenementDuJour.image_url}
                       alt=""
-                      style={{ width: 64, height: 64, borderRadius: 10, objectFit: 'cover', flexShrink: 0 }}
+                      style={{ width: 64, height: 64, borderRadius: 'calc(10px * var(--lb-rayon, 1))', objectFit: 'cover', flexShrink: 0 }}
                     />
                   )}
                   <div style={{ minWidth: 0 }}>
-                    <p style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', marginBottom: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <p style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', marginBottom: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {evenementDuJour.titre}
                     </p>
-                    <p style={{ color: '#8C5A40', fontSize: 12 }}>
+                    <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))' }}>
                       {evenementDuJour.ville}{evenementDuJour.pays ? `, ${evenementDuJour.pays}` : ''}
                     </p>
                   </div>
@@ -646,28 +663,28 @@ export default function AnsanmPage() {
     <>
                 {/* Bloc 3 — Enquêteurs actifs */}
                 {enqueteursActifs.length > 0 && (
-                  <div id="ansanm-enqueteurs" style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 14, marginTop: 16 }}>
+                  <div id="ansanm-enqueteurs" style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: 14, marginTop: 16 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 }}>
-                      <p style={{ color: '#1A1410', fontSize: 14, fontWeight: 'bold', margin: 0 }}>{t.ansanm.enqueteursActifs}</p>
-                      <a href='https://lotbo.app/enqueteurs' style={{ color: '#C8431A', fontSize: 12, fontWeight: 'bold', textDecoration: 'none' }}>{t.ansanm.voirTousEnqueteurs}</a>
+                      <p style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', fontWeight: 'bold', margin: 0 }}>{t.ansanm.enqueteursActifs}</p>
+                      <a href='https://lotbo.app/enqueteurs' style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none' }}>{t.ansanm.voirTousEnqueteurs}</a>
                     </div>
                     <div style={{ display: 'flex', gap: 8, overflowX: 'auto', scrollSnapType: 'x mandatory', paddingBottom: 6, margin: '0 -4px', padding: '0 4px 6px' }}>
                       {enqueteursActifs.map(e => (
-                        <div key={e.id} style={{ flex: '0 0 112px', scrollSnapAlign: 'start', background: '#FBF8F2', border: '1px solid #EBE2D4', borderRadius: 14, padding: '10px 8px', textAlign: 'center' }}>
+                        <div key={e.id} style={{ flex: '0 0 112px', scrollSnapAlign: 'start', background: 'var(--lb-puce, #FBF8F2)', border: '1px solid var(--lb-bord, #EBE2D4)', borderRadius: 'calc(14px * var(--lb-rayon, 1))', padding: '10px 8px', textAlign: 'center' }}>
                           {e.photo_url ? (
-                            <img src={e.photo_url} alt='' style={{ width: 52, height: 52, borderRadius: '50%', objectFit: 'cover', display: 'block', margin: '0 auto 6px', border: '2px solid #F3E3D6' }} />
+                            <img src={e.photo_url} alt='' style={{ width: 52, height: 52, borderRadius: '50%', objectFit: 'cover', display: 'block', margin: '0 auto 6px', border: '2px solid var(--lb-bord, #F3E3D6)' }} />
                           ) : (
-                            <div style={{ width: 52, height: 52, borderRadius: '50%', background: '#F3E3D6', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 6px', fontSize: 20 }}>👤</div>
+                            <div style={{ width: 52, height: 52, borderRadius: '50%', background: 'var(--lb-puce, #F3E3D6)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 6px', fontSize: 'calc(20px * var(--lb-echelle, 1))' }}><Icone nom="organisateur" taille={20} /></div>
                           )}
-                          <p style={{ color: '#1A1410', fontSize: 12, fontWeight: 'bold', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.nom_affichage}</p>
-                          <p style={{ color: '#8C5A40', fontSize: 11, margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.ville}</p>
-                          <div style={{ background: '#F1EBE1', borderRadius: 999, height: 4, marginTop: 6, overflow: 'hidden' }}>
-                            <div style={{ background: '#C8431A', height: '100%', width: Math.min(100, (e.fiches_total / (e.objectif_fiches || 1)) * 100) + '%' }} />
+                          <p style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.nom_affichage}</p>
+                          <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.ville}</p>
+                          <div style={{ background: 'var(--lb-puce, #F1EBE1)', borderRadius: 999, height: 4, marginTop: 6, overflow: 'hidden' }}>
+                            <div style={{ background: 'var(--lb-accent, #C8431A)', height: '100%', width: Math.min(100, (e.fiches_total / (e.objectif_fiches || 1)) * 100) + '%' }} />
                           </div>
                         </div>
                       ))}
                     </div>
-                    <a href='https://app.lotbo.app/enqueteur/consentement' style={{ display: 'block', textAlign: 'center', border: '1px solid #C8431A', color: '#C8431A', borderRadius: 18, padding: '8px', fontSize: 13, fontWeight: 'bold', textDecoration: 'none', marginTop: 10 }}>{t.ansanm.devenirEnqueteur}</a>
+                    <a href='https://app.lotbo.app/enqueteur/consentement' style={{ display: 'block', textAlign: 'center', border: '1px solid var(--lb-accent, #C8431A)', color: 'var(--lb-accent, #C8431A)', borderRadius: 'calc(18px * var(--lb-rayon, 1))', padding: '8px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none', marginTop: 10 }}>{t.ansanm.devenirEnqueteur}</a>
                   </div>
                 )}
 
@@ -678,33 +695,33 @@ export default function AnsanmPage() {
       {userId && <VillesSuiviesAnsanm key={villesVersion} userId={userId} />}
             {/* Bloc 2 — À votre ville */}
             {!localisation && !demandeGeoEnCours && (
-              <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 20, marginBottom: 16, textAlign: 'center' }}>
-                <p style={{ color: '#1A1410', fontSize: 14, marginBottom: 12 }}>{t.ansanm.voirVotreVille}</p>
-                <button onClick={activerPosition} style={{ background: '#C8431A', color: 'white', border: 'none', borderRadius: 8, padding: '10px 20px', fontSize: 13, fontWeight: 'bold', cursor: 'pointer' }}>
+              <div style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: 20, marginBottom: 16, textAlign: 'center' }}>
+                <p style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(14px * var(--lb-echelle, 1))', marginBottom: 12 }}>{t.ansanm.voirVotreVille}</p>
+                <button onClick={activerPosition} style={{ background: 'var(--lb-accent, #C8431A)', color: 'white', border: 'none', borderRadius: 'calc(8px * var(--lb-rayon, 1))', padding: '10px 20px', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer' }}>
                   {t.ansanm.activerPosition}
                 </button>
-                {geoRefusee && <p style={{ color: '#8C5A40', fontSize: 12, marginTop: 10 }}>{t.ansanm.aideActiverPosition}</p>}
+                {geoRefusee && <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', marginTop: 10 }}>{t.ansanm.aideActiverPosition}</p>}
               </div>
             )}
 
             {demandeGeoEnCours && (
-              <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 20, marginBottom: 16, textAlign: 'center' }}>
-                <p style={{ color: '#8C5A40', fontSize: 13 }}>{t.ansanm.localisationEnCours}</p>
+              <div style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: 20, marginBottom: 16, textAlign: 'center' }}>
+                <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))' }}>{t.ansanm.localisationEnCours}</p>
               </div>
             )}
 
             {localisation && (
-              <div style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 12, padding: 20, marginBottom: 16 }}>
-                <p style={{ color: '#1A1410', fontSize: 15, fontWeight: 500, marginBottom: 4 }}>📍 À {localisation.ville}</p>
+              <div style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(12px * var(--lb-rayon, 1))', padding: 20, marginBottom: 16 }}>
+                <p style={{ color: 'var(--lb-texte, #1A1410)', fontSize: 'calc(15px * var(--lb-echelle, 1))', fontWeight: 500, marginBottom: 4 }}><Icone nom="lieu" taille={15} />{' '}À {localisation.ville}</p>
                 {localisation.evenements_locaux > 0 ? (
                   <>
-                    <p style={{ color: '#8C5A40', fontSize: 13, marginBottom: 10 }}>{localisation.evenements_locaux} événement{localisation.evenements_locaux > 1 ? 's' : ''} aujourd'hui</p>
-                    <a href={`/?ville=${encodeURIComponent(localisation.ville)}&date=today`} style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', textDecoration: 'none' }}>{t.ansanm.voirEvenements}</a>
+                    <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', marginBottom: 10 }}>{localisation.evenements_locaux} événement{localisation.evenements_locaux > 1 ? 's' : ''} aujourd'hui</p>
+                    <a href={`/?ville=${encodeURIComponent(localisation.ville)}&date=today`} style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none' }}>{t.ansanm.voirEvenements}</a>
                   </>
                 ) : (
                   <>
-                    <p style={{ color: '#8C5A40', fontSize: 13, marginBottom: 10 }}>{t.ansanm.aucunEvenementAujourdhui}</p>
-                    <a href='/ajouter' style={{ color: '#C8431A', fontSize: 13, fontWeight: 'bold', textDecoration: 'none' }}>{t.ansanm.connaisUnEvenement}</a>
+                    <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', marginBottom: 10 }}>{t.ansanm.aucunEvenementAujourdhui}</p>
+                    <a href='/ajouter' style={{ color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'none' }}>{t.ansanm.connaisUnEvenement}</a>
                   </>
                 )}
               </div>
@@ -724,7 +741,7 @@ export default function AnsanmPage() {
   encartsMobile[10] = blocSoutien
 
   return (
-    <main style={{ minHeight: '100dvh', background: '#F7F2E8', paddingBottom: 96 }}>
+    <main style={{ minHeight: '100dvh', background: 'var(--lb-fond, #F7F2E8)', paddingBottom: 96 }}>
       <MenuLateralAnsanm />
       {/* En-tête (29 nov. 2026) : illustration de la communauté, animée sur mobile */}
       <header className="ans-hero">
@@ -733,17 +750,17 @@ export default function AnsanmPage() {
           .ans-hero video,.ans-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
           .ans-hero-voile{position:absolute;inset:0;background:linear-gradient(180deg,rgba(26,20,16,.05) 25%,rgba(26,20,16,.85) 100%)}
           .ans-hero-txt{position:absolute;left:0;right:0;bottom:58px;text-align:center;color:#F7F2E8;padding:0 16px}
-          .ans-hero-txt h1{font-family:Georgia,serif;font-style:italic;font-size:40px;font-weight:bold;margin:0;color:#F7F2E8;line-height:1;text-shadow:0 2px 12px rgba(0,0,0,.35)}
-          .ans-hero-txt p{font-size:15px;font-weight:500;font-style:italic;color:#F7F2E8;margin:0}
+          .ans-hero-txt h1{font-family:Georgia,serif;font-style:italic;font-size:calc(40px * var(--lb-echelle, 1));font-weight:bold;margin:0;color:#F7F2E8;line-height:1;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+          .ans-hero-txt p{font-size:calc(15px * var(--lb-echelle, 1));font-weight:500;font-style:italic;color:#F7F2E8;margin:0}
           .ans-hero-txt p em{color:#E9C85A;font-weight:700}
           .ans-hero-trait{display:block;width:150px;height:6px;margin:4px auto 6px;background:linear-gradient(90deg,transparent,#E9C85A 20%,#D4A820 80%,transparent);border-radius:50%}
           @media (min-width:900px){
             .ans-hero{height:380px}
             .ans-hero video,.ans-hero img{object-position:center 20%}
             .ans-hero-txt{bottom:84px}
-            .ans-hero-txt h1{font-size:60px}
+            .ans-hero-txt h1{font-size:calc(60px * var(--lb-echelle, 1))}
             .ans-hero-trait{width:230px}
-            .ans-hero-txt p{font-size:18px}
+            .ans-hero-txt p{font-size:calc(18px * var(--lb-echelle, 1))}
           }
         `}</style>
         {/* Vidéo d'en-tête (30 nov. 2026, motion design maison) : une seule chargée selon l'écran,

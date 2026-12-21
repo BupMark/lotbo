@@ -38,20 +38,20 @@ export default function FonctionnalitesAdmin({ jeton, ta, locale }: { jeton: str
 
   return (
     <section style={{ maxWidth: 680 }}>
-      <h2 style={{ fontSize: 20, margin: '0 0 4px' }}>{t.titre}</h2>
-      <p style={{ fontSize: 12.5, color: '#8C5A40', margin: '0 0 14px' }}>{t.aide}</p>
+      <h2 style={{ fontSize: 'calc(20px * var(--lb-echelle, 1))', margin: '0 0 4px' }}>{t.titre}</h2>
+      <p style={{ fontSize: 'calc(12.5px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: '0 0 14px' }}>{t.aide}</p>
       {(liste ?? []).map(f => (
-        <article key={f.cle} style={{ background: '#fff', border: '1px solid #E8E0D0', borderRadius: 14, padding: 14, marginBottom: 10, display: 'flex', gap: 14, alignItems: 'center' }}>
+        <article key={f.cle} style={{ background: 'var(--lb-surface, #fff)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(14px * var(--lb-rayon, 1))', padding: 14, marginBottom: 10, display: 'flex', gap: 14, alignItems: 'center' }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ margin: 0, fontWeight: 700, fontSize: 14 }}>{(t.noms as Record<string, string>)[f.cle] ?? f.cle}</p>
-            <p style={{ margin: '3px 0 0', fontSize: 12.5, color: '#5C4A3E' }}>{(t.descriptions as Record<string, string>)[f.cle] ?? f.description}</p>
-            <p style={{ margin: '4px 0 0', fontSize: 11.5, color: '#8C5A40' }}>
-              <span style={{ fontWeight: 700, color: f.active ? '#C8431A' : '#8C5A40' }}>{f.active ? t.active : t.inactive}</span>
+            <p style={{ margin: 0, fontWeight: 700, fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>{(t.noms as Record<string, string>)[f.cle] ?? f.cle}</p>
+            <p style={{ margin: '3px 0 0', fontSize: 'calc(12.5px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #5C4A3E)' }}>{(t.descriptions as Record<string, string>)[f.cle] ?? f.description}</p>
+            <p style={{ margin: '4px 0 0', fontSize: 'calc(11.5px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)' }}>
+              <span style={{ fontWeight: 700, color: f.active ? 'var(--lb-accent, #C8431A)' : 'var(--lb-doux, #8C5A40)' }}>{f.active ? t.active : t.inactive}</span>
               {' · '}{remplir(t.modifieLe, { date: new Date(f.modifie_le).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' }) })}
             </p>
           </div>
           <button type="button" role="switch" aria-checked={f.active} disabled={enCours === f.cle} onClick={() => basculer(f)}
-            style={{ flex: 'none', borderRadius: 999, padding: '8px 16px', fontWeight: 700, fontSize: 13, cursor: 'pointer', border: f.active ? '1px solid #D9C9B0' : 'none', background: f.active ? '#fff' : '#C8431A', color: f.active ? '#1A1410' : '#fff' }}>
+            style={{ flex: 'none', borderRadius: 999, padding: '8px 16px', fontWeight: 700, fontSize: 'calc(13px * var(--lb-echelle, 1))', cursor: 'pointer', border: f.active ? '1px solid var(--lb-bord, #D9C9B0)' : 'none', background: f.active ? 'var(--lb-surface, #fff)' : 'var(--lb-accent, #C8431A)', color: f.active ? 'var(--lb-texte, #1A1410)' : '#fff' }}>
             {f.active ? t.desactiver : t.activer}
           </button>
         </article>

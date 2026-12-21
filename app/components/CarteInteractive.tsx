@@ -1,6 +1,8 @@
 'use client'
 
 import { useRef, useEffect } from 'react'
+import { Icone } from '../../components/IconesEvenement'
+import { estSombre, lireApparence } from '../../lib/apparence'
 
 export interface Coords {
   longitude: number
@@ -24,11 +26,11 @@ export default function CarteInteractive({ coords, onCoordsChange }: {
     mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN!
     const map = new mapboxgl.Map({
       container: mapContainerRef.current!,
-      style: 'mapbox://styles/mapbox/streets-v12',
+      style: estSombre(lireApparence()) ? 'mapbox://styles/mapbox/dark-v11' : 'mapbox://styles/mapbox/streets-v12',
       center: [coords.longitude, coords.latitude],
       zoom: 14,
     })
-    const marker = new mapboxgl.Marker({ color: '#C8431A', draggable: true })
+    const marker = new mapboxgl.Marker({ color: 'var(--lb-accent, #C8431A)', draggable: true })
       .setLngLat([coords.longitude, coords.latitude])
       .addTo(map)
     marker.on('dragend', () => {
@@ -52,11 +54,11 @@ export default function CarteInteractive({ coords, onCoordsChange }: {
   }, [coords.longitude, coords.latitude])
 
   return (
-    <div style={{ borderRadius: 12, overflow: 'hidden', border: '2px solid #C8431A' }}>
+    <div style={{ borderRadius: 'calc(12px * var(--lb-rayon, 1))', overflow: 'hidden', border: '2px solid var(--lb-accent, #C8431A)' }}>
       <div ref={mapContainerRef} style={{ height: 200 }} />
       <div style={{ background: '#1A1410', padding: '10px 14px' }}>
-        <p style={{ color: '#8C5A40', fontSize: 11, marginBottom: 6 }}>📍 Glisse le pin ou clique sur la carte pour ajuster l&apos;emplacement exact</p>
-        <p style={{ color: '#F7F2E8', fontSize: 11 }}>{coords.longitude.toFixed(5)}, {coords.latitude.toFixed(5)}</p>
+        <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(11px * var(--lb-echelle, 1))', marginBottom: 6 }}><Icone nom="lieu" taille={15} />{' '}Glisse le pin ou clique sur la carte pour ajuster l&apos;emplacement exact</p>
+        <p style={{ color: '#F7F2E8', fontSize: 'calc(11px * var(--lb-echelle, 1))' }}>{coords.longitude.toFixed(5)}, {coords.latitude.toFixed(5)}</p>
       </div>
     </div>
   )

@@ -4,7 +4,8 @@
 // Remplace l'ancien graphique unique à deux échelles (GraphiqueStatsAdmin) :
 // chaque graphique n'a plus qu'une échelle (événements d'un côté, membres de l'autre).
 // Données : /api/admin/stats-temporelles (séries), /api/admin/scrapers (gratteurs et
-// ajouts des 24 h), répartition des villes déjà chargée par AdminApp.
+// ajouts des 24 h), /api/classement/villes (classement à venir, commun à tous les
+// écrans), total des villes depuis le début déjà chargé par AdminApp.
 
 import { useEffect, useState } from 'react'
 import { type TextesAdmin, remplir } from '../../lib/textesAdmin'
@@ -14,6 +15,27 @@ import {
 } from '../stats/BriquesStats'
 
 type Granularite = 'jour' | 'semaine' | 'mois'
+
+type LigneUsage = {
+  mois: string
+  evenements_crees: number
+  evenements_membres: number
+  nouveaux_membres: number
+  vues: number
+  visiteurs: number
+  partages: number
+  clics_billetterie: number
+}
+
+const COLONNES_USAGE = [
+  ['evenements_crees', 'colCrees'],
+  ['evenements_membres', 'colMembres'],
+  ['nouveaux_membres', 'colNouveaux'],
+  ['vues', 'colVues'],
+  ['visiteurs', 'colVisiteurs'],
+  ['partages', 'colPartages'],
+  ['clics_billetterie', 'colClics'],
+] as const
 
 export interface TuileAdmin {
   cle: string
@@ -108,6 +130,28 @@ export default function TableauBordAdmin({ accessToken, tuiles, villes, ta, loca
   const [chargeePour, setChargeePour] = useState<Granularite | null>(null)
   const [workflows, setWorkflows] = useState<Workflow[] | null>(null)
   const [ajouts, setAjouts] = useState<{ source: string; nb: number }[]>([])
+  // Classement à venir : le même que le site vitrine, l'app et le trophée (19 déc. 2026).
+  const [villesAVenir, setVillesAVenir] = useState<{ ville: string; evenements: number }[]>([])
+  // Usage mois par mois (audit action 9, 20 déc. 2026) : null = pas encore chargé, false = indisponible
+  const [usage, setUsage] = useState<LigneUsage[] | null | false>(null)
+
+  useEffect(() => {
+    let actif = true
+    fetch('/api/admin/usage-mensuel?mois=12', { headers: { Authorization: `Bearer ${accessToken}` } })
+      .then(r => r.ok ? r.json() as Promise<{ lignes?: LigneUsage[] }> : null)
+      .then(d => { if (actif) setUsage(d?.lignes ?? false) })
+      .catch(() => { if (actif) setUsage(false) })
+    return () => { actif = false }
+  }, [accessToken])
+
+  useEffect(() => {
+    let actif = true
+    fetch('/api/classement/villes')
+      .then(r => r.ok ? r.json() as Promise<{ villes?: { ville: string; evenements: number }[] }> : null)
+      .then(d => { if (actif && d?.villes) setVillesAVenir(d.villes) })
+      .catch(() => { /* carte masquée si le classement est indisponible */ })
+    return () => { actif = false }
+  }, [])
 
   useEffect(() => {
     let actif = true
@@ -176,11 +220,11 @@ export default function TableauBordAdmin({ accessToken, tuiles, villes, ta, loca
   return (
     <div style={{ marginTop: 8 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
-        <h2 style={{ fontSize: 18, fontWeight: 800, color: '#1A1410', margin: 0 }}>{tt.titre}</h2>
+        <h2 style={{ fontSize: 'calc(18px * var(--lb-echelle, 1))', fontWeight: 800, color: 'var(--lb-texte, #1A1410)', margin: 0 }}>{tt.titre}</h2>
         <div style={{ display: 'flex', gap: 6 }}>
           {(['jour', 'semaine', 'mois'] as Granularite[]).map(g => (
             <button key={g} type="button" onClick={() => setGranularite(g)} aria-pressed={granularite === g}
-              style={{ background: granularite === g ? '#C8431A' : 'white', color: granularite === g ? 'white' : '#8C5A40', border: `1px solid ${granularite === g ? '#C8431A' : '#E8E0D0'}`, borderRadius: 999, padding: '6px 12px', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}>
+              style={{ background: granularite === g ? 'var(--lb-accent, #C8431A)' : 'var(--lb-surface, #FFFFFF)', color: granularite === g ? 'white' : 'var(--lb-doux, #8C5A40)', border: `1px solid ${granularite === g ? 'var(--lb-accent, #C8431A)' : 'var(--lb-bord, #E8E0D0)'}`, borderRadius: 999, padding: '6px 12px', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 'bold', cursor: 'pointer' }}>
               {tt.granularites[g]}
             </button>
           ))}
@@ -209,9 +253,9 @@ export default function TableauBordAdmin({ accessToken, tuiles, villes, ta, loca
       </GrilleChiffres>
 
       {chargement ? (
-        <p style={{ color: '#8C5A40', fontSize: 13, textAlign: 'center', padding: '30px 0' }}>{tt.chargement}</p>
+        <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', textAlign: 'center', padding: '30px 0' }}>{tt.chargement}</p>
       ) : !aDesDonnees ? (
-        <p style={{ color: '#8C5A40', fontSize: 13, textAlign: 'center', padding: '30px 0' }}>{tt.aucuneDonnee}</p>
+        <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', textAlign: 'center', padding: '30px 0' }}>{tt.aucuneDonnee}</p>
       ) : (
         <div>
           <GrilleCartes min={360}>
@@ -228,6 +272,11 @@ export default function TableauBordAdmin({ accessToken, tuiles, villes, ta, loca
       )}
 
       <GrilleCartes min={360}>
+        {villesAVenir.length > 0 && (
+          <Carte titre={tt.villesAVenirTitre} sousTitre={tt.villesAVenirSous}>
+            <BarresHorizontales locale={locale} unite={tt.unite} lignes={villesAVenir.slice(0, 8).map(v => ({ cle: v.ville, nom: v.ville, valeur: v.evenements }))} />
+          </Carte>
+        )}
         {villes.length > 0 && (
           <Carte titre={tt.villesTitre} sousTitre={tt.villesSous}>
             <BarresHorizontales locale={locale} unite={tt.unite} lignes={villes.slice(0, 8).map(v => ({ cle: v.ville, nom: v.ville, valeur: v.nb }))} />
@@ -236,7 +285,7 @@ export default function TableauBordAdmin({ accessToken, tuiles, villes, ta, loca
         {workflows && (
           <Carte titre={tt.sourcesTitre} sousTitre={tt.sourcesSous}>
             {totalAjouts === 0
-              ? <p style={{ fontSize: 13, color: '#8C5A40', margin: 0 }}>{tt.aucunAjout}</p>
+              ? <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: 0 }}>{tt.aucunAjout}</p>
               : <Anneau locale={locale} centre={nf(totalAjouts)} sousCentre={tt.centreAjouts}
                   parts={regrouperParts(ajouts.map(a => ({ cle: a.source, nom: a.source === 'formulaire' ? tt.formulaire : a.source, valeur: a.nb })), tt.autre)} />}
           </Carte>
@@ -259,7 +308,7 @@ export default function TableauBordAdmin({ accessToken, tuiles, villes, ta, loca
                   {gratteurs.map(g => (
                     <tr key={g.fichier}>
                       <td style={STYLE_TD}>{g.nom}</td>
-                      <td style={{ ...STYLE_TD, textAlign: 'right', color: '#8C5A40', whiteSpace: 'nowrap' }}>{g.dernier ? ilYa(g.dernier.le, ta) : '–'}</td>
+                      <td style={{ ...STYLE_TD, textAlign: 'right', color: 'var(--lb-doux, #8C5A40)', whiteSpace: 'nowrap' }}>{g.dernier ? ilYa(g.dernier.le, ta) : '–'}</td>
                       <td style={STYLE_TD}><Pastille etat={g.e.etat} texte={tt[g.e.cle]} /></td>
                     </tr>
                   ))}
@@ -267,9 +316,42 @@ export default function TableauBordAdmin({ accessToken, tuiles, villes, ta, loca
               </table>
             </div>
             <button type="button" onClick={() => onNaviguer('/admin/import/etat')}
-              style={{ marginTop: 10, background: 'none', border: 'none', padding: 0, color: '#C8431A', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
+              style={{ marginTop: 10, background: 'none', border: 'none', padding: 0, color: 'var(--lb-accent, #C8431A)', fontSize: 'calc(12px * var(--lb-echelle, 1))', fontWeight: 700, cursor: 'pointer' }}>
               {tt.toutVoir}
             </button>
+          </Carte>
+        </div>
+      )}
+
+      {usage !== null && (
+        <div style={{ marginBottom: 14 }}>
+          <Carte titre={tt.usageTitre} sousTitre={tt.usageSous}>
+            {usage === false ? (
+              <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: 0 }}>{tt.usageIndispo}</p>
+            ) : (
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                  <thead>
+                    <tr>
+                      <th style={STYLE_TH}>{tt.colMois}</th>
+                      {COLONNES_USAGE.map(([cle, libelle]) => (
+                        <th key={cle} style={{ ...STYLE_TH, textAlign: 'right' }}>{tt[libelle]}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[...usage].reverse().map(l => (
+                      <tr key={l.mois}>
+                        <td style={{ ...STYLE_TD, whiteSpace: 'nowrap' }}>{new Date(`${l.mois}-15T12:00:00Z`).toLocaleDateString(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' })}</td>
+                        {COLONNES_USAGE.map(([cle]) => (
+                          <td key={cle} style={{ ...STYLE_TD, textAlign: 'right' }}>{nf(l[cle])}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </Carte>
         </div>
       )}

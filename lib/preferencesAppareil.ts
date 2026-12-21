@@ -6,19 +6,21 @@
  * - sonMessages       : petit bip quand l'Assistant parle. Non par défaut.
  * - reduireAnimations : affichage sans mouvement (classe html.lb-sans-anim). Non par défaut,
  *                       toujours actif quand l'appareil le demande (prefers-reduced-motion).
+ * - horloge           : petite horloge à l'heure du téléphone dans l'en-tête de l'accueil. Oui par défaut.
  */
 
 export type PreferencesAppareil = {
   messagesSpontanes: boolean
   sonMessages: boolean
   reduireAnimations: boolean
+  horloge: boolean
 }
 
 export const CLE_PREFERENCES_APPAREIL = 'lotbo_preferences_appareil'
 export const EVT_PREFERENCES_APPAREIL = 'lotbo:preferences_appareil'
 export const CLASSE_SANS_ANIM = 'lb-sans-anim'
 
-const DEFAUTS: PreferencesAppareil = { messagesSpontanes: true, sonMessages: false, reduireAnimations: false }
+const DEFAUTS: PreferencesAppareil = { messagesSpontanes: true, sonMessages: false, reduireAnimations: false, horloge: true }
 
 export function lirePreferencesAppareil(): PreferencesAppareil {
   if (typeof window === 'undefined') return { ...DEFAUTS }
@@ -30,6 +32,7 @@ export function lirePreferencesAppareil(): PreferencesAppareil {
       messagesSpontanes: typeof p.messagesSpontanes === 'boolean' ? p.messagesSpontanes : DEFAUTS.messagesSpontanes,
       sonMessages: typeof p.sonMessages === 'boolean' ? p.sonMessages : DEFAUTS.sonMessages,
       reduireAnimations: typeof p.reduireAnimations === 'boolean' ? p.reduireAnimations : DEFAUTS.reduireAnimations,
+      horloge: typeof p.horloge === 'boolean' ? p.horloge : DEFAUTS.horloge,
     }
   } catch {
     return { ...DEFAUTS }
@@ -42,6 +45,14 @@ export function enregistrerPreferenceAppareil<K extends keyof PreferencesApparei
   appliquerAnimations(suivantes)
   window.dispatchEvent(new CustomEvent(EVT_PREFERENCES_APPAREIL, { detail: suivantes }))
   return suivantes
+}
+
+/** Enregistre toutes les préférences d'un coup (bouton « Enregistrer » de l'écran Réglages). */
+export function enregistrerPreferencesAppareil(p: PreferencesAppareil): PreferencesAppareil {
+  try { localStorage.setItem(CLE_PREFERENCES_APPAREIL, JSON.stringify(p)) } catch { /* stockage indisponible */ }
+  appliquerAnimations(p)
+  window.dispatchEvent(new CustomEvent(EVT_PREFERENCES_APPAREIL, { detail: p }))
+  return p
 }
 
 /** L'appareil demande lui-même moins de mouvement. */

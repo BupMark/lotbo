@@ -10,8 +10,31 @@ export type NomIcone = 'jaime' | 'signaler' | 'corriger' | 'reclamer' | 'partage
   | 'accueil' | 'appareil' | 'televerser' | 'oeil' | 'chevron' | 'coche' | 'formulaire' | 'scan' | 'globe' | 'commentaire'
   | 'cle' | 'cloche' | 'info' | 'cadenas' | 'aide' | 'fermer' | 'menu' | 'progression' | 'plan' | 'liste' | 'calendrierBarre' | 'interdit' | 'corbeille'
   | 'foire' | 'culte' | 'inauguration' | 'formation' | 'droit' | 'dupliquer' | 'horsLigne' | 'livre' | 'technologie'
+  | 'flamme' | 'epingle' | 'ticket' | 'etincelle' | 'boussole' | 'telecharger' | 'repeter' | 'fleche'
+  | 'immeuble' | 'telephone' | 'soleil' | 'lune' | 'nuage' | 'soleilNuage' | 'pluie' | 'neige' | 'orage' | 'brouillard' | 'thermometre' | 'alerte' | 'enregistrer'
 
 const TRAITS: Record<NomIcone, string[]> = {
+  immeuble: ['M3 21h18', 'M9 8h1', 'M9 12h1', 'M9 16h1', 'M14 8h1', 'M14 12h1', 'M14 16h1', 'M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16'],
+  telephone: ['M6 5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z', 'M11 4h2', 'M12 17v.01'],
+  soleil: ['M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0', 'M3 12h1m8-9v1m8 8h1m-9 8v1M5.6 5.6l.7.7m12.1-.7l-.7.7m0 11.4l.7.7m-12.1-.7l-.7.7'],
+  lune: ['M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1-8.313-12.454z'],
+  nuage: ['M6.657 18C4.085 18 2 15.993 2 13.517c0-2.475 2.085-4.482 4.657-4.482c.393-1.762 1.794-3.2 3.675-3.773c1.88-.572 3.956-.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927-1.551 3.487-3.465 3.487H6.657'],
+  soleilNuage: ['M9 18a4 4 0 0 1-.6-7.96a5 5 0 0 1 9.6 1.46h.5a3.25 3.25 0 0 1 0 6.5z', 'M4 5l1 1', 'M9 2v1.5', 'M2 9.5h1.5', 'M6.2 9.2a3 3 0 0 1 4-3.6'],
+  pluie: ['M7 18a4.6 4.4 0 0 1 0-9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7', 'M11 13v2m0 3v2m4-5v2m0 3v2'],
+  neige: ['M7 18a4.6 4.4 0 0 1 0-9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7', 'M11 15v.01m0 3v.01m0 3v.01m4-4v.01m0 3v.01'],
+  orage: ['M7 18a4.6 4.4 0 0 1 0-9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1', 'M13 14l-2 4h3l-2 4'],
+  brouillard: ['M7 16a4.6 4.4 0 0 1 0-9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7H7', 'M5 20h14'],
+  thermometre: ['M10 13.5a4 4 0 1 0 4 0V5a2 2 0 0 0-4 0v8.5', 'M10 9h4'],
+  alerte: ['M12 9v4', 'M10.363 3.591L2.257 17.125a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636-2.87L13.637 3.59a1.914 1.914 0 0 0-3.274 0z', 'M12 16h.01'],
+  enregistrer: ['M6 4h10l4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2', 'M10 14a2 2 0 1 0 4 0a2 2 0 1 0-4 0', 'M14 4v4H8V4'],
+  flamme: ['M12 10.941c2.333-3.308.167-7.823-1-8.941c0 3.395-2.235 5.299-3.667 6.706c-1.43 1.408-2.333 3.621-2.333 5.588c0 3.704 3.134 6.706 7 6.706s7-3.002 7-6.706c0-1.712-1.232-4.403-2.333-5.588c-2.084 3.353-3.257 3.353-4.667 2.235'],
+  epingle: ['M15 4.5l-4 4l-4 1.5l-1.5 1.5l7 7l1.5-1.5l1.5-4l4-4', 'M9 15l-4.5 4.5', 'M14.5 4l5.5 5.5'],
+  ticket: ['M15 5v2', 'M15 11v2', 'M15 17v2', 'M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2'],
+  etincelle: ['M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2-2a2 2 0 0 1-2-2a2 2 0 0 1-2 2zm0-12a2 2 0 0 1 2 2a2 2 0 0 1 2-2a2 2 0 0 1-2-2a2 2 0 0 1-2 2zM9 18a6 6 0 0 1 6-6a6 6 0 0 1-6-6a6 6 0 0 1-6 6a6 6 0 0 1 6 6'],
+  boussole: ['M8 16l2-6l6-2l-2 6l-6 2', 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0'],
+  telecharger: ['M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2', 'M7 11l5 5l5-5', 'M12 4v12'],
+  repeter: ['M4 12V9a3 3 0 0 1 3-3h13m-3-3l3 3l-3 3', 'M20 12v3a3 3 0 0 1-3 3H4m3 3l-3-3l3-3'],
+  fleche: ['M5 12h14', 'M13 18l6-6', 'M13 6l6 6'],
   foire: ['M3 21h18', 'M3 7v1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7H3l2-4h14l2 4', 'M5 21V10.85', 'M19 21V10.85', 'M9 21v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4'],
   culte: ['M3 21h18', 'M10 21v-4a2 2 0 0 1 4 0v4', 'M10 5h4', 'M12 3v5', 'M6 21v-9l6-4l6 4v9'],
   inauguration: ['M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3-5a9 9 0 0 0 6-8a3 3 0 0 0-3-3a9 9 0 0 0-8 6a6 6 0 0 0-5 3', 'M7 14a6 6 0 0 0-3 6a6 6 0 0 0 6-3', 'M15 9m-1 0a1 1 0 1 0 2 0a1 1 0 1 0-2 0'],
@@ -89,7 +112,7 @@ const TRAITS: Record<NomIcone, string[]> = {
 export function Icone({ nom, taille = 18, plein = false }: { nom: NomIcone, taille?: number, plein?: boolean }) {
   return (
     <svg width={taille} height={taille} viewBox="0 0 24 24" fill={plein ? 'currentColor' : 'none'} stroke="currentColor"
-      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none' }}>
+      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none', display: 'inline-block', verticalAlign: '-0.15em' }}>
       {TRAITS[nom].map((d, i) => <path key={i} d={d} />)}
     </svg>
   )
@@ -97,7 +120,7 @@ export function Icone({ nom, taille = 18, plein = false }: { nom: NomIcone, tail
 
 /** Même icône en chaîne HTML, pour les bulles de la carte (Mapbox) écrites en texte. */
 export function iconeSvgHtml(nom: NomIcone, taille = 13): string {
-  return `<svg width="${taille}" height="${taille}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;vertical-align:-2px;margin-right:4px">${TRAITS[nom].map(d => `<path d="${d}"/>`).join('')}</svg>`
+  return `<svg width="${taille}" height="${taille}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;display:inline-block;vertical-align:-2px;margin-right:4px">${TRAITS[nom].map(d => `<path d="${d}"/>`).join('')}</svg>`
 }
 
 type Reseau = 'whatsapp' | 'facebook' | 'x' | 'telegram' | 'linkedin'

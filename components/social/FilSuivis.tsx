@@ -42,22 +42,22 @@ export default function FilSuivis({ t, locale, userId }: { t: Textes; locale: st
   }
 
   return (
-    <section style={{ background: 'white', border: '1px solid #E8E0D0', borderRadius: 16, padding: 20, margin: '16px 0' }}>
-      <h2 style={{ fontSize: 16, fontWeight: 'bold', color: '#1A1410', margin: '0 0 8px' }}>{tf.titre}</h2>
+    <section style={{ background: 'var(--lb-surface, #FFFFFF)', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(16px * var(--lb-rayon, 1))', padding: 20, margin: '16px 0' }}>
+      <h2 style={{ fontSize: 'calc(16px * var(--lb-echelle, 1))', fontWeight: 'bold', color: 'var(--lb-texte, #1A1410)', margin: '0 0 8px' }}>{tf.titre}</h2>
       {donnees.fil.length === 0
-        ? <p style={{ fontSize: 13, color: '#8C5A40', margin: 0 }}>{donnees.suit ? tf.rien : tf.vide}</p>
+        ? <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: 0 }}>{donnees.suit ? tf.rien : tf.vide}</p>
         : donnees.fil.map((e, i) => (
-          <div key={`${e.type}-${e.personne.id}-${e.date}-${i}`} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '8px 0', borderTop: i ? '1px solid #F0E8DA' : 'none' }}>
+          <div key={`${e.type}-${e.personne.id}-${e.date}-${i}`} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '8px 0', borderTop: i ? '1px solid var(--lb-bord, #F0E8DA)' : 'none' }}>
             <Link href={`/membre/${e.personne.id}`} aria-label={e.personne.nom}><AvatarMembre nom={e.personne.nom || '?'} photo={e.personne.photo_url} taille={34} userId={e.personne.id} /></Link>
-            <p style={{ flex: 1, minWidth: 0, margin: 0, fontSize: 13, color: '#3D2F25', lineHeight: 1.4 }}>
-              <Link href={`/membre/${e.personne.id}`} style={{ fontWeight: 700, color: '#1A1410', textDecoration: 'none' }}>{e.personne.nom || '—'}</Link>{' '}
+            <p style={{ flex: 1, minWidth: 0, margin: 0, fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #3D2F25)', lineHeight: 1.4 }}>
+              <Link href={`/membre/${e.personne.id}`} style={{ fontWeight: 700, color: 'var(--lb-texte, #1A1410)', textDecoration: 'none' }}>{e.personne.nom || '—'}</Link>{' '}
               {e.type === 'publie' && e.evenement
                 ? <Link href={`/evenement/${segmentEvenement(e.evenement.id, e.evenement.titre)}`} style={{ color: 'inherit' }}>
                     {remplirTexte(tf.aPublie, { titre: e.evenement.titre })}{e.evenement.ville ? remplirTexte(tf.aVille, { ville: e.evenement.ville }) : ''}
                   </Link>
                 : remplirTexte(tf.aObtenuBadge, { badge: nomBadge(e) })}
             </p>
-            <span style={{ fontSize: 11, color: '#8C5A40', flex: 'none' }}>{quand(e.date)}</span>
+            <span style={{ fontSize: 'calc(11px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', flex: 'none' }}>{quand(e.date)}</span>
           </div>
         ))}
     </section>

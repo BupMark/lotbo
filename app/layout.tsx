@@ -3,16 +3,17 @@ import { Suspense } from "react";
 import { DM_Sans, Playfair_Display } from "next/font/google";
 import Script from "next/script";
 import { SCRIPT_PREFERENCES_APPAREIL } from "@/lib/preferencesAppareil";
+import { SCRIPT_APPARENCE } from "@/lib/apparence";
 import "./globals.css";
 import BandeauCookies from "../components/BandeauCookies";
 import StoreBanner from "../components/StoreBanner";
+import SuiviErreurs from "../components/SuiviErreurs";
 import Preloader from "../components/Preloader";
 import TabBarGlobal from "../components/TabBarGlobal";
 import CelebrationVilleGlobal from "../components/CelebrationVilleGlobal";
 import AnniversaireLotboGlobal from "../components/AnniversaireLotboGlobal";
 import GuideLotboGlobal from "../components/GuideLotboGlobal";
 import { LoyitaEtatVideProvider } from "../lib/contexteLoyitaEtatVide";
-import { Analytics } from "@vercel/analytics/react";
 import AmplitudeInit from "../components/AmplitudeInit";
 
 const dmSans = DM_Sans({
@@ -63,6 +64,8 @@ export default function RootLayout({
       <head>
         {/* N° 18 : « Réduire les animations » posé avant le premier rendu */}
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_PREFERENCES_APPAREIL }} />
+        {/* Écran Réglages : mode sombre, couleur, taille du texte et style posés avant le premier rendu */}
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_APPARENCE }} />
         <meta name="google-site-verification" content="8wSKUg7KlocohGadZaoocuZIJiMhGtwWUtf8UNwzais" />
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#C8431A" />
@@ -89,7 +92,7 @@ export default function RootLayout({
         <TabBarGlobal />
         <StoreBanner />
         <BandeauCookies />
-        <Analytics />
+        <SuiviErreurs />
         <AmplitudeInit />
         {/* ── Pixel Meta — chargé uniquement si la case « Publicité » est acceptée ── */}
         <Script id="meta-pixel" strategy="afterInteractive">
