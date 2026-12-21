@@ -2,7 +2,7 @@
 // Trait 1,8 px, couleur héritée (currentColor). Logos des réseaux en plein.
 
 export type NomIcone = 'jaime' | 'signaler' | 'corriger' | 'reclamer' | 'partager' | 'gerer'
-  | 'modifier' | 'inviter' | 'equipe' | 'stats' | 'email' | 'lien' | 'carte'
+  | 'modifier' | 'historique' | 'inviter' | 'equipe' | 'stats' | 'email' | 'lien' | 'carte'
   | 'lieu' | 'date' | 'heure' | 'organisateur' | 'enLigne' | 'coOrganise'
   | 'nouveauMembre' | 'badge' | 'palier' | 'gateau' | 'cible' | 'trophee'
   | 'admin' | 'deconnexion' | 'favori' | 'retour'
@@ -51,6 +51,7 @@ const TRAITS: Record<NomIcone, string[]> = {
   partager: ['M14 5l7 7-7 7', 'M21 12H10a7 7 0 0 0-7 7'],
   gerer: ['M4 6h8', 'M16 6h4', 'M4 12h2', 'M10 12h10', 'M4 18h11', 'M19 18h1', 'M14 4v4', 'M8 10v4', 'M17 16v4'],
   modifier: ['M4 20h4l10.5-10.5a2.828 2.828 0 1 0-4-4L4 16v4', 'M13.5 6.5l4 4'],
+  historique: ['M12 8v4l2 2', 'M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5'],
   inviter: ['M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0', 'M16 19h6', 'M19 16v6', 'M6 21v-2a4 4 0 0 1 4-4h4'],
   equipe: ['M5 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0', 'M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2', 'M16 3.13a4 4 0 0 1 0 7.75', 'M21 21v-2a4 4 0 0 0-3-3.85'],
   stats: ['M3 13a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z', 'M15 9a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z', 'M9 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z', 'M4 20h14'],

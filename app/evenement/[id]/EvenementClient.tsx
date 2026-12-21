@@ -34,7 +34,7 @@ function MiniCalendrier({ date, langue, petit = false }: { date: string, langue:
 const rondIcone: React.CSSProperties = { width: 30, height: 30, borderRadius: '50%', background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 10%, transparent)', color: 'var(--lb-accent, #C8431A)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }
 const flecheMenu = <span style={{ marginLeft: 'auto', color: 'var(--lb-doux, #8C5A40)', display: 'inline-flex' }}><Icone nom="fleche" taille={16} /></span>
 import { lancerConfettis, depuisElement } from '../../../lib/confettis'
-import { uuidDansSegment, urlEvenement as lienEvenement } from '../../../lib/lienEvenement'
+import { uuidDansSegment, urlEvenement as lienEvenement, segmentEvenement } from '../../../lib/lienEvenement'
 import { EntreesRetrait, FeuilleRetrait } from '../../../components/evenement/RetraitEvenement'
 import Link from 'next/link'
 import { useSocialVisible } from '../../../components/social/useSocialVisible'
@@ -1160,6 +1160,10 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
     { nom: 'E-mail', url: 'mailto:?subject=' + encodeURIComponent(ev.titre) + '&body=' + encodeURIComponent(textePartage + ' ' + urlPartage), canal: 'email' },
   ]
 
+  // Historique des modifications : réservé aux membres connectés (sinon passage par la connexion)
+  const cheminHistorique = `/evenement/${segmentEvenement(ev.id, ev.titre)}/historique`
+  const lienHistorique = userProfile ? cheminHistorique : `/login?redirect=${encodeURIComponent(cheminHistorique)}`
+
   // Menu « Gérer » : dans la barre du haut, à côté de « Mettre hors ligne » (maquette validée le 7 déc. 2026)
   const boutonGerer = peutGerer ? (
         <div style={{ position: 'relative', zIndex: menuGerer ? 61 : undefined }}>
@@ -1218,6 +1222,9 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
           <Icone nom="corriger" />{isDesktop && <span>{t.evenement.corrigerCourt}</span>}
         </button>
       )}
+      <Link href={lienHistorique} style={{ ...boutonSocial(), textDecoration: 'none' }} title={t.evenement.historique.onglet} aria-label={t.evenement.historique.onglet}>
+        <Icone nom="historique" />
+      </Link>
       {ev.user_id !== userProfile?.id && (
         <button onClick={() => { if (!userProfile) { window.location.href = '/login?redirect=/evenement/' + ev.id; return } setClaimModal(true) }}
           style={boutonSocial()} title={t.evenement.cestMonEvenement}>
@@ -1798,6 +1805,11 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
               <p style={{ color: 'var(--lb-texte, #3D2B1F)', lineHeight: 1.7, fontSize: 'calc(14px * var(--lb-echelle, 1))', whiteSpace: 'pre-wrap' }}>{ev.description}</p>
             </div>
           )}
+
+          <Link href={lienHistorique}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 20, color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 'bold', textDecoration: 'underline', textUnderlineOffset: 3 }}>
+            <Icone nom="historique" taille={15} />{t.evenement.historique.lienFiche}
+          </Link>
 
           {ev.lien && !enLigne && (
             <a href={ev.lien} target="_blank" rel="noopener noreferrer" onClick={() => signalerClicSortant(ev.id, 'billetterie')} style={{ display: 'block', width: '100%', textAlign: 'center', background: 'var(--lb-accent, #C8431A)', color: '#F7F2E8', fontWeight: 'bold', padding: '14px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', marginBottom: 12, textDecoration: 'none', fontSize: 'calc(15px * var(--lb-echelle, 1))' }}>
