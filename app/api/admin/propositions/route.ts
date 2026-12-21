@@ -96,8 +96,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: `Champ non reconnu ou valeur invalide : ${prop.champ_modifie}` }, { status: 400 })
     }
 
+    // Marge d'une minute : l'horloge de la base et celle du serveur peuvent différer un peu
+    const debutApplication = new Date(Date.now() - 60_000).toISOString()
     const { error: updateErr } = await admin.from('evenements').update(updatePayload).eq('id', prop.evenement_id)
     if (updateErr) throw updateErr
+
+    // Historique public : la ligne écrite par le déclencheur est attribuée au membre
+    // qui a proposé la correction (sans effet si la table n'existe pas encore)
+    await admin.from('evenements_historique')
+      .update({ origine: 'proposition', auteur_id: prop.proposant_id ?? null, proposition_id: String(prop.id) })
+      .eq('evenement_id', prop.evenement_id)
+      .eq('origine', 'serveur')
+      .is('proposition_id', null)
+      .gte('cree_le', debutApplication)
 
     const { error: statutErr } = await admin.from('propositions_modifications').update({ statut: 'acceptee' }).eq('id', propositionId)
     if (statutErr) throw statutErr
