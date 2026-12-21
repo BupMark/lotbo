@@ -43,10 +43,10 @@ const LIBELLES: Record<string, Record<Langue, LibelleFn>> = {
     ht: (n, ville) => `${n} anketè teren atenn objektif yo${ville ? ` nan ${ville}` : ''}`,
   },
   badge_debloque: {
-    fr: () => 'ont débloqué un badge',
+    fr: (n) => `${n > 1 ? 'ont' : 'a'} débloqué un badge`,
     en: () => 'unlocked a badge',
-    es: () => 'desbloquearon una insignia',
-    pt: () => 'desbloquearam um badge',
+    es: (n) => `${n > 1 ? 'desbloquearon' : 'desbloqueó'} una insignia`,
+    pt: (n) => `${n > 1 ? 'desbloquearam' : 'desbloqueou'} um badge`,
     ht: () => 'debloke yon badj',
   },
   // Badge « Premier à publier » (19 déc. 2026) : une ville par ligne
@@ -58,17 +58,17 @@ const LIBELLES: Record<string, Record<Langue, LibelleFn>> = {
     ht: (n, ville) => `pibliye premye evènman nan ${ville} sou LOTBO`,
   },
   palier_anciennete: {
-    fr: () => 'fêtent un palier d\'ancienneté sur LOTBO',
-    en: () => 'are celebrating a milestone on LOTBO',
-    es: () => 'están celebrando un hito en LOTBO',
-    pt: () => 'estão celebrando um marco no LOTBO',
+    fr: (n) => `${n > 1 ? 'fêtent' : 'fête'} un palier d'ancienneté sur LOTBO`,
+    en: (n) => `${n > 1 ? 'are' : 'is'} celebrating a milestone on LOTBO`,
+    es: (n) => `${n > 1 ? 'están' : 'está'} celebrando un hito en LOTBO`,
+    pt: (n) => `${n > 1 ? 'estão' : 'está'} celebrando um marco no LOTBO`,
     ht: () => 'ap selebre yon etap sou LOTBO',
   },
   anniversaire: {
-    fr: () => 'fêtent leur anniversaire aujourd\'hui',
-    en: () => 'are celebrating their birthday today',
-    es: () => 'están celebrando su cumpleaños hoy',
-    pt: () => 'estão celebrando seu aniversário hoje',
+    fr: (n) => n > 1 ? 'fêtent leur anniversaire aujourd\'hui' : 'fête son anniversaire aujourd\'hui',
+    en: (n) => `${n > 1 ? 'are' : 'is'} celebrating their birthday today`,
+    es: (n) => `${n > 1 ? 'están' : 'está'} celebrando su cumpleaños hoy`,
+    pt: (n) => `${n > 1 ? 'estão' : 'está'} celebrando seu aniversário hoje`,
     ht: () => 'ap fete anivèsè yo jodi a',
   },
   ville_top_changee: {
@@ -185,8 +185,12 @@ export async function GET(request: Request) {
       const libelleFn = LIBELLES[type]?.[langue]
       let libelle: string
       if (TYPES_AVEC_PRENOMS.has(type)) {
-        const prenoms = items.map(i => i.user_id ? prenomsMap.get(i.user_id) : null).filter(Boolean) as string[]
-        libelle = libelleFn ? formatNoms(prenoms, libelleFn(n, villeAffichee), langue) : type
+        // Une personne citée une seule fois ; l'accord du verbe suit les personnes affichées
+        // (« Lambert fête », « Lambert, Ana fêtent », « Des membres fêtent »)
+        const idsCites = [...new Set(items.map(i => i.user_id).filter((id): id is string => !!id && prenomsMap.has(id)))]
+        const prenoms = idsCites.map(id => prenomsMap.get(id)!)
+        const nAccord = prenoms.length === 1 ? 1 : 2
+        libelle = libelleFn ? formatNoms(prenoms, libelleFn(nAccord, villeAffichee), langue) : type
       } else {
         libelle = libelleFn ? libelleFn(n, villeAffichee) : type
       }
