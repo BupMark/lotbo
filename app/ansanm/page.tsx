@@ -72,7 +72,7 @@ const CSS_GRILLE = `
 .ans-flux{display:flex;flex-direction:column;gap:12px}
 .ans-trier{margin:0;font-size:calc(12px * var(--lb-echelle, 1));color:var(--lb-doux, #8C5A40)}.ans-trier b{color:var(--lb-texte, #1A1410)}
 .ans-vide{color:var(--lb-doux, #8C5A40);font-size:calc(13px * var(--lb-echelle, 1));text-align:center;margin:12px 0;background:var(--lb-surface, #fff);border:1px solid var(--lb-bord, #E8E0D0);border-radius:calc(16px * var(--lb-rayon, 1));padding:20px}
-.ans-charge{display:flex;gap:8px;align-items:center;justify-content:center;color:var(--lb-doux, #8C5A40);font-size:calc(12px * var(--lb-echelle, 1));padding:10px 0 4px}
+.ans-charge{cursor:pointer;display:flex;gap:8px;align-items:center;justify-content:center;color:var(--lb-doux, #8C5A40);font-size:calc(12px * var(--lb-echelle, 1));padding:10px 0 4px}
 .ans-charge span{width:14px;height:14px;border-radius:50%;border:2px solid var(--lb-bord, #EADCCB);border-top-color:#C8431A;animation:ans-tourne .8s linear infinite}
 @keyframes ans-tourne{to{transform:rotate(360deg)}}
 .ans-inter{font-size:calc(11px * var(--lb-echelle, 1));font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--lb-doux, #8C5A40);margin:6px 4px -6px}
@@ -394,14 +394,7 @@ export default function AnsanmPage() {
       })
   }, [userId, villesVersion])
 
-  // Défilement continu : 10 cartes de plus quand le bas du fil approche
-  useEffect(() => {
-    const el = sentinelle.current
-    if (!el) return
-    const obs = new IntersectionObserver(e => { if (e[0]?.isIntersecting) setNbVisibles(n => n + 10) }, { rootMargin: '600px 0px' })
-    obs.observe(el)
-    return () => obs.disconnect()
-  }, [nbVisibles, loadingFil, filtre, format])
+  const chargerPlus = useCallback(() => setNbVisibles(n => n + 10), [])
 
   const choisirFiltre = useCallback((f: FiltreAnsanm) => {
     setFiltre(f)
@@ -463,6 +456,19 @@ export default function AnsanmPage() {
   const tous = [...filEvenements, ...filAutres, ...(socialVisible ? filPartages : [])]
   const comptes = compter(tous)
   const filOrdonne = ordonner(tous, filtre === 'suivis' && !socialVisible ? 'tout' : filtre, maintenant, [...mesVilles, ...(localisation ? [localisation.ville] : [])], tirages)
+
+  // Défilement continu : 10 cartes de plus quand le bas du fil approche.
+  // La sentinelle peut apparaître après coup (partages arrivés après le fil) :
+  // l'effet dépend donc aussi de sa présence, sinon elle tournerait sans fin (21 déc. 2026).
+  const resteACharger = !loadingFil && nbVisibles < filOrdonne.length
+  useEffect(() => {
+    const el = sentinelle.current
+    if (!el || !resteACharger) return
+    const obs = new IntersectionObserver(e => { if (e[0]?.isIntersecting) chargerPlus() }, { rootMargin: '600px 0px' })
+    obs.observe(el)
+    return () => obs.disconnect()
+  }, [nbVisibles, loadingFil, filtre, format, resteACharger, chargerPlus])
+
   const doitChoisirVille = !!userId && villesChargees && mesVilles.length === 0 && !localisation
   const villeRef = localisation?.ville ?? mesVilles[0] ?? null
   const blocSuggestions = (forme: 'liste' | 'rangee') => (
@@ -840,8 +846,8 @@ export default function AnsanmPage() {
                 })
               )}
               {format === 'mobile' && !loadingFil && encartsMobile.slice(Math.min(nbVisibles, filOrdonne.length) + 1).filter(Boolean).map((e, i) => <div key={`fin-${i}`}>{e}</div>)}
-              {nbVisibles < filOrdonne.length && (
-                <div ref={sentinelle} className="ans-charge"><span />{tn.chargementSuite}</div>
+              {resteACharger && (
+                <div ref={sentinelle} className="ans-charge" onClick={chargerPlus}><span />{tn.chargementSuite}</div>
               )}
             </div>
           </main>
