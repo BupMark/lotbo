@@ -195,10 +195,12 @@ export function AireCourbe({ donnees, nomAire, nomLigne, locale, hauteur = 220 }
 
 // ─── Barres horizontales (classement) ────────────────────────────────────────
 
-export function BarresHorizontales({ lignes, locale, unite }: {
+export function BarresHorizontales({ lignes, locale, unite, sur }: {
   lignes: { cle: string; nom: string; valeur: number }[]; locale: string; unite?: string
+  /** Nombre de réponses : affiche des pourcentages et des barres à l'échelle de 100 % */
+  sur?: number
 }) {
-  const max = Math.max(1, ...lignes.map(l => l.valeur))
+  const max = sur ? sur : Math.max(1, ...lignes.map(l => l.valeur))
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
       {lignes.map(l => (
@@ -208,7 +210,7 @@ export function BarresHorizontales({ lignes, locale, unite }: {
           <span style={{ height: 12, display: 'block' }}>
             <span style={{ display: 'block', height: 12, width: `${Math.max(1.5, l.valeur / max * 100)}%`, background: COULEURS_SERIES[0], borderRadius: '0 4px 4px 0' }} />
           </span>
-          <span style={{ fontSize: 12, fontWeight: 700, minWidth: 34, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{l.valeur.toLocaleString(locale)}</span>
+          <span style={{ fontSize: 12, fontWeight: 700, minWidth: 34, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{sur ? (l.valeur / sur).toLocaleString(locale, { style: 'percent' }) : l.valeur.toLocaleString(locale)}</span>
         </div>
       ))}
     </div>

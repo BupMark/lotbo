@@ -5,7 +5,7 @@
 import type { TextesAdmin } from '../../lib/textesAdmin'
 
 export type OngletAdmin = 'accueil' | 'evenements' | 'signalements' | 'import' | 'utilisateurs' | 'reclamations'
-  | 'reclamations_org' | 'candidatures' | 'propositions' | 'revision_geo' | 'organisations' | 'villes' | 'doublons' | 'scrapers' | 'parametres' | 'agent_deposer' | 'agent_file' | 'agent_taches' | 'audit_sources' | 'campagnes' | 'avis' | 'fonctionnalites' | 'comptabilite' | 'enq_progression' | 'enq_fiches' | 'partenaires'
+  | 'reclamations_org' | 'candidatures' | 'propositions' | 'revision_geo' | 'organisations' | 'villes' | 'doublons' | 'scrapers' | 'parametres' | 'agent_deposer' | 'agent_file' | 'agent_taches' | 'audit_sources' | 'campagnes' | 'avis' | 'fonctionnalites' | 'comptabilite' | 'enq_progression' | 'enq_stats' | 'enq_fiches' | 'partenaires'
 export type StatutVue = 'en_attente' | 'approuve' | 'en_cours' | 'archive' | 'rejete' | 'hors_ligne' | 'tous'
 export type IconeRubrique = 'accueil' | 'date' | 'signaler' | 'equipe' | 'televerser' | 'culture' | 'lieu' | 'scan' | 'carte' | 'recu' | 'cible' | 'immeuble'
 export type CleCompteur = 'enAttente' | 'approuves' | 'aVenir' | 'enCours' | 'archives' | 'horsLigne' | 'rejetes' | 'total' | 'revisionGeo' | 'propositions'
@@ -71,6 +71,7 @@ export const RUBRIQUES: RubriqueAdmin[] = [
     // Programme enquêteurs terrain (22 déc. 2026) : ouvert à l'admin et à l'enquêteur admin
     id: 'enqueteurs', libelle: 'Enquêteurs', libelleCourt: 'Enquêteurs', icone: 'cible', pourEnqueteur: true, vues: [
       { slug: 'progression', libelle: 'Progression', onglet: 'enq_progression', pourEnqueteur: true },
+      { slug: 'statistiques', libelle: 'Statistiques', onglet: 'enq_stats', pourEnqueteur: true },
       { slug: 'candidatures', libelle: 'Candidatures', onglet: 'candidatures', compteur: 'candidatures', pourEnqueteur: true },
       { slug: 'fiches-sans-nom', libelle: 'Fiches sans nom', onglet: 'enq_fiches', compteur: 'fichesSansNom', pourEnqueteur: true },
     ],
