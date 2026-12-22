@@ -5,9 +5,9 @@
 import type { TextesAdmin } from '../../lib/textesAdmin'
 
 export type OngletAdmin = 'accueil' | 'evenements' | 'signalements' | 'import' | 'utilisateurs' | 'reclamations'
-  | 'reclamations_org' | 'candidatures' | 'propositions' | 'revision_geo' | 'organisations' | 'villes' | 'doublons' | 'scrapers' | 'parametres' | 'agent_deposer' | 'agent_file' | 'agent_taches' | 'audit_sources' | 'campagnes' | 'avis' | 'fonctionnalites'
+  | 'reclamations_org' | 'candidatures' | 'propositions' | 'revision_geo' | 'organisations' | 'villes' | 'doublons' | 'scrapers' | 'parametres' | 'agent_deposer' | 'agent_file' | 'agent_taches' | 'audit_sources' | 'campagnes' | 'avis' | 'fonctionnalites' | 'comptabilite'
 export type StatutVue = 'en_attente' | 'approuve' | 'en_cours' | 'archive' | 'rejete' | 'hors_ligne' | 'tous'
-export type IconeRubrique = 'accueil' | 'date' | 'signaler' | 'equipe' | 'televerser' | 'culture' | 'lieu' | 'scan' | 'carte'
+export type IconeRubrique = 'accueil' | 'date' | 'signaler' | 'equipe' | 'televerser' | 'culture' | 'lieu' | 'scan' | 'carte' | 'recu'
 export type CleCompteur = 'enAttente' | 'approuves' | 'aVenir' | 'enCours' | 'archives' | 'horsLigne' | 'rejetes' | 'total' | 'revisionGeo' | 'propositions'
   | 'signalements' | 'reclamations' | 'reclamationsOrg' | 'membres' | 'candidatures' | 'sources'
   | 'orgToutes' | 'orgVerifiees' | 'orgSansProprietaire' | 'orgSuspendues'
@@ -34,6 +34,7 @@ export interface RubriqueAdmin {
   pourEnqueteur?: boolean
   cachee?: boolean         // pas dans le rail (ex. Paramètres, ouvert depuis le profil)
   separee?: boolean        // isolée en bas du rail, sous un séparateur (ex. Agent de collecte)
+  privee?: boolean         // visible par les seuls comptes autorisés (Comptabilité : le fondateur)
   compteurRail?: CleCompteur // pastille chiffrée sur l'entrée du rail
 }
 
@@ -98,6 +99,17 @@ export const RUBRIQUES: RubriqueAdmin[] = [
       { slug: 'etat', libelle: 'État des scrapers', onglet: 'scrapers', compteur: 'scrapersEchecs' },
       { slug: 'sources', libelle: 'Sources et import', onglet: 'import', compteur: 'sources' },
       { slug: 'audit-sources', libelle: 'Audit des sources', onglet: 'audit_sources', compteur: 'sourcesAFaire' },
+    ],
+  },
+  {
+    // Comptabilité privée du fondateur (22 déc. 2026) : accès vérifié par la base (comptabilite_autorisee)
+    id: 'comptabilite', libelle: 'Comptabilité', libelleCourt: 'Compta', icone: 'recu', privee: true, vues: [
+      { slug: 'synthese', libelle: 'Synthèse', onglet: 'comptabilite', filtre: 'synthese' },
+      { slug: 'recettes', libelle: 'Recettes', onglet: 'comptabilite', filtre: 'recettes' },
+      { slug: 'depenses', libelle: 'Dépenses', onglet: 'comptabilite', filtre: 'depenses' },
+      { slug: 'echeances', libelle: 'Échéances', onglet: 'comptabilite', filtre: 'echeances' },
+      { slug: 'taches', libelle: 'Tâches', onglet: 'comptabilite', filtre: 'taches' },
+      { slug: 'credits', libelle: 'Crédits', onglet: 'comptabilite', filtre: 'credits' },
     ],
   },
   {
