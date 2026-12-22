@@ -5,11 +5,11 @@
 import type { TextesAdmin } from '../../lib/textesAdmin'
 
 export type OngletAdmin = 'accueil' | 'evenements' | 'signalements' | 'import' | 'utilisateurs' | 'reclamations'
-  | 'reclamations_org' | 'candidatures' | 'propositions' | 'revision_geo' | 'organisations' | 'villes' | 'doublons' | 'scrapers' | 'parametres' | 'agent_deposer' | 'agent_file' | 'agent_taches' | 'audit_sources' | 'campagnes' | 'avis' | 'fonctionnalites' | 'comptabilite'
+  | 'reclamations_org' | 'candidatures' | 'propositions' | 'revision_geo' | 'organisations' | 'villes' | 'doublons' | 'scrapers' | 'parametres' | 'agent_deposer' | 'agent_file' | 'agent_taches' | 'audit_sources' | 'campagnes' | 'avis' | 'fonctionnalites' | 'comptabilite' | 'enq_progression' | 'enq_fiches'
 export type StatutVue = 'en_attente' | 'approuve' | 'en_cours' | 'archive' | 'rejete' | 'hors_ligne' | 'tous'
-export type IconeRubrique = 'accueil' | 'date' | 'signaler' | 'equipe' | 'televerser' | 'culture' | 'lieu' | 'scan' | 'carte' | 'recu'
+export type IconeRubrique = 'accueil' | 'date' | 'signaler' | 'equipe' | 'televerser' | 'culture' | 'lieu' | 'scan' | 'carte' | 'recu' | 'cible'
 export type CleCompteur = 'enAttente' | 'approuves' | 'aVenir' | 'enCours' | 'archives' | 'horsLigne' | 'rejetes' | 'total' | 'revisionGeo' | 'propositions'
-  | 'signalements' | 'reclamations' | 'reclamationsOrg' | 'membres' | 'candidatures' | 'sources'
+  | 'signalements' | 'reclamations' | 'reclamationsOrg' | 'membres' | 'candidatures' | 'fichesSansNom' | 'sources'
   | 'orgToutes' | 'orgVerifiees' | 'orgSansProprietaire' | 'orgSuspendues'
   | 'villesFiches' | 'villesSansFiche' | 'villesAVerifier' | 'doublons' | 'scrapersEchecs'
   | 'campagnesATraiter' | 'avisSignales' | 'agentPrets' | 'agentACompleter' | 'agentDoublons' | 'agentEchecs' | 'agentPublies' | 'agentEnCours' | 'agentATraiter' | 'agentATransferer' | 'agentScrapers' | 'agentVerifJuridique' | 'sourcesAFaire'
@@ -63,9 +63,16 @@ export const RUBRIQUES: RubriqueAdmin[] = [
     ],
   },
   {
-    id: 'membres', libelle: 'Membres', libelleCourt: 'Membres', icone: 'equipe', pourEnqueteur: true, vues: [
+    id: 'membres', libelle: 'Membres', libelleCourt: 'Membres', icone: 'equipe', vues: [
       { slug: 'utilisateurs', libelle: 'Utilisateurs', onglet: 'utilisateurs', compteur: 'membres' },
-      { slug: 'candidatures', libelle: 'Candidatures enquêteurs', onglet: 'candidatures', compteur: 'candidatures', pourEnqueteur: true },
+    ],
+  },
+  {
+    // Programme enquêteurs terrain (22 déc. 2026) : ouvert à l'admin et à l'enquêteur admin
+    id: 'enqueteurs', libelle: 'Enquêteurs', libelleCourt: 'Enquêteurs', icone: 'cible', pourEnqueteur: true, vues: [
+      { slug: 'progression', libelle: 'Progression', onglet: 'enq_progression', pourEnqueteur: true },
+      { slug: 'candidatures', libelle: 'Candidatures', onglet: 'candidatures', compteur: 'candidatures', pourEnqueteur: true },
+      { slug: 'fiches-sans-nom', libelle: 'Fiches sans nom', onglet: 'enq_fiches', compteur: 'fichesSansNom', pourEnqueteur: true },
     ],
   },
   {
@@ -142,10 +149,14 @@ export function rubriquesPourRole(role: string | null): RubriqueAdmin[] {
     .map(r => ({ ...r, vues: r.vues.filter(v => v.pourEnqueteur) }))
 }
 
+// Vues déplacées : les anciens liens (e-mails, page d'ouverture enregistrée) restent valables
+const CHEMINS_DEPLACES: Record<string, string> = { 'membres/candidatures': 'enqueteurs/candidatures' }
+
 /** « evenements/en-attente » → rubrique, vue. Une rubrique seule donne sa première vue (estRacine). */
 export function resoudreChemin(chemin: string, role: string | null): { rubrique: RubriqueAdmin; vue: VueAdmin | null; estRacine: boolean } {
   const rubriques = rubriquesPourRole(role)
-  const [idRubrique = '', slug = ''] = chemin.replace(/^\/?admin\/?/, '').split('/').filter(Boolean).concat(['', '']).slice(0, 2)
+  const demande = chemin.replace(/^\/?admin\/?/, '').replace(/\/$/, '')
+  const [idRubrique = '', slug = ''] = (CHEMINS_DEPLACES[demande] ?? demande).split('/').filter(Boolean).concat(['', '']).slice(0, 2)
   const rubrique = rubriques.find(r => r.id === idRubrique) ?? rubriques[0]
   if (rubrique.vues.length === 0) return { rubrique, vue: null, estRacine: false }
   const vue = rubrique.vues.find(v => v.slug === slug)

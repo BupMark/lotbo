@@ -34,6 +34,15 @@ const ENQUETEUR_NOMS: Record<string, string> = {
   osny: 'Osny Pierre Louis',
 }
 
+// Fiches d'avant juillet 2026 : enregistrées sous un nom court, sans lien vers l'enquêteur
+const ANCIENS_NOMS: Record<string, string> = {
+  'ce10da4c-91dc-4c1c-b0e9-7def3ffae063': 'gaetchens',
+  '5f6a39c9-1ddd-4fdd-9ef9-d03b48d31277': 'aicha',
+  'c2bc3b9e-422e-411f-b02c-313e46218b6d': 'syndia',
+  'b897e0d0-f71c-41c3-9dd2-b7ee5de48e04': 'osny',
+}
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
+
 function getTodayHaiti(): string {
   return new Date().toLocaleString('sv', { timeZone: 'America/Port-au-Prince' }).slice(0, 10)
 }
@@ -87,7 +96,12 @@ export default async function TableauDeBord({ searchParams }: PageProps) {
     .order('created_at', { ascending: false })
     .limit(2000)
 
-  if (enqueteurFilter) query = query.eq('enqueteur', enqueteurFilter)
+  // Lien « Voir ses fiches » de l'admin : filtre par identifiant, anciennes fiches comprises
+  const filtreParId = UUID.test(enqueteurFilter)
+  if (filtreParId) {
+    const ancien = ANCIENS_NOMS[enqueteurFilter]
+    query = query.or([`enqueteur_id.eq.${enqueteurFilter}`, ...(ancien ? [`enqueteur.eq.${ancien}`] : [])].join(','))
+  } else if (enqueteurFilter) query = query.eq('enqueteur', enqueteurFilter)
   if (fromDate) query = query.gte('date', fromDate)
   if (toDate) query = query.lte('date', toDate)
 
@@ -107,6 +121,10 @@ export default async function TableauDeBord({ searchParams }: PageProps) {
   const knownSlugs = Object.keys(ENQUETEUR_NOMS)
   const extraSlugs = dbSlugs.filter((s) => !knownSlugs.includes(s)).sort()
   const enqueteurs = [...knownSlugs, ...extraSlugs]
+
+  const { data: choisi } = filtreParId
+    ? await lecture.from('enqueteurs').select('nom_affichage').eq('id', enqueteurFilter).maybeSingle()
+    : { data: null }
 
   // ── Bloc 1 : compteur du jour ─────────────────────────────────────────────
   const todayHaiti = getTodayHaiti()
@@ -148,6 +166,7 @@ export default async function TableauDeBord({ searchParams }: PageProps) {
         <form method="GET">
           <select name="enqueteur" style={S.select} defaultValue={enqueteurFilter}>
             <option value="">— Tous les enquêteurs —</option>
+            {filtreParId && <option value={enqueteurFilter}>{choisi?.nom_affichage ?? enqueteurFilter}</option>}
             {enqueteurs.map((e) => (
               <option key={e} value={e}>{ENQUETEUR_NOMS[e] ?? e}</option>
             ))}
