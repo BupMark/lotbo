@@ -3,13 +3,14 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { signalerErreurClient } from '../lib/signalerErreurClient'
+import { useVersionPerimee } from '../lib/useVersionPerimee'
 
-const TEXTES: Record<string, { message: string; reessayer: string; accueil: string }> = {
-  fr: { message: 'Une erreur est survenue. Réessaie.', reessayer: 'Réessayer', accueil: "Retour à l'accueil" },
-  en: { message: 'An error occurred. Please try again.', reessayer: 'Try again', accueil: 'Back to home' },
-  es: { message: 'Ocurrió un error. Inténtalo de nuevo.', reessayer: 'Reintentar', accueil: 'Volver al inicio' },
-  pt: { message: 'Ocorreu um erro. Tenta novamente.', reessayer: 'Tentar novamente', accueil: 'Voltar ao início' },
-  ht: { message: 'Yon erè rive. Eseye ankò.', reessayer: 'Eseye ankò', accueil: 'Retounen' },
+const TEXTES: Record<string, { message: string; reessayer: string; accueil: string; chargement: string }> = {
+  fr: { message: 'Une erreur est survenue. Réessaie.', reessayer: 'Réessayer', accueil: "Retour à l'accueil", chargement: 'Chargement…' },
+  en: { message: 'An error occurred. Please try again.', reessayer: 'Try again', accueil: 'Back to home', chargement: 'Loading…' },
+  es: { message: 'Ocurrió un error. Inténtalo de nuevo.', reessayer: 'Reintentar', accueil: 'Volver al inicio', chargement: 'Cargando…' },
+  pt: { message: 'Ocorreu um erro. Tenta novamente.', reessayer: 'Tentar novamente', accueil: 'Voltar ao início', chargement: 'Carregando…' },
+  ht: { message: 'Yon erè rive. Eseye ankò.', reessayer: 'Eseye ankò', accueil: 'Retounen', chargement: 'N ap chaje…' },
 }
 
 function sAbonnerSansEffet(): () => void {
@@ -33,6 +34,7 @@ export default function ErreurPage({
     () => 'fr',
   )
   const t = textesPour(langue)
+  const { enAttente, reessayer } = useVersionPerimee(error, reset)
 
   useEffect(() => {
     signalerErreurClient(error, 'boundary', error.digest)
@@ -55,7 +57,7 @@ export default function ErreurPage({
         <span style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: 'calc(26px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-accent, #C8431A)' }}>bo</span>
       </Link>
 
-      <p style={{
+      <p role="status" style={{
         fontSize: 'calc(16px * var(--lb-echelle, 1))',
         color: 'var(--lb-texte, #1A1410)',
         lineHeight: 1.6,
@@ -63,13 +65,13 @@ export default function ErreurPage({
         margin: '0 0 32px',
         fontWeight: 600,
       }}>
-        {t.message}
+        {enAttente ? t.chargement : t.message}
       </p>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12, width: '100%', maxWidth: 320 }}>
         <button
           type="button"
-          onClick={reset}
+          onClick={reessayer}
           style={{
             background: 'var(--lb-accent, #C8431A)',
             color: 'white',
