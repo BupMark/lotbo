@@ -22,6 +22,7 @@ import { segmentEvenement } from '../../../lib/lienEvenement'
 import { getEventImage } from '../../../lib/fallbackImages'
 import { cssUrl } from '../../../lib/cssUrl'
 import type { BadgeMembre, EvenementMembre, PageMembre } from '../../../lib/social'
+import { jourEvenement } from '../../../lib/dateEvenement'
 import CompteurAnime from '../../../components/CompteurAnime'
 import { Couverture, TitreAnime } from '../../../components/mouvement/Couverture'
 import { IconeSociale } from '../../../components/social/IconesSociales'
@@ -140,6 +141,7 @@ export default function PageMembrePublique() {
   }, [message])
 
   const date = (iso: string | null) => iso ? new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short' }) : ''
+  const dateDebut = (jour: string | null) => jour ? jourEvenement(jour).toLocaleDateString(locale, { day: 'numeric', month: 'short' }) : ''
   const membreId = page?.membre?.id ?? ''
 
   const action = async (chemin: string, methode: 'POST' | 'DELETE') => {
@@ -377,7 +379,7 @@ export default function PageMembrePublique() {
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span className={`mb-tag ${courant.classe}`}>{courant.tag}</span>
                     <p>{e.titre}</p>
-                    <small>{[e.ville, date(e.date_debut)].filter(Boolean).join(' · ')}</small>
+                    <small>{[e.ville, dateDebut(e.date_debut)].filter(Boolean).join(' · ')}</small>
                   </span>
                   <span className="mb-chev"><IconeSociale nom="chevron" taille={20} /></span>
                 </Link>

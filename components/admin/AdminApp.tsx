@@ -37,6 +37,7 @@ import { FichesSansNom, ProgressionEnqueteurs, type SuiviEnqueteurs } from './vu
 import { CandidaturesAdmin, PropositionsAdmin, RevisionGeoAdmin } from './vues/QualiteAdmin'
 import { type PreferencesAdmin, PREFERENCES_DEFAUT, lirePreferences } from './preferencesAdmin'
 import { useLangue } from '../../lib/useLangue'
+import { jourEvenement } from '../../lib/dateEvenement'
 import { Icone } from '../IconesEvenement'
 import { getTextesAdmin, pluriel as plurielTexte, remplir, LOCALE_ADMIN } from '../../lib/textesAdmin'
 
@@ -105,7 +106,7 @@ const matchTemporel = (dateStr: string, filtre: FiltreTemporel): boolean => {
   if (filtre === 'tous') return true
   if (!dateStr) return false
   const now  = new Date()
-  const date = new Date(dateStr)
+  const date = jourEvenement(dateStr)
   if (filtre === 'aujourd_hui') {
     return date.getDate() === now.getDate() && date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear()
   }
@@ -1242,10 +1243,10 @@ export default function Admin() {
   const getStatutTemporel = (ev: Evenement): 'a_venir' | 'en_cours' | 'archive' => {
     const dateRef = ev.date_fin || ev.date_debut || ev.date
     if (!dateRef) return 'a_venir'
-    const debut      = new Date(ev.date_debut || ev.date || dateRef)
-    const fin        = new Date(ev.date_fin   || ev.date_debut || ev.date || dateRef)
+    const debut      = jourEvenement(ev.date_debut || ev.date || dateRef)
+    const fin        = jourEvenement(ev.date_fin   || ev.date_debut || ev.date || dateRef)
     const aujourdhui = new Date(); aujourdhui.setHours(0, 0, 0, 0)
-    const demain     = new Date(aujourdhui);  demain.setDate(demain.getDate() + 1)
+    const demain     = new Date(aujourdhui);  demain.setDate(demain.getDate() + 1); demain.setHours(12) // les jours sont lus à midi
     if (fin < aujourdhui)                    return 'archive'
     if (debut <= demain && fin >= aujourdhui) return 'en_cours'
     return 'a_venir'

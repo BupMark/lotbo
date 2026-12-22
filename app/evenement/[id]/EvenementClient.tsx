@@ -20,7 +20,7 @@ const LOCALE_DATES: Record<string, string> = { fr: 'fr-FR', en: 'en-GB', es: 'es
 
 // Petit calendrier (mois en brique, jour en gros) à la place de l'emoji 📅
 function MiniCalendrier({ date, langue, petit = false }: { date: string, langue: string, petit?: boolean }) {
-  const d = new Date(date)
+  const d = jourEvenement(date)
   if (!date || isNaN(d.getTime())) return null
   const mois = d.toLocaleDateString(LOCALE_DATES[langue] ?? 'fr-FR', { month: 'short' })
   return (
@@ -36,6 +36,7 @@ const rondIcone: React.CSSProperties = { width: 30, height: 30, borderRadius: '5
 const flecheMenu = <span style={{ marginLeft: 'auto', color: 'var(--lb-doux, #8C5A40)', display: 'inline-flex' }}><Icone nom="fleche" taille={16} /></span>
 import { lancerConfettis, depuisElement } from '../../../lib/confettis'
 import { uuidDansSegment, urlEvenement as lienEvenement, segmentEvenement } from '../../../lib/lienEvenement'
+import { jourEvenement } from '../../../lib/dateEvenement'
 import { EntreesRetrait, FeuilleRetrait } from '../../../components/evenement/RetraitEvenement'
 import Link from 'next/link'
 import { useSocialVisible } from '../../../components/social/useSocialVisible'
@@ -1917,7 +1918,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
                       <MiniCalendrier date={occ.date} langue={langue} />
                       <div>
                         <p style={{ fontWeight: 'bold', fontSize: 'calc(13px * var(--lb-echelle, 1))', color: 'var(--lb-texte, #1A1410)' }}>
-                          {new Date(occ.date).toLocaleDateString(LOCALE_DATES[langue] ?? 'fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
+                          {jourEvenement(occ.date).toLocaleDateString(LOCALE_DATES[langue] ?? 'fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
                         </p>
                         {occ.heure_debut && <p style={{ color: 'var(--lb-doux, #8C5A40)', fontSize: 'calc(12px * var(--lb-echelle, 1))', display: 'flex', alignItems: 'center', gap: 4, marginTop: 2 }}><Icone nom="heure" taille={12} />{occ.heure_debut}</p>}
                       </div>
