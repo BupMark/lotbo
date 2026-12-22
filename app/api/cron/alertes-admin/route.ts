@@ -110,7 +110,7 @@ async function resumeMatin() {
     { lib: 'signalements', n: await compte('signalements', 'traite_le', null), lien: '/admin/moderation/signalements' },
     { lib: "réclamations d'événement", n: await compte('reclamations_evenements', 'statut', 'en_attente'), lien: '/admin/moderation/reclamations' },
     { lib: "réclamations d'organisation", n: await compte('reclamations_organisations', 'statut', 'en_attente'), lien: '/admin/moderation/reclamations-organisations' },
-    { lib: 'candidatures enquêteurs', n: await compte('enqueteurs_consentements', 'statut_traitement', 'en_attente'), lien: '/admin/membres/candidatures' },
+    { lib: 'candidatures enquêteurs', n: await compte('enqueteurs_consentements', 'statut_traitement', 'en_attente'), lien: '/admin/enqueteurs/candidatures' },
     { lib: 'propositions de modification', n: await compte('propositions_modifications', 'statut', 'en_attente'), lien: '/admin/evenements/propositions' },
     { lib: 'événements à replacer sur la carte', n: await revisionGeoAVenir(), lien: '/admin/evenements/revision-geo' },
     { lib: 'campagnes Ansanm à traiter', n: await campagnesATraiter(), lien: '/admin/campagnes/a-traiter' },

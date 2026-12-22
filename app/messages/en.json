@@ -213,6 +213,7 @@
     "heureDe": "{ville} time",
     "pourToi": "Your time: {heure}",
     "syRendre": "Directions",
+    "reserverSur": "Book on {source} →",
     "dupliquerEvenement": "Duplicate for another city",
     "retrait": {
       "annuler": "Cancel the event",
@@ -1769,6 +1770,7 @@
         "agent": "Collection agent",
         "campagnes": "Ansanm campaigns",
         "comptabilite": "Accounting",
+        "enqueteurs": "Investigators",
         "partenaires": "Partners"
       },
       "rubriquesCourt": {
@@ -1783,6 +1785,7 @@
         "agent": "Agent",
         "campagnes": "Campaigns",
         "comptabilite": "Accounts",
+        "enqueteurs": "Investigators",
         "partenaires": "Partners"
       },
       "vues": {
@@ -1800,7 +1803,6 @@
         "moderation/reclamations": "Event claims",
         "moderation/reclamations-organisations": "Organisation claims",
         "membres/utilisateurs": "Users",
-        "membres/candidatures": "Investigator applications",
         "organisations/toutes": "All",
         "organisations/verifiees": "Verified",
         "organisations/sans-proprietaire": "No owner",
@@ -1836,6 +1838,9 @@
         "comptabilite/credits": "Credits",
         "comptabilite/recettes": "Income",
         "comptabilite/taches": "Tasks",
+        "enqueteurs/progression": "Progress",
+        "enqueteurs/candidatures": "Applications",
+        "enqueteurs/fiches-sans-nom": "Unnamed forms",
         "partenaires/espaces": "Spaces and removals"
       },
       "groupes": {
@@ -2827,12 +2832,14 @@
       "noms": {
         "avis_organisations": "Reviews and stars on organisations",
         "social_leger": "Light social (follow, congratulate, block)",
-        "compte_verifie": "“Verified account” tick for members"
+        "compte_verifie": "“Verified account” tick for members",
+        "import_mokilievent": "MokiliEvent event import"
       },
       "descriptions": {
         "avis_organisations": "1-to-5 rating and comment on organisation pages. Turn on after the “Organisation reviews” clause of Terms v3.",
         "social_leger": "Follow a member, congratulate them, block them, public /membre page and personal feed. Turn on after Terms v3 and Privacy policy v3.",
-        "compte_verifie": "The verified tick next to the name of members verified by an admin. Reserved for the future paid plan: until then, the profile shows “Coming soon”."
+        "compte_verifie": "The verified tick next to the name of members verified by an admin. Reserved for the future paid plan: until then, the profile shows “Coming soon”.",
+        "import_mokilievent": "Adds and updates MokiliEvent's public events every 6 hours (3-month pilot). When off, the import only simulates: nothing is published."
       }
     },
     "decisionModeration": {
@@ -3048,6 +3055,40 @@
       "ajouterPaiement": "Add a payment",
       "modifier": "Edit",
       "fermer": "Close"
+    },
+    "enqueteursVue": {
+      "progression": "Progress",
+      "progressionAide": "Forms completed by each investigator. The line marks the certificate threshold, at {n} forms.",
+      "actifs": "active investigators",
+      "fichesComptees": "forms counted",
+      "auSeuil": "at the certificate threshold",
+      "fiches": [
+        "form",
+        "forms"
+      ],
+      "seuilAtteint": "Threshold reached",
+      "encore": "{n} to go",
+      "voirFiches": "View forms",
+      "aucunEnqueteur": "No active investigators.",
+      "fichesSansNom": "Unnamed forms",
+      "fichesSansNomAide": "Forms received without an investigator's name. Select them, then assign them to the right person: their count is updated. Forms from before 19 July 2026 are already counted and are not shown here.",
+      "aucuneFiche": "Every form has a name.",
+      "choisirFiches": "Select one or more forms below.",
+      "aQui": "{fiches}: whose?",
+      "tropDeFiches": "{n} forms at most at a time.",
+      "enqueteur": "Investigator",
+      "choisirEnqueteur": "Choose an investigator",
+      "attribuer": "Assign",
+      "toutChoisir": "Select all",
+      "choisirPremieres": "Select the first {n}",
+      "grandPublic": "General public",
+      "organisateur": "Organiser",
+      "confirmer": "Assign {fiches} to {nom}?",
+      "attribuees": "Assigned: {fiches} to {nom}",
+      "attributionPartielle": "{n} of {total} forms assigned. The others already have a name or could not be counted.",
+      "erreurAttribution": "The forms could not be assigned. Try again.",
+      "erreurLecture": "The data could not be loaded.",
+      "reessayer": "Try again"
     },
     "partenaires": {
       "titre": "Partners",

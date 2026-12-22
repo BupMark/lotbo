@@ -213,6 +213,7 @@
     "heureDe": "lè nan {ville}",
     "pourToi": "Pou ou : {heure}",
     "syRendre": "Ale la",
+    "reserverSur": "Rezève sou {source} →",
     "dupliquerEvenement": "Kopye l pou yon lòt vil",
     "retrait": {
       "annuler": "Anile evènman an",
@@ -1783,6 +1784,7 @@
         "agent": "Ajan kolèkt",
         "campagnes": "Kanpay Ansanm",
         "comptabilite": "Comptabilité",
+        "enqueteurs": "Ankètè",
         "partenaires": "Patnè"
       },
       "rubriquesCourt": {
@@ -1797,6 +1799,7 @@
         "agent": "Ajan",
         "campagnes": "Kanpay",
         "comptabilite": "Compta",
+        "enqueteurs": "Ankètè",
         "partenaires": "Patnè"
       },
       "vues": {
@@ -1814,7 +1817,6 @@
         "moderation/reclamations": "Reklamasyon evènman",
         "moderation/reclamations-organisations": "Reklamasyon òganizasyon",
         "membres/utilisateurs": "Itilizatè",
-        "membres/candidatures": "Kandidati ankètè",
         "organisations/toutes": "Tout",
         "organisations/verifiees": "Verifye",
         "organisations/sans-proprietaire": "San pwopriyetè",
@@ -1850,6 +1852,9 @@
         "comptabilite/credits": "Crédits",
         "comptabilite/recettes": "Recettes",
         "comptabilite/taches": "Tâches",
+        "enqueteurs/progression": "Pwogrè",
+        "enqueteurs/candidatures": "Kandidati ankètè",
+        "enqueteurs/fiches-sans-nom": "Fich san non",
         "partenaires/espaces": "Espas ak fich ki retire"
       },
       "groupes": {
@@ -2862,12 +2867,14 @@
       "noms": {
         "avis_organisations": "Avi ak zetwal sou òganizasyon yo",
         "social_leger": "Sosyal lejè (swiv, felisite, bloke)",
-        "compte_verifie": "Mak « kont verifye » pou manm yo"
+        "compte_verifie": "Mak « kont verifye » pou manm yo",
+        "import_mokilievent": "Enpòtasyon evènman MokiliEvent"
       },
       "descriptions": {
         "avis_organisations": "Nòt 1 a 5 ak kòmantè sou paj òganizasyon yo. Pou aktive apre kloz « Avi sou òganizasyon » nan CGU v3.",
         "social_leger": "Swiv yon manm, felisite l, bloke l, paj piblik /membre ak fil pèsonèl. Pou aktive apre CGU v3 ak politik konfidansyalite v3.",
-        "compte_verifie": "Mak verifye a bò kote non manm yon admin verifye. Rezève pou plan peye k ap vini an : pandan tan sa a, pwofil la montre « Talè konsa »."
+        "compte_verifie": "Mak verifye a bò kote non manm yon admin verifye. Rezève pou plan peye k ap vini an : pandan tan sa a, pwofil la montre « Talè konsa ».",
+        "import_mokilievent": "Ajoute epi mete ajou evènman piblik MokiliEvent yo chak 6 èdtan (pilòt 3 mwa). Lè li fèmen, enpòtasyon an fè yon esè sèlman : anyen pa pibliye."
       }
     },
     "decisionModeration": {
@@ -3083,6 +3090,40 @@
       "ajouterPaiement": "Ajouter un paiement",
       "modifier": "Modifier",
       "fermer": "Fermer"
+    },
+    "enqueteursVue": {
+      "progression": "Pwogrè",
+      "progressionAide": "Fich chak ankètè. Ti liy lan make kantite pou jwenn sètifika a : {n} fich.",
+      "actifs": "ankètè aktif",
+      "fichesComptees": "fich konte",
+      "auSeuil": "rive nan kantite pou sètifika a",
+      "fiches": [
+        "fich",
+        "fich"
+      ],
+      "seuilAtteint": "Kantite a rive",
+      "encore": "Manke {n}",
+      "voirFiches": "Gade fich li yo",
+      "aucunEnqueteur": "Pa gen ankètè aktif.",
+      "fichesSansNom": "Fich san non",
+      "fichesSansNomAide": "Fich ki rive san non ankètè. Chwazi yo, epi bay bon moun nan : kontè li ap mete ajou. Fich anvan 19 jiyè 2026, ki te deja konte, pa parèt isit la.",
+      "aucuneFiche": "Tout fich yo gen non.",
+      "choisirFiches": "Chwazi youn oswa plizyè fich anba a.",
+      "aQui": "{fiches} : pou kiyès ?",
+      "tropDeFiches": "{n} fich maksimòm alafwa.",
+      "enqueteur": "Ankètè",
+      "choisirEnqueteur": "Chwazi yon ankètè",
+      "attribuer": "Bay",
+      "toutChoisir": "Chwazi tout",
+      "choisirPremieres": "Chwazi {n} premye yo",
+      "grandPublic": "Gran piblik",
+      "organisateur": "Òganizatè",
+      "confirmer": "Bay {nom} {fiches} ?",
+      "attribuees": "Sa fèt : {fiches} pou {nom}",
+      "attributionPartielle": "{n} fich sou {total} bay. Lòt yo gen non deja oswa yo pa t ka konte.",
+      "erreurAttribution": "Sa pa mache. Eseye ankò.",
+      "erreurLecture": "Done yo pa t ka chaje.",
+      "reessayer": "Eseye ankò"
     },
     "partenaires": {
       "titre": "Patnè",
