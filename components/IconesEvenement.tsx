@@ -11,9 +11,10 @@ export type NomIcone = 'jaime' | 'signaler' | 'corriger' | 'reclamer' | 'partage
   | 'cle' | 'cloche' | 'info' | 'cadenas' | 'aide' | 'fermer' | 'menu' | 'progression' | 'plan' | 'liste' | 'calendrierBarre' | 'interdit' | 'corbeille'
   | 'foire' | 'culte' | 'inauguration' | 'formation' | 'droit' | 'dupliquer' | 'horsLigne' | 'livre' | 'technologie'
   | 'flamme' | 'epingle' | 'ticket' | 'etincelle' | 'boussole' | 'telecharger' | 'repeter' | 'fleche'
-  | 'immeuble' | 'telephone' | 'soleil' | 'lune' | 'nuage' | 'soleilNuage' | 'pluie' | 'neige' | 'orage' | 'brouillard' | 'thermometre' | 'alerte' | 'enregistrer'
+  | 'immeuble' | 'telephone' | 'soleil' | 'lune' | 'nuage' | 'soleilNuage' | 'pluie' | 'neige' | 'orage' | 'brouillard' | 'thermometre' | 'alerte' | 'enregistrer' | 'recu'
 
 const TRAITS: Record<NomIcone, string[]> = {
+  recu: ['M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-3-2l-2 2l-2-2l-2 2l-2-2l-3 2', 'M9 7h6', 'M9 11h6', 'M13 15h2'],
   immeuble: ['M3 21h18', 'M9 8h1', 'M9 12h1', 'M9 16h1', 'M14 8h1', 'M14 12h1', 'M14 16h1', 'M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16'],
   telephone: ['M6 5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z', 'M11 4h2', 'M12 17v.01'],
   soleil: ['M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0', 'M3 12h1m8-9v1m8 8h1m-9 8v1M5.6 5.6l.7.7m12.1-.7l-.7.7m0 11.4l.7.7m-12.1-.7l-.7.7'],

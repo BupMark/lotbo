@@ -1,0 +1,297 @@
+// Comptabilité privée du fondateur (Admin › Comptabilité, 22 déc. 2026) : modèle et calculs.
+// Les accès sont vérifiés par la base (voir supabase/2026-12-22_comptabilite.sql).
+
+export const DEVISES = ['USD', 'EUR', 'GBP', 'HTG'] as const
+export const CATEGORIES = ['infrastructure', 'outils', 'ia', 'stores', 'marketing', 'juridique', 'autre'] as const
+export const STATUTS_DEPENSE = ['paye', 'a_confirmer', 'annule'] as const
+export const PERIODICITES = ['unique', 'mensuel', 'annuel'] as const
+export const DECISIONS = ['garder', 'a_decider', 'abandonner'] as const
+export const STATUTS_CREDIT = ['actif', 'a_verifier', 'termine'] as const
+
+export const TYPES_RECETTE = ['vente', 'contribution', 'subvention', 'autre_recette'] as const
+export const NATURES = ['paiement', 'fin_plan'] as const
+
+export type Devise = typeof DEVISES[number]
+export type Categorie = typeof CATEGORIES[number]
+export type StatutDepense = typeof STATUTS_DEPENSE[number]
+export type Periodicite = typeof PERIODICITES[number]
+export type Decision = typeof DECISIONS[number]
+export type StatutCredit = typeof STATUTS_CREDIT[number]
+export type TypeRecette = typeof TYPES_RECETTE[number]
+export type NatureEcheance = typeof NATURES[number]
+
+export interface Depense {
+  id: string
+  date_depense: string | null
+  date_approx: boolean
+  fournisseur: string
+  description: string | null
+  categorie: Categorie
+  montant: number | null
+  devise: Devise
+  statut: StatutDepense
+  recurrence: Periodicite
+  moyen_paiement: string | null
+  note: string | null
+  recu_chemin: string | null
+}
+
+export interface Echeance {
+  id: string
+  service: string
+  nature: NatureEcheance
+  categorie: Categorie
+  montant: number | null
+  devise: Devise
+  periodicite: Periodicite
+  echeance: string | null
+  date_approx: boolean
+  decision: Decision
+  terminee: boolean
+  note: string | null
+}
+
+export interface Credit {
+  id: string
+  programme: string
+  montant: number | null
+  reste: number | null
+  devise: Devise
+  statut: StatutCredit
+  expiration: string | null
+  date_approx: boolean
+  note: string | null
+}
+
+export interface Recette {
+  id: string
+  date_recette: string | null
+  date_approx: boolean
+  source: string
+  description: string | null
+  type: TypeRecette
+  montant: number
+  frais: number | null
+  devise: Devise
+  note: string | null
+  recu_chemin: string | null
+}
+
+export interface Tache {
+  id: string
+  titre: string
+  echeance: string | null
+  faite: boolean
+  note: string | null
+}
+
+export type TauxUsd = Record<Devise, number>
+export const TAUX_DEFAUT: TauxUsd = { USD: 1, EUR: 1.08, GBP: 1.27, HTG: 0.0076 }
+
+/** Date du jour chez l'utilisateur (pas en UTC : à 20 h en Haïti, l'UTC est déjà demain). */
+export function aujourdhuiLocal(d: Date = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** « 1 250,50 », « 1,250.50 » ou « 12.5 » → nombre ; vide ou illisible → null */
+export function lireMontant(texte: string): number | null {
+  let s = texte.replace(/[\s\u00a0\u202f'’]/g, '')
+  if (!s) return null
+  const virgule = s.lastIndexOf(',')
+  const point = s.lastIndexOf('.')
+  if (virgule >= 0 && point >= 0) s = virgule > point ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '')
+  else s = s.replace(',', '.')
+  if (!/^\d+(\.\d+)?$/.test(s)) return null
+  return Math.round(Number(s) * 100) / 100
+}
+
+/** Prochaine échéance ; le 31 devient le dernier jour des mois plus courts. */
+export function avancerDate(iso: string, periodicite: Periodicite): string {
+  if (periodicite === 'unique') return iso
+  const [a, m, j] = iso.split('-').map(Number)
+  const total = (m - 1) + (periodicite === 'annuel' ? 12 : 1)
+  const annee = a + Math.floor(total / 12)
+  const mois = total % 12
+  const dernier = new Date(Date.UTC(annee, mois + 1, 0)).getUTCDate()
+  return `${annee}-${String(mois + 1).padStart(2, '0')}-${String(Math.min(j, dernier)).padStart(2, '0')}`
+}
+
+export function joursAvant(iso: string, aujourdhui: string): number {
+  return Math.round((Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${aujourdhui}T00:00:00Z`)) / 86_400_000)
+}
+
+export function enUsd(montant: number | null, devise: Devise, taux: TauxUsd): number {
+  return (montant ?? 0) * taux[devise]
+}
+
+export type Periode = 'tout' | 'annee' | 'mois'
+
+/** Une ligne sans date ne compte que dans « depuis l'ouverture ». */
+export function dansPeriode(iso: string | null, periode: Periode, aujourdhui: string): boolean {
+  if (periode === 'tout') return true
+  return !!iso && iso.startsWith(aujourdhui.slice(0, periode === 'annee' ? 4 : 7))
+}
+
+export interface Synthese {
+  ventesUsd: number            // chiffre d'affaires : les ventes seulement
+  autresRecettesUsd: number    // contributions, subventions, autres
+  fraisUsd: number
+  depensesUsd: number
+  soldeUsd: number             // recettes - frais connus - dépenses payées
+  regulierUsd: number          // coût par mois des abonnements gardés
+  parDevise: { devise: Devise; total: number }[]
+  parCategorie: { categorie: Categorie; usd: number }[]
+  parMois: { mois: string; recettes: number; depenses: number }[]   // AAAA-MM, sans trou
+  sansDateUsd: number
+  aConfirmer: number
+  sansRecu: number
+}
+
+export function synthetiser(
+  { depenses, recettes, echeances, taux }: { depenses: Depense[]; recettes: Recette[]; echeances: Echeance[]; taux: TauxUsd },
+  periode: Periode, aujourdhui: string,
+): Synthese {
+  const payees = depenses.filter(d => d.statut === 'paye')
+  const retenues = payees.filter(d => dansPeriode(d.date_depense, periode, aujourdhui))
+  const encaissees = recettes.filter(r => dansPeriode(r.date_recette, periode, aujourdhui))
+  const somme = (liste: { montant: number | null; devise: Devise }[]) => liste.reduce((t, x) => t + enUsd(x.montant, x.devise, taux), 0)
+
+  // Le graphique montre toujours tous les mois, du premier mouvement à aujourd'hui.
+  const mois = new Map<string, { recettes: number; depenses: number }>()
+  const ajouter = (iso: string | null, cote: 'recettes' | 'depenses', usd: number) => {
+    if (!iso) return
+    const cle = iso.slice(0, 7)
+    const m = mois.get(cle) ?? { recettes: 0, depenses: 0 }
+    m[cote] += usd
+    mois.set(cle, m)
+  }
+  for (const d of payees) ajouter(d.date_depense, 'depenses', enUsd(d.montant, d.devise, taux))
+  for (const r of recettes) ajouter(r.date_recette, 'recettes', enUsd(r.montant, r.devise, taux))
+  const cles = [...mois.keys()].sort()
+  const parMois: Synthese['parMois'] = []
+  if (cles.length > 0) {
+    const dernier = cles[cles.length - 1]
+    const fin = dernier > aujourdhui.slice(0, 7) ? dernier : aujourdhui.slice(0, 7)
+    for (let cle = cles[0]; cle <= fin; cle = avancerDate(`${cle}-01`, 'mensuel').slice(0, 7)) {
+      parMois.push({ mois: cle, ...(mois.get(cle) ?? { recettes: 0, depenses: 0 }) })
+    }
+  }
+
+  const ventesUsd = somme(encaissees.filter(r => r.type === 'vente'))
+  const autresRecettesUsd = somme(encaissees.filter(r => r.type !== 'vente'))
+  const fraisUsd = encaissees.reduce((t, r) => t + enUsd(r.frais, r.devise, taux), 0)
+  const depensesUsd = somme(retenues)
+  return {
+    ventesUsd, autresRecettesUsd, fraisUsd, depensesUsd,
+    soldeUsd: ventesUsd + autresRecettesUsd - fraisUsd - depensesUsd,
+    regulierUsd: echeances
+      .filter(e => e.nature === 'paiement' && !e.terminee && e.decision === 'garder' && e.periodicite !== 'unique')
+      .reduce((t, e) => t + enUsd(e.montant, e.devise, taux) / (e.periodicite === 'annuel' ? 12 : 1), 0),
+    parDevise: DEVISES
+      .map(devise => ({ devise, total: retenues.filter(d => d.devise === devise).reduce((t, d) => t + (d.montant ?? 0), 0) }))
+      .filter(x => x.total > 0),
+    parCategorie: CATEGORIES
+      .map(categorie => ({ categorie, usd: somme(retenues.filter(d => d.categorie === categorie)) }))
+      .filter(x => x.usd > 0)
+      .sort((a, b) => b.usd - a.usd),
+    parMois,
+    sansDateUsd: somme(payees.filter(d => !d.date_depense)),
+    aConfirmer: depenses.filter(d => d.statut === 'a_confirmer').length,
+    sansRecu: payees.filter(d => !d.recu_chemin && (d.montant ?? 0) > 0).length,
+  }
+}
+
+// ─── Dates critiques ─────────────────────────────────────────────────────────
+
+/** Au-delà, une date n'est plus « critique » : elle reste visible dans sa propre liste. */
+export const JOURS_CRITIQUES = 60
+export const JOURS_URGENTS = 7
+
+export type DateCritique =
+  | { type: 'echeance'; jours: number; date: string; element: Echeance }
+  | { type: 'credit'; jours: number; date: string; element: Credit }
+  | { type: 'tache'; jours: number; date: string; element: Tache }
+
+/** Paiements, fins de plan, crédits qui expirent et tâches datées : en retard ou proches, dans l'ordre. */
+export function datesCritiques(
+  { echeances, credits, taches }: { echeances: Echeance[]; credits: Credit[]; taches: Tache[] },
+  aujourdhui: string, horizon = JOURS_CRITIQUES,
+): DateCritique[] {
+  const liste: DateCritique[] = []
+  for (const e of echeances) {
+    if (e.echeance && !e.terminee && e.decision !== 'abandonner') liste.push({ type: 'echeance', jours: joursAvant(e.echeance, aujourdhui), date: e.echeance, element: e })
+  }
+  for (const c of credits) {
+    // Un crédit déjà expiré ne demande plus rien
+    if (c.expiration && c.statut !== 'termine' && c.expiration >= aujourdhui) liste.push({ type: 'credit', jours: joursAvant(c.expiration, aujourdhui), date: c.expiration, element: c })
+  }
+  for (const t of taches) {
+    if (t.echeance && !t.faite) liste.push({ type: 'tache', jours: joursAvant(t.echeance, aujourdhui), date: t.echeance, element: t })
+  }
+  return liste.filter(d => d.jours <= horizon).sort((a, b) => a.jours - b.jours)
+}
+
+/** Rappel par e-mail 7 jours avant, la veille et le jour même, puis chaque semaine de retard. */
+export function rappelDuJour(jours: number): boolean {
+  return jours === 7 || jours === 1 || jours === 0 || (jours < 0 && jours % 7 === 0)
+}
+
+/** Échéances encore à payer, la plus proche d'abord ; sans date à la fin. */
+export function echeancesAVenir(echeances: Echeance[]): Echeance[] {
+  return echeances
+    .filter(e => !e.terminee && e.decision !== 'abandonner')
+    .sort((a, b) => (a.echeance ?? '9999').localeCompare(b.echeance ?? '9999'))
+}
+
+/** Fichier CSV lisible par Excel en français : séparateur « ; », virgule décimale, BOM UTF-8. */
+export function versCsv(lignes: (string | number | null)[][]): string {
+  const cellule = (v: string | number | null): string => {
+    if (v === null) return ''
+    if (typeof v === 'number') return String(v).replace('.', ',')
+    // Un texte qui commence par = + - @ serait lu comme une formule par Excel
+    const s = /^[=+\-@\t\r]/.test(v) ? `'${v}` : v
+    return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+  }
+  return `\ufeff${lignes.map(l => l.map(cellule).join(';')).join('\r\n')}`
+}
+
+// ─── Lecture automatique d'une facture ───────────────────────────────────────
+
+export interface LectureRecu {
+  fournisseur: string | null
+  montant: number | null
+  devise: Devise | null
+  date_depense: string | null
+  categorie: Categorie | null
+  description: string | null
+}
+
+export const TYPES_RECU_LISIBLES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
+export const TAILLE_LECTURE_MAX = 4 * 1024 * 1024
+
+/** Ne garde de la réponse de l'IA que des valeurs valides ; tout le reste devient null. */
+export function nettoyerLecture(brut: string): LectureRecu | null {
+  let objet: Record<string, unknown>
+  try {
+    const lu: unknown = JSON.parse(brut.replace(/```json|```/g, '').trim())
+    const premier: unknown = Array.isArray(lu) ? lu[0] : lu
+    if (typeof premier !== 'object' || premier === null) return null
+    objet = premier as Record<string, unknown>
+  } catch {
+    return null
+  }
+  const texte = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 200) : null)
+  const parmi = <T extends string>(v: unknown, liste: readonly T[]): T | null => liste.find(x => x === v) ?? null
+  const date = texte(objet.date)
+  const montant = typeof objet.montant === 'number' ? objet.montant : typeof objet.montant === 'string' ? lireMontant(objet.montant) : null
+  const lecture: LectureRecu = {
+    fournisseur: texte(objet.fournisseur),
+    montant: montant !== null && Number.isFinite(montant) && montant >= 0 ? Math.round(montant * 100) / 100 : null,
+    devise: parmi(objet.devise, DEVISES),
+    // « 2026-02-31 » a le bon format mais n'existe pas
+    date_depense: date && /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date ? date : null,
+    categorie: parmi(objet.categorie, CATEGORIES),
+    description: texte(objet.description),
+  }
+  return lecture.fournisseur || lecture.montant !== null ? lecture : null
+}

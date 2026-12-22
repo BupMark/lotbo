@@ -17,6 +17,9 @@ import AvisAdmin from './vues/AvisAdmin'
 import ModaleDecisionModeration, { type ChoixDecision } from './ModaleDecisionModeration'
 import { motifDepuisRaisonRejet } from '../../lib/motifsModeration'
 import FonctionnalitesAdmin from './vues/FonctionnalitesAdmin'
+import dynamic from 'next/dynamic'
+import { JOURS_URGENTS, aujourdhuiLocal } from '../../lib/comptabilite'
+import type { VueComptabilite } from './vues/ComptabiliteAdmin'
 import { etatCampagne, type Campagne } from '../../lib/campagnesAnsanm'
 import DoublonsAdmin from './vues/DoublonsAdmin'
 import AgentDeposerAdmin from './vues/AgentDeposerAdmin'
@@ -35,6 +38,9 @@ import { type PreferencesAdmin, PREFERENCES_DEFAUT, lirePreferences } from './pr
 import { useLangue } from '../../lib/useLangue'
 import { Icone } from '../IconesEvenement'
 import { getTextesAdmin, pluriel as plurielTexte, remplir, LOCALE_ADMIN } from '../../lib/textesAdmin'
+
+// Chargée seulement quand le fondateur ouvre la Comptabilité
+const ComptabiliteAdmin = dynamic(() => import('./vues/ComptabiliteAdmin'), { ssr: false })
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -395,6 +401,8 @@ export default function Admin() {
   // profilesMap vide (cause de la rétrogradation d'admin du 28 nov.).
   const jetonRef = useRef<string>('')
   const [userRole, setUserRole] = useState<string | null>(null)
+  const [comptaAutorisee, setComptaAutorisee] = useState<boolean | null>(null)
+  const [echeancesProches, setEcheancesProches] = useState<{ n: number; enRetard: number }>({ n: 0, enRetard: 0 })
   const [candidatures,        setCandidatures]        = useState<EnqueteurCandidature[]>([])
   const [entreesRevisionGeo,    setEntreesRevisionGeo]    = useState<EntreeRevisionGeo[]>([])
   const [loadingRevisionGeo,    setLoadingRevisionGeo]    = useState(false)
@@ -1301,6 +1309,27 @@ export default function Admin() {
     return () => clearTimeout(minuterie)
   }, [userRole, accessToken])
 
+  // Comptabilité privée : la rubrique n'apparaît que si la base autorise ce compte.
+  // Avant l'exécution du SQL, la fonction n'existe pas : la rubrique reste cachée.
+  useEffect(() => {
+    if (userRole !== 'admin' || !accessToken) return
+    let annule = false
+    const charger = async () => {
+      const { data } = await supabase.rpc('comptabilite_autorisee')
+      if (annule) return
+      setComptaAutorisee(data === true)
+      if (data !== true) return
+      // Échéances en retard ou dans les 7 jours : annoncées sur l'accueil de l'admin
+      const auj = aujourdhuiLocal()
+      const limite = aujourdhuiLocal(new Date(Date.now() + JOURS_URGENTS * 86_400_000))
+      const { data: proches } = await supabase.from('comptabilite_echeances').select('echeance').eq('terminee', false).neq('decision', 'abandonner').lte('echeance', limite)
+      if (!annule && proches) setEcheancesProches({ n: proches.length, enRetard: proches.filter((e: { echeance: string }) => e.echeance < auj).length })
+    }
+    void charger()
+    return () => { annule = true }
+  }, [userRole, accessToken])
+  const rubriquesVisibles = rubriquesPourRole(userRole).filter(r => !r.privee || comptaAutorisee === true)
+
   const vueResolue = resoudreChemin(chemin, userRole)
   const enAttenteSig = signalements.filter(x => !x.traite_le).length
   const enAttenteRecl = reclamations.filter(r => r.statut === 'en_attente').length
@@ -1329,6 +1358,7 @@ export default function Admin() {
     moderation: enAttenteSig + enAttenteRecl + enAttenteReclOrg + avisSignales.n > 0,
     membres: candidatures.length > 0,
     campagnes: campagnesTaches.n > 0,
+    comptabilite: echeancesProches.n > 0,
   }
   // « En retard » : en attente depuis plus de 48 h
   const limiteRetard = instantOuverture - preferences.retardHeures * 3600 * 1000
@@ -1348,6 +1378,7 @@ export default function Admin() {
         { cle: 'propositions', icone: 'modifier', libelle: n => plurielTexte(n, ta.accueil.lignes.propositions, locale), n: propositions.length, enRetard: propositions.filter(x => ancien(x.created_at)).length, chemin: '/admin/evenements/propositions' },
         { cle: 'campagnes', icone: 'carte', libelle: n => plurielTexte(n, ta.accueil.lignes.campagnes, locale), n: campagnesTaches.n, enRetard: campagnesTaches.enRetard, chemin: '/admin/campagnes/a-traiter' },
         { cle: 'avis', icone: 'favori', libelle: n => plurielTexte(n, ta.accueil.lignes.avis, locale), n: avisSignales.n, enRetard: avisSignales.enRetard, chemin: '/admin/moderation/avis' },
+        ...(comptaAutorisee ? [{ cle: 'comptabilite', icone: 'recu' as const, libelle: (n: number) => plurielTexte(n, ta.accueil.lignes.comptabilite, locale), n: echeancesProches.n, enRetard: echeancesProches.enRetard, chemin: '/admin/comptabilite/echeances' }] : []),
       ])
   const lignesFait: LigneFait[] = userRole === 'admin_enqueteur' ? [] : [
     { cle: 'signalements', icone: 'signaler', libelle: n => plurielTexte(n, ta.accueil.lignes.signalementsFaits, locale), n: signalements.filter(x => aujourdHui(x.traite_le)).length, chemin: '/admin/moderation/signalements' },
@@ -1373,7 +1404,7 @@ export default function Admin() {
 
   return (
     <CadreAdmin
-      rubriques={rubriquesPourRole(userRole)}
+      rubriques={rubriquesVisibles}
       rubrique={vueResolue.rubrique}
       vue={vueResolue.vue}
       estRacine={vueResolue.estRacine}
@@ -1430,8 +1461,14 @@ export default function Admin() {
         {onglet === 'fonctionnalites' && accessToken && userRole === 'admin' && (
           <FonctionnalitesAdmin ta={ta} locale={locale} jeton={accessToken} />
         )}
+        {onglet === 'comptabilite' && comptaAutorisee === true && (
+          <ComptabiliteAdmin ta={ta} locale={locale} vue={(vueResolue.vue?.filtre ?? 'synthese') as VueComptabilite} onNaviguer={naviguer} />
+        )}
+        {onglet === 'comptabilite' && comptaAutorisee !== true && (
+          <p style={{ color: 'var(--lb-doux, #8C5A40)' }}>{comptaAutorisee === null ? ta.comptabilite.chargement : ta.comptabilite.reserve}</p>
+        )}
         {onglet === 'parametres' && userId && (
-          <ParametresAdmin userId={userId} preferences={preferences} rubriques={rubriquesPourRole(userRole)} ta={ta} onEnregistre={setPreferences} />
+          <ParametresAdmin userId={userId} preferences={preferences} rubriques={rubriquesVisibles} ta={ta} onEnregistre={setPreferences} />
         )}
 
         {onglet === 'scrapers' && accessToken && (

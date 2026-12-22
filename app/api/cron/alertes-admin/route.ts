@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server'
 import { makeAdminClient } from '../../../../lib/adminAuth'
+import { datesCritiques, rappelDuJour, type Credit, type DateCritique, type Echeance, type Tache } from '../../../../lib/comptabilite'
 import { nettoyerPreferences, type PreferencesAdmin } from '../../../../components/admin/preferencesAdminModele'
 
 // Alertes des admins (Paramètres admin › Alertes), 30 nov. 2026.
 // POST ?type=scrapers : e-mail aux admins qui l'ont demandé si un scraper a échoué depuis le dernier passage (toutes les heures).
 // POST ?type=resume   : résumé « À traiter » du matin (7 h, heure de Port-au-Prince).
+//   Le même passage envoie les rappels de la Comptabilité (22 déc. 2026), au seul compte autorisé.
 // Appelé par .github/workflows/alertes-admin.yml avec x-internal-secret.
 
 export const dynamic = 'force-dynamic'
@@ -32,7 +34,7 @@ async function adminsAvec(cle: 'alerteScraperEmail' | 'resumeMatin'): Promise<Ad
   return admins
 }
 
-async function envoyer(a: Admin, sujet: string, html: string): Promise<boolean> {
+async function envoyer(a: Pick<Admin, 'email' | 'prenom'>, sujet: string, html: string): Promise<boolean> {
   const rep = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'api-key': process.env.BREVO_API_KEY! },
@@ -46,12 +48,14 @@ async function envoyer(a: Admin, sujet: string, html: string): Promise<boolean> 
   return rep.ok
 }
 
-function cadre(titre: string, corps: string): string {
+const PIED_OPTION = `Tu reçois cet e-mail parce que l'option est activée dans <a href="https://app.lotbo.app/admin/parametres/preferences" style="color:#C8431A">Paramètres admin</a>.`
+
+function cadre(titre: string, corps: string, pied: string = PIED_OPTION): string {
   return `<div style="background:#F7F2E8;padding:24px;font-family:Arial,sans-serif;color:#1A1410">
 <div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #E8E0D0;border-radius:14px;padding:20px 22px">
 <p style="margin:0 0 4px;font-family:Georgia,serif;font-style:italic;font-weight:bold;font-size:20px"><span>lot</span><span style="color:#C8431A">bo</span> <span style="font-size:13px;color:#8C5A40;font-weight:normal">admin</span></p>
 <h1 style="font-size:18px;margin:12px 0 10px">${titre}</h1>${corps}
-<p style="font-size:12px;color:#8C5A40;margin:18px 0 0">Tu reçois cet e-mail parce que l'option est activée dans <a href="https://app.lotbo.app/admin/parametres/preferences" style="color:#C8431A">Paramètres admin</a>.</p>
+<p style="font-size:12px;color:#8C5A40;margin:18px 0 0">${pied}</p>
 </div></div>`
 }
 
@@ -128,11 +132,65 @@ async function resumeMatin() {
   return { total, envoyes }
 }
 
+// ─── Comptabilité : rappels d'échéance (7 jours avant, la veille, le jour même, puis chaque semaine) ───
+
+function ligneRappel(d: DateCritique): string {
+  const nom = d.type === 'echeance' ? d.element.service : d.type === 'credit' ? d.element.programme : d.element.titre
+  const quoi = d.type === 'credit' ? 'crédit qui expire' : d.type === 'tache' ? 'tâche' : d.element.nature === 'fin_plan' ? 'fin de plan' : 'paiement'
+  const montant = d.type === 'echeance' && d.element.montant !== null
+    ? ` · ${Number(d.element.montant).toLocaleString('fr-FR', { minimumFractionDigits: 2 })} ${d.element.devise}` : ''
+  const quand = d.jours === 0 ? "aujourd'hui" : d.jours === 1 ? 'demain' : d.jours > 0 ? `dans ${d.jours} jours` : `en retard de ${-d.jours} jours`
+  const approx = d.type !== 'tache' && d.element.date_approx ? ' (date approximative)' : ''
+  return `<li style="margin:0 0 6px"><strong>${echapper(nom)}</strong> : ${quoi} ${quand}${approx}${montant}</li>`
+}
+
+async function rappelsComptabilite(): Promise<{ rappels: number; envoyes: number }> {
+  const db = makeAdminClient()
+  const [acces, echeances, credits, taches] = await Promise.all([
+    db.from('comptabilite_acces').select('user_id'),
+    db.from('comptabilite_echeances').select('*').eq('terminee', false),
+    db.from('comptabilite_credits').select('*').neq('statut', 'termine'),
+    db.from('comptabilite_taches').select('*').eq('faite', false),
+  ])
+  const erreur = acces.error ?? echeances.error ?? credits.error ?? taches.error
+  if (erreur) throw new Error(erreur.message)
+  const auj = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Port-au-Prince' }).format(new Date())
+  const dus = datesCritiques({ echeances: echeances.data as Echeance[], credits: credits.data as Credit[], taches: taches.data as Tache[] }, auj, 7)
+    .filter(d => rappelDuJour(d.jours))
+  if (dus.length === 0) return { rappels: 0, envoyes: 0 }
+
+  const ids = (acces.data ?? []).map(a => a.user_id as string)
+  const { data: profils } = await db.from('profiles').select('id, nom').in('id', ids).eq('role', 'admin')
+  let envoyes = 0
+  for (const p of profils ?? []) {
+    const { data } = await db.auth.admin.getUserById(p.id as string)
+    const email = data.user?.email
+    if (!email) continue
+    const prenom = ((p.nom as string | null) ?? '').trim().split(/\s+/)[0] ?? ''
+    // Le détail reste dans le message : l'objet peut s'afficher sur un écran verrouillé.
+    const ok = await envoyer({ email, prenom }, `LOTBO · ${dus.length} date${dus.length > 1 ? 's' : ''} à surveiller`,
+      cadre('Dates à surveiller', `<ul style="padding-left:18px;font-size:14px">${dus.map(ligneRappel).join('')}</ul>
+<p style="font-size:14px"><a href="https://app.lotbo.app/admin/comptabilite/echeances" style="color:#C8431A">Ouvrir la Comptabilité</a></p>`, 'Tu es le seul à recevoir ce rappel. Pour l\'arrêter, marque la date comme réglée ou change-la dans la Comptabilité.'))
+    if (ok) envoyes++
+  }
+  return { rappels: dus.length, envoyes }
+}
+
 export async function POST(request: Request) {
   const secret = request.headers.get('x-internal-secret')
   if (!secret || secret !== process.env.INTERNAL_API_SECRET) return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
   const type = new URL(request.url).searchParams.get('type')
   if (type === 'scrapers') return NextResponse.json(await alerteScrapers())
-  if (type === 'resume') return NextResponse.json(await resumeMatin())
+  if (type === 'resume') {
+    // Un problème de comptabilité (ex. tables pas encore créées) ne doit pas bloquer le résumé du matin.
+    const [resume, comptabilite] = await Promise.all([
+      resumeMatin(),
+      rappelsComptabilite().catch((e: unknown) => {
+        console.error('[alertes-admin] rappels comptabilité', e instanceof Error ? e.message : e)
+        return { erreur: 'rappels indisponibles' }
+      }),
+    ])
+    return NextResponse.json({ ...resume, comptabilite })
+  }
   return NextResponse.json({ error: 'type attendu : scrapers ou resume' }, { status: 400 })
 }
