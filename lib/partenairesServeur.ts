@@ -67,6 +67,17 @@ export async function verifierPartenaire(request: Request, source: string | null
   return { ok: false, status: 403, code: user.email_confirmed_at ? 'aucunAcces' : 'emailNonConfirme' }
 }
 
+/** Cette personne a-t-elle au moins un espace ouvert ? Ne compte pas comme une première visite. */
+export async function aUnEspaceOuvert(jeton: string): Promise<boolean> {
+  const db = makeAdminClient()
+  const { data: { user } } = await db.auth.getUser(jeton)
+  if (!user?.email || !user.email_confirmed_at) return false
+  const { data, error } = await db.from('partenaires_acces').select('partenaire_id, partenaires!inner(ouvert)')
+    .eq('email', user.email.trim().toLowerCase()).eq('partenaires.ouvert', true).limit(1)
+  if (error) throw new Error(error.message)
+  return (data ?? []).length > 0
+}
+
 const PAGE = 1000       // limite de lignes d'une réponse Supabase
 const PAGES_MAX = 10
 
@@ -200,7 +211,7 @@ export async function envoyerInvitation(email: string, partenaire: LignePartenai
         <p>Bonjour,</p>
         <p>L'espace partenaire de <b>${nom}</b> est ouvert sur LOTBO. Vous y suivez vos événements : vues, clics vers votre site, statut de chaque fiche. Vous pouvez aussi exporter ces chiffres et retirer une fiche vous-même, à tout moment.</p>
         <p style="margin:20px 0"><a href="${lien}" style="background:#C8431A;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:bold">Ouvrir l'espace</a></p>
-        <p>Connectez-vous avec cette adresse : <b>${echapper(email)}</b>. Si elle n'a pas encore de compte LOTBO, créez-en un (c'est gratuit), confirmez l'adresse, puis revenez sur ce lien.</p>
+        <p>Connectez-vous avec cette adresse : <b>${echapper(email)}</b>. Si elle n'a pas encore de compte LOTBO, créez-en un (c'est gratuit), confirmez l'adresse : votre espace s'ouvre ensuite tout seul. Pour y revenir plus tard, gardez ce lien ou passez par votre profil LOTBO, « Espace partenaires ».</p>
         <p style="font-size:12px;color:#8C5A40;margin-top:24px">Une question ? Répondez à cet e-mail ou écrivez à contact@lotbo.app.</p></div>`,
     }),
   }).catch(() => null)

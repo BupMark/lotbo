@@ -260,7 +260,7 @@ export default function Login() {
       email, password,
       options: {
         data: { nom: prenom.trim(), age_16_plus: true, age_16_plus_at: new Date().toISOString() },
-        emailRedirectTo: `${window.location.origin}/auth/callback?redirect=/${invParam}`,
+        emailRedirectTo: `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(getRedirect())}${invParam}`,
       },
     })
     if (error) { setLoading(false); setMessage('Erreur : ' + error.message); setMessageType('erreur'); return }
