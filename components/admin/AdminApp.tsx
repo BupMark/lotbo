@@ -40,6 +40,7 @@ import { Icone } from '../IconesEvenement'
 import { getTextesAdmin, pluriel as plurielTexte, remplir, LOCALE_ADMIN } from '../../lib/textesAdmin'
 
 // Chargée seulement quand le fondateur ouvre la Comptabilité
+const PartenairesAdmin = dynamic(() => import('./vues/PartenairesAdmin'), { ssr: false })
 const ComptabiliteAdmin = dynamic(() => import('./vues/ComptabiliteAdmin'), { ssr: false })
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -1460,6 +1461,9 @@ export default function Admin() {
         )}
         {onglet === 'fonctionnalites' && accessToken && userRole === 'admin' && (
           <FonctionnalitesAdmin ta={ta} locale={locale} jeton={accessToken} />
+        )}
+        {onglet === 'partenaires' && accessToken && userRole === 'admin' && (
+          <PartenairesAdmin ta={ta} locale={locale} jeton={accessToken} />
         )}
         {onglet === 'comptabilite' && comptaAutorisee === true && (
           <ComptabiliteAdmin ta={ta} locale={locale} vue={(vueResolue.vue?.filtre ?? 'synthese') as VueComptabilite} onNaviguer={naviguer} />

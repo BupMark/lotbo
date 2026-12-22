@@ -1768,7 +1768,8 @@
         "parametres": "Configurações de admin",
         "agent": "Agente de coleta",
         "campagnes": "Campanhas Ansanm",
-        "comptabilite": "Contabilidade"
+        "comptabilite": "Contabilidade",
+        "partenaires": "Parceiros"
       },
       "rubriquesCourt": {
         "accueil": "Início",
@@ -1781,7 +1782,8 @@
         "parametres": "Ajustes",
         "agent": "Agente",
         "campagnes": "Campanhas",
-        "comptabilite": "Contas"
+        "comptabilite": "Contas",
+        "partenaires": "Parceiros"
       },
       "vues": {
         "evenements/en-attente": "Pendentes",
@@ -1833,7 +1835,8 @@
         "comptabilite/echeances": "Vencimentos",
         "comptabilite/credits": "Créditos",
         "comptabilite/recettes": "Receitas",
-        "comptabilite/taches": "Tarefas"
+        "comptabilite/taches": "Tarefas",
+        "partenaires/espaces": "Espaços e retiradas"
       },
       "groupes": {
         "Qualité": "Qualidade",
@@ -3045,6 +3048,63 @@
       "ajouterPaiement": "Adicionar um pagamento",
       "modifier": "Editar",
       "fermer": "Fechar"
+    },
+    "partenaires": {
+      "titre": "Parceiros",
+      "registre": "Registro de retiradas",
+      "registreAide": "O próprio parceiro retira uma ficha: ela some na hora, então o prazo prometido de 48 horas é sempre cumprido. Você recebe uma notificação. Dá para recolocá-la no ar durante 90 dias.",
+      "aucunRetrait": "Nenhuma retirada por enquanto.",
+      "chiffresRetrait": "{vues} visualizações, {clics} cliques",
+      "remisLe": "De volta ao ar em {date}",
+      "retablir": "Recolocar no ar",
+      "retablirImpossible": "Não foi possível recolocar no ar. Tente de novo em instantes.",
+      "effacee": "Ficha apagada",
+      "ouvert": "Espaço aberto",
+      "ferme": "Ainda não aberto",
+      "evenements": "eventos",
+      "clics": "cliques",
+      "debutPilote": "Início do piloto",
+      "finPilote": "Fim do piloto",
+      "enregistrer": "Salvar",
+      "datesEnregistrees": "Datas salvas.",
+      "personnes": "Pessoas com acesso",
+      "personne": "Ninguém por enquanto.",
+      "dejaVenue": "já entrou",
+      "pasEncoreVenue": "ainda não entrou",
+      "renvoyer": "Reenviar o convite",
+      "retirerAcces": "Remover o acesso",
+      "retirerAccesAria": "Remover o acesso de {email}",
+      "accesRetire": "{email} não tem mais acesso.",
+      "donnerAcces": "Dar acesso a uma pessoa",
+      "inviter": "Convidar",
+      "invitationEnvoyee": "Convite enviado para {email}.",
+      "emailNonEnvoye": "O acesso foi dado, mas o e-mail não saiu. Envie você mesmo o endereço app.lotbo.app/partenaire.",
+      "ouvrirAvant": "Abra o espaço para poder convidar alguém.",
+      "ouvrir": "Abrir o espaço",
+      "fermer": "Fechar o espaço",
+      "espaceOuvert": "O espaço está aberto.",
+      "espaceFerme": "O espaço está fechado: o parceiro não o vê mais.",
+      "voirComme": "Ver a página como {nom}",
+      "ajouter": "Adicionar um parceiro",
+      "nom": "Nome",
+      "site": "Site",
+      "source": "Nome da fonte",
+      "sourceAide": "A fonte é o nome que a importação dá aos eventos. Precisa ser exatamente o mesmo.",
+      "creer": "Adicionar",
+      "annuler": "Cancelar",
+      "chargement": "Carregando…",
+      "lectureImpossible": "Não foi possível ler.",
+      "reessayer": "Tentar de novo",
+      "erreurs": {
+        "erreur": "Nada foi alterado. Tente de novo em instantes.",
+        "invalide": "Confira os campos: o site começa com https://.",
+        "emailInvalide": "Este e-mail não é válido.",
+        "pasOuvert": "Abra o espaço antes de convidar alguém.",
+        "dejaCree": "Este parceiro já existe.",
+        "datesInversees": "O piloto termina antes de começar.",
+        "introuvable": "Este parceiro não existe mais. Recarregue a página.",
+        "nonAutorise": "Sua sessão expirou. Entre de novo."
+      }
     }
   },
   "avisOrga": {
@@ -3574,5 +3634,116 @@
     "ligne": "Disponível na App Store e no Google Play.",
     "ouvrir": "Abrir",
     "fermer": "Fechar"
+  },
+  "partenaire": {
+    "espace": "Espaço de parceiros",
+    "choisirEspace": "Escolher o espaço",
+    "equipe": "Equipe {nom}",
+    "langue": "Idioma",
+    "seConnecter": "Entrar",
+    "reessayer": "Tentar de novo",
+    "chargement": "Carregando…",
+    "refus": {
+      "connexion": {
+        "titre": "Entre no seu espaço",
+        "texte": "Use o e-mail que recebeu o convite. Se ele ainda não tem conta LOTBO, crie uma, confirme o e-mail e volte ao link recebido."
+      },
+      "emailNonConfirme": {
+        "titre": "Confirme seu e-mail",
+        "texte": "Abra o link de confirmação enviado pelo LOTBO e volte a esta página."
+      },
+      "aucunAcces": {
+        "titre": "Este e-mail não tem acesso",
+        "texte": "Você entrou com um e-mail que não foi convidado. Troque de conta ou escreva para contact@lotbo.app."
+      },
+      "pasOuvert": {
+        "titre": "Seu espaço ainda não está aberto",
+        "texte": "Seu e-mail está registrado. O LOTBO avisa assim que abrir."
+      },
+      "erreur": {
+        "titre": "Não foi possível mostrar os números",
+        "texte": "A leitura falhou. Tente de novo em instantes."
+      }
+    },
+    "apercu": "Prévia da página como {nom} a vê, somente leitura.",
+    "titre": "{nom} no LOTBO",
+    "pilote": "Piloto de {debut} a {fin}, semana {n} de {total}.",
+    "piloteFini": "Piloto encerrado em {fin}.",
+    "piloteAVenir": "O piloto começa em {debut}.",
+    "sansPilote": "Seus eventos divulgados no LOTBO e as visitas que eles trazem.",
+    "periode": "Período",
+    "periodes": {
+      "7j": "7 dias",
+      "28j": "4 semanas",
+      "tout": "Todo o piloto",
+      "depuisDebut": "Desde o início"
+    },
+    "chiffres": "Números do período",
+    "clicsVers": "Cliques para {domaine}",
+    "vues": "Visualizações das fichas",
+    "taux": "Cliques a cada 100 visualizações",
+    "tauxAide": "cliques em relação às visualizações",
+    "repris": "Eventos divulgados",
+    "enLigneAujourdhui": "{n} no ar hoje",
+    "evolution": "{v} em 7 dias, em relação aos 7 dias anteriores",
+    "sansEvolution": "nenhum nos últimos 14 dias",
+    "parJour": "Visualizações e cliques por dia",
+    "parSemaine": "Visualizações e cliques por semana",
+    "parMois": "Visualizações e cliques por período de 4 semanas",
+    "legendeVues": "Visualizações",
+    "legendeClics": "Cliques",
+    "detailBarre": "{periode}: {vues} visualizações, {clics} cliques",
+    "grapheVide": "Ainda não há visitas neste período.",
+    "vosEvenements": "Seus eventos",
+    "exporter": "Exportar em CSV",
+    "filtrer": "Filtrar os eventos",
+    "filtres": {
+      "tous": "Todos",
+      "enLigne": "No ar",
+      "passes": "Passados",
+      "retires": "Cancelados ou retirados"
+    },
+    "etats": {
+      "en_ligne": "No ar",
+      "passe": "Passado",
+      "annule": "Cancelado",
+      "retire": "Retirado",
+      "en_attente": "Em verificação"
+    },
+    "csv": {
+      "evenement": "Evento",
+      "ville": "Cidade",
+      "date": "Data",
+      "statut": "Status",
+      "vues": "Visualizações",
+      "clics": "Cliques",
+      "ajoute": "Adicionado em",
+      "retire": "Retirado em",
+      "fiche": "Ficha"
+    },
+    "motVues": "visualizações",
+    "motClics": "cliques",
+    "retirer": "Retirar do LOTBO",
+    "retirerAria": "Retirar «{titre}» do LOTBO",
+    "retireInstant": "Retirado agora mesmo",
+    "retireLe": "Retirado em {date}",
+    "retireeAnnonce": "«{titre}» foi retirado do LOTBO.",
+    "confirmerTitre": "Retirar «{titre}» do LOTBO?",
+    "confirmerTexte": "A ficha fecha na hora, o mapa acompanha em alguns minutos e o evento não volta a ser divulgado. Sua página em {domaine} não muda.",
+    "raison": "Motivo (opcional)",
+    "raisonExemple": "O organizador não quer aparecer",
+    "retirerFiche": "Retirar a ficha",
+    "garderFiche": "Manter a ficha",
+    "retraitEnCours": "Retirando…",
+    "retraitErreur": "A retirada não foi concluída. Recarregue a página para conferir e tente de novo.",
+    "aucunEvenement": "Nenhum evento divulgado por enquanto.",
+    "aucunFiltre": "Nenhum evento neste filtro.",
+    "voirPlus": "Ver mais ({n})",
+    "noteVue": "Uma visualização",
+    "noteVueTexte": "conta cada pessoa uma só vez por ficha, mesmo que ela volte.",
+    "noteClic": "Um clique",
+    "noteClicTexte": "conta cada saída para a sua página. Essas visitas também levam utm_source=lotbo nas suas próprias estatísticas.",
+    "noteDonnees": "Nenhum dado pessoal",
+    "noteDonneesTexte": "dos visitantes é mostrado nem exportado. Uma pergunta:"
   }
 }

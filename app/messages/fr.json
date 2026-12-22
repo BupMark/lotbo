@@ -1768,7 +1768,8 @@
         "parametres": "Paramètres admin",
         "agent": "Agent de collecte",
         "campagnes": "Campagnes Ansanm",
-        "comptabilite": "Comptabilité"
+        "comptabilite": "Comptabilité",
+        "partenaires": "Partenaires"
       },
       "rubriquesCourt": {
         "accueil": "Accueil",
@@ -1781,7 +1782,8 @@
         "parametres": "Réglages",
         "agent": "Agent",
         "campagnes": "Campagnes",
-        "comptabilite": "Compta"
+        "comptabilite": "Compta",
+        "partenaires": "Partenaires"
       },
       "vues": {
         "evenements/en-attente": "En attente",
@@ -1833,7 +1835,8 @@
         "comptabilite/echeances": "Échéances",
         "comptabilite/credits": "Crédits",
         "comptabilite/recettes": "Recettes",
-        "comptabilite/taches": "Tâches"
+        "comptabilite/taches": "Tâches",
+        "partenaires/espaces": "Espaces et retraits"
       },
       "groupes": {
         "Qualité": "Qualité",
@@ -3045,6 +3048,63 @@
       "ajouterPaiement": "Ajouter un paiement",
       "modifier": "Modifier",
       "fermer": "Fermer"
+    },
+    "partenaires": {
+      "titre": "Partenaires",
+      "registre": "Registre des retraits",
+      "registreAide": "Un partenaire retire lui-même une fiche : elle disparaît aussitôt, donc le délai promis de 48 heures est toujours tenu. Tu reçois une notification. Tu peux la remettre en ligne pendant 90 jours.",
+      "aucunRetrait": "Aucun retrait pour l'instant.",
+      "chiffresRetrait": "{vues} vues, {clics} clics",
+      "remisLe": "Remise en ligne le {date}",
+      "retablir": "Remettre en ligne",
+      "retablirImpossible": "La remise en ligne n'a pas abouti. Réessaie dans un instant.",
+      "effacee": "Fiche effacée",
+      "ouvert": "Espace ouvert",
+      "ferme": "Pas encore ouvert",
+      "evenements": "événements",
+      "clics": "clics",
+      "debutPilote": "Début du pilote",
+      "finPilote": "Fin du pilote",
+      "enregistrer": "Enregistrer",
+      "datesEnregistrees": "Dates enregistrées.",
+      "personnes": "Personnes qui ont accès",
+      "personne": "Personne pour l'instant.",
+      "dejaVenue": "déjà venue",
+      "pasEncoreVenue": "pas encore venue",
+      "renvoyer": "Renvoyer l'invitation",
+      "retirerAcces": "Retirer l'accès",
+      "retirerAccesAria": "Retirer l'accès de {email}",
+      "accesRetire": "{email} n'a plus accès.",
+      "donnerAcces": "Donner accès à une personne",
+      "inviter": "Inviter",
+      "invitationEnvoyee": "Invitation envoyée à {email}.",
+      "emailNonEnvoye": "L'accès est donné, mais l'e-mail n'est pas parti. Envoie toi-même l'adresse app.lotbo.app/partenaire.",
+      "ouvrirAvant": "Ouvre l'espace pour pouvoir inviter quelqu'un.",
+      "ouvrir": "Ouvrir l'espace",
+      "fermer": "Fermer l'espace",
+      "espaceOuvert": "L'espace est ouvert.",
+      "espaceFerme": "L'espace est fermé : le partenaire ne le voit plus.",
+      "voirComme": "Voir la page comme {nom}",
+      "ajouter": "Ajouter un partenaire",
+      "nom": "Nom",
+      "site": "Site web",
+      "source": "Nom de la source",
+      "sourceAide": "La source est le nom donné aux événements par l'import. Elle doit être exactement la même.",
+      "creer": "Ajouter",
+      "annuler": "Annuler",
+      "chargement": "Chargement…",
+      "lectureImpossible": "Lecture impossible.",
+      "reessayer": "Réessayer",
+      "erreurs": {
+        "erreur": "Rien n'a été modifié. Réessaie dans un instant.",
+        "invalide": "Vérifie les champs : le site commence par https://.",
+        "emailInvalide": "Cette adresse e-mail n'est pas valide.",
+        "pasOuvert": "Ouvre l'espace avant d'inviter quelqu'un.",
+        "dejaCree": "Ce partenaire existe déjà.",
+        "datesInversees": "La fin du pilote est avant le début.",
+        "introuvable": "Ce partenaire n'existe plus. Recharge la page.",
+        "nonAutorise": "Ta session a expiré. Reconnecte-toi."
+      }
     }
   },
   "avisOrga": {
@@ -3574,5 +3634,116 @@
     "ligne": "Disponible sur App Store et Google Play.",
     "ouvrir": "Ouvrir",
     "fermer": "Fermer"
+  },
+  "partenaire": {
+    "espace": "Espace partenaires",
+    "choisirEspace": "Choisir l'espace",
+    "equipe": "Équipe {nom}",
+    "langue": "Langue",
+    "seConnecter": "Se connecter",
+    "reessayer": "Réessayer",
+    "chargement": "Chargement…",
+    "refus": {
+      "connexion": {
+        "titre": "Connectez-vous à votre espace",
+        "texte": "Utilisez l'adresse e-mail qui a reçu l'invitation. Si elle n'a pas encore de compte LOTBO, créez-en un, confirmez l'adresse, puis revenez sur le lien reçu."
+      },
+      "emailNonConfirme": {
+        "titre": "Confirmez votre adresse e-mail",
+        "texte": "Ouvrez le lien de confirmation envoyé par LOTBO, puis revenez sur cette page."
+      },
+      "aucunAcces": {
+        "titre": "Cette adresse n'a pas d'accès",
+        "texte": "Vous êtes connecté avec une adresse qui n'est pas invitée. Changez de compte ou écrivez à contact@lotbo.app."
+      },
+      "pasOuvert": {
+        "titre": "Votre espace n'est pas encore ouvert",
+        "texte": "Votre adresse est bien enregistrée. LOTBO vous prévient dès l'ouverture."
+      },
+      "erreur": {
+        "titre": "Les chiffres ne s'affichent pas",
+        "texte": "La lecture a échoué. Réessayez dans un instant."
+      }
+    },
+    "apercu": "Aperçu de la page vue par {nom}, en lecture seule.",
+    "titre": "{nom} sur LOTBO",
+    "pilote": "Pilote du {debut} au {fin}, semaine {n} sur {total}.",
+    "piloteFini": "Pilote terminé le {fin}.",
+    "piloteAVenir": "Le pilote commence le {debut}.",
+    "sansPilote": "Vos événements repris sur LOTBO, avec les visites qu'ils vous apportent.",
+    "periode": "Période",
+    "periodes": {
+      "7j": "7 jours",
+      "28j": "4 semaines",
+      "tout": "Tout le pilote",
+      "depuisDebut": "Depuis le début"
+    },
+    "chiffres": "Chiffres de la période",
+    "clicsVers": "Clics vers {domaine}",
+    "vues": "Vues des fiches",
+    "taux": "Clics pour 100 vues",
+    "tauxAide": "clics rapportés aux vues",
+    "repris": "Événements repris",
+    "enLigneAujourdhui": "{n} en ligne aujourd'hui",
+    "evolution": "{v} sur 7 jours, par rapport aux 7 jours d'avant",
+    "sansEvolution": "aucun sur les 14 derniers jours",
+    "parJour": "Vues et clics par jour",
+    "parSemaine": "Vues et clics par semaine",
+    "parMois": "Vues et clics par période de 4 semaines",
+    "legendeVues": "Vues",
+    "legendeClics": "Clics",
+    "detailBarre": "{periode} : {vues} vues, {clics} clics",
+    "grapheVide": "Pas encore de visite sur cette période.",
+    "vosEvenements": "Vos événements",
+    "exporter": "Exporter en CSV",
+    "filtrer": "Filtrer les événements",
+    "filtres": {
+      "tous": "Tous",
+      "enLigne": "En ligne",
+      "passes": "Passés",
+      "retires": "Annulés ou retirés"
+    },
+    "etats": {
+      "en_ligne": "En ligne",
+      "passe": "Passé",
+      "annule": "Annulé",
+      "retire": "Retiré",
+      "en_attente": "En vérification"
+    },
+    "csv": {
+      "evenement": "Événement",
+      "ville": "Ville",
+      "date": "Date",
+      "statut": "Statut",
+      "vues": "Vues",
+      "clics": "Clics",
+      "ajoute": "Ajouté le",
+      "retire": "Retiré le",
+      "fiche": "Fiche"
+    },
+    "motVues": "vues",
+    "motClics": "clics",
+    "retirer": "Retirer de LOTBO",
+    "retirerAria": "Retirer « {titre} » de LOTBO",
+    "retireInstant": "Retiré à l'instant",
+    "retireLe": "Retiré le {date}",
+    "retireeAnnonce": "« {titre} » est retiré de LOTBO.",
+    "confirmerTitre": "Retirer « {titre} » de LOTBO ?",
+    "confirmerTexte": "La fiche se ferme tout de suite, la carte suit en quelques minutes, et l'événement n'est plus repris. Votre page sur {domaine} ne change pas.",
+    "raison": "Raison (facultatif)",
+    "raisonExemple": "L'organisateur ne souhaite pas apparaître",
+    "retirerFiche": "Retirer la fiche",
+    "garderFiche": "Garder la fiche",
+    "retraitEnCours": "Retrait en cours…",
+    "retraitErreur": "Le retrait n'a pas abouti. Rechargez la page pour vérifier, puis réessayez.",
+    "aucunEvenement": "Aucun événement repris pour l'instant.",
+    "aucunFiltre": "Aucun événement dans ce filtre.",
+    "voirPlus": "Voir plus ({n})",
+    "noteVue": "Une vue",
+    "noteVueTexte": "compte une personne une seule fois par fiche, même si elle y revient.",
+    "noteClic": "Un clic",
+    "noteClicTexte": "compte chaque départ vers votre page. Ces visites portent aussi utm_source=lotbo dans vos propres statistiques.",
+    "noteDonnees": "Aucune donnée personnelle",
+    "noteDonneesTexte": "des visiteurs n'est affichée ni exportée. Une question :"
   }
 }
