@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { createServerClient } from '@supabase/ssr'
 import { metaPrivee } from '../../../lib/seo'
+import { makeAdminClient } from '../../../lib/adminAuth'
+import { estAdminEnquetes, peutVoirEnquetes } from '../../../lib/accesEnquete'
 
 export const metadata: Metadata = metaPrivee('Tableau de bord enquêteur')
 import { cookies } from 'next/headers'
@@ -59,8 +61,9 @@ export default async function TableauDeBord({ searchParams }: PageProps) {
     .select('role')
     .eq('id', user.id)
     .single()
-  const role = profile?.role ?? user.user_metadata?.role
-  if (role !== 'contributeur_terrain' && role !== 'admin') {
+  // Source unique du rôle : profiles.role (user_metadata est modifiable par l'utilisateur)
+  const role = profile?.role ?? null
+  if (!peutVoirEnquetes(role)) {
     return (
       <main style={{ background: 'var(--lb-fond, #F7F2E8)', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'sans-serif' }}>
         <p style={{ color: 'var(--lb-accent, #C8431A)', fontSize: '1.1rem', fontWeight: 600 }}>Accès refusé — rôle insuffisant.</p>
@@ -68,13 +71,17 @@ export default async function TableauDeBord({ searchParams }: PageProps) {
     )
   }
 
+  // La politique de lecture de enquetes_terrain vise les contributeurs terrain. Les deux
+  // rôles admin, vérifiés ci-dessus, lisent côté serveur ; les autres gardent leurs droits.
+  const lecture = estAdminEnquetes(role) ? makeAdminClient() : supabase
+
   // ── Requête principale ────────────────────────────────────────────────────
   const enqueteurFilter = params.enqueteur || ''
   const defaultFrom = '2026-06-08'
   const fromDate = params.from || defaultFrom
   const toDate = params.to || getTodayHaiti()
 
-  let query = supabase
+  let query = lecture
     .from('enquetes_terrain')
     .select('id, enqueteur, date, heure, zone, profil, enthousiasme, type, ville, pays, created_at')
     .order('created_at', { ascending: false })
@@ -88,7 +95,7 @@ export default async function TableauDeBord({ searchParams }: PageProps) {
   const enquetes: EnqueteTerrain[] = rows ?? []
 
   // ── Enquêteurs pour le sélecteur : liste statique + slugs inconnus en base ─
-  const { data: allRows } = await supabase
+  const { data: allRows } = await lecture
     .from('enquetes_terrain')
     .select('enqueteur')
     .not('enqueteur', 'is', null)
