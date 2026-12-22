@@ -213,6 +213,7 @@
     "heureDe": "horário de {ville}",
     "pourToi": "Para você: {heure}",
     "syRendre": "Como chegar",
+    "reserverSur": "Reservar no {source} →",
     "dupliquerEvenement": "Duplicar para outra cidade",
     "retrait": {
       "annuler": "Cancelar o evento",
@@ -2824,12 +2825,14 @@
       "noms": {
         "avis_organisations": "Avaliações e estrelas das organizações",
         "social_leger": "Social leve (seguir, felicitar, bloquear)",
-        "compte_verifie": "Selo «conta verificada» dos membros"
+        "compte_verifie": "Selo «conta verificada» dos membros",
+        "import_mokilievent": "Importação de eventos do MokiliEvent"
       },
       "descriptions": {
         "avis_organisations": "Nota de 1 a 5 e comentário nas páginas das organizações. Ativar após a cláusula «Avaliações de organizações» dos Termos v3.",
         "social_leger": "Seguir um membro, felicitá-lo, bloqueá-lo, página pública /membre e feed personalizado. Ativar após os Termos v3 e a política de privacidade v3.",
-        "compte_verifie": "O selo de verificação ao lado do nome dos membros verificados por um admin. Reservado ao futuro plano pago: enquanto isso, o perfil mostra «Em breve»."
+        "compte_verifie": "O selo de verificação ao lado do nome dos membros verificados por um admin. Reservado ao futuro plano pago: enquanto isso, o perfil mostra «Em breve».",
+        "import_mokilievent": "Adiciona e atualiza os eventos públicos do MokiliEvent a cada 6 horas (piloto de 3 meses). Desativada: a importação apenas simula, nada é publicado."
       }
     },
     "decisionModeration": {

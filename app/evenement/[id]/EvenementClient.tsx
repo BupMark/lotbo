@@ -7,6 +7,7 @@ import CarteVisuelle from '../../../components/CarteVisuelle'
 import { attributerPoints } from '../../../lib/points'
 import { getEventImage } from '../../../lib/fallbackImages'
 import { useLangue } from '../../../lib/useLangue'
+import { lienPartenaire, partenaireDe } from '../../../lib/partenaires'
 import { getTraductions, type Langue } from '../../../lib/i18n'
 import { getSessionId } from '../../../lib/getSessionId'
 import ModalCoOrganisateurs from '../../../components/ModalCoOrganisateurs'
@@ -145,6 +146,7 @@ interface Evenement {
   organisation_id: string | null
   annule_at?: string | null
   annule_message?: string | null
+  source?: string | null
 }
 
 const MOIS_HT_EV = ['janvye', 'fevriye', 'mas', 'avril', 'me', 'jen', 'jiyè', 'out', 'septanm', 'oktòb', 'novanm', 'desanm']
@@ -1053,6 +1055,7 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
   const estMultiJours   = ev.date_fin && ev.date_fin !== ev.date
   const enLigne         = estEnLigne(ev.lieu || '')
   const sansCoordonnes  = adresseIncomplete(ev)
+  const partenaire      = partenaireDe(ev.source)
 
   const trackerPartage = async (canal: string) => {
     const { data: { session } } = await supabase.auth.getSession()
@@ -1716,6 +1719,14 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
               )
             })()}
             {ev.organisateur && <div style={ligneInfo}><span style={iconeInfo}><Icone nom="organisateur" /></span><span style={{ color: 'var(--lb-texte, #1A1410)' }}>{ev.organisateur}</span></div>}
+            {partenaire && (
+              <div style={ligneInfo}>
+                <span style={iconeInfo}><Icone nom="lien" /></span>
+                <span style={{ color: 'var(--lb-texte, #1A1410)' }}>
+                  Source : <a href={lienPartenaire(ev.lien || partenaire.site)} target="_blank" rel="noopener noreferrer" onClick={() => signalerClicSortant(ev.id, 'billetterie')} style={{ color: 'var(--lb-accent, #C8431A)', fontWeight: 'bold' }}>{partenaire.nom}</a>
+                </span>
+              </div>
+            )}
             {coOrganisateurs.length > 0 && (
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
                 {coOrganisateurs.map((c, i) => (
@@ -1812,8 +1823,8 @@ function EvenementPageInner({ idResolu }: { idResolu?: string }) {
           </Link>
 
           {ev.lien && !enLigne && (
-            <a href={ev.lien} target="_blank" rel="noopener noreferrer" onClick={() => signalerClicSortant(ev.id, 'billetterie')} style={{ display: 'block', width: '100%', textAlign: 'center', background: 'var(--lb-accent, #C8431A)', color: '#F7F2E8', fontWeight: 'bold', padding: '14px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', marginBottom: 12, textDecoration: 'none', fontSize: 'calc(15px * var(--lb-echelle, 1))' }}>
-              Plus de détails →
+            <a href={partenaire ? lienPartenaire(ev.lien) : ev.lien} target="_blank" rel="noopener noreferrer" onClick={() => signalerClicSortant(ev.id, 'billetterie')} style={{ display: 'block', width: '100%', textAlign: 'center', background: 'var(--lb-accent, #C8431A)', color: '#F7F2E8', fontWeight: 'bold', padding: '14px', borderRadius: 'calc(12px * var(--lb-rayon, 1))', marginBottom: 12, textDecoration: 'none', fontSize: 'calc(15px * var(--lb-echelle, 1))' }}>
+              {partenaire ? t.evenement.reserverSur.replace('{source}', partenaire.nom) : 'Plus de détails →'}
             </a>
           )}
 

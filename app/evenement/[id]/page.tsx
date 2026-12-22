@@ -23,7 +23,7 @@ interface EvenementSeo {
   heure_debut: string | null; heure_fin: string | null; fuseau_organisateur: string | null
   description: string | null; image_url: string | null; categorie: string | null
   ville: string | null; pays: string | null; latitude: number | null; longitude: number | null
-  prix: string | null; organisateur: string | null; lien: string | null; source: string | null
+  prix: string | null; organisateur: string | null; lien: string | null; source: string | null; annule_at: string | null
 }
 
 // Une seule lecture de l'événement approuvé par requête (métadonnées + données structurées)
@@ -31,7 +31,7 @@ const lireEvenement = cache(async (id: string) => {
   const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!)
   const { data, error } = await supabase
     .from('evenements')
-    .select('titre, lieu, date, date_fin, heure_debut, heure_fin, fuseau_organisateur, description, image_url, categorie, ville, pays, latitude, longitude, prix, organisateur, lien, source')
+    .select('titre, lieu, date, date_fin, heure_debut, heure_fin, fuseau_organisateur, description, image_url, categorie, ville, pays, latitude, longitude, prix, organisateur, lien, source, annule_at')
     .eq('id', id)
     .eq('statut', 'approuve')
     .maybeSingle()
@@ -202,7 +202,7 @@ async function donneesStructurees(id: string): Promise<Record<string, unknown> |
     description: couper(propre(ev.description) || `${propre(ev.titre)} à ${lieu}.`, 500),
     startDate: dateHeure(ev.date, ev.heure_debut, fuseau),
     ...(ev.date_fin || ev.heure_fin ? { endDate: dateHeure(ev.date_fin || ev.date, ev.heure_fin, fuseau) } : {}),
-    eventStatus: 'https://schema.org/EventScheduled',
+    eventStatus: ev.annule_at ? 'https://schema.org/EventCancelled' : 'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     url,
     image,
