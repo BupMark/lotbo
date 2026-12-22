@@ -213,6 +213,7 @@
     "heureDe": "heure de {ville}",
     "pourToi": "Pour toi : {heure}",
     "syRendre": "S'y rendre",
+    "reserverSur": "Réserver sur {source} →",
     "dupliquerEvenement": "Dupliquer pour une autre ville",
     "retrait": {
       "annuler": "Annuler l'événement",
@@ -2824,12 +2825,14 @@
       "noms": {
         "avis_organisations": "Avis et étoiles sur les organisations",
         "social_leger": "Social léger (suivre, féliciter, bloquer)",
-        "compte_verifie": "Coche « compte vérifié » des membres"
+        "compte_verifie": "Coche « compte vérifié » des membres",
+        "import_mokilievent": "Import des événements MokiliEvent"
       },
       "descriptions": {
         "avis_organisations": "Note de 1 à 5 et commentaire sur les pages des organisations. À activer après la clause « Avis d'organisations » des CGU v3.",
         "social_leger": "Suivre un membre, le féliciter, le bloquer, page publique /membre et fil personnalisé. À activer après les CGU v3 et la politique de confidentialité v3.",
-        "compte_verifie": "La coche vérifiée à côté du nom des membres vérifiés par un admin. Réservée au futur plan payant : en attendant, le profil affiche « Bientôt disponible »."
+        "compte_verifie": "La coche vérifiée à côté du nom des membres vérifiés par un admin. Réservée au futur plan payant : en attendant, le profil affiche « Bientôt disponible ».",
+        "import_mokilievent": "Ajoute et met à jour les événements publics de MokiliEvent toutes les 6 h (pilote de 3 mois). Désactivé : l'import tourne à blanc, rien n'est publié."
       }
     },
     "decisionModeration": {

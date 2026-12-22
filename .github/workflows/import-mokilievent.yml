@@ -1,0 +1,25 @@
+name: Import MokiliEvent (partenaire)
+# Nouveaux événements, corrections, annulations et retraits.
+# N'écrit rien tant que l'interrupteur « import_mokilievent » est fermé
+# (Admin › Paramètres › Fonctionnalités) : la réponse dit ce qui serait fait.
+on:
+  schedule:
+    - cron: '40 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      essai:
+        description: '1 = tout calculer sans rien écrire'
+        required: false
+        default: '0'
+jobs:
+  importer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Appel de la route import-mokilievent
+        env:
+          SECRET: ${{ secrets.INTERNAL_API_SECRET }}
+          ESSAI: ${{ github.event.inputs.essai }}
+        run: |
+          curl -sS --fail-with-body --max-time 90 \
+            -H "x-internal-secret: $SECRET" \
+            "https://app.lotbo.app/api/cron/import-mokilievent?essai=${ESSAI:-0}"

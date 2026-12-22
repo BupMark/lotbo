@@ -213,6 +213,7 @@
     "heureDe": "{ville} time",
     "pourToi": "Your time: {heure}",
     "syRendre": "Directions",
+    "reserverSur": "Book on {source} →",
     "dupliquerEvenement": "Duplicate for another city",
     "retrait": {
       "annuler": "Cancel the event",
@@ -2824,12 +2825,14 @@
       "noms": {
         "avis_organisations": "Reviews and stars on organisations",
         "social_leger": "Light social (follow, congratulate, block)",
-        "compte_verifie": "“Verified account” tick for members"
+        "compte_verifie": "“Verified account” tick for members",
+        "import_mokilievent": "MokiliEvent event import"
       },
       "descriptions": {
         "avis_organisations": "1-to-5 rating and comment on organisation pages. Turn on after the “Organisation reviews” clause of Terms v3.",
         "social_leger": "Follow a member, congratulate them, block them, public /membre page and personal feed. Turn on after Terms v3 and Privacy policy v3.",
-        "compte_verifie": "The verified tick next to the name of members verified by an admin. Reserved for the future paid plan: until then, the profile shows “Coming soon”."
+        "compte_verifie": "The verified tick next to the name of members verified by an admin. Reserved for the future paid plan: until then, the profile shows “Coming soon”.",
+        "import_mokilievent": "Adds and updates MokiliEvent's public events every 6 hours (3-month pilot). When off, the import only simulates: nothing is published."
       }
     },
     "decisionModeration": {

@@ -213,6 +213,7 @@
     "heureDe": "lè nan {ville}",
     "pourToi": "Pou ou : {heure}",
     "syRendre": "Ale la",
+    "reserverSur": "Rezève sou {source} →",
     "dupliquerEvenement": "Kopye l pou yon lòt vil",
     "retrait": {
       "annuler": "Anile evènman an",
@@ -2859,12 +2860,14 @@
       "noms": {
         "avis_organisations": "Avi ak zetwal sou òganizasyon yo",
         "social_leger": "Sosyal lejè (swiv, felisite, bloke)",
-        "compte_verifie": "Mak « kont verifye » pou manm yo"
+        "compte_verifie": "Mak « kont verifye » pou manm yo",
+        "import_mokilievent": "Enpòtasyon evènman MokiliEvent"
       },
       "descriptions": {
         "avis_organisations": "Nòt 1 a 5 ak kòmantè sou paj òganizasyon yo. Pou aktive apre kloz « Avi sou òganizasyon » nan CGU v3.",
         "social_leger": "Swiv yon manm, felisite l, bloke l, paj piblik /membre ak fil pèsonèl. Pou aktive apre CGU v3 ak politik konfidansyalite v3.",
-        "compte_verifie": "Mak verifye a bò kote non manm yon admin verifye. Rezève pou plan peye k ap vini an : pandan tan sa a, pwofil la montre « Talè konsa »."
+        "compte_verifie": "Mak verifye a bò kote non manm yon admin verifye. Rezève pou plan peye k ap vini an : pandan tan sa a, pwofil la montre « Talè konsa ».",
+        "import_mokilievent": "Ajoute epi mete ajou evènman piblik MokiliEvent yo chak 6 èdtan (pilòt 3 mwa). Lè li fèmen, enpòtasyon an fè yon esè sèlman : anyen pa pibliye."
       }
     },
     "decisionModeration": {
