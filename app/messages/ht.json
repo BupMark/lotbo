@@ -3071,7 +3071,15 @@
       "doublonRecu": "Doublon : ce reçu est déjà enregistré.",
       "doublonPaiement": "Doublon possible : ce paiement existe déjà.",
       "joindreExistante": "Joindre le reçu à la ligne existante",
-      "enregistrerQuandMeme": "Enregistrer quand même"
+      "enregistrerQuandMeme": "Enregistrer quand même",
+      "historique": "Historique des paiements",
+      "historiqueDe": "Historique des paiements : {nom}",
+      "paiementsN": "Paiements effectués : {n}",
+      "prochainPaiement": "Prochain paiement",
+      "aucunPaiement": "Aucun paiement enregistré pour l'instant.",
+      "ajouterPaiement": "Ajouter un paiement",
+      "modifier": "Modifier",
+      "fermer": "Fermer"
     }
   },
   "avisOrga": {

@@ -3036,7 +3036,15 @@
       "doublonRecu": "Duplicado: este recibo já está registrado.",
       "doublonPaiement": "Possível duplicado: este pagamento já existe.",
       "joindreExistante": "Anexar o recibo ao registro existente",
-      "enregistrerQuandMeme": "Salvar mesmo assim"
+      "enregistrerQuandMeme": "Salvar mesmo assim",
+      "historique": "Histórico de pagamentos",
+      "historiqueDe": "Histórico de pagamentos: {nom}",
+      "paiementsN": "Pagamentos feitos: {n}",
+      "prochainPaiement": "Próximo pagamento",
+      "aucunPaiement": "Nenhum pagamento registrado por enquanto.",
+      "ajouterPaiement": "Adicionar um pagamento",
+      "modifier": "Editar",
+      "fermer": "Fechar"
     }
   },
   "avisOrga": {

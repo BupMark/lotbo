@@ -303,6 +303,42 @@ export function chercherDoublon(
   return memePaiement ? { mouvement: memePaiement, raison: 'meme_paiement' } : null
 }
 
+// ─── Historique d'un fournisseur ─────────────────────────────────────────────
+
+/** « Supabase », « Supabase Pro » et « Supabase, Inc. » : même fournisseur. « Google Play » et « Google Workspace » : non. */
+export function memeFournisseur(a: string, b: string): boolean {
+  const mots = (nom: string) => nom.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
+  const x = mots(a)
+  const y = mots(b)
+  const [court, long] = x.length <= y.length ? [x, y] : [y, x]
+  return court.length > 0 && court.every((mot, i) => mot === long[i])
+}
+
+export interface Historique {
+  paiements: Depense[]        // du plus récent au plus ancien, sans date à la fin
+  echeances: Echeance[]       // prochains paiements encore prévus
+  nombrePayes: number
+  totalUsd: number
+  parDevise: { devise: Devise; total: number }[]
+}
+
+export function historiqueFournisseur(nom: string, { depenses, echeances, taux }: { depenses: Depense[]; echeances: Echeance[]; taux: TauxUsd }): Historique {
+  const paiements = depenses
+    .filter(d => memeFournisseur(d.fournisseur, nom))
+    .sort((a, b) => (b.date_depense ?? '').localeCompare(a.date_depense ?? ''))
+  // Seules les lignes payées sont comptées ; « à confirmer » et « annulé » restent visibles
+  const payes = paiements.filter(d => d.statut === 'paye')
+  return {
+    paiements,
+    echeances: echeancesAVenir(echeances).filter(e => e.nature === 'paiement' && memeFournisseur(e.service, nom)),
+    nombrePayes: payes.length,
+    totalUsd: payes.reduce((t, d) => t + enUsd(d.montant, d.devise, taux), 0),
+    parDevise: DEVISES
+      .map(devise => ({ devise, total: payes.filter(d => d.devise === devise).reduce((t, d) => t + (d.montant ?? 0), 0) }))
+      .filter(x => x.total > 0),
+  }
+}
+
 // ─── Lecture automatique d'une facture ───────────────────────────────────────
 
 export interface LectureRecu {
