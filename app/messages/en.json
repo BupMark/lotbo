@@ -3036,7 +3036,15 @@
       "doublonRecu": "Duplicate: this receipt is already saved.",
       "doublonPaiement": "Possible duplicate: this payment already exists.",
       "joindreExistante": "Attach the receipt to the existing entry",
-      "enregistrerQuandMeme": "Save anyway"
+      "enregistrerQuandMeme": "Save anyway",
+      "historique": "Payment history",
+      "historiqueDe": "Payment history: {nom}",
+      "paiementsN": "Payments made: {n}",
+      "prochainPaiement": "Next payment",
+      "aucunPaiement": "No payment recorded yet.",
+      "ajouterPaiement": "Add a payment",
+      "modifier": "Edit",
+      "fermer": "Close"
     }
   },
   "avisOrga": {

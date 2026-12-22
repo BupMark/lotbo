@@ -10,10 +10,11 @@ import { supabase } from '../../../lib/supabase'
 import { type TextesAdmin, remplir } from '../../../lib/textesAdmin'
 import {
   CATEGORIES, STATUTS_DEPENSE, DEVISES, JOURS_URGENTS, TAILLE_LECTURE_MAX, TAUX_DEFAUT, TYPES_RECU_LISIBLES,
-  aujourdhuiLocal, avancerDate, datesCritiques, echeancesAVenir, enUsd, joursAvant, synthetiser, versCsv,
+  aujourdhuiLocal, avancerDate, datesCritiques, echeancesAVenir, enUsd, historiqueFournisseur, joursAvant, synthetiser, versCsv,
   type Categorie, type Credit, type DateCritique, type Depense, type Devise, type Echeance, type LectureRecu, type Mouvement, type Periode,
   type Recette, type StatutDepense, type Tache, type TauxUsd,
 } from '../../../lib/comptabilite'
+import HistoriqueComptabilite from './HistoriqueComptabilite'
 import FormulaireComptabilite, { type EditionComptabilite, type ValeursFormulaire } from './FormulaireComptabilite'
 
 export type VueComptabilite = 'synthese' | 'recettes' | 'depenses' | 'echeances' | 'taches' | 'credits'
@@ -66,6 +67,9 @@ const CSS = `
 .cpt-ligne > div:first-child { flex: 1; min-width: 0; }
 .cpt-ligne strong { overflow-wrap: anywhere; }
 .cpt-droite { text-align: right; flex: none; }
+.cpt-modifier { display: block; margin-left: auto; min-height: 36px; font-size: calc(12.5px * var(--lb-echelle, 1)); }
+.cpt-prochain { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 8px 12px; border-radius: calc(12px * var(--lb-rayon, 1)); background: var(--lb-puce, #F2EBDD); }
+.cpt-fenetre .cpt-total { font-size: calc(26px * var(--lb-echelle, 1)); font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .cpt-puce { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: calc(11.5px * var(--lb-echelle, 1)); font-weight: 700; background: var(--lb-puce, #F2EBDD); color: var(--lb-doux, #8C5A40); }
 .cpt-puce.alerte { background: color-mix(in srgb, var(--lb-accent, #C8431A) 12%, transparent); color: var(--lb-accent, #C8431A); }
 .cpt-icone { width: 44px; height: 44px; flex: none; display: inline-grid; place-items: center; border-radius: calc(10px * var(--lb-rayon, 1)); border: 1px solid var(--lb-bord, #E8E0D0); background: var(--lb-surface, #FFFFFF); color: var(--lb-doux, #8C5A40); cursor: pointer; }
@@ -159,6 +163,7 @@ export default function ComptabiliteAdmin({ vue, ta, locale, onNaviguer }: {
   const [erreur, setErreur] = useState<string | null>(null)
   const [rechargement, setRechargement] = useState(0)
   const [edition, setEdition] = useState<EditionComptabilite | null>(null)
+  const [historique, setHistorique] = useState<string | null>(null)   // fournisseur dont l'historique est ouvert
   const [recherche, setRecherche] = useState('')
   const [statut, setStatut] = useState<FiltreStatut>('')
   const [categorie, setCategorie] = useState<Categorie | ''>('')
@@ -296,6 +301,14 @@ export default function ComptabiliteAdmin({ vue, ta, locale, onNaviguer }: {
   // ─── Ouverture des formulaires ───────────────────────────────────────────────
 
   const nouvelleDepense = () => setEdition({ type: 'depense', initial: { date_depense: auj, statut: 'paye', devise: 'USD', categorie: 'outils', recurrence: 'unique' } })
+  /** Nouveau paiement d'un fournisseur connu : on repart de son échéance, sinon de son dernier paiement. */
+  const ajouterPaiement = (nom: string) => {
+    if (!donnees) return
+    const { echeances, paiements } = historiqueFournisseur(nom, donnees)
+    if (echeances[0]) { payer(echeances[0]); return }
+    const dernier = paiements[0]
+    setEdition({ type: 'depense', initial: { date_depense: auj, statut: 'paye', fournisseur: nom, montant: dernier?.montant ?? null, devise: dernier?.devise ?? 'USD', categorie: dernier?.categorie ?? 'outils', recurrence: dernier?.recurrence ?? 'unique' } })
+  }
   const nouvelleRecette = () => setEdition({ type: 'recette', initial: { date_recette: auj, type: 'vente', devise: 'USD' } })
   const payer = (e: Echeance) => setEdition({
     type: 'depense', echeancePayee: e,
@@ -321,7 +334,7 @@ export default function ComptabiliteAdmin({ vue, ta, locale, onNaviguer }: {
   const ligneEcheance = (e: Echeance) => (
     <div key={e.id} className="cpt-ligne">
       <div>
-        <button type="button" className="cpt-lien" onClick={() => setEdition({ type: 'echeance', id: e.id, initial: e })}>{e.service}</button>
+        <button type="button" className="cpt-lien" onClick={() => (e.nature === 'paiement' ? setHistorique(e.service) : setEdition({ type: 'echeance', id: e.id, initial: e }))}>{e.service}</button>
         <p className="cpt-doux">{e.nature === 'fin_plan' ? `${valeurs.fin_plan} · ` : ''}{dateLisible(e.echeance, e.date_approx)}{e.nature === 'paiement' && ` · ${valeurs[e.periodicite]} · ${valeurs[e.decision]}`}</p>
         <p style={{ marginTop: 4 }}>{!e.terminee && delai(e.echeance)}</p>
       </div>
@@ -562,13 +575,14 @@ export default function ComptabiliteAdmin({ vue, ta, locale, onNaviguer }: {
             {filtrees.length === 0 ? <p className="cpt-doux" style={{ padding: '14px 0' }}>{t.aucuneDepense}</p> : filtrees.map(d => (
               <div key={d.id} className="cpt-ligne">
                 <div>
-                  <button type="button" className="cpt-lien" onClick={() => setEdition({ type: 'depense', id: d.id, initial: d })}>{d.fournisseur}</button>
+                  <button type="button" className="cpt-lien" onClick={() => setHistorique(d.fournisseur)}>{d.fournisseur}</button>
                   {d.description && <p>{d.description}</p>}
                   <p className="cpt-doux">{dateLisible(d.date_depense, d.date_approx)} · {valeurs[d.categorie]}</p>
                 </div>
                 <div className="cpt-droite">
                   <p className="cpt-num" style={{ fontWeight: 700 }}>{argent(d.montant, d.devise)}</p>
                   {d.statut !== 'paye' && <span className={`cpt-puce${d.statut === 'a_confirmer' ? ' alerte' : ''}`}>{valeurs[d.statut]}</span>}
+                  <button type="button" className="cpt-lien cpt-modifier" onClick={() => setEdition({ type: 'depense', id: d.id, initial: d })}>{t.modifier}</button>
                 </div>
                 {d.recu_chemin && (
                   <button type="button" className="cpt-icone" aria-label={t.voirRecu} title={t.voirRecu} onClick={() => void ouvrirRecu(d.recu_chemin as string)}><Icone nom="recu" taille={20} /></button>
@@ -598,6 +612,14 @@ export default function ComptabiliteAdmin({ vue, ta, locale, onNaviguer }: {
         <section className="cpt-carte" style={{ paddingTop: 4, paddingBottom: 4 }}>
           {donnees.credits.length === 0 ? <p className="cpt-doux" style={{ padding: '14px 0' }}>{t.aucunCredit}</p> : donnees.credits.map(ligneCredit)}
         </section>
+      )}
+
+      {/* Pendant une modification, l'historique s'efface ; il revient à jour ensuite */}
+      {historique && !edition && (
+        <HistoriqueComptabilite nom={historique} historique={historiqueFournisseur(historique, donnees)} t={t} argent={argent} dateLisible={dateLisible}
+          onModifier={d => setEdition({ type: 'depense', id: d.id, initial: d })}
+          onModifierEcheance={e => setEdition({ type: 'echeance', id: e.id, initial: e })}
+          onAjouter={() => ajouterPaiement(historique)} onRecu={chemin => void ouvrirRecu(chemin)} onFermer={() => setHistorique(null)} />
       )}
 
       {edition && (
