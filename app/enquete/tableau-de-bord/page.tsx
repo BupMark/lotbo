@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { createServerClient } from '@supabase/ssr'
 import { metaPrivee } from '../../../lib/seo'
 import { makeAdminClient } from '../../../lib/adminAuth'
+import { ANCIENS_NOMS } from '../../../lib/fichesTerrain'
 import { estAdminEnquetes, peutVoirEnquetes } from '../../../lib/accesEnquete'
 
 export const metadata: Metadata = metaPrivee('Tableau de bord enquêteur')
@@ -34,13 +35,6 @@ const ENQUETEUR_NOMS: Record<string, string> = {
   osny: 'Osny Pierre Louis',
 }
 
-// Fiches d'avant juillet 2026 : enregistrées sous un nom court, sans lien vers l'enquêteur
-const ANCIENS_NOMS: Record<string, string> = {
-  'ce10da4c-91dc-4c1c-b0e9-7def3ffae063': 'gaetchens',
-  '5f6a39c9-1ddd-4fdd-9ef9-d03b48d31277': 'aicha',
-  'c2bc3b9e-422e-411f-b02c-313e46218b6d': 'syndia',
-  'b897e0d0-f71c-41c3-9dd2-b7ee5de48e04': 'osny',
-}
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
 function getTodayHaiti(): string {

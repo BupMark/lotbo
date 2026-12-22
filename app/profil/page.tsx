@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic'
 
+import { estAdminEnquetes } from '../../lib/accesEnquete'
 import { useCallback, useEffect, useState, Suspense } from 'react'
 import { supabase } from '../../lib/supabase'
 import { getEventImage } from '../../lib/fallbackImages'
@@ -494,6 +495,8 @@ function ProfilInner() {
     : profile?.role ? [profile.role] : []
 
   const isAdmin = rolesActifs.includes('admin')
+  // Même règle que la page visée : profiles.role seul ouvre Admin › Enquêteurs
+  const accesEspaceEnqueteurs = estAdminEnquetes(profile?.role ?? null)
   const nbApprouves = evenements.filter(ev => ev.statut === 'approuve').length
   const nbEnAttente = evenements.filter(ev => ev.statut === 'en_attente').length
   const nbRejetes = evenements.filter(ev => ev.statut === 'rejete').length
@@ -632,6 +635,9 @@ function ProfilInner() {
             <a href="/organisations#mes-organisations" className="pf-it" aria-label={t.profil.rubriques.organisations}><Icone nom="culture" taille={20} /><span className="pf-lb">{t.profil.rubriques.organisations}</span></a>
             {espacePartenaire && (
               <a href="/partenaire" className="pf-it" aria-label={t.partenaire.espace}><Icone nom="immeuble" taille={20} /><span className="pf-lb">{t.partenaire.espace}</span></a>
+            )}
+            {accesEspaceEnqueteurs && (
+              <a href="/admin/enqueteurs/progression" className="pf-it" aria-label={t.admin.nav.rubriques.enqueteurs}><Icone nom="cible" taille={20} /><span className="pf-lb">{t.admin.nav.rubriques.enqueteurs}</span></a>
             )}
             {isAdmin && (
               <a href="/admin" className="pf-it" aria-label={sansEmoji(t.profil.header.admin)}><Icone nom="admin" taille={20} /><span className="pf-lb">{sansEmoji(t.profil.header.admin)}</span></a>
@@ -1454,6 +1460,7 @@ function ProfilInner() {
           <div className="tm-sep" />
           <a href="/organisations#mes-organisations" onClick={fermerTiroir}><Icone nom="culture" taille={20} />{t.profil.rubriques.organisations}</a>
           {espacePartenaire && <a href="/partenaire"><Icone nom="immeuble" taille={20} />{t.partenaire.espace}</a>}
+          {accesEspaceEnqueteurs && <a href="/admin/enqueteurs/progression"><Icone nom="cible" taille={20} />{t.admin.nav.rubriques.enqueteurs}</a>}
           {isAdmin && <a href="/admin"><Icone nom="admin" taille={20} />{sansEmoji(t.profil.header.admin)}</a>}
         </TiroirMobile>
       </div>

@@ -33,6 +33,7 @@ import { SignalementsAdmin, ReclamationsAdmin, ReclamationsOrgAdmin } from './vu
 import SignalementsSociauxAdmin from './vues/SignalementsSociauxAdmin'
 import type { Signalement, Reclamation, ReclamationOrganisation, EnqueteurCandidature, PropositionModification, BadgeEnAttente, EntreeRevisionGeo, UserAdmin, FiltreRole, FiltreStatutUser } from './typesAdmin'
 import { ImportAdmin, UtilisateursAdmin } from './vues/MembresImportAdmin'
+import StatistiquesEnquetes from './vues/StatistiquesEnquetes'
 import { FichesSansNom, ProgressionEnqueteurs, type SuiviEnqueteurs } from './vues/EnqueteursAdmin'
 import { CandidaturesAdmin, PropositionsAdmin, RevisionGeoAdmin } from './vues/QualiteAdmin'
 import { type PreferencesAdmin, PREFERENCES_DEFAUT, lirePreferences } from './preferencesAdmin'
@@ -1628,6 +1629,7 @@ export default function Admin() {
         {onglet === 'reclamations_org' && <ReclamationsOrgAdmin ta={ta} locale={locale} reclamationsOrg={reclamationsOrg} setReclamationsOrg={setReclamationsOrg} hiAuth={hiAuth} />}
 
         {onglet === 'enq_progression' && <ProgressionEnqueteurs suivi={suiviEnqueteurs} erreur={erreurSuivi} onReessayer={() => void chargerSuiviEnqueteurs()} ta={ta} locale={locale} />}
+        {onglet === 'enq_stats' && accessToken && <StatistiquesEnquetes accessToken={accessToken} ta={ta} locale={locale} />}
         {onglet === 'enq_fiches' && <FichesSansNom suivi={suiviEnqueteurs} erreur={erreurSuivi} onReessayer={() => void chargerSuiviEnqueteurs()} ta={ta} locale={locale} onAttribuer={attribuerFiches} />}
         {onglet === 'candidatures' && <CandidaturesAdmin ta={ta} locale={locale} candidatures={candidatures} loadingCandidatures={loadingCandidatures} badgesEnAttente={badgesEnAttente} loadingBadges={loadingBadges} fichesInitiales={fichesInitiales} setFichesInitiales={setFichesInitiales} traitementId={traitementId} validerCandidature={validerCandidature} rejeterCandidature={rejeterCandidature} marquerBadgeEnvoye={marquerBadgeEnvoye} />}
 
