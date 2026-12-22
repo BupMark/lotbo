@@ -412,7 +412,8 @@ export default function GuideLotboGlobal() {
     setChatEnCours(false)
   }
 
-  if (!visible) return null
+  // Espace partenaire : page professionnelle, sans mascotte
+  if (!visible || pathname?.startsWith('/partenaire')) return null
 
   return (
     <>

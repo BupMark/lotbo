@@ -202,6 +202,7 @@ function ProfilInner() {
   const [deleteConfirmText, setDeleteConfirmText] = useState('')
   const [deletingAccount, setDeletingAccount] = useState(false)
   const [palierSupporteur, setPalierSupporteur] = useState<PalierSupporteur | null>(null)
+  const [espacePartenaire, setEspacePartenaire] = useState(false)
   const [enqueteurData, setEnqueteurData] = useState<{ ficheCycle: number, objectifFiches: number, ficheTotal: number } | null>(null)
   const [editingObjectif, setEditingObjectif] = useState(false)
   const [nouvelObjectif, setNouvelObjectif] = useState('')
@@ -274,6 +275,10 @@ function ProfilInner() {
         const sup = await supRes.json()
         setPalierSupporteur(estPalierSupporteur(sup.palier) ? sup.palier : null)
       } catch { /* non bloquant */ }
+
+      // Partenaires invités (MokiliEvent…) : lien vers leur espace, sans retarder la page
+      void fetch('/api/partenaire/acces', { headers: { Authorization: `Bearer ${data.session.access_token}` } })
+        .then(r => r.json()).then((r: { espace?: boolean }) => setEspacePartenaire(r.espace === true)).catch(() => { /* non bloquant */ })
 
       const { data: enqRow } = await supabase
         .from('enqueteurs')
@@ -625,6 +630,9 @@ function ProfilInner() {
           ))}
           <div className="pf-rail-bas">
             <a href="/organisations#mes-organisations" className="pf-it" aria-label={t.profil.rubriques.organisations}><Icone nom="culture" taille={20} /><span className="pf-lb">{t.profil.rubriques.organisations}</span></a>
+            {espacePartenaire && (
+              <a href="/partenaire" className="pf-it" aria-label={t.partenaire.espace}><Icone nom="immeuble" taille={20} /><span className="pf-lb">{t.partenaire.espace}</span></a>
+            )}
             {isAdmin && (
               <a href="/admin" className="pf-it" aria-label={sansEmoji(t.profil.header.admin)}><Icone nom="admin" taille={20} /><span className="pf-lb">{sansEmoji(t.profil.header.admin)}</span></a>
             )}
@@ -1445,6 +1453,7 @@ function ProfilInner() {
           ))}
           <div className="tm-sep" />
           <a href="/organisations#mes-organisations" onClick={fermerTiroir}><Icone nom="culture" taille={20} />{t.profil.rubriques.organisations}</a>
+          {espacePartenaire && <a href="/partenaire"><Icone nom="immeuble" taille={20} />{t.partenaire.espace}</a>}
           {isAdmin && <a href="/admin"><Icone nom="admin" taille={20} />{sansEmoji(t.profil.header.admin)}</a>}
         </TiroirMobile>
       </div>

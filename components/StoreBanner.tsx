@@ -16,7 +16,7 @@ const URL_APP_STORE = 'https://apps.apple.com/us/app/lotbo-local-events/id677905
 const URL_GOOGLE_PLAY = 'https://play.google.com/store/apps/details?id=app.lotbo.app.twa'
 const CLE_FERMEE = 'lotbo_stores_banner_dismissed'
 const CLE_CLIQUEE = 'lotbo_stores_banner_clicked'
-const EXCLUSIONS = ['/admin', '/login']
+const EXCLUSIONS = ['/admin', '/login', '/partenaire']
 
 type Plateforme = 'ios' | 'android' | 'autre'
 

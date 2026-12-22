@@ -1770,7 +1770,8 @@
         "agent": "Collection agent",
         "campagnes": "Ansanm campaigns",
         "comptabilite": "Accounting",
-        "enqueteurs": "Investigators"
+        "enqueteurs": "Investigators",
+        "partenaires": "Partners"
       },
       "rubriquesCourt": {
         "accueil": "Home",
@@ -1784,7 +1785,8 @@
         "agent": "Agent",
         "campagnes": "Campaigns",
         "comptabilite": "Accounts",
-        "enqueteurs": "Investigators"
+        "enqueteurs": "Investigators",
+        "partenaires": "Partners"
       },
       "vues": {
         "evenements/en-attente": "Pending",
@@ -1838,7 +1840,8 @@
         "comptabilite/taches": "Tasks",
         "enqueteurs/progression": "Progress",
         "enqueteurs/candidatures": "Applications",
-        "enqueteurs/fiches-sans-nom": "Unnamed forms"
+        "enqueteurs/fiches-sans-nom": "Unnamed forms",
+        "partenaires/espaces": "Spaces and removals"
       },
       "groupes": {
         "Qualité": "Quality",
@@ -3086,6 +3089,63 @@
       "erreurAttribution": "The forms could not be assigned. Try again.",
       "erreurLecture": "The data could not be loaded.",
       "reessayer": "Try again"
+    },
+    "partenaires": {
+      "titre": "Partners",
+      "registre": "Removal log",
+      "registreAide": "A partner removes a listing themselves: it disappears at once, so the promised 48-hour deadline is always met. You get a notification. You can put it back online for 90 days.",
+      "aucunRetrait": "No removals yet.",
+      "chiffresRetrait": "{vues} views, {clics} clicks",
+      "remisLe": "Back online on {date}",
+      "retablir": "Put back online",
+      "retablirImpossible": "The listing could not be put back online. Try again in a moment.",
+      "effacee": "Listing erased",
+      "ouvert": "Space open",
+      "ferme": "Not open yet",
+      "evenements": "events",
+      "clics": "clicks",
+      "debutPilote": "Pilot start",
+      "finPilote": "Pilot end",
+      "enregistrer": "Save",
+      "datesEnregistrees": "Dates saved.",
+      "personnes": "People with access",
+      "personne": "No one yet.",
+      "dejaVenue": "has visited",
+      "pasEncoreVenue": "has not visited yet",
+      "renvoyer": "Resend the invitation",
+      "retirerAcces": "Remove access",
+      "retirerAccesAria": "Remove access for {email}",
+      "accesRetire": "{email} no longer has access.",
+      "donnerAcces": "Give someone access",
+      "inviter": "Invite",
+      "invitationEnvoyee": "Invitation sent to {email}.",
+      "emailNonEnvoye": "Access is granted, but the email was not sent. Send them the address app.lotbo.app/partenaire yourself.",
+      "ouvrirAvant": "Open the space to invite someone.",
+      "ouvrir": "Open the space",
+      "fermer": "Close the space",
+      "espaceOuvert": "The space is open.",
+      "espaceFerme": "The space is closed: the partner can no longer see it.",
+      "voirComme": "See the page as {nom}",
+      "ajouter": "Add a partner",
+      "nom": "Name",
+      "site": "Website",
+      "source": "Source name",
+      "sourceAide": "The source is the name the import gives to the events. It must match exactly.",
+      "creer": "Add",
+      "annuler": "Cancel",
+      "chargement": "Loading…",
+      "lectureImpossible": "Loading failed.",
+      "reessayer": "Try again",
+      "erreurs": {
+        "erreur": "Nothing was changed. Try again in a moment.",
+        "invalide": "Check the fields: the website starts with https://.",
+        "emailInvalide": "This email address is not valid.",
+        "pasOuvert": "Open the space before inviting someone.",
+        "dejaCree": "This partner already exists.",
+        "datesInversees": "The pilot ends before it starts.",
+        "introuvable": "This partner no longer exists. Reload the page.",
+        "nonAutorise": "Your session has expired. Sign in again."
+      }
     }
   },
   "avisOrga": {
@@ -3615,5 +3675,116 @@
     "ligne": "Available on the App Store and Google Play.",
     "ouvrir": "Open",
     "fermer": "Close"
+  },
+  "partenaire": {
+    "espace": "Partner space",
+    "choisirEspace": "Choose the space",
+    "equipe": "{nom} team",
+    "langue": "Language",
+    "seConnecter": "Sign in",
+    "reessayer": "Try again",
+    "chargement": "Loading…",
+    "refus": {
+      "connexion": {
+        "titre": "Sign in to your space",
+        "texte": "Use the email address that received the invitation. If it has no LOTBO account yet, create one, confirm the address, then come back to the link you received."
+      },
+      "emailNonConfirme": {
+        "titre": "Confirm your email address",
+        "texte": "Open the confirmation link sent by LOTBO, then come back to this page."
+      },
+      "aucunAcces": {
+        "titre": "This address has no access",
+        "texte": "You are signed in with an address that was not invited. Switch accounts or write to contact@lotbo.app."
+      },
+      "pasOuvert": {
+        "titre": "Your space is not open yet",
+        "texte": "Your address is registered. LOTBO will let you know when it opens."
+      },
+      "erreur": {
+        "titre": "The figures could not be shown",
+        "texte": "Loading failed. Try again in a moment."
+      }
+    },
+    "apercu": "Preview of the page as {nom} sees it, read only.",
+    "titre": "{nom} on LOTBO",
+    "pilote": "Pilot from {debut} to {fin}, week {n} of {total}.",
+    "piloteFini": "Pilot ended on {fin}.",
+    "piloteAVenir": "The pilot starts on {debut}.",
+    "sansPilote": "Your events listed on LOTBO, with the visits they bring you.",
+    "periode": "Period",
+    "periodes": {
+      "7j": "7 days",
+      "28j": "4 weeks",
+      "tout": "Whole pilot",
+      "depuisDebut": "Since the start"
+    },
+    "chiffres": "Figures for the period",
+    "clicsVers": "Clicks to {domaine}",
+    "vues": "Listing views",
+    "taux": "Clicks per 100 views",
+    "tauxAide": "clicks compared with views",
+    "repris": "Events listed",
+    "enLigneAujourdhui": "{n} online today",
+    "evolution": "{v} over 7 days, compared with the 7 days before",
+    "sansEvolution": "none in the last 14 days",
+    "parJour": "Views and clicks per day",
+    "parSemaine": "Views and clicks per week",
+    "parMois": "Views and clicks per 4-week period",
+    "legendeVues": "Views",
+    "legendeClics": "Clicks",
+    "detailBarre": "{periode}: {vues} views, {clics} clicks",
+    "grapheVide": "No visits in this period yet.",
+    "vosEvenements": "Your events",
+    "exporter": "Export as CSV",
+    "filtrer": "Filter events",
+    "filtres": {
+      "tous": "All",
+      "enLigne": "Online",
+      "passes": "Past",
+      "retires": "Cancelled or removed"
+    },
+    "etats": {
+      "en_ligne": "Online",
+      "passe": "Past",
+      "annule": "Cancelled",
+      "retire": "Removed",
+      "en_attente": "Under review"
+    },
+    "csv": {
+      "evenement": "Event",
+      "ville": "City",
+      "date": "Date",
+      "statut": "Status",
+      "vues": "Views",
+      "clics": "Clicks",
+      "ajoute": "Added on",
+      "retire": "Removed on",
+      "fiche": "Listing"
+    },
+    "motVues": "views",
+    "motClics": "clicks",
+    "retirer": "Remove from LOTBO",
+    "retirerAria": "Remove “{titre}” from LOTBO",
+    "retireInstant": "Removed just now",
+    "retireLe": "Removed on {date}",
+    "retireeAnnonce": "“{titre}” has been removed from LOTBO.",
+    "confirmerTitre": "Remove “{titre}” from LOTBO?",
+    "confirmerTexte": "The listing closes at once, the map follows within minutes, and the event is not listed again. Your page on {domaine} does not change.",
+    "raison": "Reason (optional)",
+    "raisonExemple": "The organiser does not wish to appear",
+    "retirerFiche": "Remove the listing",
+    "garderFiche": "Keep the listing",
+    "retraitEnCours": "Removing…",
+    "retraitErreur": "The removal did not go through. Reload the page to check, then try again.",
+    "aucunEvenement": "No events listed yet.",
+    "aucunFiltre": "No events in this filter.",
+    "voirPlus": "Show more ({n})",
+    "noteVue": "A view",
+    "noteVueTexte": "counts one person once per listing, even if they come back.",
+    "noteClic": "A click",
+    "noteClicTexte": "counts each departure to your page. These visits also carry utm_source=lotbo in your own statistics.",
+    "noteDonnees": "No personal data",
+    "noteDonneesTexte": "about visitors is shown or exported. Any question:"
   }
 }

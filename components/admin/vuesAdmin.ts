@@ -5,9 +5,9 @@
 import type { TextesAdmin } from '../../lib/textesAdmin'
 
 export type OngletAdmin = 'accueil' | 'evenements' | 'signalements' | 'import' | 'utilisateurs' | 'reclamations'
-  | 'reclamations_org' | 'candidatures' | 'propositions' | 'revision_geo' | 'organisations' | 'villes' | 'doublons' | 'scrapers' | 'parametres' | 'agent_deposer' | 'agent_file' | 'agent_taches' | 'audit_sources' | 'campagnes' | 'avis' | 'fonctionnalites' | 'comptabilite' | 'enq_progression' | 'enq_fiches'
+  | 'reclamations_org' | 'candidatures' | 'propositions' | 'revision_geo' | 'organisations' | 'villes' | 'doublons' | 'scrapers' | 'parametres' | 'agent_deposer' | 'agent_file' | 'agent_taches' | 'audit_sources' | 'campagnes' | 'avis' | 'fonctionnalites' | 'comptabilite' | 'enq_progression' | 'enq_fiches' | 'partenaires'
 export type StatutVue = 'en_attente' | 'approuve' | 'en_cours' | 'archive' | 'rejete' | 'hors_ligne' | 'tous'
-export type IconeRubrique = 'accueil' | 'date' | 'signaler' | 'equipe' | 'televerser' | 'culture' | 'lieu' | 'scan' | 'carte' | 'recu' | 'cible'
+export type IconeRubrique = 'accueil' | 'date' | 'signaler' | 'equipe' | 'televerser' | 'culture' | 'lieu' | 'scan' | 'carte' | 'recu' | 'cible' | 'immeuble'
 export type CleCompteur = 'enAttente' | 'approuves' | 'aVenir' | 'enCours' | 'archives' | 'horsLigne' | 'rejetes' | 'total' | 'revisionGeo' | 'propositions'
   | 'signalements' | 'reclamations' | 'reclamationsOrg' | 'membres' | 'candidatures' | 'fichesSansNom' | 'sources'
   | 'orgToutes' | 'orgVerifiees' | 'orgSansProprietaire' | 'orgSuspendues'
@@ -106,6 +106,12 @@ export const RUBRIQUES: RubriqueAdmin[] = [
       { slug: 'etat', libelle: 'État des scrapers', onglet: 'scrapers', compteur: 'scrapersEchecs' },
       { slug: 'sources', libelle: 'Sources et import', onglet: 'import', compteur: 'sources' },
       { slug: 'audit-sources', libelle: 'Audit des sources', onglet: 'audit_sources', compteur: 'sourcesAFaire' },
+    ],
+  },
+  {
+    // Plateformes partenaires (22 déc. 2026) : espaces, invitations et registre des retraits
+    id: 'partenaires', libelle: 'Partenaires', libelleCourt: 'Partenaires', icone: 'immeuble', vues: [
+      { slug: 'espaces', libelle: 'Espaces et retraits', onglet: 'partenaires' },
     ],
   },
   {

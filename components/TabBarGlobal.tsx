@@ -8,7 +8,7 @@ import { getTraductions } from '../lib/i18n'
 import RechercheGlobale from './RechercheGlobale'
 import { BoutonAjoutTabbar } from './ChoixAjout'
 
-const EXCLUSIONS = ['/admin', '/login']
+const EXCLUSIONS = ['/admin', '/login', '/partenaire']
 
 export default function TabBarGlobal() {
   const pathname              = usePathname()

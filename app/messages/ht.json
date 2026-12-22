@@ -1784,7 +1784,8 @@
         "agent": "Ajan kolèkt",
         "campagnes": "Kanpay Ansanm",
         "comptabilite": "Comptabilité",
-        "enqueteurs": "Ankètè"
+        "enqueteurs": "Ankètè",
+        "partenaires": "Patnè"
       },
       "rubriquesCourt": {
         "accueil": "Akèy",
@@ -1798,7 +1799,8 @@
         "agent": "Ajan",
         "campagnes": "Kanpay",
         "comptabilite": "Compta",
-        "enqueteurs": "Ankètè"
+        "enqueteurs": "Ankètè",
+        "partenaires": "Patnè"
       },
       "vues": {
         "evenements/en-attente": "K ap tann",
@@ -1852,7 +1854,8 @@
         "comptabilite/taches": "Tâches",
         "enqueteurs/progression": "Pwogrè",
         "enqueteurs/candidatures": "Kandidati ankètè",
-        "enqueteurs/fiches-sans-nom": "Fich san non"
+        "enqueteurs/fiches-sans-nom": "Fich san non",
+        "partenaires/espaces": "Espas ak fich ki retire"
       },
       "groupes": {
         "Qualité": "Kalite",
@@ -3121,6 +3124,63 @@
       "erreurAttribution": "Sa pa mache. Eseye ankò.",
       "erreurLecture": "Done yo pa t ka chaje.",
       "reessayer": "Eseye ankò"
+    },
+    "partenaires": {
+      "titre": "Patnè",
+      "registre": "Rejis fich yo retire",
+      "registreAide": "Yon patnè retire yon fich li menm : li disparèt touswit, konsa delè 48 èdtan nou te pwomèt la toujou respekte. Ou resevwa yon notifikasyon. Ou ka remèt li an liy pandan 90 jou.",
+      "aucunRetrait": "Poko gen fich ki retire.",
+      "chiffresRetrait": "{vues} vizit, {clics} klik",
+      "remisLe": "Li tounen an liy {date}",
+      "retablir": "Remèt an liy",
+      "retablirImpossible": "Nou pa rive remèt li an liy. Eseye ankò talè.",
+      "effacee": "Fich la efase",
+      "ouvert": "Espas la ouvri",
+      "ferme": "Li poko ouvri",
+      "evenements": "evènman",
+      "clics": "klik",
+      "debutPilote": "Kòmansman pilòt la",
+      "finPilote": "Fen pilòt la",
+      "enregistrer": "Anrejistre",
+      "datesEnregistrees": "Dat yo anrejistre.",
+      "personnes": "Moun ki gen aksè",
+      "personne": "Poko gen moun.",
+      "dejaVenue": "li te vini deja",
+      "pasEncoreVenue": "li poko vini",
+      "renvoyer": "Voye envitasyon an ankò",
+      "retirerAcces": "Retire aksè a",
+      "retirerAccesAria": "Retire aksè {email}",
+      "accesRetire": "{email} pa gen aksè ankò.",
+      "donnerAcces": "Bay yon moun aksè",
+      "inviter": "Envite",
+      "invitationEnvoyee": "Envitasyon an ale jwenn {email}.",
+      "emailNonEnvoye": "Moun nan gen aksè, men imèl la pa pati. Voye adrès app.lotbo.app/partenaire ba li ou menm.",
+      "ouvrirAvant": "Ouvri espas la pou w ka envite yon moun.",
+      "ouvrir": "Ouvri espas la",
+      "fermer": "Fèmen espas la",
+      "espaceOuvert": "Espas la ouvri.",
+      "espaceFerme": "Espas la fèmen : patnè a pa wè l ankò.",
+      "voirComme": "Wè paj la jan {nom} wè l",
+      "ajouter": "Ajoute yon patnè",
+      "nom": "Non",
+      "site": "Sit entènèt",
+      "source": "Non sous la",
+      "sourceAide": "Sous la se non enpòtasyon an bay evènman yo. Li dwe menm egzakteman.",
+      "creer": "Ajoute",
+      "annuler": "Anile",
+      "chargement": "Ap chaje…",
+      "lectureImpossible": "Nou pa ka li l.",
+      "reessayer": "Eseye ankò",
+      "erreurs": {
+        "erreur": "Anyen pa chanje. Eseye ankò talè.",
+        "invalide": "Verifye chan yo : sit la kòmanse ak https://.",
+        "emailInvalide": "Imèl sa a pa bon.",
+        "pasOuvert": "Ouvri espas la anvan ou envite yon moun.",
+        "dejaCree": "Patnè sa a la deja.",
+        "datesInversees": "Pilòt la fini anvan li kòmanse.",
+        "introuvable": "Patnè sa a pa la ankò. Rechaje paj la.",
+        "nonAutorise": "Sesyon ou fini. Konekte ankò."
+      }
     }
   },
   "avisOrga": {
@@ -3650,5 +3710,116 @@
     "ligne": "Li disponib sou App Store ak Google Play.",
     "ouvrir": "Louvri",
     "fermer": "Fèmen"
+  },
+  "partenaire": {
+    "espace": "Espas patnè",
+    "choisirEspace": "Chwazi espas la",
+    "equipe": "Ekip {nom}",
+    "langue": "Lang",
+    "seConnecter": "Konekte",
+    "reessayer": "Eseye ankò",
+    "chargement": "Ap chaje…",
+    "refus": {
+      "connexion": {
+        "titre": "Konekte nan espas ou",
+        "texte": "Sèvi ak imèl ki te resevwa envitasyon an. Si li poko gen kont LOTBO, kreye youn, konfime imèl la, epi tounen sou lyen ou te resevwa a."
+      },
+      "emailNonConfirme": {
+        "titre": "Konfime imèl ou",
+        "texte": "Ouvri lyen konfimasyon LOTBO te voye a, epi tounen sou paj sa a."
+      },
+      "aucunAcces": {
+        "titre": "Imèl sa a pa gen aksè",
+        "texte": "Ou konekte ak yon imèl ki pa envite. Chanje kont oswa ekri contact@lotbo.app."
+      },
+      "pasOuvert": {
+        "titre": "Espas ou poko ouvri",
+        "texte": "Imèl ou anrejistre. LOTBO ap fè w konnen lè l ouvri."
+      },
+      "erreur": {
+        "titre": "Chif yo pa ka parèt",
+        "texte": "Yo pa t ka li chif yo. Eseye ankò talè."
+      }
+    },
+    "apercu": "Men paj la jan {nom} wè l, pou gade sèlman.",
+    "titre": "{nom} sou LOTBO",
+    "pilote": "Pilòt {debut} rive {fin}, semèn {n} sou {total}.",
+    "piloteFini": "Pilòt la fini {fin}.",
+    "piloteAVenir": "Pilòt la ap kòmanse {debut}.",
+    "sansPilote": "Evènman ou yo ki sou LOTBO, ak vizit yo pote ba ou.",
+    "periode": "Peryòd",
+    "periodes": {
+      "7j": "7 jou",
+      "28j": "4 semèn",
+      "tout": "Tout pilòt la",
+      "depuisDebut": "Depi nan kòmansman"
+    },
+    "chiffres": "Chif pou peryòd la",
+    "clicsVers": "Klik sou {domaine}",
+    "vues": "Vizit sou fich yo",
+    "taux": "Klik pou chak 100 vizit",
+    "tauxAide": "klik konpare ak vizit",
+    "repris": "Evènman ki sou LOTBO",
+    "enLigneAujourdhui": "{n} an liy jodi a",
+    "evolution": "{v} nan 7 jou, konpare ak 7 jou anvan yo",
+    "sansEvolution": "pa gen nan 14 dènye jou yo",
+    "parJour": "Vizit ak klik pa jou",
+    "parSemaine": "Vizit ak klik pa semèn",
+    "parMois": "Vizit ak klik pa peryòd 4 semèn",
+    "legendeVues": "Vizit",
+    "legendeClics": "Klik",
+    "detailBarre": "{periode} : {vues} vizit, {clics} klik",
+    "grapheVide": "Poko gen vizit nan peryòd sa a.",
+    "vosEvenements": "Evènman ou yo",
+    "exporter": "Ekspòte an CSV",
+    "filtrer": "Filtre evènman yo",
+    "filtres": {
+      "tous": "Tout",
+      "enLigne": "An liy",
+      "passes": "Pase",
+      "retires": "Anile oswa retire"
+    },
+    "etats": {
+      "en_ligne": "An liy",
+      "passe": "Pase",
+      "annule": "Anile",
+      "retire": "Retire",
+      "en_attente": "N ap verifye l"
+    },
+    "csv": {
+      "evenement": "Evènman",
+      "ville": "Vil",
+      "date": "Dat",
+      "statut": "Estati",
+      "vues": "Vizit",
+      "clics": "Klik",
+      "ajoute": "Ajoute",
+      "retire": "Retire",
+      "fiche": "Fich"
+    },
+    "motVues": "vizit",
+    "motClics": "klik",
+    "retirer": "Retire sou LOTBO",
+    "retirerAria": "Retire « {titre} » sou LOTBO",
+    "retireInstant": "Fèk retire",
+    "retireLe": "Retire {date}",
+    "retireeAnnonce": "« {titre} » pa sou LOTBO ankò.",
+    "confirmerTitre": "Retire « {titre} » sou LOTBO ?",
+    "confirmerTexte": "Fich la fèmen touswit, kat la ap swiv nan kèk minit, epi nou p ap mete evènman an ankò. Paj ou sou {domaine} pa chanje.",
+    "raison": "Rezon (si ou vle)",
+    "raisonExemple": "Òganizatè a pa vle parèt",
+    "retirerFiche": "Retire fich la",
+    "garderFiche": "Kenbe fich la",
+    "retraitEnCours": "N ap retire l…",
+    "retraitErreur": "Nou pa rive retire l. Rechaje paj la pou verifye, epi eseye ankò.",
+    "aucunEvenement": "Poko gen evènman.",
+    "aucunFiltre": "Pa gen evènman nan filtè sa a.",
+    "voirPlus": "Wè plis ({n})",
+    "noteVue": "Yon vizit",
+    "noteVueTexte": "konte yon moun yon sèl fwa pou chak fich, menm si li tounen.",
+    "noteClic": "Yon klik",
+    "noteClicTexte": "konte chak fwa yon moun ale sou paj ou. Vizit sa yo gen utm_source=lotbo tou nan pwòp estatistik ou.",
+    "noteDonnees": "Okenn done pèsonèl",
+    "noteDonneesTexte": "vizitè yo pa parèt ni pa ekspòte. Yon kesyon :"
   }
 }
