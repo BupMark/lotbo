@@ -14,19 +14,29 @@ export interface ContextePayload {
 
 /**
  * Images livrées avec l'app (22 déc. 2026), pour les contextes sans image dans ansanm_contextes.illustrations.
- * Clé : ansanm_contextes.nom. Une image ajoutée en base passe toujours avant.
+ * Clé : ansanm_contextes.nom sans l'année finale (« coachella_2027 » → « coachella »), pour resservir chaque année.
+ * Une image ajoutée en base passe toujours avant.
  */
 const ILLUSTRATIONS_APP: Record<string, string> = {
   hiver: '/ansanm/contextes/hiver.webp',
   noel: '/ansanm/contextes/noel.webp',
   nouvel_an: '/ansanm/contextes/nouvel_an.webp',
   independance_haiti: '/ansanm/contextes/independance_haiti.webp',
+  printemps: '/ansanm/contextes/printemps.webp',
+  automne: '/ansanm/contextes/automne.webp',
+  carnaval_mondial: '/ansanm/contextes/carnaval_mondial.webp',
+  kanaval_jakmel: '/ansanm/contextes/kanaval_jakmel.webp',
+  kanaval_haiti: '/ansanm/contextes/kanaval_haiti.webp',
+  sxsw: '/ansanm/contextes/sxsw.webp',
+  coachella: '/ansanm/contextes/coachella.webp',
+  cannes: '/ansanm/contextes/cannes.webp',
+  anniversaire_lotbo: '/ansanm/contextes/anniversaire_lotbo.webp',
 }
 
 /** Image du contexte : base, sinon fichier de l'app, sinon image de la communauté (contexte « defaut »). */
 export function illustrationContexte(contexte: ContextePayload, contextes: ContextePayload[]): string | null {
   return contexte.illustrations?.[0]
-    || ILLUSTRATIONS_APP[contexte.nom]
+    || ILLUSTRATIONS_APP[contexte.nom.replace(/_\d{4}$/, '')]
     || contextes.find(c => c.type === 'defaut')?.illustrations?.[0]
     || null
 }
