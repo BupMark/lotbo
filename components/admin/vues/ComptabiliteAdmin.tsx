@@ -4,7 +4,7 @@
 // Réservée au fondateur : la base refuse toute lecture ou écriture aux autres comptes (RLS),
 // donc le navigateur lui parle directement. Seule la lecture d'une facture passe par une route /api.
 
-import { useEffect, useMemo, useState } from 'react'
+import { type MouseEvent, useEffect, useMemo, useState } from 'react'
 import { Icone } from '../../IconesEvenement'
 import { supabase } from '../../../lib/supabase'
 import { type TextesAdmin, remplir } from '../../../lib/textesAdmin'
@@ -68,6 +68,24 @@ const CSS = `
 .cpt-ligne strong { overflow-wrap: anywhere; }
 .cpt-droite { text-align: right; flex: none; }
 .cpt-modifier { display: block; margin-left: auto; min-height: 36px; font-size: calc(12.5px * var(--lb-echelle, 1)); }
+.cpt-ligne.cliquable { cursor: pointer; }
+.cpt-paiement { border-top: 1px solid var(--lb-bord, #F0E8DA); }
+.cpt-paiement:first-child { border-top: none; }
+.cpt-deplier { width: 100%; min-height: 52px; border: none; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.cpt-deplier .cpt-infos { flex: 1; min-width: 0; }
+.cpt-deplier .cpt-infos > *, .cpt-deplier .cpt-num { display: block; }
+.cpt-chevron { flex: none; font-size: 20px; line-height: 1; color: var(--lb-doux, #8C5A40); transition: transform .15s; }
+.cpt-deplier[aria-expanded="true"] .cpt-chevron { transform: rotate(90deg); }
+.cpt-details { padding: 0 0 16px; }
+.cpt-details dl { margin: 0 0 10px; }
+.cpt-details dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; }
+.cpt-details dt { flex: none; color: var(--lb-doux, #8C5A40); }
+.cpt-details dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.cpt-details-actions { display: flex; gap: 10px; margin-top: 10px; }
+.cpt-details-actions .cpt-btn { flex: 1; }
+.cpt-apercu { display: block; width: 100%; padding: 0; border: 1px solid var(--lb-bord, #E8E0D0); border-radius: calc(12px * var(--lb-rayon, 1)); overflow: hidden; background: var(--lb-puce, #F2EBDD); cursor: pointer; }
+.cpt-apercu img { display: block; width: 100%; max-height: 260px; object-fit: contain; }
+@media (prefers-reduced-motion: reduce) { .cpt-chevron { transition: none; } }
 .cpt-prochain { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 8px 12px; border-radius: calc(12px * var(--lb-rayon, 1)); background: var(--lb-puce, #F2EBDD); }
 .cpt-fenetre .cpt-total { font-size: calc(26px * var(--lb-echelle, 1)); font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .cpt-puce { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: calc(11.5px * var(--lb-echelle, 1)); font-weight: 700; background: var(--lb-puce, #F2EBDD); color: var(--lb-doux, #8C5A40); }
@@ -163,7 +181,7 @@ export default function ComptabiliteAdmin({ vue, ta, locale, onNaviguer }: {
   const [erreur, setErreur] = useState<string | null>(null)
   const [rechargement, setRechargement] = useState(0)
   const [edition, setEdition] = useState<EditionComptabilite | null>(null)
-  const [historique, setHistorique] = useState<string | null>(null)   // fournisseur dont l'historique est ouvert
+  const [historique, setHistorique] = useState<{ nom: string; ouverte: string | null } | null>(null)   // fournisseur affiché, paiement déplié
   const [recherche, setRecherche] = useState('')
   const [statut, setStatut] = useState<FiltreStatut>('')
   const [categorie, setCategorie] = useState<Categorie | ''>('')
@@ -261,12 +279,18 @@ export default function ComptabiliteAdmin({ vue, ta, locale, onNaviguer }: {
     return null
   }
 
+  /** Lien privé vers un reçu, valable 5 minutes. */
+  const lienRecu = async (chemin: string): Promise<string | null> => {
+    const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(chemin, 300)
+    return error ? null : data?.signedUrl ?? null
+  }
+
   const ouvrirRecu = async (chemin: string) => {
     // La fenêtre s'ouvre tout de suite : après une attente, les téléphones la bloquent.
     const fenetre = window.open('', '_blank')
-    const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(chemin, 300)
-    if (error || !data?.signedUrl) { fenetre?.close(); setErreur(t.erreurOuverture); return }
-    if (fenetre) { fenetre.opener = null; fenetre.location.replace(data.signedUrl) } else window.location.assign(data.signedUrl)
+    const lien = await lienRecu(chemin)
+    if (!lien) { fenetre?.close(); setErreur(t.erreurOuverture); return }
+    if (fenetre) { fenetre.opener = null; fenetre.location.replace(lien) } else window.location.assign(lien)
   }
 
   /** Tâche faite, ou fin de plan réglée : un seul geste, sans formulaire. */
@@ -331,10 +355,17 @@ export default function ComptabiliteAdmin({ vue, ta, locale, onNaviguer }: {
     return <span className={`cpt-puce${n <= JOURS_URGENTS ? ' alerte' : ''}`}>{texte}</span>
   }
 
+  /** Toute la ligne se clique ; ses boutons gardent leur propre action. Au clavier, on passe par le nom. */
+  const surLigne = (ouvrir: () => void) => (ev: MouseEvent<HTMLDivElement>) => {
+    if (!(ev.target as HTMLElement).closest('button')) ouvrir()
+  }
+
+  const ouvrirEcheance = (e: Echeance) => (e.nature === 'paiement' ? setHistorique({ nom: e.service, ouverte: null }) : setEdition({ type: 'echeance', id: e.id, initial: e }))
+
   const ligneEcheance = (e: Echeance) => (
-    <div key={e.id} className="cpt-ligne">
+    <div key={e.id} className="cpt-ligne cliquable" onClick={surLigne(() => ouvrirEcheance(e))}>
       <div>
-        <button type="button" className="cpt-lien" onClick={() => (e.nature === 'paiement' ? setHistorique(e.service) : setEdition({ type: 'echeance', id: e.id, initial: e }))}>{e.service}</button>
+        <button type="button" className="cpt-lien" onClick={() => ouvrirEcheance(e)}>{e.service}</button>
         <p className="cpt-doux">{e.nature === 'fin_plan' ? `${valeurs.fin_plan} · ` : ''}{dateLisible(e.echeance, e.date_approx)}{e.nature === 'paiement' && ` · ${valeurs[e.periodicite]} · ${valeurs[e.decision]}`}</p>
         <p style={{ marginTop: 4 }}>{!e.terminee && delai(e.echeance)}</p>
       </div>
@@ -573,9 +604,9 @@ export default function ComptabiliteAdmin({ vue, ta, locale, onNaviguer }: {
           </div>
           <section className="cpt-carte" style={{ paddingTop: 4, paddingBottom: 4 }}>
             {filtrees.length === 0 ? <p className="cpt-doux" style={{ padding: '14px 0' }}>{t.aucuneDepense}</p> : filtrees.map(d => (
-              <div key={d.id} className="cpt-ligne">
+              <div key={d.id} className="cpt-ligne cliquable" onClick={surLigne(() => setHistorique({ nom: d.fournisseur, ouverte: d.id }))}>
                 <div>
-                  <button type="button" className="cpt-lien" onClick={() => setHistorique(d.fournisseur)}>{d.fournisseur}</button>
+                  <button type="button" className="cpt-lien" onClick={() => setHistorique({ nom: d.fournisseur, ouverte: d.id })}>{d.fournisseur}</button>
                   {d.description && <p>{d.description}</p>}
                   <p className="cpt-doux">{dateLisible(d.date_depense, d.date_approx)} · {valeurs[d.categorie]}</p>
                 </div>
@@ -616,10 +647,11 @@ export default function ComptabiliteAdmin({ vue, ta, locale, onNaviguer }: {
 
       {/* Pendant une modification, l'historique s'efface ; il revient à jour ensuite */}
       {historique && !edition && (
-        <HistoriqueComptabilite nom={historique} historique={historiqueFournisseur(historique, donnees)} t={t} argent={argent} dateLisible={dateLisible}
+        <HistoriqueComptabilite nom={historique.nom} ouverte={historique.ouverte} historique={historiqueFournisseur(historique.nom, donnees)} t={t} argent={argent} dateLisible={dateLisible}
+          onDeplier={id => setHistorique({ nom: historique.nom, ouverte: id })}
           onModifier={d => setEdition({ type: 'depense', id: d.id, initial: d })}
           onModifierEcheance={e => setEdition({ type: 'echeance', id: e.id, initial: e })}
-          onAjouter={() => ajouterPaiement(historique)} onRecu={chemin => void ouvrirRecu(chemin)} onFermer={() => setHistorique(null)} />
+          onAjouter={() => ajouterPaiement(historique.nom)} onRecu={chemin => void ouvrirRecu(chemin)} lienRecu={lienRecu} onFermer={() => setHistorique(null)} />
       )}
 
       {edition && (
