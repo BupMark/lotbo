@@ -1769,7 +1769,8 @@
         "parametres": "Paramètres admin",
         "agent": "Agent de collecte",
         "campagnes": "Campagnes Ansanm",
-        "comptabilite": "Comptabilité"
+        "comptabilite": "Comptabilité",
+        "enqueteurs": "Enquêteurs"
       },
       "rubriquesCourt": {
         "accueil": "Accueil",
@@ -1782,7 +1783,8 @@
         "parametres": "Réglages",
         "agent": "Agent",
         "campagnes": "Campagnes",
-        "comptabilite": "Compta"
+        "comptabilite": "Compta",
+        "enqueteurs": "Enquêteurs"
       },
       "vues": {
         "evenements/en-attente": "En attente",
@@ -1799,7 +1801,6 @@
         "moderation/reclamations": "Réclamations d'événement",
         "moderation/reclamations-organisations": "Réclamations d'organisation",
         "membres/utilisateurs": "Utilisateurs",
-        "membres/candidatures": "Candidatures enquêteurs",
         "organisations/toutes": "Toutes",
         "organisations/verifiees": "Vérifiées",
         "organisations/sans-proprietaire": "Sans propriétaire",
@@ -1834,7 +1835,10 @@
         "comptabilite/echeances": "Échéances",
         "comptabilite/credits": "Crédits",
         "comptabilite/recettes": "Recettes",
-        "comptabilite/taches": "Tâches"
+        "comptabilite/taches": "Tâches",
+        "enqueteurs/progression": "Progression",
+        "enqueteurs/candidatures": "Candidatures",
+        "enqueteurs/fiches-sans-nom": "Fiches sans nom"
       },
       "groupes": {
         "Qualité": "Qualité",
@@ -3048,6 +3052,40 @@
       "ajouterPaiement": "Ajouter un paiement",
       "modifier": "Modifier",
       "fermer": "Fermer"
+    },
+    "enqueteursVue": {
+      "progression": "Progression",
+      "progressionAide": "Fiches de chaque enquêteur. Le trait marque le seuil du certificat, à {n} fiches.",
+      "actifs": "enquêteurs actifs",
+      "fichesComptees": "fiches comptées",
+      "auSeuil": "au seuil du certificat",
+      "fiches": [
+        "fiche",
+        "fiches"
+      ],
+      "seuilAtteint": "Seuil atteint",
+      "encore": "Encore {n}",
+      "voirFiches": "Voir ses fiches",
+      "aucunEnqueteur": "Aucun enquêteur actif.",
+      "fichesSansNom": "Fiches sans nom",
+      "fichesSansNomAide": "Fiches reçues sans nom d'enquêteur. Choisissez-les, puis donnez-les à la bonne personne : son compteur se met à jour. Les fiches d'avant le 19 juillet 2026, déjà comptées, n'apparaissent pas ici.",
+      "aucuneFiche": "Toutes les fiches ont un nom.",
+      "choisirFiches": "Choisissez une ou plusieurs fiches ci-dessous.",
+      "aQui": "{fiches} : à qui ?",
+      "tropDeFiches": "{n} fiches au maximum à la fois.",
+      "enqueteur": "Enquêteur",
+      "choisirEnqueteur": "Choisir un enquêteur",
+      "attribuer": "Attribuer",
+      "toutChoisir": "Tout choisir",
+      "choisirPremieres": "Choisir les {n} premières",
+      "grandPublic": "Grand public",
+      "organisateur": "Organisateur",
+      "confirmer": "Attribuer {fiches} à {nom} ?",
+      "attribuees": "Attribution faite : {fiches} pour {nom}",
+      "attributionPartielle": "{n} fiches attribuées sur {total}. Les autres ont déjà un nom ou n'ont pas pu être comptées.",
+      "erreurAttribution": "L'attribution a échoué. Réessayez.",
+      "erreurLecture": "Les données n'ont pas pu être chargées.",
+      "reessayer": "Réessayer"
     }
   },
   "avisOrga": {

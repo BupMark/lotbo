@@ -1769,7 +1769,8 @@
         "parametres": "Configurações de admin",
         "agent": "Agente de coleta",
         "campagnes": "Campanhas Ansanm",
-        "comptabilite": "Contabilidade"
+        "comptabilite": "Contabilidade",
+        "enqueteurs": "Pesquisadores"
       },
       "rubriquesCourt": {
         "accueil": "Início",
@@ -1782,7 +1783,8 @@
         "parametres": "Ajustes",
         "agent": "Agente",
         "campagnes": "Campanhas",
-        "comptabilite": "Contas"
+        "comptabilite": "Contas",
+        "enqueteurs": "Pesquisad."
       },
       "vues": {
         "evenements/en-attente": "Pendentes",
@@ -1799,7 +1801,6 @@
         "moderation/reclamations": "Reivindicações de eventos",
         "moderation/reclamations-organisations": "Reivindicações de organizações",
         "membres/utilisateurs": "Usuários",
-        "membres/candidatures": "Candidaturas de pesquisadores",
         "organisations/toutes": "Todas",
         "organisations/verifiees": "Verificadas",
         "organisations/sans-proprietaire": "Sem proprietário",
@@ -1834,7 +1835,10 @@
         "comptabilite/echeances": "Vencimentos",
         "comptabilite/credits": "Créditos",
         "comptabilite/recettes": "Receitas",
-        "comptabilite/taches": "Tarefas"
+        "comptabilite/taches": "Tarefas",
+        "enqueteurs/progression": "Progresso",
+        "enqueteurs/candidatures": "Candidaturas",
+        "enqueteurs/fiches-sans-nom": "Fichas sem nome"
       },
       "groupes": {
         "Qualité": "Qualidade",
@@ -3048,6 +3052,40 @@
       "ajouterPaiement": "Adicionar um pagamento",
       "modifier": "Editar",
       "fermer": "Fechar"
+    },
+    "enqueteursVue": {
+      "progression": "Progresso",
+      "progressionAide": "Fichas de cada pesquisador. A linha marca o mínimo para o certificado, em {n} fichas.",
+      "actifs": "pesquisadores ativos",
+      "fichesComptees": "fichas contadas",
+      "auSeuil": "com o mínimo para o certificado",
+      "fiches": [
+        "ficha",
+        "fichas"
+      ],
+      "seuilAtteint": "Mínimo atingido",
+      "encore": "Faltam {n}",
+      "voirFiches": "Ver as fichas",
+      "aucunEnqueteur": "Nenhum pesquisador ativo.",
+      "fichesSansNom": "Fichas sem nome",
+      "fichesSansNomAide": "Fichas recebidas sem nome de pesquisador. Selecione-as e atribua-as à pessoa certa: o contador dela é atualizado. As fichas anteriores a 19 de julho de 2026, já contadas, não aparecem aqui.",
+      "aucuneFiche": "Todas as fichas têm nome.",
+      "choisirFiches": "Selecione uma ou mais fichas abaixo.",
+      "aQui": "{fiches}: de quem?",
+      "tropDeFiches": "No máximo {n} fichas por vez.",
+      "enqueteur": "Pesquisador",
+      "choisirEnqueteur": "Escolher um pesquisador",
+      "attribuer": "Atribuir",
+      "toutChoisir": "Selecionar tudo",
+      "choisirPremieres": "Selecionar as primeiras {n}",
+      "grandPublic": "Público geral",
+      "organisateur": "Organizador",
+      "confirmer": "Atribuir {fiches} a {nom}?",
+      "attribuees": "Atribuição feita: {fiches} para {nom}",
+      "attributionPartielle": "{n} de {total} fichas atribuídas. As outras já têm nome ou não puderam ser contadas.",
+      "erreurAttribution": "A atribuição falhou. Tente novamente.",
+      "erreurLecture": "Não foi possível carregar os dados.",
+      "reessayer": "Tentar novamente"
     }
   },
   "avisOrga": {

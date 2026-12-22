@@ -112,7 +112,8 @@ export default function CadreAdmin({ rubriques: toutesRubriques, rubrique, vue, 
   const rubriques = toutesRubriques.filter(r => !r.cachee)
   const rubriquesRail = rubriques.filter(r => !r.separee)
   const rubriquesSeparees = rubriques.filter(r => r.separee)
-  const rubriquesBas = preferences.rubriquesBas.map(id => rubriques.find(r => r.id === id)).filter((r): r is RubriqueAdmin => !!r).slice(0, 4)
+  // Peu de rubriques (enquêteur admin) : toutes tiennent dans la barre du bas
+  const rubriquesBas = rubriques.length <= 4 ? rubriques : preferences.rubriquesBas.map(id => rubriques.find(r => r.id === id)).filter((r): r is RubriqueAdmin => !!r).slice(0, 4)
   const rubriquesPlus = rubriques.filter(r => !rubriquesBas.includes(r))
   const [q, setQ] = useState('')
   const [choixOuvert, setChoixOuvert] = useState(false)

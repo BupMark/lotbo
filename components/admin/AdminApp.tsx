@@ -33,6 +33,7 @@ import { SignalementsAdmin, ReclamationsAdmin, ReclamationsOrgAdmin } from './vu
 import SignalementsSociauxAdmin from './vues/SignalementsSociauxAdmin'
 import type { Signalement, Reclamation, ReclamationOrganisation, EnqueteurCandidature, PropositionModification, BadgeEnAttente, EntreeRevisionGeo, UserAdmin, FiltreRole, FiltreStatutUser } from './typesAdmin'
 import { ImportAdmin, UtilisateursAdmin } from './vues/MembresImportAdmin'
+import { FichesSansNom, ProgressionEnqueteurs, type SuiviEnqueteurs } from './vues/EnqueteursAdmin'
 import { CandidaturesAdmin, PropositionsAdmin, RevisionGeoAdmin } from './vues/QualiteAdmin'
 import { type PreferencesAdmin, PREFERENCES_DEFAUT, lirePreferences } from './preferencesAdmin'
 import { useLangue } from '../../lib/useLangue'
@@ -404,6 +405,8 @@ export default function Admin() {
   const [comptaAutorisee, setComptaAutorisee] = useState<boolean | null>(null)
   const [echeancesProches, setEcheancesProches] = useState<{ n: number; enRetard: number }>({ n: 0, enRetard: 0 })
   const [candidatures,        setCandidatures]        = useState<EnqueteurCandidature[]>([])
+  const [suiviEnqueteurs,     setSuiviEnqueteurs]     = useState<SuiviEnqueteurs | null>(null)
+  const [erreurSuivi,         setErreurSuivi]         = useState(false)
   const [entreesRevisionGeo,    setEntreesRevisionGeo]    = useState<EntreeRevisionGeo[]>([])
   const [loadingRevisionGeo,    setLoadingRevisionGeo]    = useState(false)
   const [traitementRevisionId,  setTraitementRevisionId]  = useState<string | null>(null)
@@ -507,6 +510,8 @@ export default function Admin() {
     const cible: Onglet = vue ? vue.onglet : 'accueil'
     setOnglet(cible)
     if (vue?.statut) setFiltreStatut(vue.statut)
+    // Chargé à l'ouverture de la rubrique seulement, pas avec l'accueil (limite CPU, erreur 1102)
+    if (cible === 'enq_progression' || cible === 'enq_fiches' || cible === 'candidatures') chargerUneFois('suivi_enqueteurs', () => chargerSuiviEnqueteurs(jeton))
     if (role === 'admin_enqueteur') return
     if (cible === 'utilisateurs') chargerUneFois('utilisateurs', () => chargerUtilisateurs())
     if (cible === 'candidatures' || cible === 'accueil') chargerUneFois('candidatures', () => chargerCandidatures(jeton))
@@ -691,6 +696,30 @@ export default function Admin() {
     setLoadingBadges(false)
   }
 
+  const chargerSuiviEnqueteurs = async (tokenOverride?: string) => {
+    setErreurSuivi(false)
+    try {
+      const res = await fetch('/api/admin/enqueteurs/suivi', { headers: { Authorization: `Bearer ${tokenOverride || jetonRef.current || accessToken}` } })
+      if (!res.ok) throw new Error(String(res.status))
+      setSuiviEnqueteurs(await res.json() as SuiviEnqueteurs)
+    } catch {
+      setErreurSuivi(true)
+      chargesFaitsRef.current.delete('suivi_enqueteurs')
+    }
+  }
+
+  const attribuerFiches = async (enqueteurId: string, ficheIds: string[]): Promise<number | null> => {
+    try {
+      const res = await fetch('/api/admin/enqueteurs/attribuer', { method: 'POST', headers: hiAuth(), body: JSON.stringify({ enqueteurId, ficheIds }) })
+      if (!res.ok) return null
+      const { attribuees } = await res.json() as { attribuees: string[] }
+      await chargerSuiviEnqueteurs()
+      return attribuees.length
+    } catch {
+      return null
+    }
+  }
+
   const chargerStatsPubliques = async () => {
     const [
       // total_recu — reçu depuis le début, tous statuts confondus (stratégie mobilisation)
@@ -831,6 +860,7 @@ export default function Admin() {
       const data = await res.json()
       if (data.error) { alert('Erreur : ' + data.error); setTraitementId(null); return }
       setCandidatures(prev => prev.filter(x => x.id !== c.id))
+      void chargerSuiviEnqueteurs()
     } catch {
       alert('Erreur lors de la validation')
     }
@@ -1338,7 +1368,7 @@ export default function Admin() {
     enAttente: countEnAttente, approuves: countApprouves, aVenir: nbAVenir, enCours: nbEnCours, archives: nbArchives, horsLigne: countHorsLigne, rejetes: countRejetes, total: countTotal,
     revisionGeo: entreesRevisionGeo.length, propositions: propositions.length,
     signalements: enAttenteSig, reclamations: enAttenteRecl, reclamationsOrg: enAttenteReclOrg,
-    membres: countMembres, candidatures: candidatures.length, sources: statsImport.length,
+    membres: countMembres, candidatures: candidatures.length, fichesSansNom: suiviEnqueteurs?.fichesSansNom.length ?? 0, sources: statsImport.length,
     doublons: compteurDoublons,
     scrapersEchecs: echecsScrapers,
     ...(sourcesAFaire !== null ? { sourcesAFaire } : {}),
@@ -1356,7 +1386,7 @@ export default function Admin() {
   const aTraiterParRubrique: Record<string, boolean> = {
     evenements: countEnAttente + entreesRevisionGeo.length + propositions.length > 0,
     moderation: enAttenteSig + enAttenteRecl + enAttenteReclOrg + avisSignales.n > 0,
-    membres: candidatures.length > 0,
+    enqueteurs: candidatures.length > 0 || (suiviEnqueteurs?.fichesSansNom.length ?? 0) > 0,
     campagnes: campagnesTaches.n > 0,
     comptabilite: echeancesProches.n > 0,
   }
@@ -1366,14 +1396,14 @@ export default function Admin() {
   const aujourdHui = (iso: string | null | undefined) => !!iso && new Date(iso).toDateString() === new Date().toDateString()
   const lignesATraiter: LigneATraiter[] = (userRole === 'admin_enqueteur'
     ? [
-        { cle: 'candidatures', icone: 'equipe', libelle: n => plurielTexte(n, ta.accueil.lignes.candidatures, locale), n: candidatures.length, enRetard: candidatures.filter(c => ancien(c.signature_at)).length, chemin: '/admin/membres/candidatures' },
+        { cle: 'candidatures', icone: 'equipe', libelle: n => plurielTexte(n, ta.accueil.lignes.candidatures, locale), n: candidatures.length, enRetard: candidatures.filter(c => ancien(c.signature_at)).length, chemin: '/admin/enqueteurs/candidatures' },
       ]
     : [
         { cle: 'evenements', icone: 'date', libelle: n => plurielTexte(n, ta.accueil.lignes.evenements, locale), n: countEnAttente, enRetard: evenements.filter(ev => ev.statut === 'en_attente' && ancien(ev.created_at)).length, chemin: '/admin/evenements/en-attente' },
         { cle: 'signalements', icone: 'signaler', libelle: n => plurielTexte(n, ta.accueil.lignes.signalements, locale), n: enAttenteSig, enRetard: signalements.filter(x => !x.traite_le && ancien(x.created_at)).length, chemin: '/admin/moderation/signalements' },
         { cle: 'reclamations', icone: 'reclamer', libelle: n => plurielTexte(n, ta.accueil.lignes.reclamations, locale), n: enAttenteRecl, enRetard: reclamations.filter(r => r.statut === 'en_attente' && ancien(r.created_at)).length, chemin: '/admin/moderation/reclamations' },
         { cle: 'reclamationsOrg', icone: 'reclamer', libelle: n => plurielTexte(n, ta.accueil.lignes.reclamationsOrg, locale), n: enAttenteReclOrg, enRetard: reclamationsOrg.filter(r => r.statut === 'en_attente' && ancien(r.created_at)).length, chemin: '/admin/moderation/reclamations-organisations' },
-        { cle: 'candidatures', icone: 'equipe', libelle: n => plurielTexte(n, ta.accueil.lignes.candidatures, locale), n: candidatures.length, enRetard: candidatures.filter(c => ancien(c.signature_at)).length, chemin: '/admin/membres/candidatures' },
+        { cle: 'candidatures', icone: 'equipe', libelle: n => plurielTexte(n, ta.accueil.lignes.candidatures, locale), n: candidatures.length, enRetard: candidatures.filter(c => ancien(c.signature_at)).length, chemin: '/admin/enqueteurs/candidatures' },
         { cle: 'revisionGeo', icone: 'lieu', libelle: n => plurielTexte(n, ta.accueil.lignes.revisionGeo, locale), n: entreesRevisionGeo.length, enRetard: entreesRevisionGeo.filter(x => ancien(x.created_at)).length, chemin: '/admin/evenements/revision-geo' },
         { cle: 'propositions', icone: 'modifier', libelle: n => plurielTexte(n, ta.accueil.lignes.propositions, locale), n: propositions.length, enRetard: propositions.filter(x => ancien(x.created_at)).length, chemin: '/admin/evenements/propositions' },
         { cle: 'campagnes', icone: 'carte', libelle: n => plurielTexte(n, ta.accueil.lignes.campagnes, locale), n: campagnesTaches.n, enRetard: campagnesTaches.enRetard, chemin: '/admin/campagnes/a-traiter' },
@@ -1592,6 +1622,8 @@ export default function Admin() {
         {onglet === 'reclamations' && <ReclamationsAdmin ta={ta} locale={locale} reclamations={reclamations} setReclamations={setReclamations} hiAuth={hiAuth} />}
         {onglet === 'reclamations_org' && <ReclamationsOrgAdmin ta={ta} locale={locale} reclamationsOrg={reclamationsOrg} setReclamationsOrg={setReclamationsOrg} hiAuth={hiAuth} />}
 
+        {onglet === 'enq_progression' && <ProgressionEnqueteurs suivi={suiviEnqueteurs} erreur={erreurSuivi} onReessayer={() => void chargerSuiviEnqueteurs()} ta={ta} locale={locale} />}
+        {onglet === 'enq_fiches' && <FichesSansNom suivi={suiviEnqueteurs} erreur={erreurSuivi} onReessayer={() => void chargerSuiviEnqueteurs()} ta={ta} locale={locale} onAttribuer={attribuerFiches} />}
         {onglet === 'candidatures' && <CandidaturesAdmin ta={ta} locale={locale} candidatures={candidatures} loadingCandidatures={loadingCandidatures} badgesEnAttente={badgesEnAttente} loadingBadges={loadingBadges} fichesInitiales={fichesInitiales} setFichesInitiales={setFichesInitiales} traitementId={traitementId} validerCandidature={validerCandidature} rejeterCandidature={rejeterCandidature} marquerBadgeEnvoye={marquerBadgeEnvoye} />}
 
         {onglet === 'propositions' && <PropositionsAdmin ta={ta} locale={locale} propositions={propositions} loadingPropositions={loadingPropositions} evenements={evenements} traitementPropositionId={traitementPropositionId} traiterProposition={traiterProposition} />}

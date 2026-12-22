@@ -1769,7 +1769,8 @@
         "parametres": "Admin settings",
         "agent": "Collection agent",
         "campagnes": "Ansanm campaigns",
-        "comptabilite": "Accounting"
+        "comptabilite": "Accounting",
+        "enqueteurs": "Investigators"
       },
       "rubriquesCourt": {
         "accueil": "Home",
@@ -1782,7 +1783,8 @@
         "parametres": "Settings",
         "agent": "Agent",
         "campagnes": "Campaigns",
-        "comptabilite": "Accounts"
+        "comptabilite": "Accounts",
+        "enqueteurs": "Investigators"
       },
       "vues": {
         "evenements/en-attente": "Pending",
@@ -1799,7 +1801,6 @@
         "moderation/reclamations": "Event claims",
         "moderation/reclamations-organisations": "Organisation claims",
         "membres/utilisateurs": "Users",
-        "membres/candidatures": "Investigator applications",
         "organisations/toutes": "All",
         "organisations/verifiees": "Verified",
         "organisations/sans-proprietaire": "No owner",
@@ -1834,7 +1835,10 @@
         "comptabilite/echeances": "Due dates",
         "comptabilite/credits": "Credits",
         "comptabilite/recettes": "Income",
-        "comptabilite/taches": "Tasks"
+        "comptabilite/taches": "Tasks",
+        "enqueteurs/progression": "Progress",
+        "enqueteurs/candidatures": "Applications",
+        "enqueteurs/fiches-sans-nom": "Unnamed forms"
       },
       "groupes": {
         "Qualité": "Quality",
@@ -3048,6 +3052,40 @@
       "ajouterPaiement": "Add a payment",
       "modifier": "Edit",
       "fermer": "Close"
+    },
+    "enqueteursVue": {
+      "progression": "Progress",
+      "progressionAide": "Forms completed by each investigator. The line marks the certificate threshold, at {n} forms.",
+      "actifs": "active investigators",
+      "fichesComptees": "forms counted",
+      "auSeuil": "at the certificate threshold",
+      "fiches": [
+        "form",
+        "forms"
+      ],
+      "seuilAtteint": "Threshold reached",
+      "encore": "{n} to go",
+      "voirFiches": "View forms",
+      "aucunEnqueteur": "No active investigators.",
+      "fichesSansNom": "Unnamed forms",
+      "fichesSansNomAide": "Forms received without an investigator's name. Select them, then assign them to the right person: their count is updated. Forms from before 19 July 2026 are already counted and are not shown here.",
+      "aucuneFiche": "Every form has a name.",
+      "choisirFiches": "Select one or more forms below.",
+      "aQui": "{fiches}: whose?",
+      "tropDeFiches": "{n} forms at most at a time.",
+      "enqueteur": "Investigator",
+      "choisirEnqueteur": "Choose an investigator",
+      "attribuer": "Assign",
+      "toutChoisir": "Select all",
+      "choisirPremieres": "Select the first {n}",
+      "grandPublic": "General public",
+      "organisateur": "Organiser",
+      "confirmer": "Assign {fiches} to {nom}?",
+      "attribuees": "Assigned: {fiches} to {nom}",
+      "attributionPartielle": "{n} of {total} forms assigned. The others already have a name or could not be counted.",
+      "erreurAttribution": "The forms could not be assigned. Try again.",
+      "erreurLecture": "The data could not be loaded.",
+      "reessayer": "Try again"
     }
   },
   "avisOrga": {

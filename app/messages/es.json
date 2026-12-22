@@ -1769,7 +1769,8 @@
         "parametres": "Ajustes de admin",
         "agent": "Agente de recopilación",
         "campagnes": "Campañas Ansanm",
-        "comptabilite": "Contabilidad"
+        "comptabilite": "Contabilidad",
+        "enqueteurs": "Encuestadores"
       },
       "rubriquesCourt": {
         "accueil": "Inicio",
@@ -1782,7 +1783,8 @@
         "parametres": "Ajustes",
         "agent": "Agente",
         "campagnes": "Campañas",
-        "comptabilite": "Cuentas"
+        "comptabilite": "Cuentas",
+        "enqueteurs": "Encuestad."
       },
       "vues": {
         "evenements/en-attente": "Pendientes",
@@ -1799,7 +1801,6 @@
         "moderation/reclamations": "Reclamos de eventos",
         "moderation/reclamations-organisations": "Reclamos de organizaciones",
         "membres/utilisateurs": "Usuarios",
-        "membres/candidatures": "Candidaturas de encuestadores",
         "organisations/toutes": "Todas",
         "organisations/verifiees": "Verificadas",
         "organisations/sans-proprietaire": "Sin propietario",
@@ -1834,7 +1835,10 @@
         "comptabilite/echeances": "Vencimientos",
         "comptabilite/credits": "Créditos",
         "comptabilite/recettes": "Ingresos",
-        "comptabilite/taches": "Tareas"
+        "comptabilite/taches": "Tareas",
+        "enqueteurs/progression": "Progreso",
+        "enqueteurs/candidatures": "Candidaturas",
+        "enqueteurs/fiches-sans-nom": "Fichas sin nombre"
       },
       "groupes": {
         "Qualité": "Calidad",
@@ -3048,6 +3052,40 @@
       "ajouterPaiement": "Añadir un pago",
       "modifier": "Editar",
       "fermer": "Cerrar"
+    },
+    "enqueteursVue": {
+      "progression": "Progreso",
+      "progressionAide": "Fichas de cada encuestador. La línea marca el umbral del certificado, en {n} fichas.",
+      "actifs": "encuestadores activos",
+      "fichesComptees": "fichas contadas",
+      "auSeuil": "en el umbral del certificado",
+      "fiches": [
+        "ficha",
+        "fichas"
+      ],
+      "seuilAtteint": "Umbral alcanzado",
+      "encore": "Faltan {n}",
+      "voirFiches": "Ver sus fichas",
+      "aucunEnqueteur": "Ningún encuestador activo.",
+      "fichesSansNom": "Fichas sin nombre",
+      "fichesSansNomAide": "Fichas recibidas sin nombre de encuestador. Selecciónelas y asígnelas a la persona correcta: su contador se actualiza. Las fichas anteriores al 19 de julio de 2026, ya contadas, no aparecen aquí.",
+      "aucuneFiche": "Todas las fichas tienen nombre.",
+      "choisirFiches": "Seleccione una o varias fichas abajo.",
+      "aQui": "{fiches}: ¿de quién?",
+      "tropDeFiches": "{n} fichas como máximo a la vez.",
+      "enqueteur": "Encuestador",
+      "choisirEnqueteur": "Elegir un encuestador",
+      "attribuer": "Asignar",
+      "toutChoisir": "Seleccionar todo",
+      "choisirPremieres": "Seleccionar las primeras {n}",
+      "grandPublic": "Público general",
+      "organisateur": "Organizador",
+      "confirmer": "¿Asignar {fiches} a {nom}?",
+      "attribuees": "Asignación hecha: {fiches} para {nom}",
+      "attributionPartielle": "{n} de {total} fichas asignadas. Las demás ya tienen nombre o no se pudieron contar.",
+      "erreurAttribution": "La asignación falló. Inténtelo de nuevo.",
+      "erreurLecture": "No se pudieron cargar los datos.",
+      "reessayer": "Reintentar"
     }
   },
   "avisOrga": {
