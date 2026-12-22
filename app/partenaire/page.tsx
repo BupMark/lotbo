@@ -9,6 +9,7 @@ import Link from 'next/link'
 import { Icone } from '../../components/IconesEvenement'
 import { calculerVariation } from '../../components/stats/BriquesStats'
 import ListeFiches from '../../components/partenaire/ListeFiches'
+import EquipePartenaire from '../../components/partenaire/EquipePartenaire'
 import GrapheVuesClics from '../../components/partenaire/GrapheVuesClics'
 import { STYLES_PARTENAIRE } from '../../components/partenaire/styles'
 import { PERIODES_PARTENAIRE, domaineDe, ecartJours, semainePilote, type DonneesPartenaire, type PeriodePartenaire } from '../../lib/espacePartenaires'
@@ -169,6 +170,13 @@ export default function PagePartenaire() {
             donnees={donnees} domaine={domaine} t={t} langue={langue} locale={locale}
             onRetrait={(id, retire_le) => setDonnees(d => d && { ...d, fiches: d.fiches.map(f => f.id === id ? { ...f, etat: 'retire', retire_le } : f) })}
           />
+
+          {donnees.equipe && (
+            <EquipePartenaire
+              key={partenaire.source} source={partenaire.source} equipe={donnees.equipe} apercu={donnees.apercu} domaine={domaine} t={t.gestionEquipe}
+              onChange={equipe => setDonnees(d => d && d.partenaire.source === partenaire.source ? { ...d, equipe } : d)}
+            />
+          )}
         </div>
 
         <section className="pt-notes">

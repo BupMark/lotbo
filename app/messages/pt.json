@@ -3146,7 +3146,15 @@
         "datesInversees": "O piloto termina antes de começar.",
         "introuvable": "Este parceiro não existe mais. Recarregue a página.",
         "nonAutorise": "Sua sessão expirou. Entre de novo."
-      }
+      },
+      "roles": {
+        "responsable": "responsável",
+        "membre": "membro"
+      },
+      "invitePar": "convite de {email}",
+      "nommerResponsable": "Tornar responsável",
+      "passerMembre": "Tornar membro",
+      "roleChange": "{email} agora é {role}."
     },
     "statsEnquetes": {
       "titre": "Estatísticas",
@@ -3855,6 +3863,35 @@
     "noteClic": "Um clique",
     "noteClicTexte": "conta cada saída para a sua página. Essas visitas também levam utm_source=lotbo nas suas próprias estatísticas.",
     "noteDonnees": "Nenhum dado pessoal",
-    "noteDonneesTexte": "dos visitantes é mostrado nem exportado. Uma pergunta:"
+    "noteDonneesTexte": "dos visitantes é mostrado nem exportado. Uma pergunta:",
+    "gestionEquipe": {
+      "titre": "Sua equipe",
+      "aide": "Convide seus colegas: eles podem ver e exportar os números. Só um responsável convida, remove um acesso ou retira uma ficha da LOTBO.",
+      "vous": "você",
+      "roles": {
+        "responsable": "responsável",
+        "membre": "membro"
+      },
+      "pasEncoreVenue": "ainda não entrou",
+      "renvoyer": "Reenviar o convite",
+      "renvoyerAria": "Reenviar o convite para {email}",
+      "retirer": "Remover o acesso",
+      "retirerAria": "Remover o acesso de {email}",
+      "adresse": "E-mail de um colega",
+      "inviter": "Convidar",
+      "invitationEnvoyee": "Convite enviado para {email}.",
+      "emailNonEnvoye": "O acesso foi dado, mas o e-mail não saiu. Envie ao seu colega o endereço app.lotbo.app/partenaire.",
+      "accesRetire": "{email} não tem mais acesso.",
+      "erreurs": {
+        "erreur": "Nada foi alterado. Tente de novo em instantes.",
+        "emailInvalide": "Este e-mail não é válido.",
+        "dejaMembre": "Esta pessoa já tem acesso.",
+        "complet": "Sua equipe está completa (20 pessoas). Remova um acesso para convidar outra pessoa.",
+        "tropTot": "O convite acabou de sair. Espere dez minutos antes de reenviar.",
+        "introuvable": "Esta pessoa não tem mais acesso. Recarregue a página.",
+        "reserve": "Só um responsável pode gerenciar a equipe.",
+        "connexion": "Sua sessão expirou. Entre de novo."
+      }
+    }
   }
 }

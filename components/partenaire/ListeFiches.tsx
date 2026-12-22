@@ -27,7 +27,8 @@ export default function ListeFiches({ donnees, domaine, t, langue, locale, onRet
   donnees: DonneesPartenaire; domaine: string; t: typeof fr.partenaire; langue: Langue; locale: string
   onRetrait: (id: string, retireLe: string) => void
 }) {
-  const { fiches, partenaire, apercu, periode, aujourdhui } = donnees
+  const { fiches, partenaire, periode, aujourdhui } = donnees
+  const peutRetirer = donnees.role === 'responsable' && !donnees.apercu
   const [filtre, setFiltre] = useState<Filtre>('tous')
   const [visibles, setVisibles] = useState(PAR_PAGE)
   const [choisie, setChoisie] = useState<FichePartenaire | null>(null)
@@ -143,7 +144,7 @@ export default function ListeFiches({ donnees, domaine, t, langue, locale, onRet
                 <td className="pt-n pt-fort">{nf(f.clics)}<span className="pt-mot"> {t.motClics}</span></td>
                 <td className="pt-d">
                   {f.etat === 'retire' ? <span className="pt-doux">{note(f)}</span>
-                    : !apercu && <button type="button" className="pt-lien" onClick={() => ouvrir(f)} aria-label={remplir(t.retirerAria, { titre: f.titre })}>{t.retirer}</button>}
+                    : peutRetirer && <button type="button" className="pt-lien" onClick={() => ouvrir(f)} aria-label={remplir(t.retirerAria, { titre: f.titre })}>{t.retirer}</button>}
                 </td>
               </tr>
             ))}

@@ -100,6 +100,18 @@ body:has(.pt-page) { padding-bottom: 0; background: var(--lb-fond, #F7F2E8); }
 .pt-notes b { color: var(--lb-texte, #1A1410); }
 .pt-refus { max-width: 560px; margin: 24px auto; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
 .pt-refus h1 { font-size: ${e(26)}; line-height: 1.15; font-weight: 800; }
+.pt-equipe-carte { display: flex; flex-direction: column; gap: 16px; }
+.pt-equipe-carte ul { list-style: none; margin: 0; padding: 0; }
+.pt-equipe-carte li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 20px; padding: 10px 0; border-bottom: 1px solid var(--lb-bord, #E8E0D0); }
+.pt-equipe-carte li:first-child { padding-top: 0; }
+.pt-equipe-qui { display: flex; flex-direction: column; min-width: 0; }
+.pt-equipe-qui b { overflow-wrap: anywhere; }
+.pt-equipe-qui span { font-size: ${e(14)}; color: var(--lb-doux, #8C5A40); }
+.pt-equipe-actions { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.pt-equipe-carte label { font-size: ${e(14)}; font-weight: 700; }
+.pt-equipe-carte form > div { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.pt-equipe-carte input { flex: 1 1 220px; min-width: 0; max-width: 420px; min-height: 44px; padding: 0 12px; border: 1px solid #B9A48C; border-radius: ${r(10)}; font-size: 16px; background: var(--lb-surface, #FFFFFF); color: var(--lb-texte, #1A1410); }
+.pt-info { font-weight: 700; }
 .pt-lecteur { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (min-width: 760px) {

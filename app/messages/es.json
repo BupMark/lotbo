@@ -3146,7 +3146,15 @@
         "datesInversees": "El piloto termina antes de empezar.",
         "introuvable": "Este socio ya no existe. Recarga la página.",
         "nonAutorise": "Tu sesión ha caducado. Vuelve a iniciar sesión."
-      }
+      },
+      "roles": {
+        "responsable": "responsable",
+        "membre": "miembro"
+      },
+      "invitePar": "invitación de {email}",
+      "nommerResponsable": "Nombrar responsable",
+      "passerMembre": "Pasar a miembro",
+      "roleChange": "{email} ahora es {role}."
     },
     "statsEnquetes": {
       "titre": "Estadísticas",
@@ -3855,6 +3863,35 @@
     "noteClic": "Un clic",
     "noteClicTexte": "cuenta cada salida hacia su página. Estas visitas también llevan utm_source=lotbo en sus propias estadísticas.",
     "noteDonnees": "Ningún dato personal",
-    "noteDonneesTexte": "de los visitantes se muestra ni se exporta. Una pregunta:"
+    "noteDonneesTexte": "de los visitantes se muestra ni se exporta. Una pregunta:",
+    "gestionEquipe": {
+      "titre": "Su equipo",
+      "aide": "Invite a sus colegas: pueden ver y exportar las cifras. Solo un responsable puede invitar, quitar un acceso o retirar una ficha de LOTBO.",
+      "vous": "usted",
+      "roles": {
+        "responsable": "responsable",
+        "membre": "miembro"
+      },
+      "pasEncoreVenue": "aún no ha entrado",
+      "renvoyer": "Reenviar la invitación",
+      "renvoyerAria": "Reenviar la invitación a {email}",
+      "retirer": "Quitar el acceso",
+      "retirerAria": "Quitar el acceso de {email}",
+      "adresse": "Correo electrónico de un colega",
+      "inviter": "Invitar",
+      "invitationEnvoyee": "Invitación enviada a {email}.",
+      "emailNonEnvoye": "El acceso está dado, pero el correo no salió. Envíe a su colega la dirección app.lotbo.app/partenaire.",
+      "accesRetire": "{email} ya no tiene acceso.",
+      "erreurs": {
+        "erreur": "No se ha modificado nada. Inténtelo de nuevo en un momento.",
+        "emailInvalide": "Este correo no es válido.",
+        "dejaMembre": "Esta persona ya tiene acceso.",
+        "complet": "Su equipo está completo (20 personas). Quite un acceso para invitar a otra persona.",
+        "tropTot": "La invitación acaba de salir. Espere diez minutos antes de reenviarla.",
+        "introuvable": "Esta persona ya no tiene acceso. Recargue la página.",
+        "reserve": "Solo un responsable puede gestionar el equipo.",
+        "connexion": "Su sesión ha caducado. Vuelva a iniciar sesión."
+      }
+    }
   }
 }

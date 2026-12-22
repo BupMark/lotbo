@@ -31,12 +31,27 @@ export interface PartenairePublic {
   pilote_fin: string | null
 }
 
+/** Responsable : gère l'équipe et retire des fiches. Membre : voit et exporte les chiffres. */
+export type RolePartenaire = 'responsable' | 'membre'
+
+export interface MembreEquipe { email: string; role: RolePartenaire; venue: boolean; moi: boolean }
+
+/** Personnes par espace, responsables compris */
+export const EQUIPE_MAX = 20
+
+export function emailValide(email: string): boolean {
+  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+}
+
 export interface DonneesPartenaire {
   partenaire: PartenairePublic
   /** Tous les espaces de cette personne (un seul, sauf cas rare) */
   espaces: { source: string; nom: string }[]
   /** Admin LOTBO qui regarde la page du partenaire : lecture seule */
   apercu: boolean
+  role: RolePartenaire
+  /** null pour un simple membre : il ne voit pas la liste */
+  equipe: MembreEquipe[] | null
   periode: PeriodePartenaire
   /** Date du jour (UTC) utilisée pour tous les calculs */
   aujourdhui: string
@@ -46,7 +61,11 @@ export interface DonneesPartenaire {
   fiches: FichePartenaire[]
 }
 
-export interface AccesPartenaireAdmin { email: string; invite_le: string; premier_acces: string | null }
+export interface AccesPartenaireAdmin {
+  email: string; invite_le: string; premier_acces: string | null; role: RolePartenaire
+  /** Responsable qui a invité cette personne (null : LOTBO) */
+  invite_par: string | null
+}
 
 export interface PartenaireAdmin extends PartenairePublic {
   id: string

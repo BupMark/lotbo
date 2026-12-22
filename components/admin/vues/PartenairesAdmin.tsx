@@ -96,9 +96,11 @@ function CartePartenaire({ p, t, locale, envoyer }: { p: PartenaireAdmin; t: Tex
         {p.acces.length === 0 && <p className="pa-doux">{t.personne}</p>}
         {p.acces.map(a => (
           <div key={a.email} className="pa-personne">
-            <span>{a.email} <span className="pa-doux">· {a.premier_acces ? t.dejaVenue : t.pasEncoreVenue}</span></span>
+            <span>{a.email} <span className="pa-doux">· {t.roles[a.role]} · {a.premier_acces ? t.dejaVenue : t.pasEncoreVenue}{a.invite_par ? ` · ${remplir(t.invitePar, { email: a.invite_par })}` : ''}</span></span>
             <span className="pa-actions">
               {!a.premier_acces && p.ouvert && <button type="button" className="pa-lien" disabled={occupe} onClick={() => { void inviter(a.email) }}>{t.renvoyer}</button>}
+              <button type="button" className="pa-lien" disabled={occupe} aria-label={`${a.role === 'membre' ? t.nommerResponsable : t.passerMembre}, ${a.email}`}
+                onClick={() => { void agir({ action: 'definirRole', email: a.email, role: a.role === 'membre' ? 'responsable' : 'membre' }, remplir(t.roleChange, { email: a.email, role: t.roles[a.role === 'membre' ? 'responsable' : 'membre'] })) }}>{a.role === 'membre' ? t.nommerResponsable : t.passerMembre}</button>
               <button type="button" className="pa-lien" disabled={occupe} aria-label={remplir(t.retirerAccesAria, { email: a.email })}
                 onClick={() => { void agir({ action: 'retirerAcces', email: a.email }, remplir(t.accesRetire, { email: a.email })) }}>{t.retirerAcces}</button>
             </span>
