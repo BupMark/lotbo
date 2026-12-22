@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { estCheminEnquete, peutVoirEnquetes } from './lib/accesEnquete'
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -55,7 +56,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // ── Protection /enquete ───────────────────────────────────────────────────
-  if (pathname.startsWith('/enquete')) {
+  if (estCheminEnquete(pathname)) {
     if (!user) {
       return NextResponse.redirect(new URL('/login', request.url))
     }
@@ -65,7 +66,7 @@ export async function middleware(request: NextRequest) {
       .eq('id', user.id)
       .single()
     const role = profile?.role ?? null
-    if (role !== 'contributeur_terrain' && role !== 'admin') {
+    if (!peutVoirEnquetes(role)) {
       return NextResponse.redirect(new URL('/', request.url))
     }
   }
