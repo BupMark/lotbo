@@ -4,6 +4,7 @@ import { DM_Sans, Playfair_Display } from "next/font/google";
 import Script from "next/script";
 import { SCRIPT_PREFERENCES_APPAREIL } from "@/lib/preferencesAppareil";
 import { SCRIPT_APPARENCE } from "@/lib/apparence";
+import { SCRIPT_VERSION_PERIMEE } from "@/lib/versionPerimee";
 import "./globals.css";
 import BandeauCookies from "../components/BandeauCookies";
 import StoreBanner from "../components/StoreBanner";
@@ -62,6 +63,8 @@ export default function RootLayout({
   return (
     <html lang="fr" suppressHydrationWarning>
       <head>
+        {/* Page ouverte pendant une mise en ligne : recharge si un fichier de l'ancienne version manque */}
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_VERSION_PERIMEE }} />
         {/* N° 18 : « Réduire les animations » posé avant le premier rendu */}
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_PREFERENCES_APPAREIL }} />
         {/* Écran Réglages : mode sombre, couleur, taille du texte et style posés avant le premier rendu */}
