@@ -1250,7 +1250,8 @@ export default function Admin() {
         .catch(() => {})
     }
     const premier = setTimeout(charger, 0)
-    const minuterie = setInterval(charger, 60000)
+    // Onglet en arrière-plan : aucun appel (économise les ressources du serveur)
+    const minuterie = setInterval(() => { if (!document.hidden) charger() }, 60000)
     return () => { clearTimeout(premier); clearInterval(minuterie) }
   }, [userRole, accessToken, onglet])
 

@@ -11,6 +11,9 @@ export default function robots(): MetadataRoute.Robots {
         '/admin', '/api/', '/profil', '/notifications', '/enquete/', '/enqueteur/',
         '/consent', '/desinscription', '/nouveau-mot-de-passe', '/mot-de-passe-oublie',
         '/organisation/creer', '/organisation/reclamation/', '/b/', '/u/',
+        // Une adresse de connexion par page (barre du bas) : SemrushBot en lisait 6 000 par jour,
+        // la moitié du trafic de l'app (22 déc. 2026). « /login » seul reste permis (liens de parrainage).
+        '/login?redirect=',
       ],
     }],
     sitemap: ['https://app.lotbo.app/sitemap.xml', 'https://app.lotbo.app/sitemap-villes.xml'],
