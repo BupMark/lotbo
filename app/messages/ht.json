@@ -3181,7 +3181,15 @@
         "datesInversees": "Pilòt la fini anvan li kòmanse.",
         "introuvable": "Patnè sa a pa la ankò. Rechaje paj la.",
         "nonAutorise": "Sesyon ou fini. Konekte ankò."
-      }
+      },
+      "roles": {
+        "responsable": "responsab",
+        "membre": "manm"
+      },
+      "invitePar": "se {email} ki envite l",
+      "nommerResponsable": "Mete l responsab",
+      "passerMembre": "Mete l manm",
+      "roleChange": "{email} se {role} kounye a."
     },
     "statsEnquetes": {
       "titre": "Estatistik",
@@ -3890,6 +3898,35 @@
     "noteClic": "Yon klik",
     "noteClicTexte": "konte chak fwa yon moun ale sou paj ou. Vizit sa yo gen utm_source=lotbo tou nan pwòp estatistik ou.",
     "noteDonnees": "Okenn done pèsonèl",
-    "noteDonneesTexte": "vizitè yo pa parèt ni pa ekspòte. Yon kesyon :"
+    "noteDonneesTexte": "vizitè yo pa parèt ni pa ekspòte. Yon kesyon :",
+    "gestionEquipe": {
+      "titre": "Ekip ou",
+      "aide": "Envite kòlèg ou yo : yo ka wè chif yo epi ekspòte yo. Se sèlman yon responsab ki ka envite moun, retire aksè oswa retire yon fich sou LOTBO.",
+      "vous": "ou menm",
+      "roles": {
+        "responsable": "responsab",
+        "membre": "manm"
+      },
+      "pasEncoreVenue": "li poko vini",
+      "renvoyer": "Voye envitasyon an ankò",
+      "renvoyerAria": "Voye envitasyon an ankò bay {email}",
+      "retirer": "Retire aksè a",
+      "retirerAria": "Retire aksè {email}",
+      "adresse": "Imèl yon kòlèg",
+      "inviter": "Envite",
+      "invitationEnvoyee": "Envitasyon an ale jwenn {email}.",
+      "emailNonEnvoye": "Moun nan gen aksè, men imèl la pa pati. Voye adrès app.lotbo.app/partenaire bay kòlèg ou a.",
+      "accesRetire": "{email} pa gen aksè ankò.",
+      "erreurs": {
+        "erreur": "Anyen pa chanje. Eseye ankò talè.",
+        "emailInvalide": "Imèl sa a pa bon.",
+        "dejaMembre": "Moun sa a gen aksè deja.",
+        "complet": "Ekip ou a konplè (20 moun). Retire yon aksè pou ou ka envite yon lòt moun.",
+        "tropTot": "Envitasyon an fèk pati. Tann dis minit anvan ou voye l ankò.",
+        "introuvable": "Moun sa a pa gen aksè ankò. Rechaje paj la.",
+        "reserve": "Se sèlman yon responsab ki ka jere ekip la.",
+        "connexion": "Sesyon ou fini. Konekte ankò."
+      }
+    }
   }
 }

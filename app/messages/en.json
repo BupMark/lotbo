@@ -3146,7 +3146,15 @@
         "datesInversees": "The pilot ends before it starts.",
         "introuvable": "This partner no longer exists. Reload the page.",
         "nonAutorise": "Your session has expired. Sign in again."
-      }
+      },
+      "roles": {
+        "responsable": "manager",
+        "membre": "member"
+      },
+      "invitePar": "invited by {email}",
+      "nommerResponsable": "Make manager",
+      "passerMembre": "Make member",
+      "roleChange": "{email} is now a {role}."
     },
     "statsEnquetes": {
       "titre": "Statistics",
@@ -3855,6 +3863,35 @@
     "noteClic": "A click",
     "noteClicTexte": "counts each departure to your page. These visits also carry utm_source=lotbo in your own statistics.",
     "noteDonnees": "No personal data",
-    "noteDonneesTexte": "about visitors is shown or exported. Any question:"
+    "noteDonneesTexte": "about visitors is shown or exported. Any question:",
+    "gestionEquipe": {
+      "titre": "Your team",
+      "aide": "Invite your colleagues: they can see and export the figures. Only a manager can invite people, remove access or remove a listing from LOTBO.",
+      "vous": "you",
+      "roles": {
+        "responsable": "manager",
+        "membre": "member"
+      },
+      "pasEncoreVenue": "has not visited yet",
+      "renvoyer": "Resend the invitation",
+      "renvoyerAria": "Resend the invitation to {email}",
+      "retirer": "Remove access",
+      "retirerAria": "Remove access for {email}",
+      "adresse": "A colleague's email address",
+      "inviter": "Invite",
+      "invitationEnvoyee": "Invitation sent to {email}.",
+      "emailNonEnvoye": "Access is granted, but the email was not sent. Send your colleague the address app.lotbo.app/partenaire.",
+      "accesRetire": "{email} no longer has access.",
+      "erreurs": {
+        "erreur": "Nothing was changed. Try again in a moment.",
+        "emailInvalide": "This email address is not valid.",
+        "dejaMembre": "This person already has access.",
+        "complet": "Your team is full (20 people). Remove someone’s access to invite another person.",
+        "tropTot": "The invitation was just sent. Wait ten minutes before resending it.",
+        "introuvable": "This person no longer has access. Reload the page.",
+        "reserve": "Only a manager can manage the team.",
+        "connexion": "Your session has expired. Sign in again."
+      }
+    }
   }
 }

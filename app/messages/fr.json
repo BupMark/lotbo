@@ -3146,7 +3146,15 @@
         "datesInversees": "La fin du pilote est avant le début.",
         "introuvable": "Ce partenaire n'existe plus. Recharge la page.",
         "nonAutorise": "Ta session a expiré. Reconnecte-toi."
-      }
+      },
+      "roles": {
+        "responsable": "responsable",
+        "membre": "membre"
+      },
+      "invitePar": "invité(e) par {email}",
+      "nommerResponsable": "Nommer responsable",
+      "passerMembre": "Passer en membre",
+      "roleChange": "{email} est maintenant {role}."
     },
     "statsEnquetes": {
       "titre": "Statistiques",
@@ -3855,6 +3863,35 @@
     "noteClic": "Un clic",
     "noteClicTexte": "compte chaque départ vers votre page. Ces visites portent aussi utm_source=lotbo dans vos propres statistiques.",
     "noteDonnees": "Aucune donnée personnelle",
-    "noteDonneesTexte": "des visiteurs n'est affichée ni exportée. Une question :"
+    "noteDonneesTexte": "des visiteurs n'est affichée ni exportée. Une question :",
+    "gestionEquipe": {
+      "titre": "Votre équipe",
+      "aide": "Invitez vos collègues : ils voient et exportent les chiffres. Seul un responsable invite, retire un accès ou retire une fiche de LOTBO.",
+      "vous": "vous",
+      "roles": {
+        "responsable": "responsable",
+        "membre": "membre"
+      },
+      "pasEncoreVenue": "pas encore venu(e)",
+      "renvoyer": "Renvoyer l'invitation",
+      "renvoyerAria": "Renvoyer l'invitation à {email}",
+      "retirer": "Retirer l'accès",
+      "retirerAria": "Retirer l'accès de {email}",
+      "adresse": "Adresse e-mail d'un collègue",
+      "inviter": "Inviter",
+      "invitationEnvoyee": "Invitation envoyée à {email}.",
+      "emailNonEnvoye": "L'accès est donné, mais l'e-mail n'est pas parti. Transmettez l'adresse app.lotbo.app/partenaire à votre collègue.",
+      "accesRetire": "{email} n'a plus accès.",
+      "erreurs": {
+        "erreur": "Rien n'a été modifié. Réessayez dans un instant.",
+        "emailInvalide": "Cette adresse e-mail n'est pas valide.",
+        "dejaMembre": "Cette personne a déjà accès.",
+        "complet": "Votre équipe est au complet (20 personnes). Retirez un accès pour inviter quelqu'un d'autre.",
+        "tropTot": "L'invitation vient de partir. Attendez dix minutes avant de la renvoyer.",
+        "introuvable": "Cette personne n'a plus accès. Rechargez la page.",
+        "reserve": "Seul un responsable peut gérer l'équipe.",
+        "connexion": "Votre session a expiré. Reconnectez-vous."
+      }
+    }
   }
 }

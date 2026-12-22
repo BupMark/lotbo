@@ -3,7 +3,7 @@ import {
   PERIODES_PARTENAIRE, ajouterJours, debutPeriode, jourUtc, regrouperBarres, totalEntre,
   type DonneesPartenaire, type PeriodePartenaire,
 } from '../../../lib/espacePartenaires'
-import { chargerFiches, chargerJours, verifierPartenaire } from '../../../lib/partenairesServeur'
+import { chargerEquipe, chargerFiches, chargerJours, verifierPartenaire } from '../../../lib/partenairesServeur'
 
 /**
  * Espace partenaire : chiffres d'un partenaire sur une période.
@@ -18,16 +18,17 @@ export async function GET(request: Request) {
   try {
     const acces = await verifierPartenaire(request, params.get('source'))
     if (!acces.ok) return NextResponse.json({ code: acces.code }, { status: acces.status })
-    const { db, partenaire, espaces, apercu } = acces
+    const { db, partenaire, espaces, apercu, role } = acces
 
     const aujourdhui = jourUtc(new Date())
     const du = debutPeriode(periode, partenaire.pilote_debut, partenaire.cree_le, aujourdhui)
     const debutSemaine = ajouterJours(aujourdhui, -6)
     const debutSemaineAvant = ajouterJours(aujourdhui, -13)
 
-    const [fiches, jours, { data: retraits, error }] = await Promise.all([
+    const [fiches, jours, equipe, { data: retraits, error }] = await Promise.all([
       chargerFiches(db, partenaire.source, `${du}T00:00:00Z`),
       chargerJours(db, partenaire.source, du < debutSemaineAvant ? du : debutSemaineAvant),
+      role === 'responsable' ? chargerEquipe(db, partenaire.id, acces.email) : null,
       db.from('partenaires_retraits').select('evenement_id, retire_le').eq('partenaire_id', partenaire.id)
         .is('retabli_le', null).not('evenement_id', 'is', null).not('retire_le', 'is', null).limit(1000),
     ])
@@ -40,7 +41,7 @@ export async function GET(request: Request) {
         pilote_debut: partenaire.pilote_debut, pilote_fin: partenaire.pilote_fin,
       },
       espaces: espaces.map(e => ({ source: e.source, nom: e.nom })),
-      apercu, periode, aujourdhui,
+      apercu, role, equipe, periode, aujourdhui,
       barres: regrouperBarres(jours, du, aujourdhui),
       semaine: totalEntre(jours, debutSemaine, aujourdhui),
       semaineAvant: totalEntre(jours, debutSemaineAvant, ajouterJours(aujourdhui, -7)),

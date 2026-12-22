@@ -20,6 +20,8 @@ export async function POST(request: Request) {
     // Aperçu admin : lecture seule (l'admin retire une fiche depuis la fiche elle-même)
     if (acces.apercu) return NextResponse.json({ code: 'apercu' }, { status: 403 })
 
+    if (acces.role !== 'responsable') return NextResponse.json({ code: 'reserve' }, { status: 403 })
+
     const raison = typeof motif === 'string' && motif.trim() ? motif.trim().slice(0, 500) : null
     const resultat = await retirerFiche(acces.db, acces.partenaire, evenementId, raison, acces.email)
     if (!resultat.ok) return NextResponse.json({ code: resultat.code }, { status: resultat.status })

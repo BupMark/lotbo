@@ -4,7 +4,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { makeAdminClient } from './adminAuth'
-import type { FichePartenaire, JourPartenaire } from './espacePartenaires'
+import { EQUIPE_MAX, type FichePartenaire, type JourPartenaire, type MembreEquipe, type RolePartenaire } from './espacePartenaires'
 
 export interface LignePartenaire {
   id: string
@@ -22,7 +22,7 @@ export const COLONNES_PARTENAIRE = 'id, source, nom, site, ouvert, pilote_debut,
 export type RefusPartenaire = 'connexion' | 'emailNonConfirme' | 'aucunAcces' | 'pasOuvert'
 
 export type AccesPartenaire =
-  | { ok: true; db: SupabaseClient; partenaire: LignePartenaire; espaces: LignePartenaire[]; apercu: boolean; email: string }
+  | { ok: true; db: SupabaseClient; partenaire: LignePartenaire; espaces: LignePartenaire[]; apercu: boolean; role: RolePartenaire; email: string }
   | { ok: false; status: 401 | 403; code: RefusPartenaire }
 
 /**
@@ -41,9 +41,9 @@ export async function verifierPartenaire(request: Request, source: string | null
 
   if (user.email_confirmed_at) {
     const { data: acces, error: erreurAcces } = await db.from('partenaires_acces')
-      .select(`premier_acces, partenaires(${COLONNES_PARTENAIRE})`).eq('email', email)
+      .select(`premier_acces, role, partenaires(${COLONNES_PARTENAIRE})`).eq('email', email)
     if (erreurAcces) throw new Error(erreurAcces.message)
-    const lignes = (acces ?? []) as unknown as { premier_acces: string | null; partenaires: LignePartenaire }[]
+    const lignes = (acces ?? []) as unknown as { premier_acces: string | null; role: RolePartenaire; partenaires: LignePartenaire }[]
     const ouverts = lignes.filter(l => l.partenaires.ouvert)
     const choisi = source ? ouverts.find(l => l.partenaires.source === source) : ouverts[0]
     if (choisi) {
@@ -51,7 +51,7 @@ export async function verifierPartenaire(request: Request, source: string | null
         await db.from('partenaires_acces').update({ premier_acces: new Date().toISOString() })
           .eq('partenaire_id', choisi.partenaires.id).eq('email', email)
       }
-      return { ok: true, db, partenaire: choisi.partenaires, espaces: ouverts.map(l => l.partenaires), apercu: false, email }
+      return { ok: true, db, partenaire: choisi.partenaires, espaces: ouverts.map(l => l.partenaires), apercu: false, role: choisi.role, email }
     }
     if (lignes.length > 0 && ouverts.length === 0) return { ok: false, status: 403, code: 'pasOuvert' }
   }
@@ -61,7 +61,7 @@ export async function verifierPartenaire(request: Request, source: string | null
     if ((profil as { role: string | null } | null)?.role === 'admin') {
       const { data } = await db.from('partenaires').select(COLONNES_PARTENAIRE).eq('source', source).maybeSingle()
       const partenaire = data as LignePartenaire | null
-      if (partenaire) return { ok: true, db, partenaire, espaces: [partenaire], apercu: true, email }
+      if (partenaire) return { ok: true, db, partenaire, espaces: [partenaire], apercu: true, role: 'responsable', email }
     }
   }
   return { ok: false, status: 403, code: user.email_confirmed_at ? 'aucunAcces' : 'emailNonConfirme' }
@@ -194,9 +194,13 @@ export async function retablirFiche(db: SupabaseClient, retraitId: string): Prom
 
 const echapper = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-export async function envoyerInvitation(email: string, partenaire: LignePartenaire): Promise<boolean> {
+/** « par » : le responsable qui invite un collègue (absent quand c'est LOTBO). */
+export async function envoyerInvitation(email: string, partenaire: LignePartenaire, par?: string): Promise<boolean> {
   if (!process.env.BREVO_API_KEY) return false
   const nom = echapper(partenaire.nom)
+  const intro = par
+    ? `<b>${echapper(par)}</b> vous donne accès à l'espace partenaire de <b>${nom}</b> sur LOTBO. Vous y suivez vos événements : vues, clics vers votre site, statut de chaque fiche, avec un export des chiffres.`
+    : `L'espace partenaire de <b>${nom}</b> est ouvert sur LOTBO. Vous y suivez vos événements : vues, clics vers votre site, statut de chaque fiche. Vous pouvez aussi exporter ces chiffres, inviter votre équipe et retirer une fiche vous-même, à tout moment.`
   const lien = `https://app.lotbo.app/partenaire?source=${encodeURIComponent(partenaire.source)}`
   const res = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
@@ -209,11 +213,60 @@ export async function envoyerInvitation(email: string, partenaire: LignePartenai
       htmlContent: `<div style="background:#F7F2E8;padding:24px;font-family:Arial,sans-serif;color:#1A1410;font-size:15px;line-height:1.5">
         <p style="font-family:Georgia,serif;font-style:italic;font-size:22px;margin:0 0 16px">lot<span style="color:#C8431A">bo</span></p>
         <p>Bonjour,</p>
-        <p>L'espace partenaire de <b>${nom}</b> est ouvert sur LOTBO. Vous y suivez vos événements : vues, clics vers votre site, statut de chaque fiche. Vous pouvez aussi exporter ces chiffres et retirer une fiche vous-même, à tout moment.</p>
+        <p>${intro}</p>
         <p style="margin:20px 0"><a href="${lien}" style="background:#C8431A;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:bold">Ouvrir l'espace</a></p>
         <p>Connectez-vous avec cette adresse : <b>${echapper(email)}</b>. Si elle n'a pas encore de compte LOTBO, créez-en un (c'est gratuit), confirmez l'adresse : votre espace s'ouvre ensuite tout seul. Pour y revenir plus tard, gardez ce lien ou passez par votre profil LOTBO, « Espace partenaires ».</p>
         <p style="font-size:12px;color:#8C5A40;margin-top:24px">Une question ? Répondez à cet e-mail ou écrivez à contact@lotbo.app.</p></div>`,
     }),
   }).catch(() => null)
   return res?.ok ?? false
+}
+
+// ── Équipe, gérée par un responsable ────────────────────────────────────────
+
+const ATTENTE_RENVOI_MS = 10 * 60_000
+
+export type ResultatEquipe =
+  | { ok: true; emailEnvoye?: boolean }
+  | { ok: false; status: 404 | 409 | 429 | 500; code: 'dejaMembre' | 'complet' | 'tropTot' | 'introuvable' | 'erreur' }
+
+const ECHEC_EQUIPE: ResultatEquipe = { ok: false, status: 500, code: 'erreur' }
+
+export async function chargerEquipe(db: SupabaseClient, partenaireId: string, moi: string): Promise<MembreEquipe[]> {
+  const { data, error } = await db.from('partenaires_acces').select('email, role, premier_acces')
+    .eq('partenaire_id', partenaireId).order('invite_le')
+  if (error) throw new Error(error.message)
+  const lignes = (data ?? []) as { email: string; role: RolePartenaire; premier_acces: string | null }[]
+  return lignes
+    .map(l => ({ email: l.email, role: l.role, venue: !!l.premier_acces, moi: l.email === moi }))
+    .sort((a, b) => Number(b.role === 'responsable') - Number(a.role === 'responsable'))
+}
+
+export async function inviterCollegue(db: SupabaseClient, partenaire: LignePartenaire, email: string, par: string): Promise<ResultatEquipe> {
+  const { count, error: erreurCompte } = await db.from('partenaires_acces')
+    .select('email', { count: 'exact', head: true }).eq('partenaire_id', partenaire.id)
+  if (erreurCompte) return ECHEC_EQUIPE
+  if ((count ?? 0) >= EQUIPE_MAX) return { ok: false, status: 409, code: 'complet' }
+  // Ajout simple : une personne déjà présente garde son rôle (jamais de responsable rétrogradé)
+  const { error } = await db.from('partenaires_acces').insert({ partenaire_id: partenaire.id, email, role: 'membre', invite_par: par })
+  if (error) return error.code === '23505' ? { ok: false, status: 409, code: 'dejaMembre' } : ECHEC_EQUIPE
+  return { ok: true, emailEnvoye: await envoyerInvitation(email, partenaire, par) }
+}
+
+/** Seulement pour un membre jamais venu, et pas plus d'un e-mail toutes les dix minutes. */
+export async function renvoyerInvitationCollegue(db: SupabaseClient, partenaire: LignePartenaire, email: string, par: string): Promise<ResultatEquipe> {
+  const { data, error } = await db.from('partenaires_acces').update({ invite_le: new Date().toISOString() })
+    .eq('partenaire_id', partenaire.id).eq('email', email).eq('role', 'membre').is('premier_acces', null)
+    .lt('invite_le', new Date(Date.now() - ATTENTE_RENVOI_MS).toISOString()).select('email')
+  if (error) return ECHEC_EQUIPE
+  if (!data || data.length === 0) return { ok: false, status: 429, code: 'tropTot' }
+  return { ok: true, emailEnvoye: await envoyerInvitation(email, partenaire, par) }
+}
+
+/** Un responsable ne retire que des membres : LOTBO seul retire un responsable. */
+export async function retirerCollegue(db: SupabaseClient, partenaire: LignePartenaire, email: string): Promise<ResultatEquipe> {
+  const { data, error } = await db.from('partenaires_acces').delete()
+    .eq('partenaire_id', partenaire.id).eq('email', email).eq('role', 'membre').select('email')
+  if (error) return ECHEC_EQUIPE
+  return data && data.length > 0 ? { ok: true } : { ok: false, status: 404, code: 'introuvable' }
 }
