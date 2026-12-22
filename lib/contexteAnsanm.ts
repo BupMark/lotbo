@@ -12,6 +12,25 @@ export interface ContextePayload {
   messages: Record<string, string>
 }
 
+/**
+ * Images livrées avec l'app (22 déc. 2026), pour les contextes sans image dans ansanm_contextes.illustrations.
+ * Clé : ansanm_contextes.nom. Une image ajoutée en base passe toujours avant.
+ */
+const ILLUSTRATIONS_APP: Record<string, string> = {
+  hiver: '/ansanm/contextes/hiver.webp',
+  noel: '/ansanm/contextes/noel.webp',
+  nouvel_an: '/ansanm/contextes/nouvel_an.webp',
+  independance_haiti: '/ansanm/contextes/independance_haiti.webp',
+}
+
+/** Image du contexte : base, sinon fichier de l'app, sinon image de la communauté (contexte « defaut »). */
+export function illustrationContexte(contexte: ContextePayload, contextes: ContextePayload[]): string | null {
+  return contexte.illustrations?.[0]
+    || ILLUSTRATIONS_APP[contexte.nom]
+    || contextes.find(c => c.type === 'defaut')?.illustrations?.[0]
+    || null
+}
+
 /** Contextes actifs à un instant donné (tous, pas seulement le premier de chaque type). */
 export function contextesActifs(contextes: ContextePayload[], maintenant: Date = new Date()): ContextePayload[] {
   const auj = `${maintenant.getFullYear()}-${String(maintenant.getMonth() + 1).padStart(2, '0')}-${String(maintenant.getDate()).padStart(2, '0')}`
@@ -59,5 +78,5 @@ export function selectionnerContexte(
   const message = choisi.messages?.[langue] || choisi.messages?.fr
   if (!message) return null
 
-  return { message, illustration: choisi.illustrations?.[0] || null, nom: choisi.nom, type: choisi.type }
+  return { message, illustration: illustrationContexte(choisi, contextes), nom: choisi.nom, type: choisi.type }
 }
