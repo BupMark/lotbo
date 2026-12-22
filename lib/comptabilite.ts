@@ -255,6 +255,54 @@ export function versCsv(lignes: (string | number | null)[][]): string {
   return `\ufeff${lignes.map(l => l.map(cellule).join(';')).join('\r\n')}`
 }
 
+// ─── Doublons ────────────────────────────────────────────────────────────────
+
+/** Empreinte du fichier choisi : le nom du reçu rangé commence par elle, donc le même fichier se reconnaît. */
+export async function empreinteFichier(fichier: Blob): Promise<string> {
+  const hache = await crypto.subtle.digest('SHA-256', await fichier.arrayBuffer())
+  return [...new Uint8Array(hache)].slice(0, 16).map(o => o.toString(16).padStart(2, '0')).join('')
+}
+
+/** « Supabase, Inc. » et « supabase » désignent la même entreprise. */
+function nomSimple(nom: string): string {
+  return nom.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '')
+}
+
+export interface Mouvement {
+  id: string
+  nom: string
+  montant: number | null
+  devise: Devise
+  date: string | null
+  date_approx: boolean
+  recu_chemin: string | null
+}
+
+export interface Doublon { mouvement: Mouvement; raison: 'meme_recu' | 'meme_paiement' }
+
+/**
+ * Cherche une ligne déjà enregistrée qui ressemble à celle qu'on ajoute :
+ * le même fichier, ou le même nom et le même montant à 3 jours près (20 si une date est approximative).
+ * Un abonnement payé chaque mois n'est donc pas un doublon.
+ */
+export function chercherDoublon(
+  existants: Mouvement[],
+  nouveau: { id?: string; nom: string; montant: number | null; devise: string; date: string | null; date_approx: boolean; empreinte: string | null },
+): Doublon | null {
+  const autres = existants.filter(m => m.id !== nouveau.id)
+  const memeRecu = nouveau.empreinte ? autres.find(m => m.recu_chemin?.startsWith(`${nouveau.empreinte}-`)) : undefined
+  if (memeRecu) return { mouvement: memeRecu, raison: 'meme_recu' }
+  const nom = nomSimple(nouveau.nom)
+  if (!nom || !nouveau.montant) return null
+  const memePaiement = autres.find(m => {
+    const autre = nomSimple(m.nom)
+    if (!autre || !(autre.includes(nom) || nom.includes(autre)) || m.montant !== nouveau.montant || m.devise !== nouveau.devise) return false
+    if (!m.date || !nouveau.date) return true
+    return Math.abs(joursAvant(m.date, nouveau.date)) <= (m.date_approx || nouveau.date_approx ? 20 : 3)
+  })
+  return memePaiement ? { mouvement: memePaiement, raison: 'meme_paiement' } : null
+}
+
 // ─── Lecture automatique d'une facture ───────────────────────────────────────
 
 export interface LectureRecu {

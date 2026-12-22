@@ -2894,8 +2894,8 @@
       "erreur": "L'action a échoué."
     },
     "comptabilite": {
-      "prive": "Visible par toi seul.",
-      "reserve": "Cette page est réservée au fondateur.",
+      "prive": "Visible seulement par les comptes autorisés.",
+      "reserve": "Cette page est réservée aux comptes autorisés.",
       "chargement": "Chargement…",
       "erreurLecture": "Lecture impossible. Vérifie ta connexion puis réessaie.",
       "erreurEnregistrement": "Enregistrement impossible. Rien n'a été modifié.",
@@ -3032,7 +3032,11 @@
       "lectureAide": "Ajoute la photo ou le PDF : les champs se remplissent seuls. Tu vérifies, puis tu enregistres.",
       "lectureEnCours": "Lecture de la facture…",
       "lectureFaite": "Facture lue. Vérifie les champs avant d'enregistrer.",
-      "lectureEchec": "Facture non lue. Remplis les champs à la main : le fichier sera quand même joint."
+      "lectureEchec": "Facture non lue. Remplis les champs à la main : le fichier sera quand même joint.",
+      "doublonRecu": "Doublon : ce reçu est déjà enregistré.",
+      "doublonPaiement": "Doublon possible : ce paiement existe déjà.",
+      "joindreExistante": "Joindre le reçu à la ligne existante",
+      "enregistrerQuandMeme": "Enregistrer quand même"
     }
   },
   "avisOrga": {

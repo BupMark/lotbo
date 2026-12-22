@@ -2894,8 +2894,8 @@
       "erreur": "La acción falló."
     },
     "comptabilite": {
-      "prive": "Solo tú puedes verla.",
-      "reserve": "Esta página está reservada al fundador.",
+      "prive": "Visible solo para las cuentas autorizadas.",
+      "reserve": "Esta página está reservada a las cuentas autorizadas.",
       "chargement": "Cargando…",
       "erreurLecture": "No se pudo cargar. Revisa tu conexión e inténtalo de nuevo.",
       "erreurEnregistrement": "No se pudo guardar. No se cambió nada.",
@@ -3032,7 +3032,11 @@
       "lectureAide": "Añade la foto o el PDF: los campos se rellenan solos. Revísalos y guarda.",
       "lectureEnCours": "Leyendo la factura…",
       "lectureFaite": "Factura leída. Revisa los campos antes de guardar.",
-      "lectureEchec": "No se pudo leer la factura. Rellena los campos a mano: el archivo se adjuntará igualmente."
+      "lectureEchec": "No se pudo leer la factura. Rellena los campos a mano: el archivo se adjuntará igualmente.",
+      "doublonRecu": "Duplicado: este recibo ya está guardado.",
+      "doublonPaiement": "Posible duplicado: este pago ya existe.",
+      "joindreExistante": "Adjuntar el recibo a la línea existente",
+      "enregistrerQuandMeme": "Guardar de todos modos"
     }
   },
   "avisOrga": {

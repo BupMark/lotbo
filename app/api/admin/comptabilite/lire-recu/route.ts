@@ -32,7 +32,7 @@ export async function POST(request: Request) {
   const acces = await verifierAdmin(request)
   if (!acces.ok) return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
   const { data: autorise } = await makeAdminClient().from('comptabilite_acces').select('user_id').eq('user_id', acces.userId).maybeSingle()
-  if (!autorise) return NextResponse.json({ error: 'Réservé au fondateur' }, { status: 403 })
+  if (!autorise) return NextResponse.json({ error: 'Réservé aux comptes autorisés' }, { status: 403 })
 
   const mimeType = (request.headers.get('content-type') ?? '').split(';')[0].trim()
   if (!TYPES_RECU_LISIBLES.includes(mimeType)) return NextResponse.json({ error: 'Type de fichier non lu' }, { status: 415 })

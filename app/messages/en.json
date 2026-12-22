@@ -2894,8 +2894,8 @@
       "erreur": "The action failed."
     },
     "comptabilite": {
-      "prive": "Only you can see this.",
-      "reserve": "This page is reserved for the founder.",
+      "prive": "Only authorised accounts can see this.",
+      "reserve": "This page is reserved for authorised accounts.",
       "chargement": "Loading…",
       "erreurLecture": "Could not load. Check your connection and try again.",
       "erreurEnregistrement": "Could not save. Nothing was changed.",
@@ -3032,7 +3032,11 @@
       "lectureAide": "Add the photo or PDF and the fields fill themselves in. Check them, then save.",
       "lectureEnCours": "Reading the invoice…",
       "lectureFaite": "Invoice read. Check the fields before saving.",
-      "lectureEchec": "The invoice could not be read. Fill in the fields yourself: the file will still be attached."
+      "lectureEchec": "The invoice could not be read. Fill in the fields yourself: the file will still be attached.",
+      "doublonRecu": "Duplicate: this receipt is already saved.",
+      "doublonPaiement": "Possible duplicate: this payment already exists.",
+      "joindreExistante": "Attach the receipt to the existing entry",
+      "enregistrerQuandMeme": "Save anyway"
     }
   },
   "avisOrga": {

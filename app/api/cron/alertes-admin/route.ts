@@ -6,7 +6,7 @@ import { nettoyerPreferences, type PreferencesAdmin } from '../../../../componen
 // Alertes des admins (Paramètres admin › Alertes), 30 nov. 2026.
 // POST ?type=scrapers : e-mail aux admins qui l'ont demandé si un scraper a échoué depuis le dernier passage (toutes les heures).
 // POST ?type=resume   : résumé « À traiter » du matin (7 h, heure de Port-au-Prince).
-//   Le même passage envoie les rappels de la Comptabilité (22 déc. 2026), au seul compte autorisé.
+//   Le même passage envoie les rappels de la Comptabilité (22 déc. 2026), aux seuls comptes autorisés.
 // Appelé par .github/workflows/alertes-admin.yml avec x-internal-secret.
 
 export const dynamic = 'force-dynamic'
@@ -170,7 +170,7 @@ async function rappelsComptabilite(): Promise<{ rappels: number; envoyes: number
     // Le détail reste dans le message : l'objet peut s'afficher sur un écran verrouillé.
     const ok = await envoyer({ email, prenom }, `LOTBO · ${dus.length} date${dus.length > 1 ? 's' : ''} à surveiller`,
       cadre('Dates à surveiller', `<ul style="padding-left:18px;font-size:14px">${dus.map(ligneRappel).join('')}</ul>
-<p style="font-size:14px"><a href="https://app.lotbo.app/admin/comptabilite/echeances" style="color:#C8431A">Ouvrir la Comptabilité</a></p>`, 'Tu es le seul à recevoir ce rappel. Pour l\'arrêter, marque la date comme réglée ou change-la dans la Comptabilité.'))
+<p style="font-size:14px"><a href="https://app.lotbo.app/admin/comptabilite/echeances" style="color:#C8431A">Ouvrir la Comptabilité</a></p>`, 'Seuls les comptes autorisés à voir la Comptabilité reçoivent ce rappel. Pour l\'arrêter, marque la date comme réglée ou change-la dans la Comptabilité.'))
     if (ok) envoyes++
   }
   return { rappels: dus.length, envoyes }

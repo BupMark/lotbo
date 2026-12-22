@@ -11,7 +11,7 @@ import { type TextesAdmin, remplir } from '../../../lib/textesAdmin'
 import {
   CATEGORIES, STATUTS_DEPENSE, DEVISES, JOURS_URGENTS, TAILLE_LECTURE_MAX, TAUX_DEFAUT, TYPES_RECU_LISIBLES,
   aujourdhuiLocal, avancerDate, datesCritiques, echeancesAVenir, enUsd, joursAvant, synthetiser, versCsv,
-  type Categorie, type Credit, type DateCritique, type Depense, type Devise, type Echeance, type LectureRecu, type Periode,
+  type Categorie, type Credit, type DateCritique, type Depense, type Devise, type Echeance, type LectureRecu, type Mouvement, type Periode,
   type Recette, type StatutDepense, type Tache, type TauxUsd,
 } from '../../../lib/comptabilite'
 import FormulaireComptabilite, { type EditionComptabilite, type ValeursFormulaire } from './FormulaireComptabilite'
@@ -138,6 +138,15 @@ async function lireRecu(fichier: File): Promise<LectureRecu | null> {
   return ((await rep.json()) as { lecture: LectureRecu }).lecture
 }
 
+/** Range le fichier dans le bucket privé. Rend son chemin, ou null en cas d'échec. */
+async function envoyerRecu(fichier: File, empreinte: string | null): Promise<string | null> {
+  if (fichier.size > TAILLE_MAX) return null
+  const ext = (fichier.name.split('.').pop() ?? '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'jpg'
+  const chemin = `${empreinte ?? Date.now()}-${crypto.randomUUID()}.${ext}`
+  const { error } = await supabase.storage.from(BUCKET).upload(chemin, fichier, { contentType: fichier.type || undefined })
+  return error ? null : chemin
+}
+
 export default function ComptabiliteAdmin({ vue, ta, locale, onNaviguer }: {
   vue: VueComptabilite
   ta: TextesAdmin
@@ -177,18 +186,29 @@ export default function ComptabiliteAdmin({ vue, ta, locale, onNaviguer }: {
 
   // ─── Écritures ───────────────────────────────────────────────────────────────
 
+  /** Double ajout évité : le reçu rejoint la dépense déjà enregistrée, sans changer ses montants. */
+  const joindre = async (e: EditionComptabilite, m: Mouvement, fichier: File, empreinte: string | null): Promise<string | null> => {
+    const chemin = await envoyerRecu(fichier, empreinte)
+    if (!chemin) return t.erreurRecu
+    const { data, error } = await supabase.from(TABLES[e.type]).update({ recu_chemin: chemin }).eq('id', m.id).select('id')
+    if (error || !data || data.length === 0) {
+      await supabase.storage.from(BUCKET).remove([chemin])
+      return t.erreurEnregistrement
+    }
+    setEdition(null)
+    recharger()
+    return null
+  }
+
   /** Enregistre le formulaire. Rend un message d'erreur, ou null si tout va bien. */
-  const enregistrer = async (e: EditionComptabilite, v: ValeursFormulaire, fichier: File | null): Promise<string | null> => {
+  const enregistrer = async (e: EditionComptabilite, v: ValeursFormulaire, fichier: File | null, empreinte: string | null): Promise<string | null> => {
     const table = TABLES[e.type]
     const ligne: ValeursFormulaire = { ...v }
     let nouveauRecu: string | null = null
 
     if (fichier) {
-      if (fichier.size > TAILLE_MAX) return t.erreurRecu
-      const ext = (fichier.name.split('.').pop() ?? '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'jpg'
-      nouveauRecu = `${Date.now()}-${crypto.randomUUID()}.${ext}`
-      const { error } = await supabase.storage.from(BUCKET).upload(nouveauRecu, fichier, { contentType: fichier.type || undefined })
-      if (error) return t.erreurRecu
+      nouveauRecu = await envoyerRecu(fichier, empreinte)
+      if (!nouveauRecu) return t.erreurRecu
       ligne.recu_chemin = nouveauRecu
     }
 
@@ -376,6 +396,9 @@ export default function ComptabiliteAdmin({ vue, ta, locale, onNaviguer }: {
       <span aria-hidden="true" className="cpt-doux">›</span>
     </div>
   ))
+  const mouvements: Mouvement[] = edition?.type === 'recette'
+    ? donnees.recettes.map(r => ({ ...r, nom: r.source, date: r.date_recette }))
+    : donnees.depenses.filter(d => d.statut !== 'annule').map(d => ({ ...d, nom: d.fournisseur, date: d.date_depense }))
   const maxMois = Math.max(...synthese.parMois.map(m => Math.max(m.recettes, m.depenses)), 1)
   const maxCategorie = Math.max(...synthese.parCategorie.map(c => c.usd), 1)
   const usd = (n: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(n)
@@ -579,7 +602,8 @@ export default function ComptabiliteAdmin({ vue, ta, locale, onNaviguer }: {
 
       {edition && (
         <FormulaireComptabilite edition={edition} t={t} fournisseurs={[...new Set(donnees.depenses.map(d => d.fournisseur))].sort()}
-          onLire={lireRecu} onEnregistrer={enregistrer} onSupprimer={supprimer} onFermer={() => setEdition(null)} />
+          mouvements={mouvements} decrire={m => `${m.nom} · ${argent(m.montant, m.devise)} · ${dateLisible(m.date, m.date_approx)}`}
+          onLire={lireRecu} onJoindre={(m, fichier, empreinte) => joindre(edition, m, fichier, empreinte)} onEnregistrer={enregistrer} onSupprimer={supprimer} onFermer={() => setEdition(null)} />
       )}
     </div>
   )

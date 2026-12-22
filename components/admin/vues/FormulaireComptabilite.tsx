@@ -7,8 +7,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { TextesAdmin } from '../../../lib/textesAdmin'
 import {
-  CATEGORIES, DECISIONS, DEVISES, NATURES, PERIODICITES, STATUTS_CREDIT, STATUTS_DEPENSE, TYPES_RECETTE, lireMontant,
-  type Credit, type Depense, type Echeance, type LectureRecu, type Recette, type Tache,
+  CATEGORIES, DECISIONS, DEVISES, NATURES, PERIODICITES, STATUTS_CREDIT, STATUTS_DEPENSE, TYPES_RECETTE, chercherDoublon, empreinteFichier, lireMontant,
+  type Credit, type Depense, type Devise, type Doublon, type Echeance, type LectureRecu, type Mouvement, type Recette, type Tache,
 } from '../../../lib/comptabilite'
 
 export type EditionComptabilite =
@@ -125,6 +125,9 @@ const CSS = `
 .cpt-form label.case input { width: 20px; height: 20px; accent-color: var(--lb-accent, #C8431A); }
 .cpt-form textarea { min-height: 76px; resize: vertical; }
 .cpt-depot { border: 1.5px dashed var(--lb-accent, #C8431A); border-radius: calc(12px * var(--lb-rayon, 1)); padding: 12px; }
+.cpt-doublon { margin-top: 14px; padding: 12px; border-radius: calc(12px * var(--lb-rayon, 1)); background: color-mix(in srgb, var(--lb-accent, #C8431A) 10%, transparent); }
+.cpt-doublon p { margin: 4px 0 0; }
+.cpt-doublon .cpt-btn { margin-top: 10px; width: 100%; }
 .cpt-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .cpt-actions .fort { flex: 1 1 100%; }
 .cpt-actions .cpt-btn { flex: 1; }
@@ -134,16 +137,20 @@ const CSS = `
 }
 `
 
-export default function FormulaireComptabilite({ edition, t, fournisseurs, onLire, onEnregistrer, onSupprimer, onFermer }: {
+export default function FormulaireComptabilite({ edition, t, fournisseurs, mouvements, decrire, onLire, onJoindre, onEnregistrer, onSupprimer, onFermer }: {
   edition: EditionComptabilite
   t: Textes
   fournisseurs: string[]
+  mouvements: Mouvement[]                  // lignes déjà enregistrées du même genre, pour repérer les doublons
+  decrire: (m: Mouvement) => string
+  onJoindre: (m: Mouvement, fichier: File, empreinte: string | null) => Promise<string | null>
   onLire: (fichier: File) => Promise<LectureRecu | null>
-  onEnregistrer: (e: EditionComptabilite, valeurs: ValeursFormulaire, fichier: File | null) => Promise<string | null>
+  onEnregistrer: (e: EditionComptabilite, valeurs: ValeursFormulaire, fichier: File | null, empreinte: string | null) => Promise<string | null>
   onSupprimer: (e: EditionComptabilite) => Promise<string | null>
   onFermer: () => void
 }) {
   const champs = CHAMPS[edition.type]
+  const avecRecu = edition.type === 'depense' || edition.type === 'recette'
   const initial = edition.initial as Record<string, string | number | boolean | null | undefined>
   const [valeurs, setValeurs] = useState<Record<string, string | boolean>>(() => Object.fromEntries(champs.map(c => {
     const v = initial[c.colonne]
@@ -156,6 +163,8 @@ export default function FormulaireComptabilite({ edition, t, fournisseurs, onLir
   const [details, setDetails] = useState(!!edition.id)
   const [lecture, setLecture] = useState<'rien' | 'encours' | 'lue' | 'echec'>('rien')
   const touches = useRef(new Set<string>(edition.type === 'depense' && edition.echeancePayee ? ['fournisseur', 'categorie'] : []))   // champs remplis à la main : la lecture n'y touche pas
+  const [doublon, setDoublon] = useState<Doublon | null>(null)
+  const [empreinte, setEmpreinte] = useState<string | null>(null)
   const numeroLecture = useRef(0)
   const [envoi, setEnvoi] = useState(false)
   const [erreur, setErreur] = useState<string | null>(null)
@@ -182,13 +191,21 @@ export default function FormulaireComptabilite({ edition, t, fournisseurs, onLir
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const maj = (colonne: string, v: string | boolean) => { touches.current.add(colonne); setErreur(null); setValeurs(x => ({ ...x, [colonne]: v })) }
+  const maj = (colonne: string, v: string | boolean) => { touches.current.add(colonne); setErreur(null); setDoublon(null); setValeurs(x => ({ ...x, [colonne]: v })) }
 
   const choisirFichier = async (choisi: File | null) => {
     const numero = ++numeroLecture.current
     setFichier(choisi)
     setLecture('rien')
+    setDoublon(null)
+    setEmpreinte(null)
     if (!choisi) return
+    // Sur le fichier d'origine : la photo allégée peut varier d'un navigateur à l'autre
+    const marque = await empreinteFichier(choisi).catch(() => null)
+    if (numero !== numeroLecture.current) return
+    setEmpreinte(marque)
+    const deja = chercherDoublon(mouvements, { id: edition.id, nom: '', montant: null, devise: '', date: null, date_approx: false, empreinte: marque })
+    if (deja) { setDoublon(deja); return }
     const leger = await alleger(choisi)
     if (numero !== numeroLecture.current) return
     setFichier(leger)
@@ -225,8 +242,25 @@ export default function FormulaireComptabilite({ edition, t, fournisseurs, onLir
       ligne[c.colonne] = s || null
     }
     if (recuRetire) ligne.recu_chemin = null
+    // Premier appui : on prévient. Second appui (« quand même ») : la personne a décidé.
+    if (avecRecu && !doublon) {
+      const trouve = chercherDoublon(mouvements, {
+        id: edition.id, nom: String(ligne[edition.type === 'depense' ? 'fournisseur' : 'source'] ?? ''), montant: ligne.montant as number | null,
+        devise: ligne.devise as Devise, date: (ligne[edition.type === 'depense' ? 'date_depense' : 'date_recette'] ?? null) as string | null,
+        date_approx: ligne.date_approx === true, empreinte,
+      })
+      // Modifier une ligne ancienne ne redemande pas : seul un nouvel ajout ou un nouveau fichier est vérifié
+      if (trouve && (!edition.id || trouve.raison === 'meme_recu')) { setDoublon(trouve); return }
+    }
     setEnvoi(true)
-    const e = await onEnregistrer(edition, ligne, fichier).catch(() => t.erreurEnregistrement)
+    const e = await onEnregistrer(edition, ligne, fichier, empreinte).catch(() => t.erreurEnregistrement)
+    if (e) { setErreur(e); setEnvoi(false) }
+  }
+
+  const joindre = async () => {
+    if (!doublon || !fichier) return
+    setEnvoi(true)
+    const e = await onJoindre(doublon.mouvement, fichier, empreinte).catch(() => t.erreurRecu)
     if (e) { setErreur(e); setEnvoi(false) }
   }
 
@@ -269,7 +303,6 @@ export default function FormulaireComptabilite({ edition, t, fournisseurs, onLir
     credit: [t.ajouterCredit, t.modifierCredit],
   }[edition.type]
   const titre = edition.id ? modification : ajout
-  const avecRecu = edition.type === 'depense' || edition.type === 'recette'
   const recuActuel = !!initial.recu_chemin && !recuRetire
   const zoneRecu = avecRecu && (
     <div className={edition.type === 'depense' && !edition.id ? 'cpt-depot' : undefined}>
@@ -301,8 +334,17 @@ export default function FormulaireComptabilite({ edition, t, fournisseurs, onLir
           </div>
           <datalist id="cpt-fournisseurs">{fournisseurs.map(f => <option key={f} value={f} />)}</datalist>
           {erreur && <p className="cpt-erreur" role="alert" style={{ marginTop: 12 }}>{erreur}</p>}
+          {doublon && (
+            <div className="cpt-doublon" role="alert">
+              <strong>{doublon.raison === 'meme_recu' ? t.doublonRecu : t.doublonPaiement}</strong>
+              <p>{decrire(doublon.mouvement)}</p>
+              {doublon.raison === 'meme_paiement' && fichier && !doublon.mouvement.recu_chemin && !edition.id && (
+                <button type="button" className="cpt-btn" disabled={envoi} onClick={() => void joindre()}>{t.joindreExistante}</button>
+              )}
+            </div>
+          )}
           <div className="cpt-actions">
-            <button type="submit" className="cpt-btn fort" disabled={envoi}>{envoi ? t.enregistrement : t.enregistrer}</button>
+            <button type="submit" className={`cpt-btn${doublon ? '' : ' fort'}`} disabled={envoi}>{envoi ? t.enregistrement : doublon ? t.enregistrerQuandMeme : t.enregistrer}</button>
             {edition.id && <button type="button" className="cpt-btn" disabled={envoi} onClick={() => void retirer()}>{t.supprimer}</button>}
             <button type="button" className="cpt-btn" disabled={envoi} onClick={onFermer}>{t.annuler}</button>
           </div>
