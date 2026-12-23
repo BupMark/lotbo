@@ -3055,7 +3055,13 @@
       "aucunPaiement": "Nenhum pagamento registrado por enquanto.",
       "ajouterPaiement": "Adicionar um pagamento",
       "modifier": "Editar",
-      "fermer": "Fechar"
+      "fermer": "Fechar",
+      "dejaSaisiTitre": "{nom}: este pagamento já está registrado",
+      "dejaSaisiAide": "Vincule-o ao vencimento: ele passa para a próxima data, sem novo recibo nem segunda despesa.",
+      "cestCePaiement": "É este pagamento",
+      "autrePaiement": "Adicionar outro",
+      "echeanceAvancee": "{nom}: pago. Próximo vencimento: {date}.",
+      "echeanceReglee": "{nom}: pago. O vencimento está encerrado."
     },
     "enqueteursVue": {
       "progression": "Progresso",

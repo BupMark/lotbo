@@ -3090,7 +3090,13 @@
       "aucunPaiement": "Aucun paiement enregistré pour l'instant.",
       "ajouterPaiement": "Ajouter un paiement",
       "modifier": "Modifier",
-      "fermer": "Fermer"
+      "fermer": "Fermer",
+      "dejaSaisiTitre": "{nom} : ce paiement est déjà enregistré",
+      "dejaSaisiAide": "Relie-le à l'échéance : elle passe à la date suivante, sans nouveau reçu ni deuxième dépense.",
+      "cestCePaiement": "C'est ce paiement",
+      "autrePaiement": "Ajouter un autre",
+      "echeanceAvancee": "{nom} : payé. Prochaine échéance le {date}.",
+      "echeanceReglee": "{nom} : payé. L'échéance est terminée."
     },
     "enqueteursVue": {
       "progression": "Pwogrè",
