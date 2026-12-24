@@ -11,6 +11,23 @@ function estLangueValide(l: string): l is Langue {
   return LANGUES_VALIDES.includes(l as Langue)
 }
 
+/** Robots d'indexation : ils se présentent en anglais, on leur garde la version française d'origine. */
+const ROBOTS = /bot|crawl|spider|slurp|facebookexternalhit|lighthouse/i
+
+/**
+ * Langue du téléphone ou du navigateur (24 déc. 2026) : la première de la liste que LOTBO parle.
+ * Jamais enregistrée : seul un choix du visiteur l'est, et il passe toujours avant.
+ */
+function langueAppareil(): Langue {
+  if (ROBOTS.test(navigator.userAgent)) return 'fr'
+  const codes = navigator.languages?.length ? navigator.languages : [navigator.language]
+  for (const code of codes) {
+    const base = (code ?? '').toLowerCase().split('-')[0]
+    if (estLangueValide(base)) return base
+  }
+  return 'fr'
+}
+
 export function useLangue() {
   const [langue, setLangueState] = useState<Langue>('fr')
   const [pret, setPret] = useState(false)
@@ -42,7 +59,8 @@ export function useLangue() {
         }
       }
 
-      // 3. Fallback fr
+      // 3. Langue de l'appareil, sinon français
+      setLangueState(langueAppareil())
       setPret(true)
     }
     init()
