@@ -13,6 +13,9 @@ import { EVT_VOL_MASCOTTE, DELAI_MIN_ENTRE_VOLS_MS, type DetailVolMascotte, type
 import MascotteEnVol, { type ControleMascotte } from './MascotteEnVol'
 import { useLoyitaEtatVide } from '../lib/contexteLoyitaEtatVide'
 import { Icone } from './IconesEvenement'
+import { lireChoixCookies, EVT_COOKIES_CHANGES } from '../lib/consentementCookies'
+import { lancerConfettis, depuisElement } from '../lib/confettis'
+import { voeuDuJour, voeuDejaVu, marquerVoeuVu, type Voeu } from '../lib/voeuxFetes'
 
 const CLE_SALUT_VU = 'lotbo_guide_salut_vu'
 const CLE_GESTE_AJOUT_VU = 'lotbo_guide_geste_ajout_vu'
@@ -21,6 +24,9 @@ const CLE_TOUR_VU = 'lotbo_guide_tour_vu'
 // Mascotte animée (phase 3) : pages où elle ne vole jamais (saisie, connexion, administration).
 // Sur /ajouter, seul le vol « badge gagné » est permis, une fois le formulaire envoyé.
 const PAGES_SANS_VOL = ['/admin', '/login', '/inscription', '/mot-de-passe-oublie', '/nouveau-mot-de-passe']
+
+// Vœux de fêtes : pages où l'assistant ne les dit pas (il attend la page suivante).
+const PAGES_SANS_VOEU = [...PAGES_SANS_VOL, '/ajouter', '/consent', '/enquete', '/partenaire']
 
 /** Centre de la tête du guide dans son bouton de 56 px (même dessin que le SVG du bouton). */
 const centreDuBouton = (gauche: number, haut: number): Point => ({ x: gauche + 28, y: haut + 27 })
@@ -114,6 +120,7 @@ export default function GuideLotboGlobal() {
   const [variante] = useState(() => Math.floor(Math.random() * 3))
   const [messageSalutContextuel, setMessageSalutContextuel] = useState<string | null>(null)
   const [toastAmbiant, setToastAmbiant] = useState<string | null>(null)
+  const [voeu, setVoeu] = useState<Voeu | null>(null)
   const [panneauOuvert, setPanneauOuvert] = useState(false)
   const [wikivoyage, setWikivoyage] = useState<DonneesWikivoyage | null>(null)
   const [conseilGenerique, setConseilGenerique] = useState('')
@@ -210,6 +217,34 @@ export default function GuideLotboGlobal() {
       return () => { annule = true }
     }
   }, [peutVoler, jouerVol, centreMaison])
+
+  // Vœux de fêtes : une fois par période, après l'écran de chargement et le choix des cookies.
+  useEffect(() => {
+    if (PAGES_SANS_VOEU.some(p => pathname?.startsWith(p))) return
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const programmer = () => {
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        const duJour = voeuDuJour()
+        if (!duJour || voeuDejaVu(duJour) || !messagesSpontanesActifs()) return
+        if (!lireChoixCookies() || panneauOuvertRef.current) return
+        marquerVoeuVu(duJour)
+        setVoeu(duJour)
+        jouerBipLoyita()
+      }, 2600)
+    }
+    programmer()
+    window.addEventListener(EVT_COOKIES_CHANGES, programmer)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener(EVT_COOKIES_CHANGES, programmer)
+    }
+  }, [pathname])
+  useEffect(() => {
+    if (!voeu) return
+    const timer = setTimeout(() => setVoeu(null), 15000)
+    return () => clearTimeout(timer)
+  }, [voeu])
 
   // Coin du guide : mesuré une fois posé (tient compte de la zone sûre de l'iPhone), oublié si l'écran change.
   useEffect(() => {
@@ -316,6 +351,7 @@ export default function GuideLotboGlobal() {
 
   const ouvrirPanneau = async () => {
     setBulleSalut(false)
+    setVoeu(null)
     setPanneauOuvert(true)
     jouerBipLoyita()
     localStorage.setItem(CLE_SALUT_VU, new Date().toISOString())
@@ -361,6 +397,7 @@ export default function GuideLotboGlobal() {
     const ecouterChat = (e: Event) => {
       const detail = (e as CustomEvent).detail as { message?: string }
       setBulleSalut(false)
+      setVoeu(null)
       setBulleCelebration(null)
       setPanneauOuvert(true)
       if (detail.message) {
@@ -412,6 +449,15 @@ export default function GuideLotboGlobal() {
     setChatEnCours(false)
   }
 
+  const voeuAffiche = voeu && !panneauOuvert && !enVol && !etatVideActif && !bulleCelebration && !toastAmbiant ? voeu : null
+  // Petite pluie de confettis qui part de la mascotte, une seule fois par vœu (rien si « Réduire les animations »).
+  const voeuFeteRef = useRef<string | null>(null)
+  useEffect(() => {
+    if (!voeuAffiche || voeuFeteRef.current === voeuAffiche.periode) return
+    voeuFeteRef.current = voeuAffiche.periode
+    lancerConfettis({ ...depuisElement(boutonRef.current), nombre: 60 })
+  }, [voeuAffiche])
+
   // Espace partenaire : page professionnelle, sans mascotte
   if (!visible || pathname?.startsWith('/partenaire')) return null
 
@@ -437,7 +483,28 @@ export default function GuideLotboGlobal() {
 
       <MascotteEnVol controleRef={controleVolRef} />
 
-      {bulleSalut && !panneauOuvert && !enVol && (
+      {voeuAffiche && (
+        <div role="status" style={{
+          position: 'fixed', bottom: 'calc(150px + env(safe-area-inset-bottom))', right: 20, zIndex: 998,
+          background: '#1A1410', color: '#F7F2E8', fontSize: 'calc(14px * var(--lb-echelle, 1))', lineHeight: 1.4,
+          padding: '12px 4px 4px 14px', borderRadius: '14px 14px 2px 14px', border: '1px solid #D4A820',
+          maxWidth: 270, boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
+          animation: 'lotboGuideBulleApparait 0.3s ease-out',
+          display: 'flex', alignItems: 'flex-start',
+        }}>
+          <div>
+            {(t.loyita as Record<string, string>)[`voeu_${voeuAffiche.id}`]}
+            {/* Vrai chargement de page : l'accueil lit ?fete= seulement à l'ouverture. */}
+            <a href={`/?fete=${voeuAffiche.fete}`} style={{ display: 'flex', alignItems: 'center', minHeight: 44, color: '#F0A07C', fontWeight: 'bold' }}>
+              {(t.loyita as Record<string, string>).voeu_bouton}
+            </a>
+          </div>
+          <button type="button" onClick={() => setVoeu(null)} aria-label={t.evenement.fermer}
+            style={{ flexShrink: 0, width: 44, height: 44, marginTop: -12, background: 'none', border: 'none', color: '#F7F2E8', cursor: 'pointer', fontSize: 'calc(15px * var(--lb-echelle, 1))' }}>✕</button>
+        </div>
+      )}
+
+      {bulleSalut && !voeuAffiche && !panneauOuvert && !enVol && (
         <div style={{
           position: 'fixed', bottom: 'calc(150px + env(safe-area-inset-bottom))', right: 20, zIndex: 998,
           background: '#1A1410', color: '#F7F2E8', fontSize: 'calc(13px * var(--lb-echelle, 1))',

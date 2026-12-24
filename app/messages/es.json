@@ -1641,7 +1641,13 @@
     "formulaire_nom_lieu": "El nombre del lugar ayuda a la gente a ubicarse.",
     "formulaire_date": "¿Cuándo empieza?",
     "formulaire_date_fin": "Tu evento dura varios días — ¿hasta cuándo?",
-    "vol_bienvenue_ville": "¡Te damos la bienvenida a {ville}!"
+    "vol_bienvenue_ville": "¡Te damos la bienvenida a {ville}!",
+    "voeu_noel": "¡Feliz Navidad! En todo el mundo, celebramos juntos.",
+    "voeu_fetes": "¡Felices fiestas! Aún quedan buenos planes antes de Año Nuevo.",
+    "voeu_reveillon": "¡Feliz Nochevieja! ¿Ya sabes dónde celebras esta noche?",
+    "voeu_nouvel_an": "¡Feliz Año Nuevo! Nuevos eventos te esperan en todo el mundo.",
+    "voeu_nouvel_an_haiti": "¡Feliz Año Nuevo y feliz Día de la Independencia de Haití!",
+    "voeu_bouton": "Ver eventos"
   },
   "motDePasse": {
     "lienOublie": "¿Olvidaste tu contraseña?",
