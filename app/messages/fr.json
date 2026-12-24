@@ -1641,7 +1641,13 @@
     "formulaire_nom_lieu": "Le nom du lieu aide les gens à s'y retrouver facilement.",
     "formulaire_date": "Quand est-ce que ça commence ?",
     "formulaire_date_fin": "Ton événement dure plusieurs jours — jusqu'à quand ?",
-    "vol_bienvenue_ville": "Bienvenue à {ville} !"
+    "vol_bienvenue_ville": "Bienvenue à {ville} !",
+    "voeu_noel": "Joyeux Noël ! Partout dans le monde, on fête ensemble.",
+    "voeu_fetes": "Bonnes fêtes ! Il reste de belles sorties avant le Nouvel An.",
+    "voeu_reveillon": "Bon réveillon ! Tu sais déjà où tu fêtes ce soir ?",
+    "voeu_nouvel_an": "Bonne année ! De nouveaux événements t'attendent partout dans le monde.",
+    "voeu_nouvel_an_haiti": "Bonne année, et bonne fête de l'Indépendance d'Haïti !",
+    "voeu_bouton": "Voir les événements"
   },
   "motDePasse": {
     "lienOublie": "Mot de passe oublié ?",

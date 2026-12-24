@@ -1641,7 +1641,13 @@
     "formulaire_nom_lieu": "The venue name helps people find their way.",
     "formulaire_date": "When does it start?",
     "formulaire_date_fin": "Your event runs several days — until when?",
-    "vol_bienvenue_ville": "Welcome to {ville}!"
+    "vol_bienvenue_ville": "Welcome to {ville}!",
+    "voeu_noel": "Merry Christmas! Around the world, we celebrate together.",
+    "voeu_fetes": "Happy holidays! There are still great events before New Year.",
+    "voeu_reveillon": "Happy New Year's Eve! Know where you're celebrating tonight?",
+    "voeu_nouvel_an": "Happy New Year! New events await you all over the world.",
+    "voeu_nouvel_an_haiti": "Happy New Year, and happy Haitian Independence Day!",
+    "voeu_bouton": "See events"
   },
   "motDePasse": {
     "lienOublie": "Forgot your password?",
