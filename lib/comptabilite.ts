@@ -339,6 +339,36 @@ export function historiqueFournisseur(nom: string, { depenses, echeances, taux }
   }
 }
 
+// ─── Échéance et paiement déjà saisi ─────────────────────────────────────────
+
+type Paiement = Pick<Depense, 'fournisseur' | 'montant' | 'devise' | 'statut' | 'date_depense'>
+
+/** Moins d'une demi-période d'écart : le paiement du mois dernier ne règle jamais l'échéance suivante. */
+export function procheEcheance(datePaiement: string, e: Echeance): boolean {
+  return !e.echeance || Math.abs(joursAvant(datePaiement, e.echeance)) <= (e.periodicite === 'mensuel' ? 14 : 60)
+}
+
+function regleEcheance(d: Paiement, e: Echeance): boolean {
+  if (d.statut !== 'paye' || !d.date_depense || !e.echeance || e.nature !== 'paiement' || e.terminee) return false
+  return memeFournisseur(d.fournisseur, e.service) && procheEcheance(d.date_depense, e)
+}
+
+const memeMontant = (d: Paiement, e: Echeance) => d.montant === e.montant && d.devise === e.devise
+
+/** Dépense déjà enregistrée qui règle cette échéance : le même montant d'abord, puis la date la plus proche. */
+export function paiementDejaSaisi(e: Echeance, depenses: Depense[]): Depense | null {
+  const ecart = (d: Depense) => Math.abs(joursAvant(d.date_depense ?? '', e.echeance ?? ''))
+  return depenses
+    .filter(d => regleEcheance(d, e))
+    .sort((a, b) => Number(memeMontant(b, e)) - Number(memeMontant(a, e)) || ecart(a) - ecart(b))[0] ?? null
+}
+
+/** Échéance réglée sans doute possible par une nouvelle dépense : même fournisseur, même montant, une seule candidate. */
+export function echeanceReglee(d: Paiement, echeances: Echeance[]): Echeance | null {
+  const trouvees = echeances.filter(e => e.decision !== 'abandonner' && regleEcheance(d, e) && memeMontant(d, e))
+  return trouvees.length === 1 ? trouvees[0] : null
+}
+
 // ─── Lecture automatique d'une facture ───────────────────────────────────────
 
 export interface LectureRecu {

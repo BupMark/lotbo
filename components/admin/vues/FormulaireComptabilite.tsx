@@ -7,7 +7,7 @@
 import { useRef, useState } from 'react'
 import type { TextesAdmin } from '../../../lib/textesAdmin'
 import {
-  CATEGORIES, DECISIONS, DEVISES, NATURES, PERIODICITES, STATUTS_CREDIT, STATUTS_DEPENSE, TYPES_RECETTE, chercherDoublon, empreinteFichier, lireMontant,
+  CATEGORIES, DECISIONS, DEVISES, NATURES, PERIODICITES, STATUTS_CREDIT, STATUTS_DEPENSE, TYPES_RECETTE, chercherDoublon, procheEcheance, empreinteFichier, lireMontant,
   type Credit, type Depense, type Devise, type Doublon, type Echeance, type LectureRecu, type Mouvement, type Recette, type Tache,
 } from '../../../lib/comptabilite'
 import { CSS_FENETRE, useFenetre } from './fenetreComptabilite'
@@ -113,13 +113,14 @@ async function alleger(fichier: File): Promise<File> {
   }
 }
 
-export default function FormulaireComptabilite({ edition, t, fournisseurs, mouvements, decrire, onLire, onJoindre, onEnregistrer, onSupprimer, onFermer }: {
+export default function FormulaireComptabilite({ edition, t, fournisseurs, mouvements, decrire, onLire, onJoindre, onRattacher, onEnregistrer, onSupprimer, onFermer }: {
   edition: EditionComptabilite
   t: Textes
   fournisseurs: string[]
   mouvements: Mouvement[]                  // lignes déjà enregistrées du même genre, pour repérer les doublons
   decrire: (m: Mouvement) => string
   onJoindre: (m: Mouvement, fichier: File, empreinte: string | null) => Promise<string | null>
+  onRattacher: (m: Mouvement, fichier: File | null, empreinte: string | null) => Promise<string | null>
   onLire: (fichier: File) => Promise<LectureRecu | null>
   onEnregistrer: (e: EditionComptabilite, valeurs: ValeursFormulaire, fichier: File | null, empreinte: string | null) => Promise<string | null>
   onSupprimer: (e: EditionComptabilite) => Promise<string | null>
@@ -222,6 +223,15 @@ export default function FormulaireComptabilite({ edition, t, fournisseurs, mouve
     if (e) { setErreur(e); setEnvoi(false) }
   }
 
+  /** « J'ai payé » sur une dépense déjà saisie : l'échéance avance, rien n'est ajouté en double. */
+  const rattacher = async () => {
+    if (!doublon) return
+    setErreur(null)
+    setEnvoi(true)
+    const e = await onRattacher(doublon.mouvement, fichier, empreinte).catch(() => t.erreurEnregistrement)
+    if (e) { setErreur(e); setEnvoi(false) }
+  }
+
   const retirer = async () => {
     setEnvoi(true)
     const e = await onSupprimer(edition).catch(() => t.erreurEnregistrement)
@@ -261,6 +271,9 @@ export default function FormulaireComptabilite({ edition, t, fournisseurs, mouve
     credit: [t.ajouterCredit, t.modifierCredit],
   }[edition.type]
   const titre = edition.id ? modification : ajout
+  // Le reçu d'un ancien mois ne doit pas faire avancer l'échéance en cours
+  const echeancePayee = edition.type === 'depense' ? edition.echeancePayee : undefined
+  const rattachable = !!doublon && !!echeancePayee && (!doublon.mouvement.date || procheEcheance(doublon.mouvement.date, echeancePayee))
   const recuActuel = !!initial.recu_chemin && !recuRetire
   const zoneRecu = avecRecu && (
     <div className={edition.type === 'depense' && !edition.id ? 'cpt-depot' : undefined}>
@@ -296,7 +309,10 @@ export default function FormulaireComptabilite({ edition, t, fournisseurs, mouve
             <div className="cpt-doublon" role="alert">
               <strong>{doublon.raison === 'meme_recu' ? t.doublonRecu : t.doublonPaiement}</strong>
               <p>{decrire(doublon.mouvement)}</p>
-              {doublon.raison === 'meme_paiement' && fichier && !doublon.mouvement.recu_chemin && !edition.id && (
+              {rattachable && (
+                <button type="button" className="cpt-btn fort" disabled={envoi} onClick={() => void rattacher()}>{t.cestCePaiement}</button>
+              )}
+              {!rattachable && doublon.raison === 'meme_paiement' && fichier && !doublon.mouvement.recu_chemin && !edition.id && (
                 <button type="button" className="cpt-btn" disabled={envoi} onClick={() => void joindre()}>{t.joindreExistante}</button>
               )}
             </div>

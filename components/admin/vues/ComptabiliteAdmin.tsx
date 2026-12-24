@@ -10,11 +10,12 @@ import { supabase } from '../../../lib/supabase'
 import { type TextesAdmin, remplir } from '../../../lib/textesAdmin'
 import {
   CATEGORIES, STATUTS_DEPENSE, DEVISES, JOURS_URGENTS, TAILLE_LECTURE_MAX, TAUX_DEFAUT, TYPES_RECU_LISIBLES,
-  aujourdhuiLocal, avancerDate, datesCritiques, echeancesAVenir, enUsd, historiqueFournisseur, joursAvant, synthetiser, versCsv,
+  aujourdhuiLocal, avancerDate, datesCritiques, echeanceReglee, echeancesAVenir, enUsd, historiqueFournisseur, joursAvant, paiementDejaSaisi, synthetiser, versCsv,
   type Categorie, type Credit, type DateCritique, type Depense, type Devise, type Echeance, type LectureRecu, type Mouvement, type Periode,
   type Recette, type StatutDepense, type Tache, type TauxUsd,
 } from '../../../lib/comptabilite'
 import HistoriqueComptabilite from './HistoriqueComptabilite'
+import RattacherPaiement from './RattacherPaiement'
 import FormulaireComptabilite, { type EditionComptabilite, type ValeursFormulaire } from './FormulaireComptabilite'
 
 export type VueComptabilite = 'synthese' | 'recettes' | 'depenses' | 'echeances' | 'taches' | 'credits'
@@ -93,6 +94,7 @@ const CSS = `
 .cpt-icone { width: 44px; height: 44px; flex: none; display: inline-grid; place-items: center; border-radius: calc(10px * var(--lb-rayon, 1)); border: 1px solid var(--lb-bord, #E8E0D0); background: var(--lb-surface, #FFFFFF); color: var(--lb-doux, #8C5A40); cursor: pointer; }
 .cpt-filtres { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
 .cpt-champ { width: 100%; min-height: 44px; box-sizing: border-box; padding: 9px 12px; border-radius: calc(10px * var(--lb-rayon, 1)); border: 1px solid var(--lb-bord, #E8E0D0); background: var(--lb-surface, #FFFFFF); color: var(--lb-texte, #1A1410); font: inherit; font-size: max(16px, calc(14px * var(--lb-echelle, 1))); }
+.cpt-info { margin-bottom: 12px !important; padding: 10px 14px; border-radius: calc(12px * var(--lb-rayon, 1)); background: var(--lb-puce, #F2EBDD); font-weight: 700; }
 .cpt-erreur { color: var(--lb-accent, #C8431A); font-weight: 700; margin-bottom: 12px !important; }
 .cpt-taux { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0 12px; }
 .cpt :focus-visible, .cpt-fenetre :focus-visible { outline: 2px solid var(--lb-accent, #C8431A); outline-offset: 2px; }
@@ -182,6 +184,8 @@ export default function ComptabiliteAdmin({ vue, ta, locale, onNaviguer }: {
   const [rechargement, setRechargement] = useState(0)
   const [edition, setEdition] = useState<EditionComptabilite | null>(null)
   const [historique, setHistorique] = useState<{ nom: string; ouverte: string | null } | null>(null)   // fournisseur affiché, paiement déplié
+  const [rattachement, setRattachement] = useState<{ echeance: Echeance; depense: Depense } | null>(null)   // « J'ai payé » sur une dépense déjà saisie
+  const [info, setInfo] = useState<string | null>(null)
   const [recherche, setRecherche] = useState('')
   const [statut, setStatut] = useState<FiltreStatut>('')
   const [categorie, setCategorie] = useState<Categorie | ''>('')
@@ -198,7 +202,7 @@ export default function ComptabiliteAdmin({ vue, ta, locale, onNaviguer }: {
     return () => { annule = true }
   }, [rechargement, t.erreurLecture])
 
-  const recharger = () => { setErreur(null); setRechargement(n => n + 1) }
+  const recharger = () => { setErreur(null); setInfo(null); setRechargement(n => n + 1) }
 
   const argent = (montant: number | null, devise: Devise) => montant === null ? t.montantInconnu
     : new Intl.NumberFormat(locale, { style: 'currency', currency: devise, currencyDisplay: 'code' }).format(montant)
@@ -209,15 +213,46 @@ export default function ComptabiliteAdmin({ vue, ta, locale, onNaviguer }: {
 
   // ─── Écritures ───────────────────────────────────────────────────────────────
 
-  /** Double ajout évité : le reçu rejoint la dépense déjà enregistrée, sans changer ses montants. */
-  const joindre = async (e: EditionComptabilite, m: Mouvement, fichier: File, empreinte: string | null): Promise<string | null> => {
+  /** Échéance payée : elle passe à la période suivante, ou se termine si elle est unique. Rend la nouvelle date, ou null en cas d'échec. */
+  const avancerEcheance = async (e: Echeance, datePaiement: string): Promise<{ prochaine: string | null } | null> => {
+    const prochaine = e.periodicite === 'unique' ? null : avancerDate(e.echeance ?? datePaiement, e.periodicite)
+    const { data, error } = await supabase.from('comptabilite_echeances').update(prochaine ? { echeance: prochaine } : { terminee: true }).eq('id', e.id).select('id')
+    return error || !data || data.length === 0 ? null : { prochaine }
+  }
+
+  const annoncer = (e: Echeance, prochaine: string | null) => setInfo(prochaine
+    ? remplir(t.echeanceAvancee, { nom: e.service, date: dateLisible(prochaine, false) })
+    : remplir(t.echeanceReglee, { nom: e.service }))
+
+  /** « J'ai payé » avec une dépense déjà saisie : l'échéance avance ; le reçu choisi n'est gardé que s'il manquait. */
+  const rattacher = async (e: Echeance, m: Pick<Mouvement, 'id' | 'date' | 'recu_chemin'>, fichier: File | null, empreinte: string | null): Promise<string | null> => {
+    if (fichier && !m.recu_chemin) {
+      const probleme = await rangerRecu('comptabilite_depenses', m.id, fichier, empreinte)
+      if (probleme) return probleme
+    }
+    const r = await avancerEcheance(e, m.date ?? auj)
+    if (!r) return t.erreurEnregistrement
+    setEdition(null)
+    setRattachement(null)
+    recharger()
+    annoncer(e, r.prochaine)
+    return null
+  }
+
+  /** Envoie un reçu et le pose sur une ligne déjà enregistrée. */
+  const rangerRecu = async (table: string, id: string, fichier: File, empreinte: string | null): Promise<string | null> => {
     const chemin = await envoyerRecu(fichier, empreinte)
     if (!chemin) return t.erreurRecu
-    const { data, error } = await supabase.from(TABLES[e.type]).update({ recu_chemin: chemin }).eq('id', m.id).select('id')
-    if (error || !data || data.length === 0) {
-      await supabase.storage.from(BUCKET).remove([chemin])
-      return t.erreurEnregistrement
-    }
+    const { data, error } = await supabase.from(table).update({ recu_chemin: chemin }).eq('id', id).select('id')
+    if (!error && data && data.length > 0) return null
+    await supabase.storage.from(BUCKET).remove([chemin])
+    return t.erreurEnregistrement
+  }
+
+  /** Double ajout évité : le reçu rejoint la dépense déjà enregistrée, sans changer ses montants. */
+  const joindre = async (e: EditionComptabilite, m: Mouvement, fichier: File, empreinte: string | null): Promise<string | null> => {
+    const probleme = await rangerRecu(TABLES[e.type], m.id, fichier, empreinte)
+    if (probleme) return probleme
     setEdition(null)
     recharger()
     return null
@@ -249,18 +284,17 @@ export default function ComptabiliteAdmin({ vue, ta, locale, onNaviguer }: {
       await supabase.storage.from(BUCKET).remove([ancienRecu])
     }
 
-    let suite: string | null = null
-    if (e.type === 'depense' && e.echeancePayee) {
-      const ech = e.echeancePayee
-      const maj = ech.periodicite === 'unique'
-        ? { terminee: true }
-        : { echeance: avancerDate(ech.echeance ?? String(ligne.date_depense ?? auj), ech.periodicite) }
-      const r = await supabase.from('comptabilite_echeances').update(maj).eq('id', ech.id).select('id')
-      if (r.error || !r.data || r.data.length === 0) suite = t.erreurAvance
-    }
+    // Une nouvelle dépense qui règle une échéance la fait avancer, même saisie sans passer par « J'ai payé »
+    const reglee = e.type !== 'depense' || e.id ? null
+      : e.echeancePayee ?? echeanceReglee({
+        fournisseur: String(ligne.fournisseur ?? ''), montant: ligne.montant as number | null, devise: ligne.devise as Devise,
+        statut: ligne.statut as StatutDepense, date_depense: ligne.date_depense as string | null,
+      }, donnees?.echeances ?? [])
+    const avance = reglee && await avancerEcheance(reglee, String(ligne.date_depense ?? auj))
     setEdition(null)
     recharger()
-    if (suite) setErreur(suite)
+    if (reglee && !avance) setErreur(t.erreurAvance)
+    if (reglee && avance) annoncer(reglee, avance.prochaine)
     return null
   }
 
@@ -334,7 +368,12 @@ export default function ComptabiliteAdmin({ vue, ta, locale, onNaviguer }: {
     setEdition({ type: 'depense', initial: { date_depense: auj, statut: 'paye', fournisseur: nom, montant: dernier?.montant ?? null, devise: dernier?.devise ?? 'USD', categorie: dernier?.categorie ?? 'outils', recurrence: dernier?.recurrence ?? 'unique' } })
   }
   const nouvelleRecette = () => setEdition({ type: 'recette', initial: { date_recette: auj, type: 'vente', devise: 'USD' } })
-  const payer = (e: Echeance) => setEdition({
+  const payer = (e: Echeance) => {
+    const depense = paiementDejaSaisi(e, donnees?.depenses ?? [])
+    if (depense) setRattachement({ echeance: e, depense })
+    else saisirPaiement(e)
+  }
+  const saisirPaiement = (e: Echeance) => setEdition({
     type: 'depense', echeancePayee: e,
     initial: { date_depense: auj, statut: 'paye', fournisseur: e.service, montant: e.montant, devise: e.devise, categorie: e.categorie, recurrence: e.periodicite },
   })
@@ -462,6 +501,7 @@ export default function ComptabiliteAdmin({ vue, ta, locale, onNaviguer }: {
         </div>
       </div>
       {erreur && <p className="cpt-erreur" role="alert">{erreur}</p>}
+      {info && <p className="cpt-info" role="status">{info}</p>}
 
       {vue === 'synthese' && (<>
         <div className="cpt-periodes" role="group" aria-label={t.periode}>
@@ -646,7 +686,7 @@ export default function ComptabiliteAdmin({ vue, ta, locale, onNaviguer }: {
       )}
 
       {/* Pendant une modification, l'historique s'efface ; il revient à jour ensuite */}
-      {historique && !edition && (
+      {historique && !edition && !rattachement && (
         <HistoriqueComptabilite nom={historique.nom} ouverte={historique.ouverte} historique={historiqueFournisseur(historique.nom, donnees)} t={t} argent={argent} dateLisible={dateLisible}
           onDeplier={id => setHistorique({ nom: historique.nom, ouverte: id })}
           onModifier={d => setEdition({ type: 'depense', id: d.id, initial: d })}
@@ -654,10 +694,20 @@ export default function ComptabiliteAdmin({ vue, ta, locale, onNaviguer }: {
           onAjouter={() => ajouterPaiement(historique.nom)} onRecu={chemin => void ouvrirRecu(chemin)} lienRecu={lienRecu} onFermer={() => setHistorique(null)} />
       )}
 
+      {rattachement && (
+        <RattacherPaiement service={rattachement.echeance.service} t={t}
+          paiement={`${rattachement.depense.fournisseur} · ${argent(rattachement.depense.montant, rattachement.depense.devise)} · ${dateLisible(rattachement.depense.date_depense, rattachement.depense.date_approx)}`}
+          onRattacher={() => rattacher(rattachement.echeance, { id: rattachement.depense.id, date: rattachement.depense.date_depense, recu_chemin: rattachement.depense.recu_chemin }, null, null)}
+          onAutre={() => { const e = rattachement.echeance; setRattachement(null); saisirPaiement(e) }}
+          onFermer={() => setRattachement(null)} />
+      )}
+
       {edition && (
         <FormulaireComptabilite edition={edition} t={t} fournisseurs={[...new Set(donnees.depenses.map(d => d.fournisseur))].sort()}
           mouvements={mouvements} decrire={m => `${m.nom} · ${argent(m.montant, m.devise)} · ${dateLisible(m.date, m.date_approx)}`}
-          onLire={lireRecu} onJoindre={(m, fichier, empreinte) => joindre(edition, m, fichier, empreinte)} onEnregistrer={enregistrer} onSupprimer={supprimer} onFermer={() => setEdition(null)} />
+          onLire={lireRecu} onJoindre={(m, fichier, empreinte) => joindre(edition, m, fichier, empreinte)} 
+          onRattacher={async (m, fichier, empreinte) => (edition.type === 'depense' && edition.echeancePayee ? rattacher(edition.echeancePayee, m, fichier, empreinte) : t.erreurEnregistrement)}
+          onEnregistrer={enregistrer} onSupprimer={supprimer} onFermer={() => setEdition(null)} />
       )}
     </div>
   )

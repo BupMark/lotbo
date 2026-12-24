@@ -3055,7 +3055,13 @@
       "aucunPaiement": "No payment recorded yet.",
       "ajouterPaiement": "Add a payment",
       "modifier": "Edit",
-      "fermer": "Close"
+      "fermer": "Close",
+      "dejaSaisiTitre": "{nom}: this payment is already saved",
+      "dejaSaisiAide": "Link it to the due date: it moves to the next date, with no new receipt and no second expense.",
+      "cestCePaiement": "It's this payment",
+      "autrePaiement": "Add another",
+      "echeanceAvancee": "{nom}: paid. Next due date: {date}.",
+      "echeanceReglee": "{nom}: paid. The due date is closed."
     },
     "enqueteursVue": {
       "progression": "Progress",
