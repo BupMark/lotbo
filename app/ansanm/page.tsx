@@ -11,6 +11,7 @@ import { useLangue } from '../../lib/useLangue'
 import { type Langue, getTraductions } from '../../lib/i18n'
 import BadgeProgression, { PAS_ENCORE_BADGE } from '../../components/BadgeProgression'
 import { selectionnerContexte } from '../../lib/contexteAnsanm'
+import { fichierEntete, sceneDuJour, type SceneAnsanm } from '../../lib/sceneAnsanm'
 import PodiumTop3 from '../../components/PodiumTop3'
 import MenuLateralAnsanm from '../../components/MenuLateralAnsanm'
 import { BADGES_CONTRIBUTEUR, BADGES_ORGANISATEUR } from '../../lib/badges'
@@ -113,12 +114,16 @@ export default function AnsanmPage() {
   const [isDesktop, setIsDesktop] = useState(false)
   const [enteteLarge, setEnteteLarge] = useState(false)
   const [videoEntete, setVideoEntete] = useState<string | null>(null)
+  const [scene, setScene] = useState<SceneAnsanm | null>(null)
   useEffect(() => {
     const large = window.matchMedia('(min-width: 900px)')
     const calme = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const apercu = new URLSearchParams(window.location.search).get('scene')
     const choisir = () => {
+      const fete = sceneDuJour(new Date(), apercu)
+      setScene(fete)
       setEnteteLarge(large.matches)
-      setVideoEntete(calme.matches || animationsReduites() ? null : large.matches ? '/ansanm/entete-large.mp4' : '/ansanm/entete-mobile.mp4')
+      setVideoEntete(calme.matches || animationsReduites() ? null : fichierEntete(fete, large.matches, 'mp4'))
     }
     choisir()
     large.addEventListener('change', choisir)
@@ -142,7 +147,7 @@ export default function AnsanmPage() {
   } | null>(null)
 
   // ── Contexte dynamique (bandeau du haut, publique) ──
-  const [contexteActif, setContexteActif] = useState<{ message: string; illustration: string | null } | null>(null)
+  const [contexteActif, setContexteActif] = useState<{ message: string; illustration: string | null; nom: string } | null>(null)
 
   // ── Bloc 2 — À votre ville (géolocalisation locale) ──
   const [localisation, setLocalisation] = useState<{ ville: string; evenements_locaux: number } | null>(null)
@@ -595,13 +600,17 @@ export default function AnsanmPage() {
 
     </>
   )
+  // Jour de fête : la scène est déjà dans l'en-tête, le bandeau prend la photo de la communauté à la place
+  const illustrationBandeau = scene && contexteActif?.nom.replace(/_\d{4}$/, '') === scene.contexte
+    ? fichierEntete(null, true, 'webp')
+    : contexteActif?.illustration
   const blocContexte = (
     <>
             {/* Contexte dynamique */}
             {contexteActif && (
               <div style={{ borderRadius: 'calc(12px * var(--lb-rayon, 1))', height: 160, marginBottom: 16, overflow: 'hidden', position: 'relative' }}>
-                {contexteActif.illustration ? (
-                  <img src={contexteActif.illustration} alt='' style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                {illustrationBandeau ? (
+                  <img src={illustrationBandeau} alt='' style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 ) : (
                   <div style={{ background: 'color-mix(in srgb, var(--lb-accent, #C8431A) 10%, transparent)', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <span style={{ fontSize: 'calc(48px * var(--lb-echelle, 1))' }}><Icone nom="globe" taille={48} /></span>
@@ -755,6 +764,7 @@ export default function AnsanmPage() {
           .ans-hero{position:relative;height:300px;overflow:hidden;background:#2A1F18}
           .ans-hero video,.ans-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
           .ans-hero-voile{position:absolute;inset:0;background:linear-gradient(180deg,rgba(26,20,16,.05) 25%,rgba(26,20,16,.85) 100%)}
+          .ans-hero-voile-scene{background:linear-gradient(180deg,rgba(26,20,16,0) 30%,rgba(26,20,16,.62) 62%,rgba(26,20,16,.9) 100%)}
           .ans-hero-txt{position:absolute;left:0;right:0;bottom:58px;text-align:center;color:#F7F2E8;padding:0 16px}
           .ans-hero-txt h1{font-family:Georgia,serif;font-style:italic;font-size:calc(40px * var(--lb-echelle, 1));font-weight:bold;margin:0;color:#F7F2E8;line-height:1;text-shadow:0 2px 12px rgba(0,0,0,.35)}
           .ans-hero-txt p{font-size:calc(15px * var(--lb-echelle, 1));font-weight:500;font-style:italic;color:#F7F2E8;margin:0}
@@ -772,9 +782,9 @@ export default function AnsanmPage() {
         {/* Vidéo d'en-tête (30 nov. 2026, motion design maison) : une seule chargée selon l'écran,
             aucune si l'appareil demande moins d'animations (image fixe à la place) */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={enteteLarge ? '/ansanm/entete-large.webp' : '/ansanm/entete-mobile.webp'} alt="" aria-hidden="true" />
-        {videoEntete && <video key={videoEntete} src={videoEntete} poster={enteteLarge ? '/ansanm/entete-large.webp' : '/ansanm/entete-mobile.webp'} autoPlay muted loop playsInline preload="auto" aria-hidden="true" />}
-        <div className="ans-hero-voile" />
+        <img src={fichierEntete(scene, enteteLarge, 'webp')} alt="" aria-hidden="true" />
+        {videoEntete && <video key={videoEntete} src={videoEntete} poster={fichierEntete(scene, enteteLarge, 'webp')} autoPlay muted loop playsInline preload="auto" aria-hidden="true" />}
+        <div className={scene ? 'ans-hero-voile ans-hero-voile-scene' : 'ans-hero-voile'} />
         <div className="ans-hero-txt">
           <h1>{t.ansanm.titre}</h1>
           <span className="ans-hero-trait" aria-hidden="true" />
