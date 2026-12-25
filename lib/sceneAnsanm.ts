@@ -1,9 +1,9 @@
 // Scènes de fête du héro d'Ansanm (25 déc. 2026).
 // Aux temps forts, la vidéo d'en-tête habituelle laisse la place à une scène de la fête, à la date locale du téléphone.
 // Les dates se calculent à partir de Pâques : elles reviennent seules chaque année.
-// Aperçu hors période : /ansanm?scene=kanaval-jakmel
+// Aperçu hors période : /ansanm?scene=kanaval-jakmel ou /ansanm?scene=kanaval-ayiti
 
-export type IdScene = 'kanaval-jakmel'
+export type IdScene = 'kanaval-jakmel' | 'kanaval-ayiti'
 
 export interface SceneAnsanm {
   id: IdScene
@@ -13,6 +13,7 @@ export interface SceneAnsanm {
 
 const SCENES: Record<IdScene, SceneAnsanm> = {
   'kanaval-jakmel': { id: 'kanaval-jakmel', contexte: 'kanaval_jakmel' },
+  'kanaval-ayiti': { id: 'kanaval-ayiti', contexte: 'kanaval_haiti' },
 }
 
 /** Dimanche de Pâques (calendrier grégorien, algorithme de Meeus). */
@@ -35,12 +36,14 @@ function paques(annee: number): Date {
 /**
  * Scène à jouer aujourd'hui, ou null (vidéo habituelle).
  * Kanaval Jakmèl : le dimanche qui précède le dimanche gras (56 jours avant Pâques), dès le vendredi.
+ * Kanaval Ayiti : dimanche, lundi et mardi gras (49 à 47 jours avant Pâques).
  */
 export function sceneDuJour(maintenant: Date = new Date(), apercu: string | null = null): SceneAnsanm | null {
   if (apercu && Object.hasOwn(SCENES, apercu)) return SCENES[apercu as IdScene]
   const p = paques(maintenant.getFullYear())
   const jour = (avant: number) => new Date(p.getFullYear(), p.getMonth(), p.getDate() - avant)
   if (maintenant >= jour(58) && maintenant < jour(55)) return SCENES['kanaval-jakmel']
+  if (maintenant >= jour(49) && maintenant < jour(46)) return SCENES['kanaval-ayiti']
   return null
 }
 

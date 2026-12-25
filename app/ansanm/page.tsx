@@ -764,7 +764,7 @@ export default function AnsanmPage() {
           .ans-hero{position:relative;height:300px;overflow:hidden;background:#2A1F18}
           .ans-hero video,.ans-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
           .ans-hero-voile{position:absolute;inset:0;background:linear-gradient(180deg,rgba(26,20,16,.05) 25%,rgba(26,20,16,.85) 100%)}
-          .ans-hero-voile-scene{background:linear-gradient(180deg,rgba(26,20,16,0) 30%,rgba(26,20,16,.62) 62%,rgba(26,20,16,.9) 100%)}
+          .ans-hero-voile-scene{background:linear-gradient(180deg,rgba(26,20,16,0) 30%,rgba(26,20,16,.52) 62%,rgba(26,20,16,.9) 100%)}
           .ans-hero-txt{position:absolute;left:0;right:0;bottom:58px;text-align:center;color:#F7F2E8;padding:0 16px}
           .ans-hero-txt h1{font-family:Georgia,serif;font-style:italic;font-size:calc(40px * var(--lb-echelle, 1));font-weight:bold;margin:0;color:#F7F2E8;line-height:1;text-shadow:0 2px 12px rgba(0,0,0,.35)}
           .ans-hero-txt p{font-size:calc(15px * var(--lb-echelle, 1));font-weight:500;font-style:italic;color:#F7F2E8;margin:0}
