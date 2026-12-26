@@ -52,7 +52,7 @@ export default function ProfilSocial({ t, locale, userId, recadrage }: { t: Text
   }
   const date = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
   const dateLongue = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })
-  const adresse = donnees.pseudo ? `lotbo.app/membre/${donnees.pseudo}` : ''
+  const adresse = donnees.pseudo ? `app.lotbo.app/membre/${donnees.pseudo}` : ''
   const copier = async () => {
     if (!donnees.pseudo) return
     await navigator.clipboard?.writeText(`https://app.lotbo.app/membre/${donnees.pseudo}`).catch(() => {})
@@ -106,7 +106,7 @@ export default function ProfilSocial({ t, locale, userId, recadrage }: { t: Text
           <IconeSociale nom="lien" taille={18} style={{ color: 'var(--lb-accent, #C8431A)' }} />{tp.adresseTitre}
         </h3>
         <div style={{ display: 'flex', alignItems: 'center', border: '1px solid var(--lb-bord, #E8E0D0)', borderRadius: 'calc(10px * var(--lb-rayon, 1))', overflow: 'hidden', fontSize: 'calc(14px * var(--lb-echelle, 1))' }}>
-          <span style={{ background: 'var(--lb-puce, #F3ECE0)', color: 'var(--lb-doux, #8C5A40)', padding: '10px 8px 10px 10px', whiteSpace: 'nowrap' }}>lotbo.app/membre/</span>
+          <span style={{ background: 'var(--lb-puce, #F3ECE0)', color: 'var(--lb-doux, #8C5A40)', padding: '10px 8px 10px 10px', whiteSpace: 'nowrap' }}>app.lotbo.app/membre/</span>
           {edition === null
             ? <b style={{ padding: 10, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis' }}>{donnees.pseudo ?? '…'}</b>
             : <input value={edition} onChange={e => setEdition(e.target.value.toLowerCase())} maxLength={30} autoFocus aria-label={tp.adresseTitre}

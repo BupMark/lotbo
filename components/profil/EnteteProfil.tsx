@@ -341,7 +341,7 @@ export default function EnteteProfil(props: {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={qr} alt={t.qr} width={240} height={240} style={{ display: 'block', margin: '0 auto', borderRadius: 'calc(12px * var(--lb-rayon, 1))', border: '1px solid var(--lb-bord, #E8E0D0)' }} />
                 <p style={{ fontSize: 'calc(12px * var(--lb-echelle, 1))', color: 'var(--lb-doux, #8C5A40)', margin: '10px 0 4px' }}>{t.qrAide}</p>
-                <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-texte, #1A1410)', margin: 0 }}>lotbo.app/membre/{pseudo}</p>
+                <p style={{ fontSize: 'calc(13px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-texte, #1A1410)', margin: 0 }}>app.lotbo.app/membre/{pseudo}</p>
                 <a href={qr} download={`lotbo-${pseudo}.png`} className="ep-bouton ep-clair" style={{ marginTop: 12, minHeight: 40 }}>{t.telecharger}</a>
               </div>
             ) : (
@@ -351,7 +351,7 @@ export default function EnteteProfil(props: {
                 </a>
                 <button type="button" className="ep-ligne" onClick={() => void copier()}>
                   <span className="ep-ligne-ic"><IconeSociale nom={copie ? 'coche' : 'lien'} taille={18} /></span>
-                  <span>{copie ? t.lienCopie : t.copierLien}<small>lotbo.app/membre/{pseudo}</small></span>
+                  <span>{copie ? t.lienCopie : t.copierLien}<small>app.lotbo.app/membre/{pseudo}</small></span>
                 </button>
                 <button type="button" className="ep-ligne" onClick={() => void afficherQr()}>
                   <span className="ep-ligne-ic"><IconeSociale nom="qr" taille={18} /></span>{t.qr}

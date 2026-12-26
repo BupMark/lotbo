@@ -560,10 +560,12 @@ export default function Admin() {
     setCountRejetes(rejetes || 0)
     setCountHorsLigne(horsLigne || 0)
 
-    // ── 2. Villes distinctes (count côté client sur colonne ville) ───────────
-    const villesArr = await lireVillesDepuisLeDebut()
-    setCountVilles(villesArr.length)
-    setRepartitionVilles(villesArr)
+    // ── 2. Répartition par ville : une cinquantaine de lectures à la suite (1 000 lignes chacune).
+    // Elle se remplit en arrière-plan, sans retenir l'écran ; le compteur exact vient de stats_app.
+    void lireVillesDepuisLeDebut().then(villesArr => {
+      setCountVilles(n => n || villesArr.length)
+      setRepartitionVilles(villesArr)
+    })
 
     // ── 3. Liste événements — limit 2000 pour dépasser la limite par défaut ──
     const [{ data: evs }, { data: sigs }, { data: reclsData }, { data: reclsOrgData }] = await Promise.all([
@@ -609,6 +611,9 @@ export default function Admin() {
       setReclamations(reclsBase)
       setReclamationsOrg(reclsOrgBase)
     }
+
+    // Les listes à traiter sont là : l'écran s'ouvre, les statistiques suivantes le complètent
+    setLoading(false)
 
     // ── 4. SC7 — Stats import par source ─────────────────────────────────────
     const { data: statsSource } = await supabase
@@ -661,8 +666,6 @@ export default function Admin() {
       setCountMembres(jsonMembres.total || 0)
       setParRole(jsonMembres.parRole || {})
     } catch { /* non bloquant */ }
-
-    setLoading(false)
   }
 
   const chargerUtilisateurs = async () => {

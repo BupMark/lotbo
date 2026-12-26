@@ -3376,6 +3376,11 @@
     }
   },
   "social": {
+    "notifications": {
+      "suivi": "{nom} ap swiv ou",
+      "felicitation": "{nom} felisite w 👏",
+      "unMembre": "Yon manm"
+    },
     "membre": {
       "retour": "Manm",
       "membreDepuis": "manm depi {date}",

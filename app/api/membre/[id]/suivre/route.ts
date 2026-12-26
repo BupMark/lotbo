@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { contexteSocial, cibleValide, nomMembre } from '../../../../../lib/socialServeur'
+import { contexteSocial, cibleValide, notifierSocial } from '../../../../../lib/socialServeur'
 import { blocageEntre, socialRestreint } from '../../../../../lib/social'
 
 // Suivre (POST) ou ne plus suivre (DELETE) un membre (n° 16).
@@ -24,12 +24,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     .select('id')
   if (error) return NextResponse.json({ error: 'ENREGISTREMENT' }, { status: 500 })
 
-  if ((insere ?? []).length) {
-    await db.from('notifications').insert({
-      user_id: id, type: 'social_suivi', lu: false,
-      titre: `${await nomMembre(db, userId)} te suit`, message: '', lien: `/membre/${userId}`,
-    })
-  }
+  if ((insere ?? []).length) await notifierSocial(db, 'suivi', userId, id)
   return NextResponse.json({ ok: true })
 }
 
