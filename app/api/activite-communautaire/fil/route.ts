@@ -1,3 +1,4 @@
+import { FILTRE_EVENEMENT_PUBLIC } from '../../../../lib/visibilite'
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { verifierUtilisateurConnecte } from '../../../../lib/adminAuth'
@@ -226,7 +227,7 @@ export async function GET(request: Request) {
     type Groupe = typeof fil[number] & { personnel: boolean; suivi: boolean; auteur: ActeurPublic | null }
     const auteurParEvenement = new Map<string, string>()
     if (suivis.size) {
-      const { data: evsSuivis } = await admin.from('evenements').select('id, user_id').in('user_id', [...suivis]).eq('statut', 'approuve')
+      const { data: evsSuivis } = await admin.from('evenements').select('id, user_id').in('user_id', [...suivis]).eq('statut', 'approuve').or(FILTRE_EVENEMENT_PUBLIC)
         .order('created_at', { ascending: false }).limit(1000)
       for (const e of (evsSuivis ?? []) as { id: string; user_id: string }[]) auteurParEvenement.set(e.id, e.user_id)
     }

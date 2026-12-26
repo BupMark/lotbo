@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { makeAdminClient, verifierUtilisateurConnecte } from '../../../../lib/adminAuth'
 import { fonctionnaliteVisible } from '../../../../lib/fonctionnalites'
 import { acteurs } from '../../../../lib/social'
+import { FILTRE_EVENEMENT_PUBLIC } from '../../../../lib/visibilite'
 import { verifiesParmi } from '../../../../lib/compteVerifie'
 
 // « À suivre près de toi » (fil Ansanm, maquette validée le 12 déc. 2026).
@@ -39,7 +40,7 @@ export async function GET(request: Request) {
   let membres: SuggestionMembre[] = []
   if (visible) {
     const [{ data: evs }, { data: suivis }, { data: blocs }] = await Promise.all([
-      db.from('evenements').select('user_id').ilike('ville', motif).eq('statut', 'approuve').not('user_id', 'is', null)
+      db.from('evenements').select('user_id').ilike('ville', motif).eq('statut', 'approuve').or(FILTRE_EVENEMENT_PUBLIC).not('user_id', 'is', null)
         .order('created_at', { ascending: false }).limit(1000),
       db.from('suivis_utilisateurs').select('suivi_id').eq('suiveur_id', userId).limit(1000),
       db.from('blocages_utilisateurs').select('bloqueur_id, bloque_id').or(`bloqueur_id.eq.${userId},bloque_id.eq.${userId}`).limit(1000),

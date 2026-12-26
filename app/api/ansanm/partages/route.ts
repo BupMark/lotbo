@@ -5,6 +5,7 @@ import {
   DUREE_FIL_JOURS, estExpressionAnsanm, estPublicPartage, estTypePartage,
   type ExpressionAnsanm, type MonPartage, type PartageFil, type PublicPartage, type TypePartage,
 } from '../../../../lib/partagesAnsanm'
+import { FILTRE_EVENEMENT_PUBLIC, estEvenementPublic } from '../../../../lib/visibilite'
 import type { StatsAnniversaire } from '../../../../lib/textesAnniversaire'
 
 // Partager sur Ansanm (maquette validée le 19 déc. 2026), derrière l'interrupteur « social_leger ».
@@ -12,7 +13,7 @@ import type { StatsAnniversaire } from '../../../../lib/textesAnniversaire'
 // GET ?anniversaire_id= | ?evenement_id=  → mon partage pour ce palier / cet événement (ou null), et si je peux partager
 // POST { type, public, anniversaire_id | evenement_id + expression } → publie (ou remet en ligne) ma carte
 // Visibilité : 'tous' = tout membre connecté ; 'abonnes' = mes abonnés ; jamais pour un profil privé,
-// un membre absent d'Ansanm, ni entre membres qui se sont bloqués.
+// un membre absent d'Ansanm, ni entre membres qui se sont bloqués. Jamais pour un événement privé ou discret.
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const AUCUN_CACHE = { 'Cache-Control': 'private, no-store' }
@@ -43,16 +44,19 @@ export async function GET(request: Request) {
     const cle = anniversaireId ? 'anniversaire_id' : 'evenement_id'
     const valeur = anniversaireId ?? evenementId ?? ''
     if (!UUID.test(valeur)) return NextResponse.json({ error: 'REQUETE' }, { status: 400 })
-    const [{ data: p }, { data: prof }, { count }] = await Promise.all([
+    const [{ data: p }, { data: prof }, { count }, evPublic] = await Promise.all([
       db.from('partages_ansanm').select('id, public, expression').eq('user_id', userId).eq(cle, valeur).is('retire_le', null).maybeSingle(),
       db.from('profiles').select('profil_prive').eq('id', userId).maybeSingle(),
       // peut : le palier est le mien / j'ai dit « Je serai là » à cet événement
       anniversaireId
         ? db.from('anniversaires_lotbo').select('id', { count: 'exact', head: true }).eq('id', valeur).eq('user_id', userId)
         : db.from('participations').select('id', { count: 'exact', head: true }).eq('evenement_id', valeur).eq('user_id', userId),
+      anniversaireId
+        ? Promise.resolve(true)
+        : db.from('evenements').select('id', { count: 'exact', head: true }).eq('id', valeur).or(FILTRE_EVENEMENT_PUBLIC).then(r => (r.count ?? 0) > 0),
     ])
     const prive = !!(prof as { profil_prive: boolean | null } | null)?.profil_prive
-    return NextResponse.json({ partage: (p as MonPartage | null) ?? null, prive, peut: (count ?? 0) > 0 }, { headers: AUCUN_CACHE })
+    return NextResponse.json({ partage: (p as MonPartage | null) ?? null, prive, peut: (count ?? 0) > 0 && evPublic }, { headers: AUCUN_CACHE })
   }
 
   // ── Fil : partages des 14 derniers jours encore en ligne ──
@@ -93,7 +97,7 @@ export async function GET(request: Request) {
   const [noms, { data: annivs }, { data: evs }, { data: mesParts }, { data: partsAuteurs }] = await Promise.all([
     acteurs(db, visibles.map(l => l.user_id)),
     idsAnniv.length ? db.from('anniversaires_lotbo').select('id, palier, stats').in('id', idsAnniv) : Promise.resolve({ data: [] }),
-    idsEv.length ? db.from('evenements').select('id, titre, ville, date_debut, heure_debut, image_url, categorie, statut').in('id', idsEv) : Promise.resolve({ data: [] }),
+    idsEv.length ? db.from('evenements').select('id, titre, ville, date_debut, heure_debut, image_url, categorie, statut').in('id', idsEv).or(FILTRE_EVENEMENT_PUBLIC) : Promise.resolve({ data: [] }),
     idsEv.length ? db.from('participations').select('evenement_id').eq('user_id', userId).in('evenement_id', idsEv) : Promise.resolve({ data: [] }),
     // Une personne qui ne dit plus « Je serai là » : sa carte ne s'affiche plus
     idsEv.length ? db.from('participations').select('user_id, evenement_id').in('user_id', auteursEv).in('evenement_id', idsEv).limit(1000) : Promise.resolve({ data: [] }),
@@ -163,11 +167,11 @@ export async function POST(request: Request) {
     if (!estExpressionAnsanm(corps.expression)) return NextResponse.json({ error: 'EXPRESSION' }, { status: 400 })
     expression = corps.expression
     const [{ data: ev }, { count }] = await Promise.all([
-      db.from('evenements').select('id, statut, date_debut, date_fin, annule_at').eq('id', valeur).maybeSingle(),
+      db.from('evenements').select('id, statut, visibilite, date_debut, date_fin, annule_at').eq('id', valeur).maybeSingle(),
       db.from('participations').select('id', { count: 'exact', head: true }).eq('evenement_id', valeur).eq('user_id', userId),
     ])
-    const e = ev as { id: string; statut: string | null; date_debut: string | null; date_fin: string | null; annule_at: string | null } | null
-    if (!e || e.statut !== 'approuve' || e.annule_at) return NextResponse.json({ error: 'INTROUVABLE' }, { status: 404 })
+    const e = ev as { id: string; statut: string | null; visibilite: string | null; date_debut: string | null; date_fin: string | null; annule_at: string | null } | null
+    if (!e || e.statut !== 'approuve' || e.annule_at || !estEvenementPublic(e.visibilite)) return NextResponse.json({ error: 'INTROUVABLE' }, { status: 404 })
     if (!count) return NextResponse.json({ error: 'PAS_INSCRIT' }, { status: 400 })   // il faut avoir dit « Je serai là »
     expireLe = finEvenement(e.date_debut, e.date_fin)
     if (new Date(expireLe).getTime() <= Date.now()) return NextResponse.json({ error: 'PASSE' }, { status: 400 })

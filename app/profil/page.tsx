@@ -561,6 +561,8 @@ function ProfilInner() {
   // Un chiffre de l'en-tête ouvre sa rubrique ; l'ancre éventuelle (abonnés, félicitations) est ensuite amenée à l'écran
   const allerRubrique = (r: RubriqueProfil, ancre?: string) => {
     choisirRubrique(r)
+    // L'écran Réglages lit #social à l'ouverture : il s'ouvre sur Confidentialité, là où est le bloc social
+    if (ancre === 'profil-social') { try { window.history.replaceState(null, '', `/profil?tab=${r}#social`) } catch { /* sans effet */ } }
     if (ancre) setTimeout(() => document.getElementById(ancre)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350)
   }
   const fournisseur = (user?.app_metadata?.provider as string | undefined) ?? 'email'

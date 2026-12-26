@@ -5,11 +5,12 @@ import { BADGES_CONTRIBUTEUR, BADGES_ORGANISATEUR, getBadgeActuel } from '../../
 import { DELAI_FELICITATION_MS, villePrincipale, type EvenementMembre, type PageMembre, type BadgeMembre } from '../../../../lib/social'
 import { assurerPseudo, idDepuisAdresse } from '../../../../lib/pseudo'
 import { verifiesParmi } from '../../../../lib/compteVerifie'
+import { FILTRE_EVENEMENT_PUBLIC, estEvenementPublic } from '../../../../lib/visibilite'
 import { PALIERS_SUPPORTEUR, estPalierSupporteur } from '../../../../lib/supporteurs'
 
 // Page publique d'un membre (n° 16). GET → PageMembre.
 // Seulement des informations publiques : nom, photo, ville (déduite des événements publiés), badges,
-// événements publiés approuvés, et « Je serai là » / « A été à » si le membre l'a choisi
+// événements publiés approuvés (jamais les événements privés ou discrets, même sur ma propre page), et « Je serai là » / « A été à » si le membre l'a choisi
 // (montrer_participations, désactivé par défaut). Profil privé : rien n'est renvoyé.
 // Blocage : la page s'affiche normalement (blocage silencieux).
 
@@ -44,7 +45,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   const pseudo = await assurerPseudo(db, p.id, p.nom, p.pseudo)
   const [{ data: evs }, { count: nbAbonnes }, { count: nbFelicitations }, verifies, { count: nbEnqueteur }, { data: soutiens }] = await Promise.all([
-    db.from('evenements').select(`${CHAMPS_EV}, soumis_en_tant_que, created_at`).eq('user_id', id).eq('statut', 'approuve')
+    db.from('evenements').select(`${CHAMPS_EV}, soumis_en_tant_que, visibilite, created_at`).eq('user_id', id).eq('statut', 'approuve')
       .order('created_at', { ascending: false }).limit(2000),
     db.from('suivis_utilisateurs').select('id', { count: 'exact', head: true }).eq('suivi_id', id),
     db.from('felicitations').select('id', { count: 'exact', head: true }).eq('destinataire_id', id),
@@ -56,10 +57,12 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   ])
   const paliers = ((soutiens ?? []) as { palier: string | null }[]).map(x => x.palier).filter(estPalierSupporteur)
   const supporteur = paliers.length ? paliers.reduce((a, b) => (PALIERS_SUPPORTEUR.indexOf(b) > PALIERS_SUPPORTEUR.indexOf(a) ? b : a)) : null
-  const publies = (evs ?? []) as (EvenementMembre & { soumis_en_tant_que: string | null })[]
+  // Les badges récompensent toutes les publications ; la page ne montre et ne compte que les événements publics
+  const tous = (evs ?? []) as (EvenementMembre & { soumis_en_tant_que: string | null; visibilite: string | null })[]
+  const publies = tous.filter(e => estEvenementPublic(e.visibilite))
   const badges: BadgeMembre[] = []
-  const nbC = publies.filter(e => e.soumis_en_tant_que === 'contributeur').length
-  const nbO = publies.filter(e => e.soumis_en_tant_que === 'organisateur').length
+  const nbC = tous.filter(e => e.soumis_en_tant_que === 'contributeur').length
+  const nbO = tous.filter(e => e.soumis_en_tant_que === 'organisateur').length
   const bC = getBadgeActuel(nbC, BADGES_CONTRIBUTEUR)
   const bO = getBadgeActuel(nbO, BADGES_ORGANISATEUR)
   if (bC) badges.push({ type: 'contributeur', id: bC.id, nb: nbC })
@@ -70,7 +73,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     const { data: parts } = await db.from('participations').select('evenement_id').eq('user_id', id).limit(500)
     const ids = [...new Set(((parts ?? []) as { evenement_id: string }[]).map(x => x.evenement_id))]
     const liste = ids.length
-      ? ((await db.from('evenements').select(CHAMPS_EV).in('id', ids).eq('statut', 'approuve')).data ?? []) as EvenementMembre[]
+      ? ((await db.from('evenements').select(CHAMPS_EV).in('id', ids).eq('statut', 'approuve').or(FILTRE_EVENEMENT_PUBLIC)).data ?? []) as EvenementMembre[]
       : []
     const aujourdhui = new Date().toISOString().slice(0, 10)
     const futur = (e: EvenementMembre) => (e.date_debut ?? '').slice(0, 10) >= aujourdhui

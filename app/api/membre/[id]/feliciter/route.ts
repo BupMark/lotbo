@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { contexteSocial, cibleValide, nomMembre } from '../../../../../lib/socialServeur'
+import { contexteSocial, cibleValide, notifierSocial } from '../../../../../lib/socialServeur'
 import { blocageEntre, socialRestreint, DELAI_FELICITATION_MS } from '../../../../../lib/social'
 
 // Féliciter un membre (n° 16) : un simple « 👏 », sans message, une fois par semaine par personne.
@@ -29,9 +29,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   const { error } = await db.from('felicitations').insert({ emetteur_id: userId, destinataire_id: id })
   if (error) return NextResponse.json({ error: 'ENREGISTREMENT' }, { status: 500 })
-  await db.from('notifications').insert({
-    user_id: id, type: 'social_felicitation', lu: false,
-    titre: `${await nomMembre(db, userId)} t'a félicité 👏`, message: '', lien: '/profil?tab=parametres#social',
-  })
+  await notifierSocial(db, 'felicitation', userId, id)
   return NextResponse.json({ ok: true, prochaine })
 }

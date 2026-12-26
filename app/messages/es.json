@@ -3341,6 +3341,11 @@
     }
   },
   "social": {
+    "notifications": {
+      "suivi": "{nom} te sigue",
+      "felicitation": "{nom} te ha felicitado 👏",
+      "unMembre": "Un miembro"
+    },
     "membre": {
       "retour": "Miembro",
       "membreDepuis": "miembro desde {date}",

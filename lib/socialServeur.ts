@@ -3,6 +3,9 @@ import { NextResponse } from 'next/server'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { makeAdminClient, verifierUtilisateurConnecte } from './adminAuth'
 import { fonctionnaliteVisible } from './fonctionnalites'
+import { getTraductions, langues, type Langue } from './i18n'
+
+const DELAI_NOTIF_SUIVI_MS = 7 * 86400000
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -33,8 +36,25 @@ export async function cibleValide(db: SupabaseClient, userId: string, cibleId: s
   return data ? null : NextResponse.json({ error: 'INTROUVABLE' }, { status: 404 })
 }
 
-/** Nom affiché d'un membre, pour les notifications. */
-export async function nomMembre(db: SupabaseClient, id: string): Promise<string> {
-  const { data } = await db.from('profiles').select('nom').eq('id', id).maybeSingle()
-  return (data as { nom: string | null } | null)?.nom?.trim() || 'Un membre'
+/** Prévient un membre qu'on le suit ou qu'on le félicite, dans sa langue. */
+export async function notifierSocial(db: SupabaseClient, type: 'suivi' | 'felicitation', auteurId: string, destinataireId: string): Promise<void> {
+  const typeNotif = `social_${type}`
+  const lien = type === 'suivi' ? `/membre/${auteurId}` : '/profil?tab=parametres#social'
+  // Suivre, ne plus suivre, suivre à nouveau : une seule notification par personne et par semaine
+  // (la félicitation a déjà sa propre limite d'une par semaine)
+  if (type === 'suivi') {
+    const { count } = await db.from('notifications').select('id', { count: 'exact', head: true })
+      .eq('user_id', destinataireId).eq('type', typeNotif).eq('lien', lien)
+      .gte('created_at', new Date(Date.now() - DELAI_NOTIF_SUIVI_MS).toISOString())
+    if ((count ?? 0) > 0) return
+  }
+  const { data } = await db.from('profiles').select('id, nom, langue_preference').in('id', [auteurId, destinataireId])
+  const profils = (data ?? []) as { id: string; nom: string | null; langue_preference: string | null }[]
+  const brute = profils.find(p => p.id === destinataireId)?.langue_preference ?? 'fr'
+  const langue: Langue = brute in langues ? brute as Langue : 'fr'
+  const t = getTraductions(langue).social.notifications as { suivi: string; felicitation: string; unMembre: string }
+  const nom = profils.find(p => p.id === auteurId)?.nom?.trim() || t.unMembre
+  await db.from('notifications').insert({
+    user_id: destinataireId, type: typeNotif, lu: false, titre: t[type].replace('{nom}', () => nom), message: '', lien,
+  })
 }

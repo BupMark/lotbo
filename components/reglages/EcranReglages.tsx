@@ -161,7 +161,14 @@ export default function EcranReglages({ t, tAppareil, langue, notifs, notifsBase
   pages: { compte: ReactNode; securite: ReactNode; confidentialite: ReactNode; notificationsSuite: ReactNode }
   enregistrerServeur: (patch: PatchReglages) => Promise<boolean>
 }) {
-  const [page, setPage] = useState<PageId | null>(null)
+  // Une notification sociale ou les compteurs du profil (#social) mènent droit au bloc social de Confidentialité
+  const [versSocial] = useState(() => window.location.hash === '#social')
+  const [page, setPage] = useState<PageId | null>(versSocial ? 'confidentialite' : null)
+  useEffect(() => {
+    if (!versSocial) return
+    const attente = setTimeout(() => document.getElementById('profil-social')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350)
+    return () => clearTimeout(attente)
+  }, [versSocial])
   const large = useSyncExternalStore(abonnerLarge, () => window.matchMedia('(min-width: 900px)').matches, () => false)
   // Valeurs enregistrées (base) et valeurs à l'écran (courantes). L'écran ne s'affiche que dans le navigateur.
   const [apparenceBase, setApparenceBase] = useState<Apparence>(lireApparence)

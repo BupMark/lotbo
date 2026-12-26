@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { contexteSocial } from '../../../../lib/socialServeur'
 import { acteurs, memePays, nomsPays, type ElementFil } from '../../../../lib/social'
+import { FILTRE_EVENEMENT_PUBLIC } from '../../../../lib/visibilite'
 
 // Fil Ansanm « Les personnes que tu suis » (n° 16) : événements publiés et badges obtenus,
 // seulement des contributions publiques, de membres qui apparaissent dans Ansanm et n'ont pas un profil privé.
@@ -23,7 +24,7 @@ export async function GET(request: Request) {
 
   const pays = nomsPays((request.headers.get('x-vercel-ip-country') ?? '').toUpperCase())
   const [{ data: evs }, { data: badges }] = await Promise.all([
-    db.from('evenements').select('id, titre, ville, pays, user_id, created_at').in('user_id', montres).eq('statut', 'approuve')
+    db.from('evenements').select('id, titre, ville, pays, user_id, created_at').in('user_id', montres).eq('statut', 'approuve').or(FILTRE_EVENEMENT_PUBLIC)
       .order('created_at', { ascending: false }).limit(60),
     db.from('activite_communautaire').select('user_id, ville, contenu, created_at').eq('type', 'badge_debloque').in('user_id', montres)
       .order('created_at', { ascending: false }).limit(30),
