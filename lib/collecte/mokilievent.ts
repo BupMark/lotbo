@@ -161,6 +161,25 @@ function trouverEvenement(html: string): JsonLdEvenement | null {
   return null
 }
 
+type DatesFiche = Pick<FicheMokili, 'date_debut' | 'date_fin'>
+
+/**
+ * Dates confirmées par MokiliEvent alors que leur page montre encore l'ancienne.
+ * Ne s'applique que si la page affiche exactement `page` : dès qu'elle change, elle fait foi.
+ */
+const DATES_CONFIRMEES: Record<string, { page: DatesFiche; confirmee: DatesFiche }> = {
+  // E-mail transmis le 26 déc. 2026 : « la bonne date est le samedi 23 janvier 2027 »
+  'samedi-vibes': {
+    page: { date_debut: '2027-01-22', date_fin: '2027-01-23' },
+    confirmee: { date_debut: '2027-01-23', date_fin: '2027-01-24' },
+  },
+}
+
+function datesRetenues(slug: string, lues: DatesFiche): DatesFiche {
+  const c = Object.hasOwn(DATES_CONFIRMEES, slug) ? DATES_CONFIRMEES[slug] : null
+  return c && c.page.date_debut === lues.date_debut && c.page.date_fin === lues.date_fin ? c.confirmee : lues
+}
+
 /** Fiche lue, ou null si la page n'a pas les informations minimales (titre, date, ville). */
 export function lireFiche(html: string, slug: string): FicheMokili | null {
   const ev = trouverEvenement(html)
@@ -184,8 +203,7 @@ export function lireFiche(html: string, slug: string): FicheMokili | null {
     titre,
     description,
     image_url: image && /^https:\/\//.test(image) ? image : null,
-    date_debut: debut.jour,
-    date_fin: fin && fin.jour > debut.jour ? fin.jour : null,
+    ...datesRetenues(slug, { date_debut: debut.jour, date_fin: fin && fin.jour > debut.jour ? fin.jour : null }),
     heure_debut: debut.heure,
     heure_fin: fin?.heure ?? null,
     lieu: lieu || ville,
