@@ -127,8 +127,7 @@ export function sceneDuJour(
   return estHiver(maintenant, fuseau) ? SCENES.hiver : null
 }
 
-/** Fichier de l'en-tête : celui de la scène, sinon l'en-tête habituel. */
+/** Fichier de l'en-tête : celui de la scène, sinon la place animée de tous les jours. */
 export function fichierEntete(scene: SceneAnsanm | null, large: boolean, ext: 'mp4' | 'webp'): string {
-  const format = large ? 'large' : 'mobile'
-  return scene ? `/ansanm/scenes/${scene.id}-${format}.${ext}` : `/ansanm/entete-${format}.${ext}`
+  return `/ansanm/scenes/${scene?.id ?? 'tous-les-jours'}-${large ? 'large' : 'mobile'}.${ext}`
 }

@@ -600,7 +600,7 @@ export default function AnsanmPage() {
 
     </>
   )
-  // Jour de fête : la scène est déjà dans l'en-tête, le bandeau prend la photo de la communauté à la place
+  // Jour de fête : la scène est déjà dans l'en-tête, le bandeau prend l'illustration de la communauté à la place
   const illustrationBandeau = scene && contexteActif?.nom.replace(/_\d{4}$/, '') === scene.contexte
     ? fichierEntete(null, true, 'webp')
     : contexteActif?.illustration
@@ -763,8 +763,7 @@ export default function AnsanmPage() {
         <style>{`
           .ans-hero{position:relative;height:300px;overflow:hidden;background:#2A1F18}
           .ans-hero video,.ans-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
-          .ans-hero-voile{position:absolute;inset:0;background:linear-gradient(180deg,rgba(26,20,16,.05) 25%,rgba(26,20,16,.85) 100%)}
-          .ans-hero-voile-scene{background:linear-gradient(180deg,rgba(26,20,16,0) 30%,rgba(26,20,16,.52) 62%,rgba(26,20,16,.9) 100%)}
+          .ans-hero-voile{position:absolute;inset:0;background:linear-gradient(180deg,rgba(26,20,16,0) 30%,rgba(26,20,16,.52) 62%,rgba(26,20,16,.9) 100%)}
           .ans-hero-txt{position:absolute;left:0;right:0;bottom:58px;text-align:center;color:#F7F2E8;padding:0 16px}
           .ans-hero-txt h1{font-family:Georgia,serif;font-style:italic;font-size:calc(40px * var(--lb-echelle, 1));font-weight:bold;margin:0;color:#F7F2E8;line-height:1;text-shadow:0 2px 12px rgba(0,0,0,.35)}
           .ans-hero-txt p{font-size:calc(15px * var(--lb-echelle, 1));font-weight:500;font-style:italic;color:#F7F2E8;margin:0}
@@ -784,7 +783,7 @@ export default function AnsanmPage() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={fichierEntete(scene, enteteLarge, 'webp')} alt="" aria-hidden="true" />
         {videoEntete && <video key={videoEntete} src={videoEntete} poster={fichierEntete(scene, enteteLarge, 'webp')} autoPlay muted loop playsInline preload="auto" aria-hidden="true" />}
-        <div className={scene ? 'ans-hero-voile ans-hero-voile-scene' : 'ans-hero-voile'} />
+        <div className="ans-hero-voile" />
         <div className="ans-hero-txt">
           <h1>{t.ansanm.titre}</h1>
           <span className="ans-hero-trait" aria-hidden="true" />
