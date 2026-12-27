@@ -383,6 +383,20 @@ export interface LectureRecu {
 export const TYPES_RECU_LISIBLES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
 export const TAILLE_LECTURE_MAX = 4 * 1024 * 1024
 
+/**
+ * Anthropic facture deux comptes suivis à part : Claude Pro (abonnement et crédits d'utilisation achetés dans Claude),
+ * et les crédits de l'API, achetés dans la Console (« Anthropic »).
+ */
+function nomSuivi(fournisseur: string | null, produit: string | null, description: string | null): string | null {
+  if (!fournisseur || !/anthropic|claude/i.test(fournisseur)) return fournisseur
+  if (/\bapi\b|console/i.test(produit ?? '')) return 'Anthropic'
+  const texte = [produit, fournisseur, description].filter(Boolean).join(' ')
+  const abonnement = /claude\s+(pro|max|team)\b/i.exec(texte)
+  if (abonnement) return `Claude ${abonnement[1][0].toUpperCase()}${abonnement[1].slice(1).toLowerCase()}`
+  if (/\bapi\b|console/i.test(texte)) return 'Anthropic'
+  return /extra usage|usage credits|individual plan/i.test(texte) ? 'Claude Pro' : 'Anthropic'
+}
+
 /** Ne garde de la réponse de l'IA que des valeurs valides ; tout le reste devient null. */
 export function nettoyerLecture(brut: string): LectureRecu | null {
   let objet: Record<string, unknown>
@@ -399,7 +413,7 @@ export function nettoyerLecture(brut: string): LectureRecu | null {
   const date = texte(objet.date)
   const montant = typeof objet.montant === 'number' ? objet.montant : typeof objet.montant === 'string' ? lireMontant(objet.montant) : null
   const lecture: LectureRecu = {
-    fournisseur: texte(objet.fournisseur),
+    fournisseur: nomSuivi(texte(objet.fournisseur), texte(objet.produit), texte(objet.description)),
     montant: montant !== null && Number.isFinite(montant) && montant >= 0 ? Math.round(montant * 100) / 100 : null,
     devise: parmi(objet.devise, DEVISES),
     // « 2026-02-31 » a le bon format mais n'existe pas
