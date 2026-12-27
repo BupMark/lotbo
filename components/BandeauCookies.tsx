@@ -140,10 +140,10 @@ export default function BandeauCookies() {
     <div className="bc-bandeau" role="dialog" aria-labelledby="bc-titre" aria-live="polite">
       <style>{CSS}</style>
       <div className="bc-texte">
-        <h2 id="bc-titre" style={{ fontSize: 'calc(18px * var(--lb-echelle, 1))', fontWeight: 700, color: 'var(--lb-texte, #1A1410)', margin: '0 0 8px', display: 'flex', alignItems: 'center', gap: 8 }}>
+        <h2 id="bc-titre" className="bc-titre">
           <IconeCookie />{t.titre}
         </h2>
-        <p style={{ fontSize: 'calc(14px * var(--lb-echelle, 1))', lineHeight: 1.5, color: 'var(--lb-doux, #4a3c32)', margin: 0 }}>
+        <p className="bc-phrase">
           {t.texte}{' '}
           <a href="/politique-confidentialite" style={{ color: 'var(--lb-accent, #C8431A)', textDecoration: 'underline' }}>{t.enSavoirPlus}</a>
         </p>
@@ -162,10 +162,22 @@ const CSS = `
   border-radius: 22px 22px 0 0; padding: 22px 20px calc(24px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 30px rgba(26,20,16,.15);
   animation: bc-monte var(--mvt-moyenne, 250ms) var(--mvt-courbe, ease) both; }
 .bc-texte { margin-bottom: 16px; }
+.bc-titre { font-size: calc(18px * var(--lb-echelle, 1)); font-weight: 700; color: var(--lb-texte, #1A1410); margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+.bc-phrase { font-size: calc(14px * var(--lb-echelle, 1)); line-height: 1.5; color: var(--lb-doux, #4a3c32); margin: 0; }
 .bc-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .bc-perso { grid-column: 1 / -1; }
 .bc-voile { position: fixed; inset: 0; z-index: 10060; background: rgba(26,20,16,.35); display: flex; align-items: flex-end; justify-content: center; }
 .bc-panneau { background: ${'var(--lb-fond, #F7F2E8)'}; width: 100%; height: 100%; display: flex; flex-direction: column; }
+/* Téléphone : panneau plus bas pour laisser voir la page ; « Refuser » et « Accepter » restent identiques */
+@media (max-width: 767px) {
+  .bc-bandeau { border-radius: 18px 18px 0 0; padding: 14px 16px calc(6px + env(safe-area-inset-bottom)); }
+  .bc-bandeau .bc-texte { margin-bottom: 10px; }
+  .bc-titre { font-size: calc(15px * var(--lb-echelle, 1)); margin-bottom: 4px; }
+  .bc-titre svg { width: 18px; height: 18px; }
+  .bc-phrase { font-size: calc(12.5px * var(--lb-echelle, 1)); line-height: 1.4; }
+  .bc-bandeau .bc-boutons { row-gap: 0; }
+  .bc-bandeau .bc-perso { min-height: 40px !important; border: none !important; background: none !important; text-decoration: underline; font-size: calc(13px * var(--lb-echelle, 1)) !important; }
+}
 @media (min-width: 900px) {
   .bc-bandeau { left: 24px; right: 24px; bottom: 20px; border-radius: calc(18px * var(--lb-rayon, 1)); padding: 18px 22px; display: flex; gap: 24px; align-items: center; }
   .bc-texte { margin: 0; flex: 1; }

@@ -164,7 +164,11 @@ export default function Home() {
   const [userRole, setUserRole]             = useState<string | null>(null)
   const [recherche, setRecherche]           = useState('')
   const [mode, setMode]                     = useState<'carte' | 'liste'>('carte')
-  const hero2027 = useHeroNouvelAn()
+  // Arrivée sur téléphone par un lien de ville (?ville=…, publicités et posts) : bandeau réduit à la
+  // recherche et aux dates, pour voir les événements sans descendre.
+  const [arriveeVille, setArriveeVille] = useState(false)
+  const heroNouvelAn = useHeroNouvelAn()
+  const hero2027 = heroNouvelAn && !arriveeVille
   const { langue, setLangue } = useLangue()
   const [dateDebut, setDateDebut]           = useState('')
   const [dateFin, setDateFin]               = useState('')
@@ -270,6 +274,7 @@ export default function Home() {
     if (villeParam) {
       setRecherche(villeParam)
       setMode('liste')
+      setArriveeVille(window.matchMedia('(max-width: 767px)').matches)
     }
     // Loupe de la barre du bas (RechercheGlobale) : ?q= ou ?categorie=
     const qParam = params.get('q')
@@ -1322,6 +1327,9 @@ export default function Home() {
         .lv-hero-2027 { background: #1A1410; }
         .lv-hero-2027 .lv-hero-in { padding-top: 0; }
         .lv-hero-2027 .hero-2027 { margin: 0 -12px 10px; }
+        /* Arrivée par un lien de ville, sur téléphone */
+        .lotbo-vue-liste .lv-hero-court { margin-bottom: 12px; }
+        .lv-hero-court .lv-hero-in { padding: 12px 12px 12px; }
         .lv-kick { font-size: calc(11px * var(--lb-echelle, 1)); letter-spacing: .14em; text-transform: uppercase; color: #E8B49A; margin: 0; }
         .lv-tag { font-family: Georgia, serif; font-style: italic; font-weight: bold; font-size: calc(28px * var(--lb-echelle, 1)); line-height: 1.15; margin: 6px 0 0; color: #F7F2E8; }
         .lv-cpt { display: flex; justify-content: center; gap: 40px; margin: 18px 0 24px; }
@@ -1856,13 +1864,13 @@ export default function Home() {
         <div className="lotbo-vue-liste" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, background: 'var(--lb-fond, #F7F2E8)', zIndex: 5, overflowY: 'auto', paddingTop: headerHeight + 8, paddingLeft: 16, paddingRight: 16, paddingBottom: 80 }}>
 
           {/* ── Bandeau vue liste (29 nov. 2026) : espace façon accueil Google, photo en fond ── */}
-          <section className={hero2027 ? 'lv-hero lv-hero-2027' : 'lv-hero'}>
+          <section className={hero2027 ? 'lv-hero lv-hero-2027' : arriveeVille ? 'lv-hero lv-hero-court' : 'lv-hero'}>
             {!hero2027 && <div className="lv-hero-photo" />}
             {!hero2027 && <div className="lv-hero-voile" />}
             <div className="lv-hero-in">
               {hero2027 ? (
                 <HeroNouvelAn><h2>{t.carte.tagline}</h2></HeroNouvelAn>
-              ) : (
+              ) : !arriveeVille && (
                 <>
                   <p className="lv-kick">{t.carte.surtitre}</p>
                   <h2 className="lv-tag">{t.carte.tagline}</h2>
@@ -1880,14 +1888,14 @@ export default function Home() {
                   <Icone nom="filtres" taille={16} />{t.listeAccueil.filtres}{nbFiltres > 0 ? ` · ${nbFiltres}` : ''}
                 </button>
               </div>
-              <div className="lv-cats">
+              {!arriveeVille && <div className="lv-cats">
                 {CATEGORIES.map(cat => (
                   <button key={cat} type="button" className={categorie === cat ? 'on' : undefined} onClick={() => setCategorie(cat)}>
                     <i>{cat === 'Toutes' ? <Icone nom="tout" taille={22} /> : <Icone3D nom={icone3DCategorie(cat)} taille={34} />}</i>
                     <span>{cat === 'Toutes' ? t.carte.tous : cat}</span>
                   </button>
                 ))}
-              </div>
+              </div>}
               <div className="lv-chips">
                 {fetesVisibles.map(f => (
                   <button key={f.id} type="button" className={feteActive?.id === f.id ? 'fete on' : 'fete'} onClick={() => { setDateDebut(f.debut); setDateFin(f.fin) }}>

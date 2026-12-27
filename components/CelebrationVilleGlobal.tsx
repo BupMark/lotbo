@@ -24,6 +24,23 @@ const CLE_LOCALSTORAGE = 'lotbo_derniere_celebration_ville_vue'
 // tour de la mascotte). La carte « ville n° 1 » attend 20 s après l'arrivée ET que le bandeau cookies soit fermé.
 const DELAI_ARRIVEE_MS = 20_000
 
+// Visiteur venu pour une ville, une fête ou un événement précis (publicité, post, lien partagé) : la carte
+// d'une autre ville le détournerait. Elle attend sa prochaine visite, sans être marquée comme vue.
+const CLE_ARRIVEE = 'lotbo_arrivee_ciblee'
+
+function arriveeCiblee(): boolean {
+  try {
+    const connue = sessionStorage.getItem(CLE_ARRIVEE)
+    if (connue !== null) return connue === '1'
+    const params = new URLSearchParams(window.location.search)
+    const ciblee = params.has('ville') || params.has('fete') || window.location.pathname.startsWith('/evenement/')
+    sessionStorage.setItem(CLE_ARRIVEE, ciblee ? '1' : '0')
+    return ciblee
+  } catch {
+    return false
+  }
+}
+
 /** Se résout quand le visiteur a fait son choix de cookies (tout de suite s'il l'a déjà fait). */
 function attendreChoixCookies(): Promise<void> {
   return new Promise(resolve => {
@@ -43,6 +60,7 @@ export default function CelebrationVilleGlobal() {
     let annule = false
     const verifier = async () => {
       const forcerOuverture = searchParams.get('celebration') === '1'
+      if (arriveeCiblee() && !forcerOuverture) return
 
       const { data: sessionData } = await supabase.auth.getSession()
       const uid = sessionData.session?.user?.id
