@@ -16,6 +16,7 @@ import { getEventImage, FALLBACK_IMAGES } from '../lib/fallbackImages'
 import PastilleAnnule, { IMAGE_ANNULEE } from '../components/evenement/PastilleAnnule'
 import NotifCloche from '../components/NotifCloche'
 import HorlogeLocale from '../components/HorlogeLocale'
+import HeroNouvelAn, { useHeroNouvelAn } from '../components/HeroNouvelAn'
 import { track } from '../lib/amplitude'
 import { attributerPoints } from '../lib/points'
 import { useLangue } from '../lib/useLangue'
@@ -163,6 +164,7 @@ export default function Home() {
   const [userRole, setUserRole]             = useState<string | null>(null)
   const [recherche, setRecherche]           = useState('')
   const [mode, setMode]                     = useState<'carte' | 'liste'>('carte')
+  const hero2027 = useHeroNouvelAn()
   const { langue, setLangue } = useLangue()
   const [dateDebut, setDateDebut]           = useState('')
   const [dateFin, setDateFin]               = useState('')
@@ -277,6 +279,8 @@ export default function Home() {
     // Lien des posts des fêtes : ?fete=noel ou ?fete=nouvel-an
     const fete = periodeFeteParId(params.get('fete'))
     if (fete) { setDateDebut(fete.debut); setDateFin(fete.fin); setMode('liste') }
+    // Aperçu du héro du Nouvel An : ?hero=2027
+    if (params.get('hero') === '2027') setMode('liste')
   }, [])
 
   // Loupe de la barre du bas, déjà sur l'accueil : appliquer sans recharger
@@ -1314,6 +1318,10 @@ export default function Home() {
         .lv-hero-photo { position: absolute; inset: 0; background: url("https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1600&q=80") center/cover; opacity: .55; }
         .lv-hero-voile { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(26,20,16,.35) 0%, rgba(26,20,16,.88) 100%); }
         .lv-hero-in { position: relative; text-align: center; padding: 48px 20px 26px; }
+        /* Nouvel An 2027 : l'animation remplace la photo, l'accroche et les compteurs (même fond que la vidéo) */
+        .lv-hero-2027 { background: #1A1410; }
+        .lv-hero-2027 .lv-hero-in { padding-top: 0; }
+        .lv-hero-2027 .hero-2027 { margin: 0 -12px 10px; }
         .lv-kick { font-size: calc(11px * var(--lb-echelle, 1)); letter-spacing: .14em; text-transform: uppercase; color: #E8B49A; margin: 0; }
         .lv-tag { font-family: Georgia, serif; font-style: italic; font-weight: bold; font-size: calc(28px * var(--lb-echelle, 1)); line-height: 1.15; margin: 6px 0 0; color: #F7F2E8; }
         .lv-cpt { display: flex; justify-content: center; gap: 40px; margin: 18px 0 24px; }
@@ -1352,6 +1360,7 @@ export default function Home() {
         @media (min-width: 768px) {
           .lv-cats, .lv-chips { justify-content: center; }
           .lv-hero-in { padding: 64px 32px 30px; }
+          .lv-hero-2027 .hero-2027 { margin: 0 -32px 12px; }
           .lv-tag { font-size: calc(38px * var(--lb-echelle, 1)); }
           .lv-cpt b { font-size: calc(42px * var(--lb-echelle, 1)); }
         }
@@ -1847,17 +1856,23 @@ export default function Home() {
         <div className="lotbo-vue-liste" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, background: 'var(--lb-fond, #F7F2E8)', zIndex: 5, overflowY: 'auto', paddingTop: headerHeight + 8, paddingLeft: 16, paddingRight: 16, paddingBottom: 80 }}>
 
           {/* ── Bandeau vue liste (29 nov. 2026) : espace façon accueil Google, photo en fond ── */}
-          <section className="lv-hero">
-            <div className="lv-hero-photo" />
-            <div className="lv-hero-voile" />
+          <section className={hero2027 ? 'lv-hero lv-hero-2027' : 'lv-hero'}>
+            {!hero2027 && <div className="lv-hero-photo" />}
+            {!hero2027 && <div className="lv-hero-voile" />}
             <div className="lv-hero-in">
-              <p className="lv-kick">{t.carte.surtitre}</p>
-              <h2 className="lv-tag">{t.carte.tagline}</h2>
-              <div className="lv-cpt">
-                <div><b><CompteurAnime valeur={totalEvenementsBase || evenements.length} /></b><span>{t.sidebar.evenements}</span></div>
-                <div><b><CompteurAnime valeur={statsApp.villes} /></b><span>{t.carte.villes}</span></div>
-                <div><b><CompteurAnime valeur={statsApp.pays} /></b><span>{t.carte.pays}</span></div>
-              </div>
+              {hero2027 ? (
+                <HeroNouvelAn><h2>{t.carte.tagline}</h2></HeroNouvelAn>
+              ) : (
+                <>
+                  <p className="lv-kick">{t.carte.surtitre}</p>
+                  <h2 className="lv-tag">{t.carte.tagline}</h2>
+                  <div className="lv-cpt">
+                    <div><b><CompteurAnime valeur={totalEvenementsBase || evenements.length} /></b><span>{t.sidebar.evenements}</span></div>
+                    <div><b><CompteurAnime valeur={statsApp.villes} /></b><span>{t.carte.villes}</span></div>
+                    <div><b><CompteurAnime valeur={statsApp.pays} /></b><span>{t.carte.pays}</span></div>
+                  </div>
+                </>
+              )}
               <div className="lv-rech">
                 <Icone nom="recherche" taille={20} />
                 <input type="text" value={recherche} onChange={e => setRecherche(e.target.value)} placeholder={t.carte.recherche} aria-label={t.carte.recherche} />
