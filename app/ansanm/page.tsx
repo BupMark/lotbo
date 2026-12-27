@@ -12,6 +12,7 @@ import { type Langue, getTraductions } from '../../lib/i18n'
 import BadgeProgression, { PAS_ENCORE_BADGE } from '../../components/BadgeProgression'
 import { selectionnerContexte } from '../../lib/contexteAnsanm'
 import { fichierEntete, sceneDuJour, type SceneAnsanm } from '../../lib/sceneAnsanm'
+import HeroNouvelAn, { useHeroNouvelAn } from '../../components/HeroNouvelAn'
 import PodiumTop3 from '../../components/PodiumTop3'
 import MenuLateralAnsanm from '../../components/MenuLateralAnsanm'
 import { BADGES_CONTRIBUTEUR, BADGES_ORGANISATEUR } from '../../lib/badges'
@@ -115,6 +116,7 @@ export default function AnsanmPage() {
   const [enteteLarge, setEnteteLarge] = useState(false)
   const [videoEntete, setVideoEntete] = useState<string | null>(null)
   const [scene, setScene] = useState<SceneAnsanm | null>(null)
+  const hero2027 = useHeroNouvelAn()
   useEffect(() => {
     const large = window.matchMedia('(min-width: 900px)')
     const calme = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -759,7 +761,7 @@ export default function AnsanmPage() {
     <main style={{ minHeight: '100dvh', background: 'var(--lb-fond, #F7F2E8)', paddingBottom: 96 }}>
       <MenuLateralAnsanm />
       {/* En-tête (29 nov. 2026) : illustration de la communauté, animée sur mobile */}
-      <header className="ans-hero">
+      <header className={hero2027 ? 'ans-hero ans-hero-2027' : 'ans-hero'}>
         <style>{`
           .ans-hero{position:relative;height:300px;overflow:hidden;background:#2A1F18}
           .ans-hero video,.ans-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
@@ -778,7 +780,13 @@ export default function AnsanmPage() {
             .ans-hero-trait{width:230px}
             .ans-hero-txt p{font-size:calc(18px * var(--lb-echelle, 1))}
           }
+          /* Nouvel An 2027 : l'animation entière, puis la place de la carte des compteurs */
+          .ans-hero.ans-hero-2027{height:auto;padding-bottom:40px;background:#1A1410}
+          @media (min-width:900px){.ans-hero.ans-hero-2027{padding-bottom:62px}}
         `}</style>
+        {hero2027 ? (
+          <HeroNouvelAn><h1>{t.ansanm.titre}</h1></HeroNouvelAn>
+        ) : <>
         {/* Vidéo d'en-tête (30 nov. 2026, motion design maison) : une seule chargée selon l'écran,
             aucune si l'appareil demande moins d'animations (image fixe à la place) */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -795,6 +803,7 @@ export default function AnsanmPage() {
             return <p>{k > 0 ? <>{st.slice(0, k + 2)}<em>{st.slice(k + 2)}</em></> : st}</p>
           })()}
         </div>
+        </>}
       </header>
       {/* Mêmes marges que la liste des événements : 12 px · 32 px (≥ 768) · 48 px (≥ 1280) */}
       <style>{`.ans-page{padding:0 12px 64px}@media (min-width:768px){.ans-page{padding:0 32px 64px}}@media (min-width:1280px){.ans-page{padding:0 48px 64px}}`}</style>
